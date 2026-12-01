@@ -346,6 +346,8 @@ CREATE TABLE IF NOT EXISTS premium_usuarios (
     fecha_fin TIMESTAMP
 );
 ALTER TABLE premium_usuarios ADD COLUMN IF NOT EXISTS plan VARCHAR(20);
+ALTER TABLE metas ADD COLUMN IF NOT EXISTS pasos JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE metas ADD COLUMN IF NOT EXISTS fecha_logro TIMESTAMP;
 CREATE TABLE IF NOT EXISTS lista_espera (
     id SERIAL PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
@@ -831,73 +833,82 @@ def diario_borrar(pagina_id):
         print(f'Error borrar diario: {e}')
         return jsonify({'error': 'Error en el servidor'}), 500
 
+CATEGORIAS_META = {'salud', 'belleza', 'desarrollo', 'trabajo', 'relaciones', 'hobbies', 'dinero', 'espiritu'}
+
+def _limpiar_pasos(pasos):
+    """lista de pasos pequeños: [{'t': texto, 'hecho': bool}], máximo 10"""
+    limpios = []
+    for p in (pasos if isinstance(pasos, list) else [])[:10]:
+        if isinstance(p, dict):
+            t = str(p.get('t', '')).strip()[:140]
+            if t:
+                limpios.append({'t': t, 'hecho': bool(p.get('hecho'))})
+    return limpios
+
+def _fecha_o_nada(valor):
+    valor = (valor or '').strip() if isinstance(valor, str) else ''
+    return valor if re.fullmatch(r'\d{4}-\d{2}-\d{2}', valor) else None
+
+def _meta_json(m):
+    if not m:
+        return m
+    m = dict(m)
+    for k in ('fecha_limite', 'fecha_creacion', 'fecha_logro'):
+        if m.get(k) is not None:
+            m[k] = m[k].isoformat()
+    return m
+
+COLUMNAS_META = 'id, titulo, descripcion, categoria, fecha_limite, completada, fecha_creacion, pasos, fecha_logro'
+
 @app.route('/api/metas', methods=['POST'])
 def crear_meta():
     try:
         if 'usuario_id' not in session:
             return jsonify({'error': 'No autenticado'}), 401
-        
-        # Obtener email usando la función helper
         usuario_email = get_user_email_from_session()
         if not usuario_email:
             return jsonify({'error': 'No autenticado'}), 401
-        
-        data = request.get_json()
-        titulo = (data.get('titulo') or '').strip()
-        descripcion = data.get('descripcion') or ''
-        categoria = data.get('categoria')
-        fecha_limite = data.get('fecha_limite') or None
-        
+        data = request.get_json(silent=True) or {}
+        titulo = str(data.get('titulo') or '').strip()[:200]
         if not titulo:
-            return jsonify({'error': 'Escribe un título para tu meta'}), 400
-        
+            return jsonify({'error': 'Escribe qué quieres lograr'}), 400
+        descripcion = str(data.get('descripcion') or '').strip()[:1000]
+        categoria = data.get('categoria') if data.get('categoria') in CATEGORIAS_META else 'desarrollo'
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
-        
-        cur.execute('''
-            INSERT INTO metas (usuario_email, titulo, descripcion, categoria, fecha_limite)
-            VALUES (%s, %s, %s, %s, %s)
-            RETURNING id, titulo, descripcion, categoria, fecha_limite, completada
-        ''', (usuario_email, titulo, descripcion, categoria, fecha_limite))
-        
+        cur.execute(f'''
+            INSERT INTO metas (usuario_email, titulo, descripcion, categoria, fecha_limite, pasos)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING {COLUMNAS_META}
+        ''', (usuario_email, titulo, descripcion, categoria, _fecha_o_nada(data.get('fecha_limite')),
+              json.dumps(_limpiar_pasos(data.get('pasos')))))
         meta = cur.fetchone()
         conn.commit()
-        cur.close()
-        conn.close()
-        
-        return jsonify(meta), 201
-        
+        cur.close(); conn.close()
+        return jsonify(_meta_json(meta)), 201
     except Exception as e:
         print(f'Error crear meta: {e}')
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Error en el servidor'}), 500
 
 @app.route('/api/metas', methods=['GET'])
 def obtener_metas():
     try:
         if 'usuario_id' not in session:
             return jsonify([]), 200
-        
-        # Obtener email usando la función helper
         usuario_email = get_user_email_from_session()
         if not usuario_email:
             return jsonify([]), 200
-        
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
-        
-        cur.execute('''
-            SELECT id, titulo, descripcion, categoria, fecha_limite, completada, fecha_creacion
+        cur.execute(f'''
+            SELECT {COLUMNAS_META}
             FROM metas
             WHERE usuario_email = %s
-            ORDER BY completada ASC, fecha_limite ASC
+            ORDER BY completada ASC, fecha_logro DESC NULLS LAST, fecha_limite ASC NULLS LAST, id DESC
         ''', (usuario_email,))
-        
         metas = cur.fetchall()
-        cur.close()
-        conn.close()
-        
-        return jsonify(metas), 200
-        
+        cur.close(); conn.close()
+        return jsonify([_meta_json(m) for m in metas]), 200
     except Exception as e:
         print(f'Error obtener metas: {e}')
         return jsonify([]), 200
@@ -907,33 +918,62 @@ def actualizar_meta(meta_id):
     try:
         if 'usuario_id' not in session:
             return jsonify({'error': 'No autenticado'}), 401
-        
-        # Obtener email usando la función helper
         usuario_email = get_user_email_from_session()
         if not usuario_email:
             return jsonify({'error': 'No autenticado'}), 401
-        
-        data = request.get_json()
-        completada = data.get('completada')
-        
+        data = request.get_json(silent=True) or {}
+        cambios, valores = [], []
+        if 'titulo' in data:
+            titulo = str(data.get('titulo') or '').strip()[:200]
+            if not titulo:
+                return jsonify({'error': 'Escribe qué quieres lograr'}), 400
+            cambios.append('titulo = %s'); valores.append(titulo)
+        if 'descripcion' in data:
+            cambios.append('descripcion = %s'); valores.append(str(data.get('descripcion') or '').strip()[:1000])
+        if 'categoria' in data and data.get('categoria') in CATEGORIAS_META:
+            cambios.append('categoria = %s'); valores.append(data['categoria'])
+        if 'fecha_limite' in data:
+            cambios.append('fecha_limite = %s'); valores.append(_fecha_o_nada(data.get('fecha_limite')))
+        if 'pasos' in data:
+            cambios.append('pasos = %s'); valores.append(json.dumps(_limpiar_pasos(data.get('pasos'))))
+        if 'completada' in data:
+            hecha = bool(data.get('completada'))
+            cambios.append('completada = %s'); valores.append(hecha)
+            cambios.append('fecha_logro = ' + ('NOW()' if hecha else 'NULL'))
+        if not cambios:
+            return jsonify({'error': 'Nada que cambiar'}), 400
         conn = get_db()
-        cur = conn.cursor()
-        
-        cur.execute('''
-            UPDATE metas
-            SET completada = %s
-            WHERE id = %s AND usuario_email = %s
-        ''', (completada, meta_id, usuario_email))
-        
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(f'''UPDATE metas SET {', '.join(cambios)}
+                       WHERE id = %s AND usuario_email = %s RETURNING {COLUMNAS_META}''',
+                    (*valores, meta_id, usuario_email))
+        meta = cur.fetchone()
         conn.commit()
-        cur.close()
-        conn.close()
-        
-        return jsonify({'success': True}), 200
-        
+        cur.close(); conn.close()
+        if not meta:
+            return jsonify({'error': 'No encontrada'}), 404
+        return jsonify(_meta_json(meta)), 200
     except Exception as e:
         print(f'Error actualizar meta: {e}')
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Error en el servidor'}), 500
+
+@app.route('/api/metas/<int:meta_id>', methods=['DELETE'])
+def borrar_meta(meta_id):
+    try:
+        if 'usuario_id' not in session:
+            return jsonify({'error': 'No autenticado'}), 401
+        usuario_email = get_user_email_from_session()
+        if not usuario_email:
+            return jsonify({'error': 'No autenticado'}), 401
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute('DELETE FROM metas WHERE id = %s AND usuario_email = %s', (meta_id, usuario_email))
+        conn.commit()
+        cur.close(); conn.close()
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        print(f'Error borrar meta: {e}')
+        return jsonify({'error': 'Error en el servidor'}), 500
 
 @app.route('/api/vision-board', methods=['POST'])
 def guardar_vision_board():
@@ -1711,6 +1751,7 @@ def guardar_habitos_calendario():
 JARDIN_ACCIONES = {
     'visita': (1, 1), 'animo': (1, 1), 'carta': (1, 1), 'reto': (2, 1),
     'diario': (3, 1), 'habito': (1, 6), 'calma': (1, 2),
+    'meta_paso': (1, 4), 'meta_logro': (5, 2),
 }
 
 def _jardin_fila(cur, usuario_id):

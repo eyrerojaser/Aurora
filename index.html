@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="/hada.css?v=2">
   <link rel="stylesheet" href="/habitos.css?v=1">
   <link rel="stylesheet" href="/jardin.css?v=2">
+  <link rel="stylesheet" href="/metas.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -897,54 +898,86 @@
       </div>
     </section>
 
-    <!-- SECCIÓN CRECIMIENTO PERSONAL -->
+    <!-- SECCIÓN MIS METAS (cada meta es una semilla que florece paso a paso) -->
     <section id="seccion-crecimiento" class="seccion">
-      <div class="crecimiento-page">
-        <div class="crecimiento-header">
-          <span class="flor-decorativa izq">🌸</span>
-          <div class="crecimiento-titulo-box">
-            <h1 class="crecimiento-titulo">📈 Crecimiento Personal</h1>
-            <p class="crecimiento-subtitulo">Define tus metas y avanza a tu ritmo ✨</p>
+      <div class="mt-pagina">
+        <div class="mt-hero">
+          <div class="mt-hero-flor" id="mtHeroFlor"></div>
+          <p class="mt-hero-sup">Mis metas</p>
+          <h1 class="mt-hero-titulo">Lo que siembras con amor, florece</h1>
+          <p class="mt-hero-frase" id="mtFrase">Un paso pequeño hoy también cuenta.</p>
+          <div class="mt-contadores">
+            <span><b id="mtNumSembrando">0</b> creciendo</span>
+            <span class="mt-punto">·</span>
+            <span><b id="mtNumFlorecidas">0</b> florecidas</span>
           </div>
-          <span class="flor-decorativa der">🌸</span>
+          <button type="button" class="mt-btn-sembrar" onclick="mtAbrir()">🌱 Sembrar una meta</button>
         </div>
 
-        <div class="crecimiento-container">
-          <button type="button" class="btn-crear-meta-grande" onclick="mostrarFormularioMeta()">
-            ✨ Crear Nueva Meta
-          </button>
+        <div id="mtLista" class="mt-lista"></div>
 
-          <div id="formulario-meta-expandible" class="formulario-meta-expandible" style="display: none;">
-            <form id="metaForm">
-              <input type="text" id="titulo" name="titulo" placeholder="Título de tu meta..." required />
-              <textarea id="descripcion" name="descripcion" placeholder="¿Por qué es importante esta meta para ti?" rows="2" required></textarea>
-              <select id="categoria" name="categoria" required>
-                <option value="">Selecciona categoría</option>
-                <option value="salud">🧘‍♀️ Salud y Bienestar</option>
-                <option value="belleza">💅 Belleza y Cuidado Personal</option>
-                <option value="desarrollo">📚 Desarrollo Personal</option>
-                <option value="trabajo">💼 Trabajo y Carrera</option>
-                <option value="relaciones">💖 Relaciones</option>
-                <option value="hobbies">🎨 Hobbies y Creatividad</option>
-              </select>
-              <input type="date" id="fechaLimite" name="fechaLimite" required />
-              <button type="submit" class="btn-guardar-meta">💫 Guardar Meta</button>
-            </form>
+        <div class="mt-logros" id="mtLogrosCaja" hidden>
+          <h2 class="mt-logros-titulo">Mi jardín de logros</h2>
+          <p class="mt-logros-sub">Todo lo que ya floreció gracias a ti</p>
+          <div id="mtLogros" class="mt-logros-grid"></div>
+        </div>
+      </div>
+
+      <!-- hoja para sembrar o cuidar una meta -->
+      <div class="mt-velo" id="mtVelo" onclick="if(event.target===this) mtCerrar()" hidden>
+        <div class="mt-hoja" role="dialog" aria-modal="true" aria-labelledby="mtHojaTitulo">
+          <div class="mt-hoja-asa"></div>
+          <h2 id="mtHojaTitulo">Sembrar una meta</h2>
+
+          <label class="mt-etq" for="mtTitulo">¿Qué quieres lograr?</label>
+          <input id="mtTitulo" class="mt-campo" maxlength="200" placeholder="Ej.: Volver a sentirme fuerte en mi cuerpo" autocomplete="off">
+          <div class="mt-ideas" id="mtIdeas"></div>
+
+          <span class="mt-etq">¿En qué parte de tu vida?</span>
+          <div class="mt-areas" id="mtAreas"></div>
+
+          <label class="mt-etq" for="mtPorque">¿Por qué es importante para ti?</label>
+          <textarea id="mtPorque" class="mt-campo" rows="2" maxlength="1000" placeholder="Porque quiero sentirme…"></textarea>
+
+          <span class="mt-etq">Tus pasos pequeños</span>
+          <p class="mt-ayuda">Divide tu meta en pasos que puedas dar. Cada paso riega tu flor. 💧</p>
+          <div id="mtPasosForm" class="mt-pasos-form"></div>
+          <div class="mt-paso-nuevo">
+            <input id="mtPasoNuevo" class="mt-campo" maxlength="140" placeholder="Ej.: Caminar 20 minutos el lunes" autocomplete="off">
+            <button type="button" onclick="mtAgregarPasoForm()" aria-label="Añadir paso">＋</button>
           </div>
 
-          <div class="metas-activas-card">
-            <div class="card-header-icon">📋</div>
-            <h3>Metas Activas</h3>
-            <p class="card-descripcion">Aquí aparecerán tus metas en progreso. Visualiza y sigue tus objetivos.</p>
-            <div id="metasActivas" class="metas-grid"></div>
-          </div>
+          <span class="mt-etq">¿Para cuándo?</span>
+          <div class="mt-cuando" id="mtCuando"></div>
+          <input type="date" id="mtFecha" class="mt-campo" hidden>
 
-          <div class="logros-card">
-            <div class="card-header-icon">🏆</div>
-            <h3>Logros Completados</h3>
-            <p class="card-descripcion">Aquí verás tus metas completadas. ¡Sigue avanzando hacia tus logros! ✨</p>
-            <div id="logrosCompletados" class="logros-grid"></div>
-            <p class="mensaje-vacio" id="mensaje-sin-logros">✨ No hay metas completadas aún ✨</p>
+          <div class="mt-hoja-botones">
+            <button type="button" class="mt-btn-sec" onclick="mtCerrar()">Ahora no</button>
+            <button type="button" class="mt-btn-pri" id="mtGuardar" onclick="mtGuardar()">Sembrar 🌱</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- celebración -->
+      <div class="mt-fiesta" id="mtFiesta" hidden>
+        <div class="mt-petalos" id="mtPetalos"></div>
+        <div class="mt-fiesta-caja">
+          <div class="mt-fiesta-flor" id="mtFiestaFlor"></div>
+          <h2 id="mtFiestaTitulo">¡Lo lograste!</h2>
+          <p id="mtFiestaMeta"></p>
+          <p class="mt-fiesta-frase" id="mtFiestaFrase"></p>
+          <button type="button" class="mt-btn-pri" onclick="mtCerrarFiesta()">Guardar en mi jardín 🌸</button>
+        </div>
+      </div>
+
+      <!-- confirmar borrar -->
+      <div class="mt-velo" id="mtVeloBorrar" onclick="if(event.target===this) mtNoBorrar()" hidden>
+        <div class="mt-hoja mt-hoja-chica">
+          <h2>¿Soltar esta meta?</h2>
+          <p class="mt-ayuda">Está bien cambiar de camino. Soltar también es cuidarte.</p>
+          <div class="mt-hoja-botones">
+            <button type="button" class="mt-btn-sec" onclick="mtNoBorrar()">Mejor no</button>
+            <button type="button" class="mt-btn-pri" onclick="mtSiBorrar()">Soltar</button>
           </div>
         </div>
       </div>
@@ -1456,7 +1489,7 @@
   <script src="script.js?v=1009"></script>
   <script src="diario.js?v=1009"></script>
   <script src="diario-cuaderno.js?v=6"></script>
-  <script src="metas.js?v=1001"></script>
+  <script src="metas.js?v=2001"></script>
   <script src="dashboard.js?v=1001"></script>
   <script src="datos.js?v=1000"></script>
   <script src="empoderamiento.js?v=1001"></script>

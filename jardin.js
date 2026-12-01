@@ -245,6 +245,8 @@
     // ---------- conexión con el resto de la app ----------
     window.jardinRegar = regar;
     window.jardinDibujo = svgEscena;   // para vistas previas
+    // una sola rosa (p de 0 a 1) para otras secciones, como Mis metas
+    window.jardinFlor = (p, n) => `<svg viewBox="0 0 200 215" aria-hidden="true">${svgFlor(Math.max(0, Math.min(1, p)), COLORES[(n || 0) % COLORES.length], false, '')}</svg>`;
     window.jardinComoRegar = mostrarComoRegar;
 
     function envolver(nombre, despues) {
