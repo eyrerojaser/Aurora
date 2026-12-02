@@ -99,6 +99,7 @@
         pintar();
         if (migrar) guardar();
         migrarMetasDelAnio();
+        window.dispatchEvent(new Event('vb-cargado'));
     }
 
     async function migrarMetasDelAnio() {
@@ -469,5 +470,8 @@
         pintar();
     });
     // script.js llama a esta función al abrir la sección
+    // para las otras partes de la página (anio-extra.js)
+    window.vbDatos = () => datos;
+    window.vbGuardarDatos = guardar;
     window.cargarVisionBoardDelServidor = function () { if (!cargado) cargar(); else pintar(); };
 })();
