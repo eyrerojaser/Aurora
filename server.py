@@ -1008,13 +1008,15 @@ def guardar_vision_board():
         
     except Exception as e:
         print(f'Error guardar vision board: {e}')
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Error en el servidor'}), 500
 
 @app.route('/api/vision-board', methods=['GET'])
 def obtener_vision_board():
     try:
-        usuario_id = session.get('usuario_id', 1)  # Usuario por defecto
-        
+        usuario_id = session.get('usuario_id')
+        if not usuario_id:
+            return jsonify(None), 200
+
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
@@ -1027,7 +1029,8 @@ def obtener_vision_board():
         vision_board = cur.fetchone()
         cur.close()
         conn.close()
-        
+        if vision_board and vision_board.get('updated_at'):
+            vision_board = dict(vision_board); vision_board['updated_at'] = vision_board['updated_at'].isoformat()
         return jsonify(vision_board), 200
         
     except Exception as e:
@@ -1072,8 +1075,10 @@ def guardar_collage():
 @app.route('/api/collage', methods=['GET'])
 def obtener_collage():
     try:
-        usuario_id = session.get('usuario_id', 1)  # Usuario por defecto
-        
+        usuario_id = session.get('usuario_id')
+        if not usuario_id:
+            return jsonify(None), 200
+
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         

@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="/habitos.css?v=1">
   <link rel="stylesheet" href="/jardin.css?v=2">
   <link rel="stylesheet" href="/metas.css?v=1">
+  <link rel="stylesheet" href="/vision.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -1155,168 +1156,69 @@
       </div>
     </section>
 
-    <!-- SECCIÓN EL AÑO DONDE FLOREZCO -->
+    <!-- SECCIÓN EL AÑO DONDE FLOREZCO: tablero de visión -->
     <section id="seccion-mi-año" class="seccion">
-      <div class="año-florezco-page">
-        <div class="año-florezco-header">
-          <h1 class="año-florezco-title">🌺 El Año donde Florezco 2027 ✨</h1>
-          <p class="año-florezco-subtitle">Tu tablero de visión: Visualiza, sueña y crea el año de tus sueños</p>
+      <div class="vb-pagina">
+        <div class="vb-cab">
+          <p class="vb-sup">Mi tablero de visión</p>
+          <h1 class="vb-titulo">El año donde florezco <span>2027</span></h1>
+          <p class="vb-sub">Lo que imaginas con el corazón empieza a tomar forma.</p>
         </div>
 
-        <div class="año-florezco-container">
-          <!-- Vision Board Principal -->
-          <div class="vision-board-section">
-            <h2 class="vision-board-titulo">✨ Mi Tablero de Visión 2027</h2>
-            <p class="vision-board-descripcion">Crea un collage visual con todo lo que quieres lograr, experimentar y ser este año</p>
-            
-            <!-- Pestañas de opciones mejoradas -->
-            <div class="canvas-tabs">
-              <button type="button" class="canvas-tab active" onclick="cambiarTabVision('subir')">📷 Foto</button>
-              <button type="button" class="canvas-tab" onclick="cambiarTabVision('stickers')">✨ Stickers</button>
-              <button type="button" class="canvas-tab" onclick="cambiarTabVision('fondos')">🎨 Fondos</button>
-            </div>
+        <button type="button" class="vb-palabra" onclick="vbPalabraAbrir()">
+          <span class="vb-palabra-etq">Mi palabra del año</span>
+          <span class="vb-palabra-txt" id="vbPalabra">Elige tu palabra</span>
+          <span class="vb-palabra-mini">toca para cambiarla</span>
+        </button>
 
-            <!-- Panel: Subir Foto -->
-            <div id="panel-vision-subir" class="canvas-panel active">
-              <label class="btn-agregar-foto">
-                📷 Seleccionar Foto
-                <input 
-                  type="file" 
-                  id="vision-foto-input" 
-                  accept="image/*" 
-                  style="display: none;"
-                  onchange="agregarFotoAlVision(event)"
-                />
-              </label>
-            </div>
-
-            <!-- Panel: Stickers -->
-            <div id="panel-vision-stickers" class="canvas-panel">
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">🌸 Flores & Naturaleza</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌸')">🌸</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌺')">🌺</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌹')">🌹</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌻')">🌻</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🦋')">🦋</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌈')">🌈</div>
-              </div>
-              
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">✨ Éxito & Logros</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏆')">🏆</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('👑')">👑</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💎')">💎</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🎯')">🎯</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('⭐')">⭐</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('✨')">✨</div>
-              </div>
-              
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">💰 Abundancia & Dinero</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('💰')">💰</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💵')">💵</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💸')">💸</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🤑')">🤑</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💳')">💳</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏦')">🏦</div>
-              </div>
-              
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">✈️ Viajes & Aventuras</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('✈️')">✈️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌍')">🌍</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🗺️')">🗺️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏖️')">🏖️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏔️')">🏔️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🗼')">🗼</div>
-              </div>
-              
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">💕 Amor & Familia</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('💕')">💕</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💖')">💖</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💝')">💝</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('👨‍👩‍👧‍👦')">👨‍👩‍👧‍👦</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏠')">🏠</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🤗')">🤗</div>
-              </div>
-              
-              <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">💪 Salud & Bienestar</h4>
-              <div class="stickers-grid">
-                <div class="sticker-item" onclick="agregarStickerAlVision('💪')">💪</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🧘‍♀️')">🧘‍♀️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🏃‍♀️')">🏃‍♀️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🥗')">🥗</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('💆‍♀️')">💆‍♀️</div>
-                <div class="sticker-item" onclick="agregarStickerAlVision('🌿')">🌿</div>
-              </div>
-            </div>
-
-            <!-- Panel: Fondos & Frases -->
-            <div id="panel-vision-fondos" class="canvas-panel">
-              <h4 style="color: #d4895b; margin: 0 0 0.8rem;">🎨 Fondos</h4>
-              <div class="fondos-grid">
-                <div class="fondo-item" style="background: linear-gradient(135deg, #ffe9f3 0%, #ffd4e5 100%);" onclick="cambiarFondoVision('linear-gradient(135deg, #ffe9f3 0%, #ffd4e5 100%)')">
-                  <span>Rosado</span>
-                </div>
-                <div class="fondo-item" style="background: linear-gradient(135deg, #fff5e6 0%, #ffe9d6 100%);" onclick="cambiarFondoVision('linear-gradient(135deg, #fff5e6 0%, #ffe9d6 100%)')">
-                  <span>Beige</span>
-                </div>
-                <div class="fondo-item" style="background: linear-gradient(135deg, #fff9e6 0%, #f4c542 30%);" onclick="cambiarFondoVision('linear-gradient(135deg, #fff9e6 0%, #f4c542 30%)')">
-                  <span>Dorado</span>
-                </div>
-                <div class="fondo-item" style="background: #ffffff;" onclick="cambiarFondoVision('#ffffff')">
-                  <span>Blanco</span>
-                </div>
-              </div>
-
-              <h4 style="color: #d4895b; margin: 1.5rem 0 0.8rem;">✍️ Frases de Poder</h4>
-              <div class="frases-rapidas">
-                <button type="button" onclick="agregarFraseAlVision('Este es mi año')" class="btn-frase-rapida">Este es mi año</button>
-                <button type="button" onclick="agregarFraseAlVision('Merezco abundancia')" class="btn-frase-rapida">Merezco abundancia</button>
-                <button type="button" onclick="agregarFraseAlVision('Soy imparable')" class="btn-frase-rapida">Soy imparable</button>
-                <button type="button" onclick="agregarFraseAlVision('Todo es posible')" class="btn-frase-rapida">Todo es posible</button>
-                <button type="button" onclick="agregarFraseAlVision('Florezco cada día')" class="btn-frase-rapida">Florezco cada día</button>
-              </div>
-              <button type="button" onclick="agregarTextoAlVision()" class="btn-agregar-texto">
-                ➕ Agregar Texto Personalizado
-              </button>
-            </div>
-
-            <!-- Canvas Vision Board -->
-            <div id="vision-canvas" class="vision-canvas">
-              <div class="canvas-placeholder" id="vision-placeholder">
-                <p>🌟 Crea tu tablero de visión 2027</p>
-                <p style="font-size: 0.9rem; opacity: 0.7;">Agrega fotos de tus sueños, metas, lugares que quieres visitar...</p>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button onclick="guardarVisionBoard()" class="btn-guardar-vision" style="flex: 1;">💾 Guardar mi Vision Board 2027</button>
-              <button type="button" onclick="limpiarBotonesVision()" class="btn-guardar-vision" style="flex: 1; background: linear-gradient(135deg, #ff9800, #f57c00);">🧹 Limpiar Botones</button>
+        <div class="vb-marco">
+          <div class="vb-tablero" id="vbTablero" data-fondo="rosa">
+            <div class="vb-vacio" id="vbVacio">
+              <p class="vb-vacio-t">¿Cómo se ve tu 2027?</p>
+              <p>Imagina tu hogar, tu cuerpo, tus amores, tus viajes, tu dinero y tu paz.
+                 Pon aquí fotos y frases de esa vida.</p>
             </div>
           </div>
-
-          <!-- Metas del Año -->
-          <div class="metas-año-section">
-            <h2 class="vision-board-titulo">🎯 Mis Metas para Este Año</h2>
-            <div class="agregar-meta-año">
-              <input type="text" id="nueva-meta-año" placeholder="Ej: Viajar a París, Ahorrar $10,000, Aprender francés..." />
-              <button onclick="agregarMetaAño()" class="btn-agregar-meta-año">✨ Agregar Meta</button>
-            </div>
-            <div id="lista-metas-año" class="lista-metas-año"></div>
-          </div>
-
-          <!-- Palabra del Año -->
-          <div class="palabra-año-section">
-            <h2 class="vision-board-titulo">💫 Mi Palabra del Año 2027</h2>
-            <p style="text-align: center; color: #8b7d7d; margin-bottom: 1rem;">Una palabra que te inspire todo el año</p>
-            <input type="text" id="palabra-año-input" placeholder="Ej: FLORECER, ABUNDANCIA, VALENTÍA..." maxlength="20" />
-            <button onclick="guardarPalabraAño()" class="btn-guardar-palabra">✨ Guardar mi Palabra</button>
-            <div id="palabra-año-display" class="palabra-año-display"></div>
-          </div>
+          <span class="vb-guardado" id="vbGuardado" aria-live="polite"></span>
         </div>
+
+        <div class="vb-barra" role="toolbar" aria-label="Agregar al tablero">
+          <label class="vb-herr">
+            <input type="file" accept="image/*" multiple onchange="vbFotos(event)" hidden>
+            <span>📷</span>Foto
+          </label>
+          <button type="button" class="vb-herr" onclick="vbHoja('frase')"><span>✍️</span>Frase</button>
+          <button type="button" class="vb-herr" onclick="vbHoja('sticker')"><span>🌸</span>Sticker</button>
+          <button type="button" class="vb-herr" onclick="vbHoja('fondo')"><span>🎨</span>Fondo</button>
+        </div>
+        <p class="vb-ayuda">Toca algo del tablero para moverlo, agrandarlo, girarlo o escribirle. Con dos dedos también lo agrandas y lo giras.</p>
+
+        <div class="vb-acciones">
+          <button type="button" class="vb-btn-pri" onclick="vbMirar()">✨ Mirar mi visión</button>
+          <button type="button" class="vb-btn-sec" onclick="vbFondoPantalla()">📱 Fondo de pantalla</button>
+        </div>
+
+        <button type="button" class="vb-ir-metas" onclick="mostrarSeccion('crecimiento')">
+          <span>🌱</span>
+          <span><b>Tus metas del año</b><small>Siémbralas en Mis metas y riégalas paso a paso</small></span>
+          <span class="vb-flecha">›</span>
+        </button>
+      </div>
+
+      <!-- hojas -->
+      <div class="vb-velo" id="vbVelo" onclick="if(event.target===this) vbCerrar()" hidden>
+        <div class="vb-hoja" role="dialog" aria-modal="true">
+          <div class="vb-hoja-asa"></div>
+          <div id="vbHojaCuerpo"></div>
+        </div>
+      </div>
+
+      <!-- mirar mi visión -->
+      <div class="vb-mirar" id="vbMirar" hidden onclick="vbMirarCerrar()">
+        <div class="vb-mirar-palabra" id="vbMirarPalabra"></div>
+        <div class="vb-mirar-caja" id="vbMirarCaja"></div>
+        <p class="vb-mirar-frase" id="vbMirarFrase"></p>
+        <small>Toca para volver</small>
       </div>
     </section>
 
@@ -1494,7 +1396,7 @@
   <script src="datos.js?v=1000"></script>
   <script src="empoderamiento.js?v=1001"></script>
   <script src="collage.js?v=1004"></script>
-  <script src="vision-board.js?v=1005"></script>
+  <script src="/vision-board.js?v=2001"></script>
   <script src="premium.js?v=6"></script>
   <script src="habitos-calendario.js?v=12"></script>
   <script src="aurora2.js?v=3"></script>
