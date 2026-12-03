@@ -1,7 +1,7 @@
 // Las notificaciones push viven en este mismo service worker (antes eran dos y se pisaban)
 importScripts('/sw-push.js');
 
-const CACHE_NAME = 'aurora-pwa-v2.9.0';
+const CACHE_NAME = 'aurora-pwa-v2.10.0';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -37,6 +37,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // las grabaciones de voz se guardan aparte (en el teléfono), no en esta caché
+  if (new URL(event.request.url).pathname.startsWith('/api/voz')) return;
   
   event.respondWith(
     fetch(event.request)

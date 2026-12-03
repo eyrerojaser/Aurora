@@ -111,6 +111,7 @@
         cargado = true;
         if (migrar()) guardar();
         pintar();
+        if (window.miVoz) miVoz.cargar().then(() => { if (!hablando && !sonandoMio) pintarEscuchar(); });
     }
 
     // ---------- reto del día ----------
@@ -247,38 +248,97 @@
             'Gracias, cuerpo, por cargarme todo el día. Gracias, corazón, por seguir adelante. Esta noche me perdono, me abrazo y descanso. Mañana vuelvo a florecer.',
         ]],
     };
+    MOMENTOS.mio = ['🎙️', 'Mis mensajes', []];
     let momento = (() => { const h = new Date().getHours(); return h < 11 ? 'dia' : h >= 20 ? 'noche' : 'miedo'; })();
-    let msjIdx = Math.floor(Math.random() * 3), hablando = false;
+    let msjIdx = Math.floor(Math.random() * 3), hablando = false, sonandoMio = null;
+    const MV = () => window.miVoz;
+    const claveMsj = () => `m-${momento}-${msjIdx % 3}`;
+    const durTxt = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
     function pintarEscuchar() {
         const caja = $('pdEscuchar'); if (!caja) return;
-        if (!window.ellaPuedeHablar || !ellaPuedeHablar()) { caja.hidden = true; return; }
-        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length];
-        caja.innerHTML = `
-            <div class="pd-esc-cab"><span class="pd-reto-etq">Escúchate</span><span class="pd-esc-sub">Una voz para ti</span></div>
-            <div class="pd-esc-chips">${Object.entries(MOMENTOS).map(([k, x]) => `<button type="button" class="${k === momento ? 'sel' : ''}" onclick="pdMomento('${k}')">${x[0]} ${x[1]}</button>`).join('')}</div>
+        const puedeHablar = window.ellaPuedeHablar && ellaPuedeHablar(), puedeGrabar = window.miVozPuedeGrabar && miVozPuedeGrabar();
+        if (!puedeHablar && !puedeGrabar) { caja.hidden = true; return; }
+        const chips = `<div class="pd-esc-chips">${Object.entries(MOMENTOS).map(([k, x]) => `<button type="button" class="${k === momento ? 'sel' : ''}${k === 'mio' ? ' pd-chip-mio' : ''}" onclick="pdMomento('${k}')">${x[0]} ${x[1]}</button>`).join('')}</div>`;
+        const cab = `<div class="pd-esc-cab"><span class="pd-reto-etq">Escúchate</span><span class="pd-esc-sub">Una voz para ti</span></div>`;
+        if (momento === 'mio') {
+            const mios = MV() ? MV().lista('mio-').sort((a, b) => b.act - a.act) : [];
+            caja.innerHTML = cab + chips + `
+              <p class="pd-mio-intro">Graba lo que tú necesitas oír, con tu propia voz. Nadie lo dice mejor que tú.</p>
+              <div class="pd-mios">${mios.map(m => `
+                <div class="pd-mio${sonandoMio === m.clave ? ' sonando' : ''}">
+                  <button type="button" class="pd-play pd-play-chico${sonandoMio === m.clave ? ' sonando' : ''}" onclick="pdOirMio('${m.clave}')" aria-label="Escuchar"><span class="pd-ondas"><i></i><i></i><i></i></span><b>${sonandoMio === m.clave ? '■' : '▶'}</b></button>
+                  <div class="pd-mio-info"><b>${esc(m.titulo || 'Mi mensaje')}</b><small>${durTxt(m.dur)}</small></div>
+                  <button type="button" class="pd-x" onclick="pdBorrarMio('${m.clave}', this)" aria-label="Borrar">🗑</button>
+                </div>`).join('') || ''}</div>
+              ${puedeGrabar ? `<button type="button" class="pd-btn-grabar" onclick="pdGrabarMio()">🎙️ Grabar un mensaje nuevo</button>` : '<p class="pd-mio-intro">Este teléfono no deja grabar desde la app.</p>'}`;
+            return;
+        }
+        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length], k = claveMsj();
+        const mia = MV() && MV().tiene(k);
+        caja.innerHTML = cab + chips + `
             <div class="pd-esc-centro">
-              <button type="button" class="pd-play${hablando ? ' sonando' : ''}" onclick="pdEscuchar()" aria-label="${hablando ? 'Detener' : 'Escuchar'}">
+              <button type="button" class="pd-play${hablando ? ' sonando' : ''}${mia ? ' pd-play-mia' : ''}" onclick="pdEscuchar()" aria-label="${hablando ? 'Detener' : 'Escuchar'}">
                 <span class="pd-ondas"><i></i><i></i><i></i></span><b>${hablando ? '■' : '▶'}</b></button>
-              <p class="pd-esc-txt" id="pdEscTxt">${txt.split(/(?<=[.!?…])\s+/).map((f, i) => `<span data-i="${i}">${esc(f)}</span>`).join(' ')}</p>
+              <div class="pd-esc-der">
+                ${mia ? `<span class="pd-tu-voz">🎙️ Con tu voz</span>` : ''}
+                <p class="pd-esc-txt" id="pdEscTxt">${txt.split(/(?<=[.!?…])\s+/).map((f, i) => `<span data-i="${i}">${esc(f)}</span>`).join(' ')}</p>
+                ${mia ? `<div class="pd-esc-barra"><i id="pdEscBarra"></i></div>` : ''}
+              </div>
             </div>
-            <button type="button" class="pd-esc-otro" onclick="pdOtroMensaje()">🔄 Otro mensaje</button>`;
+            <div class="pd-esc-pie">
+              <button type="button" class="pd-esc-otro" onclick="pdOtroMensaje()">🔄 Otro mensaje</button>
+              ${puedeGrabar ? (mia
+                ? `<button type="button" class="pd-esc-otro" onclick="pdGrabarMsj()">🎙️ Grabar de nuevo</button><button type="button" class="pd-esc-otro pd-gris" onclick="pdBorrarMsj(this)">Quitar mi voz</button>`
+                : `<button type="button" class="pd-esc-otro pd-esc-grabar" onclick="pdGrabarMsj()">🎙️ Grabarlo con mi voz</button>`) : ''}
+            </div>`;
     }
-    window.pdMomento = k => { ellaCallar(); hablando = false; momento = k; msjIdx = Math.floor(Math.random() * 3); pintarEscuchar(); pdEscuchar(); };
-    window.pdOtroMensaje = () => { ellaCallar(); hablando = false; msjIdx++; pintarEscuchar(); pdEscuchar(); };
-    window.pdEscuchar = function () {
-        if (hablando) { ellaCallar(); hablando = false; pintarEscuchar(); return; }
-        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length];
+    function callarTodo() { if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
+    window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 3); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
+    window.pdOtroMensaje = () => { callarTodo(); msjIdx++; pintarEscuchar(); pdEscuchar(); };
+    window.pdEscuchar = async function () {
+        if (hablando) { callarTodo(); pintarEscuchar(); return; }
+        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length], k = claveMsj();
         hablando = true; pintarEscuchar();
+        const fin = () => { hablando = false; pintarEscuchar(); };
+        if (MV() && MV().tiene(k)) {
+            document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.add('ahora'));
+            const ok = await MV().reproducir(k, { alAvanzar: f => { const b = $('pdEscBarra'); if (b) b.style.width = (f * 100) + '%'; }, alTerminar: fin });
+            if (ok) return;
+        }
+        if (!window.ellaHabla) return fin();
         ellaHabla(txt, {
             alFrase: i => document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.toggle('ahora', +s.dataset.i === i)),
-            alTerminar: () => { hablando = false; pintarEscuchar(); },
+            alTerminar: fin,
         });
+    };
+    window.pdGrabarMsj = function () {
+        callarTodo(); pintarEscuchar();
+        const m = MOMENTOS[momento];
+        MV().grabar({ clave: claveMsj(), titulo: `${m[0]} ${m[1]}`, texto: m[2][msjIdx % m[2].length], alGuardar: () => { pintarEscuchar(); aviso('¡Guardado con tu voz! 🎙️'); } });
+    };
+    window.pdBorrarMsj = async function (b) {
+        if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; return; }
+        callarTodo(); await MV().borrar(claveMsj()); pintarEscuchar();
+    };
+    window.pdGrabarMio = function () {
+        callarTodo();
+        if (MV().lista('mio-').length >= 12) { aviso('Tienes 12 mensajes. Borra uno para grabar otro.'); return; }
+        MV().grabar({ clave: 'mio-' + Date.now().toString(36), titulo: '', editableTitulo: true, alGuardar: () => { pintarEscuchar(); aviso('Tu mensaje quedó guardado 💜'); } });
+    };
+    window.pdOirMio = async function (k) {
+        if (sonandoMio === k) { callarTodo(); pintarEscuchar(); return; }
+        callarTodo(); sonandoMio = k; pintarEscuchar();
+        await MV().reproducir(k, { alTerminar: () => { sonandoMio = null; pintarEscuchar(); } });
+    };
+    window.pdBorrarMio = async function (k, b) {
+        if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Borrar?'; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ''; b.textContent = '🗑'; } }, 3000); return; }
+        callarTodo(); await MV().borrar(k); pintarEscuchar();
     };
     window.pdOirReto = function () { const h = retoDeHoy(); if (window.ellaHabla) ellaHabla('Tu reto de hoy: ' + h.t + '. Tú puedes.'); };
 
     // ---------- hojas ----------
     function abrir(html) { $('pdHojaCuerpo').innerHTML = html; $('pdVelo').hidden = false; document.body.classList.add('mt-sin-scroll'); }
-    window.pdCerrar = function () { $('pdVelo').hidden = true; document.body.classList.remove('mt-sin-scroll'); clearInterval(poseT); if (window.ellaCallar) ellaCallar(); hablando = false; pintar(); };
+    window.pdCerrar = function () { $('pdVelo').hidden = true; document.body.classList.remove('mt-sin-scroll'); clearInterval(poseT); callarTodo(); pintar(); };
     const val = id => ($(id)?.value || '').trim();
     function logro(tipo, t, unaVezPorDia) {
         if (unaVezPorDia && d.logros.some(l => l.tipo === tipo && l.t === t && l.f === hoy())) return false;

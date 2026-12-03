@@ -9,7 +9,7 @@ import hashlib
 import secrets
 from datetime import datetime, date, timedelta
 from werkzeug.middleware.proxy_fix import ProxyFix
-from flask import Flask, request, jsonify, send_from_directory, session
+from flask import Flask, request, jsonify, send_from_directory, session, Response
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -326,6 +326,16 @@ CREATE TABLE IF NOT EXISTS poder_datos (
     usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
     datos JSONB,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS voz_grabaciones (
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    clave VARCHAR(40) NOT NULL,
+    titulo VARCHAR(80),
+    mime VARCHAR(60) NOT NULL,
+    duracion REAL,
+    audio BYTEA NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (usuario_id, clave)
 );
 CREATE TABLE IF NOT EXISTS afirmaciones_personales (
     id SERIAL PRIMARY KEY,
@@ -730,6 +740,7 @@ def eliminar_todos_datos():
         cur.execute('DELETE FROM vision_board WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM collage_elementos WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
+        cur.execute('DELETE FROM voz_grabaciones WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM afirmaciones_personales WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM cartas_reveladas WHERE usuario_id = %s', (usuario_id,))
         
@@ -1141,6 +1152,88 @@ def guardar_poder():
     except Exception as e:
         print(f'Error guardar poder: {e}')
         return jsonify({'error': 'No se pudo guardar'}), 500
+
+# ===== MI VOZ (grabaciones de la usuaria con su propia voz) =====
+VOZ_MAX_BYTES = 1024 * 1024      # ~2 minutos de audio comprimido
+VOZ_MAX_GRABACIONES = 30
+VOZ_TIPOS = ('audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/aac', 'audio/x-m4a')
+
+def _clave_voz(c):
+    return isinstance(c, str) and re.fullmatch(r'[a-z0-9_-]{1,40}', c) is not None
+
+@app.route('/api/voz', methods=['GET'])
+def lista_voz():
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify([]), 200
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT clave, titulo, duracion, EXTRACT(EPOCH FROM updated_at)::bigint FROM voz_grabaciones WHERE usuario_id = %s ORDER BY updated_at', (usuario_id,))
+        filas = cur.fetchall(); cur.close(); conn.close()
+        return jsonify([{'clave': c, 'titulo': t or '', 'dur': d or 0, 'act': a} for c, t, d, a in filas]), 200
+    except Exception as e:
+        print(f'Error lista voz: {e}')
+        return jsonify([]), 200
+
+@app.route('/api/voz/<clave>', methods=['GET'])
+def obtener_voz(clave):
+    usuario_id = session.get('usuario_id')
+    if not usuario_id or not _clave_voz(clave):
+        return jsonify({'error': 'No encontrado'}), 404
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT mime, audio FROM voz_grabaciones WHERE usuario_id = %s AND clave = %s', (usuario_id, clave))
+    fila = cur.fetchone(); cur.close(); conn.close()
+    if not fila:
+        return jsonify({'error': 'No encontrado'}), 404
+    return Response(bytes(fila[1]), mimetype=fila[0], headers={'Cache-Control': 'private, max-age=0'})
+
+@app.route('/api/voz/<clave>', methods=['PUT'])
+def guardar_voz(clave):
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    if not _clave_voz(clave):
+        return jsonify({'error': 'Clave no válida'}), 400
+    mime = (request.content_type or '').split(';')[0].strip().lower()
+    if mime not in VOZ_TIPOS:
+        return jsonify({'error': 'Formato no válido'}), 400
+    audio = request.get_data(cache=False)
+    if not audio or len(audio) > VOZ_MAX_BYTES:
+        return jsonify({'error': 'La grabación es muy larga'}), 413
+    from urllib.parse import unquote
+    titulo = unquote(request.headers.get('X-Titulo', ''))[:80]
+    try:
+        dur = max(0.0, min(600.0, float(request.headers.get('X-Duracion', '0'))))
+    except ValueError:
+        dur = 0.0
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT COUNT(*) FROM voz_grabaciones WHERE usuario_id = %s AND clave <> %s', (usuario_id, clave))
+        if cur.fetchone()[0] >= VOZ_MAX_GRABACIONES:
+            cur.close(); conn.close()
+            return jsonify({'error': 'Ya tienes muchas grabaciones. Borra alguna para grabar otra.'}), 409
+        cur.execute('''INSERT INTO voz_grabaciones (usuario_id, clave, titulo, mime, duracion, audio, updated_at)
+                       VALUES (%s, %s, %s, %s, %s, %s, NOW())
+                       ON CONFLICT (usuario_id, clave) DO UPDATE SET titulo = EXCLUDED.titulo, mime = EXCLUDED.mime,
+                       duracion = EXCLUDED.duracion, audio = EXCLUDED.audio, updated_at = NOW()''',
+                    (usuario_id, clave, titulo, mime, dur, psycopg2.Binary(audio)))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        print(f'Error guardar voz: {e}')
+        return jsonify({'error': 'No se pudo guardar'}), 500
+
+@app.route('/api/voz/<clave>', methods=['DELETE'])
+def borrar_voz(clave):
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    if not _clave_voz(clave):
+        return jsonify({'error': 'Clave no válida'}), 400
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('DELETE FROM voz_grabaciones WHERE usuario_id = %s AND clave = %s', (usuario_id, clave))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'success': True}), 200
 
 @app.route('/api/afirmaciones', methods=['POST'])
 def guardar_afirmacion():
