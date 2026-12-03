@@ -269,6 +269,8 @@ function mostrarSeccion(seccionId) {
     
     // Cargar datos si es la sección progreso
     
+    if (seccionId === 'empoderamiento' && typeof window.pdCargar === 'function') window.pdCargar();
+
     // Cargar collage desde servidor al abrir esa sección
     if (seccionId === 'collage' && typeof cargarCollageDelServidor === 'function') {
         console.log('📂 Cargando collage desde servidor...');

@@ -59,6 +59,7 @@
   <link rel="stylesheet" href="/jardin.css?v=2">
   <link rel="stylesheet" href="/metas.css?v=1">
   <link rel="stylesheet" href="/vision.css?v=3">
+  <link rel="stylesheet" href="/poder.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -491,54 +492,39 @@
       </div>
     </section>
 
-    <!-- SECCIÓN EMPODERAMIENTO -->
+    <!-- SECCIÓN EMPODERAMIENTO: tu voz, tus límites, tus logros -->
     <section id="seccion-empoderamiento" class="seccion">
-      <div class="bienvenida">
-        <h1>💪 Empoderamiento</h1>
-        <p>✨ Desarrolla tu poder interior a través de desafíos y ejercicios prácticos</p>
-      </div>
-
-      <!-- Desafío del Día -->
-      <div class="desafio-section">
-        <h3>🎯 Desafío del Día</h3>
-        <p class="desafio-descripcion">Un pequeño reto diario para expandir tu zona de confort</p>
-        <div id="desafio-del-dia" class="desafio-card">
-          <p class="desafio-texto">Hoy, di NO a algo que no quieres hacer sin sentir culpa</p>
-        </div>
-        <button onclick="generarNuevoDesafio()" class="btn-nuevo-desafio">🔄 Nuevo Desafío</button>
-        <button onclick="completarDesafio()" class="btn-completar-desafio">✅ He Completado Este Desafío</button>
-      </div>
-
-      <!-- Ejercicios de Empoderamiento -->
-      <div class="ejercicios-section">
-        <h3>📝 Ejercicios Prácticos</h3>
-        
-        <div class="ejercicio-card">
-          <h4>🗣️ Encuentra Tu Voz</h4>
-          <p>Escribe sobre una situación donde quieres expresar tu opinión:</p>
-          <textarea id="ejercicio-voz" rows="6" placeholder="¿Qué necesitas decir? ¿A quién?"></textarea>
-          <button onclick="guardarEjercicio('voz')" class="btn-guardar-ejercicio">💾 Guardar</button>
+      <div class="pd-pagina">
+        <div class="pd-hero">
+          <p class="vb-sup">Tu voz · tus límites · tus logros</p>
+          <h1 class="vb-titulo">Empoderamiento</h1>
+          <div class="pd-nivel" id="pdNivel"></div>
+          <div class="mt-contadores pd-stats" id="pdStats"></div>
         </div>
 
-        <div class="ejercicio-card">
-          <h4>⚡ Define Tus Límites</h4>
-          <p>Escribe 3 límites que necesitas establecer en tu vida:</p>
-          <textarea id="ejercicio-limites" rows="6" placeholder="1. No...\n2. No...\n3. No..."></textarea>
-          <button onclick="guardarEjercicio('limites')" class="btn-guardar-ejercicio">💾 Guardar</button>
-        </div>
+        <div class="pd-reto" id="pdReto"></div>
 
-        <div class="ejercicio-card">
-          <h4>👑 Tu Poder Personal</h4>
-          <p>Completa: "Soy poderosa cuando..."</p>
-          <textarea id="ejercicio-poder" rows="6" placeholder="Describe momentos donde te has sentido en tu poder"></textarea>
-          <button onclick="guardarEjercicio('poder')" class="btn-guardar-ejercicio">💾 Guardar</button>
+        <h2 class="pd-subt">Tus herramientas</h2>
+        <div class="pd-herrs" id="pdHerr"></div>
+
+        <div class="pd-frasco-caja">
+          <h2 class="pd-subt">Mi frasco de valentía</h2>
+          <div class="pd-frasco-fila">
+            <div class="pd-frasco" id="pdFrasco"></div>
+            <div class="pd-frasco-lado">
+              <p id="pdFrascoTxt"></p>
+              <button type="button" class="pd-btn-valiente" onclick="pdHoja('valiente')">＋ Hoy fui valiente…</button>
+            </div>
+          </div>
+          <ul class="pd-logros" id="pdLogros"></ul>
         </div>
       </div>
 
-      <!-- Tracker de Logros de Empoderamiento -->
-      <div class="logros-empoderamiento-section">
-        <h3>🏆 Mis Logros de Empoderamiento</h3>
-        <div id="logros-empoderamiento-lista" class="logros-lista"></div>
+      <div class="vb-velo" id="pdVelo" onclick="if(event.target===this) pdCerrar()" hidden>
+        <div class="vb-hoja" role="dialog" aria-modal="true">
+          <div class="vb-hoja-asa"></div>
+          <div id="pdHojaCuerpo"></div>
+        </div>
       </div>
     </section>
 
@@ -1275,6 +1261,7 @@
   <script src="dashboard.js?v=1001"></script>
   <script src="datos.js?v=1000"></script>
   <script src="empoderamiento.js?v=1001"></script>
+  <script src="/poder.js?v=1"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
@@ -1283,7 +1270,7 @@
   <script src="aurora2.js?v=3"></script>
   <script src="aurora3.js?v=6"></script>
   <script src="hada.js?v=3"></script>
-  <script src="jardin.js?v=2"></script>
+  <script src="jardin.js?v=3"></script>
   <!-- Funciones de limpieza (inline para evitar caché) -->
   <script>
     function limpiarBotonesCollage() {

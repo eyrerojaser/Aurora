@@ -322,6 +322,11 @@ CREATE TABLE IF NOT EXISTS collage_elementos (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT unique_usuario_collage UNIQUE (usuario_id)
 );
+CREATE TABLE IF NOT EXISTS poder_datos (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    datos JSONB,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS afirmaciones_personales (
     id SERIAL PRIMARY KEY,
     usuario_id INTEGER REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -724,6 +729,7 @@ def eliminar_todos_datos():
         cur.execute('DELETE FROM metas WHERE usuario_email = %s', (usuario_email,))
         cur.execute('DELETE FROM vision_board WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM collage_elementos WHERE usuario_id = %s', (usuario_id,))
+        cur.execute('DELETE FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM afirmaciones_personales WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM cartas_reveladas WHERE usuario_id = %s', (usuario_id,))
         
@@ -1097,6 +1103,44 @@ def obtener_collage():
     except Exception as e:
         print(f'Error obtener collage: {e}')
         return jsonify(None), 200
+
+# ===== EMPODERAMIENTO (reto del día, voz, límites, frasco de valentía) =====
+PODER_MAX = 400 * 1024
+
+@app.route('/api/poder', methods=['GET'])
+def obtener_poder():
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify(None), 200
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT datos FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
+        fila = cur.fetchone(); cur.close(); conn.close()
+        return jsonify(fila[0] if fila else None), 200
+    except Exception as e:
+        print(f'Error obtener poder: {e}')
+        return jsonify(None), 200
+
+@app.route('/api/poder', methods=['PUT'])
+def guardar_poder():
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict) or datos.get('v') != 1:
+        return jsonify({'error': 'Datos no válidos'}), 400
+    texto = json.dumps(datos, ensure_ascii=False)
+    if len(texto.encode('utf-8')) > PODER_MAX:
+        return jsonify({'error': 'Demasiado grande'}), 413
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('''INSERT INTO poder_datos (usuario_id, datos, updated_at) VALUES (%s, %s::jsonb, NOW())
+                       ON CONFLICT (usuario_id) DO UPDATE SET datos = EXCLUDED.datos, updated_at = NOW()''', (usuario_id, texto))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        print(f'Error guardar poder: {e}')
+        return jsonify({'error': 'No se pudo guardar'}), 500
 
 @app.route('/api/afirmaciones', methods=['POST'])
 def guardar_afirmacion():
@@ -1756,7 +1800,7 @@ def guardar_habitos_calendario():
 JARDIN_ACCIONES = {
     'visita': (1, 1), 'animo': (1, 1), 'carta': (1, 1), 'reto': (2, 1),
     'diario': (3, 1), 'habito': (1, 6), 'calma': (1, 2),
-    'meta_paso': (1, 4), 'meta_logro': (5, 2),
+    'meta_paso': (1, 4), 'meta_logro': (5, 2), 'poder': (2, 3),
 }
 
 def _jardin_fila(cur, usuario_id):
