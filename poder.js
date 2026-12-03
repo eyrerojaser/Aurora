@@ -35,7 +35,7 @@
         ['cuidado', 'Come sin prisa y sin pantallas una comida de hoy'],
     ];
     const CATS = { voz: ['🗣️', 'Tu voz'], limites: ['🛡️', 'Límites'], valentia: ['🔥', 'Valentía'], cuidado: ['🌸', 'Autocuidado'] };
-    const NIVELES = [[0, '🌱', 'Semilla'], [3, '🌿', 'Brote'], [10, '🌷', 'Valiente'], [25, '🔥', 'Guerrera'], [50, '👑', 'Reina'], [100, '✨', 'Leyenda']];
+    const NIVELES = [[0, '💗', 'Despertando'], [3, '✨', 'Decidida'], [10, '🔥', 'Valiente'], [25, '💎', 'Imparable'], [50, '👑', 'Reina'], [100, '🌟', 'Leyenda']];
     const SENTIR = [['😌', 'Orgullosa'], ['😅', 'Nerviosa, pero lo hice'], ['🕊️', 'Libre'], ['👑', 'Poderosa']];
     const AFIRM = ['Soy fuerte y capaz', 'Merezco ocupar espacio', 'Mi voz importa', 'Confío en mí', 'Puedo con esto', 'Soy suficiente, tal como soy'];
     const LIM_IDEAS = ['Mi descanso no se negocia', 'No respondo mensajes de trabajo de noche', 'No acepto que me hablen con gritos', 'Puedo decir que no sin explicar', 'No presto lo que no puedo perder', 'Mi cuerpo no se comenta'];
