@@ -58,7 +58,7 @@
   <link rel="stylesheet" href="/habitos.css?v=1">
   <link rel="stylesheet" href="/jardin.css?v=2">
   <link rel="stylesheet" href="/metas.css?v=1">
-  <link rel="stylesheet" href="/vision.css?v=2">
+  <link rel="stylesheet" href="/vision.css?v=3">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -984,174 +984,44 @@
       </div>
     </section>
 
-    <!-- SECCIÓN MI COLLAGE -->
+    <!-- SECCIÓN MI COLLAGE: espacio libre para crear y compartir -->
     <section id="seccion-collage" class="seccion">
-      <div class="diario-scrapbook-page">
-        <div class="diario-scrapbook-header">
-          <h1 class="diario-scrapbook-title">🎨 Mi Collage Creativo ✨</h1>
-          <p class="diario-scrapbook-subtitle">Tu espacio libre para crear, decorar y soñar sin límites</p>
+      <div class="vb-pagina">
+        <div class="vb-cab">
+          <p class="vb-sup">Tu espacio creativo</p>
+          <h1 class="vb-titulo">Mi collage</h1>
+          <p class="vb-sub">Crea, decora y comparte lo que te inspira.</p>
         </div>
 
-        <div class="diario-scrapbook-container">
-          <form id="collage-form" class="diario-scrapbook-form">
-            
-            <!-- Canvas de Collage - Área para fotos y stickers -->
-            <div class="scrapbook-canvas-section">
-              <label class="scrapbook-label">🌸 Crea tu collage con fotos, stickers y todo lo que quieras:</label>
-              
-              <!-- Pestañas de opciones mejoradas -->
-              <div class="canvas-tabs">
-                <button type="button" class="canvas-tab active" onclick="cambiarTabCollage('subir')">📷 Foto</button>
-                <button type="button" class="canvas-tab" onclick="cambiarTabCollage('galeria')">🖼️ Galería</button>
-                <button type="button" class="canvas-tab" onclick="cambiarTabCollage('stickers')">✨ Stickers</button>
-                <button type="button" class="canvas-tab" onclick="cambiarTabCollage('fondos')">🎨 Fondos</button>
-              </div>
+        <div class="cl-lista" id="clLista" aria-label="Mis collages"></div>
 
-              <!-- Panel: Subir Foto -->
-              <div id="panel-collage-subir" class="canvas-panel active">
-                <label class="btn-agregar-foto">
-                  📷 Seleccionar Foto de mi Dispositivo
-                  <input 
-                    type="file" 
-                    id="collage-foto-input" 
-                    accept="image/*" 
-                    style="display: none;"
-                    onchange="agregarFotoAlCollage(event)"
-                  />
-                </label>
-              </div>
+        <div class="cl-barra-sup">
+          <button type="button" class="cl-titulo-btn" onclick="clHoja('ajustes')"><b id="clNombre">Mi collage</b><small id="clFormato"></small><span>✎</span></button>
+        </div>
 
-              <!-- Panel: Mis Fotos (Galería) -->
-              <div id="panel-collage-galeria" class="canvas-panel">
-                <div id="collage-galeria-fotos" class="galeria-fotos-guardadas">
-                  <p style="text-align: center; color: #8b7355; opacity: 0.7;">Aquí aparecerán las fotos que uses</p>
-                </div>
-              </div>
+        <div class="vb-marco">
+          <div class="vb-tablero cl-tablero" id="clTablero" data-fondo="rosa"></div>
+          <span class="vb-guardado" id="clGuardado" aria-live="polite"></span>
+        </div>
 
-              <!-- Panel: Stickers -->
-              <div id="panel-collage-stickers" class="canvas-panel">
-                <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">🌸 Naturaleza</h4>
-                <div class="stickers-grid">
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌸')">🌸</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌺')">🌺</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌷')">🌷</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🪷')">🪷</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌻')">🌻</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🍀')">🍀</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌿')">🌿</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🦋')">🦋</div>
-                </div>
-                
-                <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">💖 Amor</h4>
-                <div class="stickers-grid">
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💕')">💕</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💗')">💗</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💝')">💝</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🩷')">🩷</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🩵')">🩵</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💜')">💜</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🤍')">🤍</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🫶')">🫶</div>
-                </div>
-                
-                <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">✨ Brillos</h4>
-                <div class="stickers-grid">
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('✨')">✨</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💫')">💫</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌟')">🌟</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('⭐')">⭐</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🔮')">🔮</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💎')">💎</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌙')">🌙</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('☀️')">☀️</div>
-                </div>
-                
-                <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">🎀 Cute</h4>
-                <div class="stickers-grid">
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🎀')">🎀</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🧸')">🧸</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🍭')">🍭</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🍰')">🍰</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🧁')">🧁</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🍓')">🍓</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🍒')">🍒</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🌈')">🌈</div>
-                </div>
-                
-                <h4 style="color: #d4895b; margin: 1rem 0 0.5rem;">👑 Poder</h4>
-                <div class="stickers-grid">
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('👑')">👑</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🏆')">🏆</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💪')">💪</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🎯')">🎯</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🔥')">🔥</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('⚡')">⚡</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('🚀')">🚀</div>
-                  <div class="sticker-item" onclick="agregarStickerAlCollage('💯')">💯</div>
-                </div>
-              </div>
+        <div class="vb-barra" role="toolbar" aria-label="Agregar al collage">
+          <button type="button" class="vb-herr" onclick="clHoja('foto')"><span>📷</span>Fotos</button>
+          <button type="button" class="vb-herr" onclick="clHoja('frase')"><span>✍️</span>Texto</button>
+          <button type="button" class="vb-herr" onclick="clHoja('sticker')"><span>🌸</span>Stickers</button>
+          <button type="button" class="vb-herr" onclick="clHoja('fondo')"><span>🎨</span>Fondo</button>
+        </div>
+        <p class="vb-ayuda">Toca algo para moverlo, agrandarlo, girarlo o cambiarlo. Con dos dedos también lo agrandas y lo giras.</p>
 
-              <!-- Panel: Fondos & Texto -->
-              <div id="panel-collage-fondos" class="canvas-panel">
-                <h4 style="color: #d4895b; margin: 0 0 0.8rem;">🎨 Fondos</h4>
-                <div class="fondos-grid">
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #fef9f3 0%, #fff 50%, #fef5f9 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #fef9f3 0%, #fff 50%, #fef5f9 100%)')">
-                    <span>Original</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #ffe9f3 0%, #ffd4e5 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #ffe9f3 0%, #ffd4e5 100%)')">
-                    <span>Rosado</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #fff5e6 0%, #ffe9d6 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #fff5e6 0%, #ffe9d6 100%)')">
-                    <span>Beige</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)')">
-                    <span>Azul</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%)')">
-                    <span>Lavanda</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%)')">
-                    <span>Amarillo</span>
-                  </div>
-                  <div class="fondo-item" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);" onclick="cambiarFondoCollage('linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)')">
-                    <span>Verde</span>
-                  </div>
-                  <div class="fondo-item" style="background: #ffffff;" onclick="cambiarFondoCollage('#ffffff')">
-                    <span>Blanco</span>
-                  </div>
-                </div>
+        <div class="vb-acciones">
+          <button type="button" class="vb-btn-pri" onclick="clDescargar()">⬇️ Guardar como imagen</button>
+          <button type="button" class="vb-btn-sec" onclick="clNuevo()">＋ Nuevo collage</button>
+        </div>
+      </div>
 
-                <h4 style="color: #d4895b; margin: 1.5rem 0 0.8rem;">✍️ Texto</h4>
-                <button type="button" onclick="agregarTextoAlCollage()" class="btn-agregar-texto">
-                  ➕ Agregar Texto
-                </button>
-                <p style="font-size: 0.85rem; color: #8b7355; margin-top: 0.5rem; opacity: 0.8;">
-                  Haz doble clic en el texto para editarlo
-                </p>
-              </div>
-
-              <!-- Canvas donde se pegan fotos y stickers -->
-              <div id="collage-canvas" class="scrapbook-canvas">
-                <div class="canvas-placeholder">
-                  <p>👆 Crea tu collage aquí</p>
-                  <p style="font-size: 0.9rem; opacity: 0.7;">Agrega fotos, stickers, texto y decóralo a tu gusto</p>
-                </div>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button type="submit" class="btn-guardar-scrapbook" style="flex: 1;">💾 Guardar Collage</button>
-              <button type="button" onclick="limpiarBotonesCollage()" class="btn-guardar-scrapbook" style="flex: 1; background: linear-gradient(135deg, #ff9800, #f57c00);">🧹 Limpiar Botones</button>
-            </div>
-          </form>
-
-          <div id="mensaje-collage" class="mensaje-diario"></div>
-          
-          <!-- Collages Anteriores -->
-          <div class="scrapbook-entradas-anteriores">
-            <h3 class="scrapbook-label">🎨 Collages Guardados</h3>
-            <div id="lista-collages" class="scrapbook-lista-entradas"></div>
-          </div>
+      <div class="vb-velo" id="clVelo" onclick="if(event.target===this) clCerrar()" hidden>
+        <div class="vb-hoja" role="dialog" aria-modal="true">
+          <div class="vb-hoja-asa"></div>
+          <div id="clHojaCuerpo"></div>
         </div>
       </div>
     </section>
@@ -1405,7 +1275,7 @@
   <script src="dashboard.js?v=1001"></script>
   <script src="datos.js?v=1000"></script>
   <script src="empoderamiento.js?v=1001"></script>
-  <script src="collage.js?v=1004"></script>
+  <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
   <script src="premium.js?v=6"></script>

@@ -1,557 +1,384 @@
-// ============================================
-// COLLAGE.JS - Mi Collage Creativo
-// ============================================
+// ============================================================
+// MI COLLAGE · un espacio libre para crear, decorar y compartir
+// Varios collages, formatos para Instagram / historias / fondo de pantalla.
+// Se guarda como JSON en /api/collage (columna html_content).
+// Usa los estilos del tablero de visión (vision.css: vb-item, vb-h, vb-hoja…)
+// ============================================================
+(function () {
+    const FORMATOS = {
+        cuadrado: { n: 'Post cuadrado', ar: 1, ico: '⬜', px: [1080, 1080] },
+        vertical: { n: 'Post vertical', ar: 4 / 5, ico: '🖼️', px: [1080, 1350] },
+        historia: { n: 'Historia', ar: 9 / 16, ico: '📱', px: [1080, 1920] },
+    };
+    const FONDOS = {
+        rosa:      { n: 'Rosa',      css: 'linear-gradient(160deg,#FFF4F8,#F6D3E2)', claro: true },
+        crema:     { n: 'Crema',     css: 'linear-gradient(160deg,#FFFBF4,#F2E2CB)', claro: true },
+        lavanda:   { n: 'Lavanda',   css: 'linear-gradient(160deg,#F8F3FF,#DCCDF1)', claro: true },
+        durazno:   { n: 'Durazno',   css: 'linear-gradient(170deg,#FFF1E6,#F9C9B6)', claro: true },
+        menta:     { n: 'Menta',     css: 'linear-gradient(160deg,#F2FBF7,#CBEBDD)', claro: true },
+        cielo:     { n: 'Cielo',     css: 'linear-gradient(160deg,#F2F8FF,#C9DDF5)', claro: true },
+        blanco:    { n: 'Blanco',    css: 'linear-gradient(160deg,#FFFFFF,#F6F3F4)', claro: true },
+        puntos:    { n: 'Puntitos',  css: 'radial-gradient(#F2B8CB 1.6px, transparent 1.8px) 0 0/22px 22px, #FFF6F9', claro: true },
+        rayas:     { n: 'Rayas',     css: 'repeating-linear-gradient(90deg,#FFF6F9 0 18px,#FBE3EC 18px 36px)', claro: true },
+        cuadros:   { n: 'Cuadritos', css: 'linear-gradient(#F4D9E3 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg,#F4D9E3 1px, #FFFAFC 1px) 0 0/24px 24px', claro: true },
+        ciruela:   { n: 'Ciruela',   css: 'radial-gradient(120% 90% at 50% 0%,#6B3B6E,#2E1934)', claro: false },
+        negro:     { n: 'Negro',     css: 'linear-gradient(160deg,#2B2529,#121012)', claro: false },
+    };
+    const MARCOS = { polaroid: 'Polaroid', simple: 'Borde blanco', redondo: 'Redondeada', circulo: 'Círculo', libre: 'Sin marco' };
+    const COLORES_TXT = ['#8B4789', '#C2577E', '#B48C3C', '#4A3740', '#2F7F8C', '#FFFFFF'];
+    const ESTILOS = { script: 'Cursiva', serif: 'Clásica', mayus: 'MAYÚSCULAS', manos: 'Moderna' };
+    const FRASES = ['Mi momento', 'Amo mi vida', 'Gracias', 'Hoy elijo ser feliz', 'Sueña en grande', 'Mis favoritos', 'Recuerdos bonitos', 'Mi lugar feliz', 'Paso a paso', 'Florezco'];
+    const STICKERS = {
+        'Flores': ['🌸', '🌷', '🌹', '🌺', '🪷', '🌻', '🌼', '💐', '🌿', '🍀', '🦋', '🍃'],
+        'Amor': ['💗', '💕', '💖', '🤍', '💜', '🩷', '🫶', '💌', '🥰', '💝', '😍', '💋'],
+        'Brillo': ['✨', '💫', '🌟', '⭐', '🌙', '☀️', '🌈', '👑', '💎', '🎀', '🔮', '🪩'],
+        'Dulce': ['🧸', '🍭', '🍰', '🧁', '🍓', '🍒', '🍑', '🍦', '🍩', '🍪', '🥐', '🧋'],
+        'Mi vida': ['🏡', '✈️', '🌴', '📚', '🧘‍♀️', '💪', '💰', '🎓', '☕', '🥂', '📸', '🎨'],
+        'Poder': ['🏆', '🎯', '🔥', '⚡', '🚀', '💯', '🙌', '👏', '🥇', '✅', '📈', '🦄'],
+    };
 
-let collageCanvas = null;
-let collageElementCounter = 0;
+    let todo = { v: 2, actual: null, collages: [] };
+    let sel = null, cargado = false, tGuardar = null;
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const nuevoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    const actual = () => todo.collages.find(c => c.id === todo.actual) || todo.collages[0];
 
-// Cargar collage desde el servidor al abrir la sección
-async function cargarCollageDelServidor() {
-  try {
-    const response = await fetch('/api/collage', {
-      method: 'GET',
-      credentials: 'include'
-    });
-    
-    if (response.ok) {
-      const data = await response.json();
-      if (data && data.html_content) {
-        const canvas = document.getElementById('collage-canvas');
-        if (canvas) {
-          canvas.innerHTML = data.html_content;
-          console.log('✅ Collage cargado desde servidor');
-          
-          // Re-activar arrastre en los elementos cargados
-          const elementos = canvas.querySelectorAll('.canvas-element');
-          elementos.forEach(el => hacerArrastrable(el));
+    // ---------- guardar / cargar ----------
+    function marcar(t) { const g = $('clGuardado'); if (g) g.textContent = t; }
+    function guardar() {
+        clearTimeout(tGuardar); marcar('Guardando…');
+        tGuardar = setTimeout(async () => {
+            const c = actual(); if (c) c.fecha = new Date().toISOString();
+            try {
+                const r = await fetch('/api/collage', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html_content: JSON.stringify(todo) }) });
+                marcar(r.ok ? 'Guardado ✓' : 'No se pudo guardar');
+            } catch (e) { marcar('Sin conexión'); }
+            setTimeout(() => marcar(''), 2000);
+        }, 900);
+    }
+    function nuevoCollage(formato = 'vertical', nombre) {
+        const c = { id: nuevoId(), nombre: nombre || `Collage ${todo.collages.length + 1}`, formato, fondo: 'rosa', items: [], fecha: new Date().toISOString() };
+        todo.collages.unshift(c); todo.actual = c.id; return c;
+    }
+    function desdeHtmlViejo(html) {
+        const d = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+        const items = [];
+        d.querySelectorAll('img').forEach((img, i) => {
+            const src = img.getAttribute('src') || '';
+            if (src.startsWith('data:image') || src.startsWith('/')) items.push({ id: nuevoId(), t: 'foto', src, x: 28 + (i % 2) * 44, y: 25 + Math.floor(i / 2) * 28, w: 40, ar: 1, g: i % 2 ? 4 : -4, marco: 'polaroid', cap: '' });
+        });
+        d.querySelectorAll('.sticker-element').forEach((el, i) => {
+            const e = (el.childNodes[0]?.textContent || '').trim().slice(0, 4);
+            if (e) items.push({ id: nuevoId(), t: 'sticker', e, x: 12 + (i * 15) % 76, y: 88, tam: 11, g: 0 });
+        });
+        d.querySelectorAll('[contenteditable]').forEach((el, i) => {
+            const txt = (el.textContent || '').trim().slice(0, 80);
+            if (txt) items.push({ id: nuevoId(), t: 'frase', txt, x: 50, y: 10 + i * 9, tam: 8, g: 0, est: 'script', color: COLORES_TXT[0] });
+        });
+        return items;
+    }
+    async function cargar() {
+        let g = null;
+        try { const r = await fetch('/api/collage', { credentials: 'include' }); const j = r.ok ? await r.json() : null; g = j && j.html_content; } catch (e) { }
+        let migrar = false;
+        if (g && g.trim().startsWith('{')) {
+            try { const j = JSON.parse(g); if (Array.isArray(j.collages)) todo = j; } catch (e) { }
+        } else if (g) {
+            const items = desdeHtmlViejo(g);
+            if (items.length) { const c = nuevoCollage('vertical', 'Mi primer collage'); c.items = items; migrar = true; }
         }
-      }
+        if (!todo.collages.length) nuevoCollage('vertical', 'Mi collage');
+        if (!actual()) todo.actual = todo.collages[0].id;
+        cargado = true; pintar();
+        if (migrar) guardar();
     }
-  } catch (error) {
-    console.log('No hay collage guardado en servidor');
-  }
-}
 
-// Cambiar pestañas del collage
-function cambiarTabCollage(tab) {
-  const tabs = document.querySelectorAll('#seccion-collage .canvas-tab');
-  const panels = document.querySelectorAll('#seccion-collage .canvas-panel');
-  
-  tabs.forEach(t => t.classList.remove('active'));
-  panels.forEach(p => p.classList.remove('active'));
-  
-  tabs.forEach(t => {
-    if (t.onclick && t.onclick.toString().includes(tab)) {
-      t.classList.add('active');
+    // ---------- pintar ----------
+    function htmlItem(it) {
+        const s = it.id === sel;
+        const base = `class="vb-item vb-${it.t}${it.t === 'foto' ? ' cl-m-' + (it.marco || 'polaroid') : ''}${s ? ' sel' : ''}" data-id="${it.id}" style="left:${it.x}%;top:${it.y}%;--g:${it.g || 0}deg;`;
+        let h;
+        if (it.t === 'foto') {
+            const m = it.marco || 'polaroid';
+            const ar = m === 'circulo' ? 1 : (it.ar || 1);
+            h = `<div ${base}width:${it.w}%"><div class="vb-polaroid">${m === 'polaroid' ? '<span class="vb-cinta"></span>' : ''}
+                <div class="vb-foto-img" style="aspect-ratio:${ar}"><img src="${esc(it.src)}" alt="" draggable="false"></div>
+                ${m === 'polaroid' ? `<p class="vb-cap">${esc(it.cap || '')}</p>` : ''}</div>`;
+        } else if (it.t === 'sticker') {
+            h = `<div ${base}font-size:${it.tam}cqw">${esc(it.e)}`;
+        } else {
+            h = `<div ${base}font-size:${it.tam}cqw;color:${esc(it.color)}" data-est="${it.est || 'script'}">${esc(it.txt)}`;
+        }
+        if (s) h += `<button type="button" class="vb-h vb-h-borrar" data-h="borrar" aria-label="Quitar">×</button>
+            <button type="button" class="vb-h vb-h-girar" data-h="girar" aria-label="Girar">↻</button>
+            <button type="button" class="vb-h vb-h-tam" data-h="tam" aria-label="Tamaño">⤡</button>
+            ${it.t !== 'sticker' ? `<button type="button" class="vb-h vb-h-editar" data-h="editar" aria-label="Editar">✎</button>` : ''}
+            <button type="button" class="vb-h vb-h-frente" data-h="frente" aria-label="Al frente">⬆</button>`;
+        return h + '</div>';
     }
-  });
-  document.getElementById(`panel-collage-${tab}`).classList.add('active');
-}
+    function pintar() {
+        const c = actual(); if (!c || !$('clTablero')) return;
+        const t = $('clTablero');
+        const f = FORMATOS[c.formato] || FORMATOS.vertical;
+        t.style.aspectRatio = String(f.ar);
+        t.style.maxWidth = c.formato === 'historia' ? '360px' : '';
+        t.style.background = (FONDOS[c.fondo] || FONDOS.rosa).css;
+        t.dataset.fondo = c.fondo;
+        t.innerHTML = c.items.map(htmlItem).join('') || `<div class="vb-vacio"><p class="vb-vacio-t">Crea algo bonito</p><p>Agrega fotos, frases y stickers. Muévelos, agrándalos y gíralos a tu gusto.</p></div>`;
+        $('clNombre').textContent = c.nombre;
+        $('clFormato').textContent = `${f.ico} ${f.n}`;
+        $('clLista').innerHTML = todo.collages.map(x => {
+            const fx = FORMATOS[x.formato] || FORMATOS.vertical;
+            const foto = x.items.find(i => i.t === 'foto');
+            return `<button type="button" class="cl-mini${x.id === c.id ? ' sel' : ''}" onclick="clAbrir('${x.id}')" style="background:${(FONDOS[x.fondo] || FONDOS.rosa).css}">
+                <span class="cl-mini-cuadro" style="aspect-ratio:${fx.ar}">${foto ? `<img src="${esc(foto.src)}" alt="">` : (x.items.find(i => i.t === 'sticker')?.e || '🌸')}</span>
+                <small>${esc(x.nombre)}</small></button>`;
+        }).join('') + `<button type="button" class="cl-mini cl-mini-nuevo" onclick="clNuevo()"><span>＋</span><small>Nuevo</small></button>`;
+    }
 
-// Agregar foto al collage desde dispositivo  
-function agregarFotoAlCollage(event) {
-  console.log('✅ COLLAGE v2 - Función nueva cargada');
-  const file = event.target.files[0];
-  if (!file) return;
-  
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const imgData = e.target.result;
-    crearElementoFotoCollage(imgData);
-    console.log('✅ Foto agregada al collage');
-    
-    // AUTO-GUARDAR al servidor
-    autoGuardarCollage();
-  };
-  leerFotoReducida(file, reader.onload);
-  
-  // Reset input para poder agregar la misma foto o más fotos
-  event.target.value = '';
-  console.log('✅ Input reseteado - listo para otra foto');
-}
+    // ---------- gestos (igual que el tablero de visión) ----------
+    const punteros = new Map(); let gesto = null;
+    const rect = () => $('clTablero').getBoundingClientRect();
+    const itemDe = id => actual().items.find(i => i.id === id);
+    const centroPx = it => { const r = rect(); return { x: r.left + r.width * it.x / 100, y: r.top + r.height * it.y / 100 }; };
+    const tamDe = it => it.t === 'foto' ? it.w : it.tam;
+    const ponerTam = (it, v) => { if (it.t === 'foto') it.w = lim(v, 12, 98); else it.tam = lim(v, it.t === 'sticker' ? 5 : 3.5, it.t === 'sticker' ? 45 : 26); };
+    function aplicar(it) {
+        const el = $('clTablero').querySelector(`[data-id="${it.id}"]`); if (!el) return;
+        el.style.left = it.x + '%'; el.style.top = it.y + '%'; el.style.setProperty('--g', (it.g || 0) + 'deg');
+        if (it.t === 'foto') el.style.width = it.w + '%'; else el.style.fontSize = it.tam + 'cqw';
+    }
+    function alBajar(e) {
+        const t = $('clTablero'), h = e.target.closest('.vb-h'), el = e.target.closest('.vb-item');
+        if (h && el) {
+            e.preventDefault();
+            const it = itemDe(el.dataset.id); if (!it) return;
+            const a = h.dataset.h, c = actual();
+            if (a === 'borrar') { c.items = c.items.filter(i => i !== it); sel = null; pintar(); guardar(); return; }
+            if (a === 'editar') { clEditar(it.id); return; }
+            if (a === 'frente') { c.items = c.items.filter(i => i !== it).concat(it); pintar(); guardar(); return; }
+            const p = centroPx(it);
+            gesto = { tipo: a, it, c: p, d0: Math.hypot(e.clientX - p.x, e.clientY - p.y), tam0: tamDe(it), a0: Math.atan2(e.clientY - p.y, e.clientX - p.x), g0: it.g || 0 };
+            t.setPointerCapture(e.pointerId); return;
+        }
+        if (!el) { if (sel) { sel = null; pintar(); } return; }
+        e.preventDefault();
+        const it = itemDe(el.dataset.id); if (!it) return;
+        punteros.set(e.pointerId, { x: e.clientX, y: e.clientY }); t.setPointerCapture(e.pointerId);
+        if (sel !== it.id) { sel = it.id; pintar(); }
+        if (punteros.size === 2) {
+            const [p1, p2] = [...punteros.values()];
+            gesto = { tipo: 'pellizco', it, d0: Math.hypot(p2.x - p1.x, p2.y - p1.y), a0: Math.atan2(p2.y - p1.y, p2.x - p1.x), tam0: tamDe(it), g0: it.g || 0 };
+        } else gesto = { tipo: 'mover', it, sx: e.clientX, sy: e.clientY, x0: it.x, y0: it.y, r: rect() };
+    }
+    function alMover(e) {
+        if (!gesto) return;
+        if (punteros.has(e.pointerId)) punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const it = gesto.it;
+        if (gesto.tipo === 'mover' && punteros.size < 2) {
+            it.x = lim(gesto.x0 + (e.clientX - gesto.sx) / gesto.r.width * 100, 0, 100);
+            it.y = lim(gesto.y0 + (e.clientY - gesto.sy) / gesto.r.height * 100, 0, 100);
+        } else if (gesto.tipo === 'pellizco' && punteros.size >= 2) {
+            const [p1, p2] = [...punteros.values()];
+            ponerTam(it, gesto.tam0 * Math.hypot(p2.x - p1.x, p2.y - p1.y) / (gesto.d0 || 1));
+            it.g = Math.round(gesto.g0 + (Math.atan2(p2.y - p1.y, p2.x - p1.x) - gesto.a0) * 180 / Math.PI);
+        } else if (gesto.tipo === 'tam') {
+            ponerTam(it, gesto.tam0 * Math.hypot(e.clientX - gesto.c.x, e.clientY - gesto.c.y) / (gesto.d0 || 1));
+        } else if (gesto.tipo === 'girar') {
+            let g = gesto.g0 + (Math.atan2(e.clientY - gesto.c.y, e.clientX - gesto.c.x) - gesto.a0) * 180 / Math.PI;
+            for (const s of [0, 90, -90, 180, -180]) if (Math.abs(g - s) < 4) g = s;
+            it.g = Math.round(g);
+        }
+        aplicar(it);
+    }
+    function alSoltar(e) {
+        punteros.delete(e.pointerId);
+        if (!gesto) return;
+        if (punteros.size === 1 && gesto.tipo === 'pellizco') { const [p] = [...punteros.values()]; gesto = { tipo: 'mover', it: gesto.it, sx: p.x, sy: p.y, x0: gesto.it.x, y0: gesto.it.y, r: rect() }; return; }
+        if (punteros.size === 0) { gesto = null; guardar(); }
+    }
 
-// Auto-guardar collage al servidor
-async function autoGuardarCollage() {
-  try {
-    const canvas = document.getElementById('collage-canvas');
-    if (!canvas || !canvas.children.length) return;
-    
-    await fetch('/api/collage', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 
-        html_content: canvas.innerHTML,
-        background: canvas.style.background || ''
-      })
+    // ---------- agregar ----------
+    function agregar(it) { it.id = nuevoId(); actual().items.push(it); sel = it.id; pintar(); guardar(); }
+    let marcoFoto = 'polaroid';
+    window.clFotos = function (ev) {
+        const archivos = [...(ev.target.files || [])].slice(0, 10); ev.target.value = '';
+        archivos.forEach((f, i) => {
+            const usar = src => { const img = new Image(); img.onload = () => {
+                agregar({ t: 'foto', src, x: lim(28 + Math.random() * 44, 18, 82), y: lim(22 + Math.random() * 50 + i * 3, 15, 85), w: 42, ar: +lim(img.width / img.height, 0.6, 1.7).toFixed(3), g: Math.round(Math.random() * 10 - 5), marco: marcoFoto, cap: '' });
+            }; img.src = src; };
+            if (typeof leerFotoReducida === 'function') leerFotoReducida(f, e => usar(e.target.result));
+            else { const r = new FileReader(); r.onload = e => usar(e.target.result); r.readAsDataURL(f); }
+        });
+    };
+    function abrirHoja(html) { $('clHojaCuerpo').innerHTML = html; $('clVelo').hidden = false; document.body.classList.add('mt-sin-scroll'); }
+    window.clCerrar = function () { $('clVelo').hidden = true; document.body.classList.remove('mt-sin-scroll'); };
+
+    let est = 'script', color = COLORES_TXT[0];
+    const chipsColor = (sel) => `<div class="vb-colores" id="clColores">${COLORES_TXT.map(c => `<button type="button" style="background:${c}" class="${c === sel ? 'sel' : ''}" data-c="${c}" onclick="clColor('${c}')" aria-label="Color"></button>`).join('')}</div>`;
+    window.clColor = c => { color = c; document.querySelectorAll('#clColores button').forEach(b => b.classList.toggle('sel', b.dataset.c === c)); };
+    window.clEstilo = e => { est = e; document.querySelectorAll('#clEstilos button').forEach(b => b.classList.toggle('sel', b.dataset.e === e)); };
+    window.clHoja = function (tipo) {
+        const c = actual();
+        if (tipo === 'foto') {
+            abrirHoja(`<h2>Tus fotos</h2><p class="vb-etq">Estilo de marco</p>
+              <div class="vb-chips" id="clMarcos">${Object.entries(MARCOS).map(([k, n]) => `<button type="button" class="${k === marcoFoto ? 'sel' : ''}" onclick="clMarco('${k}')" data-m="${k}">${n}</button>`).join('')}</div>
+              <label class="vb-btn-pri cl-subir"><input type="file" accept="image/*" multiple onchange="clCerrar();clFotos(event)" hidden>📷 Elegir fotos</label>
+              <p class="vb-ayuda-h">Puedes elegir varias a la vez.</p>`);
+        } else if (tipo === 'frase') {
+            color = FONDOS[c.fondo]?.claro === false ? '#FFFFFF' : COLORES_TXT[0]; est = 'script';
+            abrirHoja(`<h2>Escribe algo</h2><input id="clTxt" class="vb-campo" maxlength="80" placeholder="Escribe aquí…" autocomplete="off">
+              <div class="vb-chips">${FRASES.map(f => `<button type="button" onclick="document.getElementById('clTxt').value=this.textContent">${f}</button>`).join('')}</div>
+              <p class="vb-etq">Estilo</p><div class="vb-chips" id="clEstilos">${Object.entries(ESTILOS).map(([k, n]) => `<button type="button" class="${k === est ? 'sel' : ''} vb-${k === 'manos' ? 'mayus' : k}" data-e="${k}" onclick="clEstilo('${k}')">${n}</button>`).join('')}</div>
+              <p class="vb-etq">Color</p>${chipsColor(color)}
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Cerrar</button><button type="button" class="vb-btn-pri" onclick="clTexto()">Poner</button></div>`);
+            setTimeout(() => $('clTxt')?.focus(), 200);
+        } else if (tipo === 'sticker') {
+            abrirHoja(`<h2>Stickers</h2>${Object.entries(STICKERS).map(([g, es]) => `<p class="vb-etq">${g}</p><div class="vb-stickers cl-stickers">${es.map(s => `<button type="button" onclick="clSticker('${s}')">${s}</button>`).join('')}</div>`).join('')}
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
+        } else if (tipo === 'fondo') {
+            abrirHoja(`<h2>Fondo</h2><div class="vb-fondos cl-fondos">${Object.entries(FONDOS).map(([k, f]) => `<button type="button" class="${k === c.fondo ? 'sel' : ''}" style="background:${f.css}" onclick="clFondo('${k}')"><span style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`).join('')}</div>
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
+        } else if (tipo === 'ajustes') {
+            abrirHoja(`<h2>Mi collage</h2><p class="vb-etq">Nombre</p><input id="clNom" class="vb-campo" maxlength="30" value="${esc(c.nombre)}">
+              <p class="vb-etq">Formato</p><div class="vb-chips" id="clFormatos">${Object.entries(FORMATOS).map(([k, f]) => `<button type="button" class="${k === c.formato ? 'sel' : ''}" data-f="${k}" onclick="clFormatoSel('${k}')">${f.ico} ${f.n}</button>`).join('')}</div>
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec cl-borrar" onclick="clBorrarCollage()">🗑 Borrar</button><button type="button" class="vb-btn-pri" onclick="clAjustesListo()">Guardar</button></div>`);
+        }
+    };
+    window.clMarco = m => { marcoFoto = m; document.querySelectorAll('#clMarcos button').forEach(b => b.classList.toggle('sel', b.dataset.m === m)); };
+    window.clTexto = function () {
+        const t = ($('clTxt')?.value || '').trim(); if (!t) { $('clTxt')?.focus(); return; }
+        agregar({ t: 'frase', txt: t, x: 50, y: lim(15 + Math.random() * 70, 10, 90), tam: est === 'script' ? 10 : 7, g: Math.round(Math.random() * 6 - 3), est, color }); clCerrar();
+    };
+    window.clSticker = s => { agregar({ t: 'sticker', e: s, x: lim(12 + Math.random() * 76, 8, 92), y: lim(10 + Math.random() * 80, 8, 92), tam: 13, g: Math.round(Math.random() * 20 - 10) }); clCerrar(); };
+    window.clFondo = function (k) {
+        const c = actual(), antes = FONDOS[c.fondo]?.claro !== false, ahora = FONDOS[k].claro;
+        c.fondo = k;
+        if (antes !== ahora) c.items.forEach(i => { if (i.t === 'frase') { if (!ahora && i.color !== '#FFFFFF') i.color = '#FFFFFF'; else if (ahora && i.color === '#FFFFFF') i.color = COLORES_TXT[0]; } });
+        pintar(); guardar();
+        document.querySelectorAll('.cl-fondos button').forEach(b => b.classList.toggle('sel', b.getAttribute('onclick').includes(`'${k}'`)));
+    };
+    let formatoSel = null;
+    window.clFormatoSel = f => { formatoSel = f; document.querySelectorAll('#clFormatos button').forEach(b => b.classList.toggle('sel', b.dataset.f === f)); };
+    window.clAjustesListo = function () {
+        const c = actual(); c.nombre = ($('clNom').value || '').trim().slice(0, 30) || c.nombre;
+        if (formatoSel) c.formato = formatoSel; formatoSel = null;
+        clCerrar(); pintar(); guardar();
+    };
+    window.clBorrarCollage = function () {
+        const b = document.querySelector('.cl-borrar');
+        if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; return; }
+        todo.collages = todo.collages.filter(x => x.id !== todo.actual);
+        if (!todo.collages.length) nuevoCollage('vertical', 'Mi collage');
+        todo.actual = todo.collages[0].id; sel = null; clCerrar(); pintar(); guardar();
+    };
+    window.clEditar = function (id) {
+        const it = itemDe(id); if (!it) return;
+        if (it.t === 'foto') {
+            abrirHoja(`<h2>Tu foto</h2><p class="vb-etq">Marco</p>
+              <div class="vb-chips" id="clMarcos">${Object.entries(MARCOS).map(([k, n]) => `<button type="button" class="${k === (it.marco || 'polaroid') ? 'sel' : ''}" data-m="${k}" onclick="clMarco('${k}')">${n}</button>`).join('')}</div>
+              <p class="vb-etq">Texto debajo (solo polaroid)</p><input id="clEdit" class="vb-campo" maxlength="40" value="${esc(it.cap || '')}" placeholder="Ej.: Mi lugar feliz">
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Cancelar</button><button type="button" class="vb-btn-pri" onclick="clEditarListo('${id}')">Guardar</button></div>`);
+            marcoFoto = it.marco || 'polaroid';
+        } else {
+            color = it.color; est = it.est || 'script';
+            abrirHoja(`<h2>Tu texto</h2><input id="clEdit" class="vb-campo" maxlength="80" value="${esc(it.txt)}">
+              <p class="vb-etq">Estilo</p><div class="vb-chips" id="clEstilos">${Object.entries(ESTILOS).map(([k, n]) => `<button type="button" class="${k === est ? 'sel' : ''}" data-e="${k}" onclick="clEstilo('${k}')">${n}</button>`).join('')}</div>
+              <p class="vb-etq">Color</p>${chipsColor(color)}
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Cancelar</button><button type="button" class="vb-btn-pri" onclick="clEditarListo('${id}')">Guardar</button></div>`);
+        }
+    };
+    window.clEditarListo = function (id) {
+        const it = itemDe(id); if (!it) return;
+        const v = ($('clEdit')?.value || '').trim();
+        if (it.t === 'foto') { it.cap = v; it.marco = marcoFoto; } else { if (v) it.txt = v; it.color = color; it.est = est; }
+        clCerrar(); pintar(); guardar();
+    };
+    window.clAbrir = id => { todo.actual = id; sel = null; pintar(); guardar(); };
+    window.clNuevo = function () {
+        abrirHoja(`<h2>Nuevo collage</h2><p class="vb-ayuda-h">¿Para qué lo quieres?</p>
+          <div class="cl-formatos">${Object.entries(FORMATOS).map(([k, f]) => `<button type="button" onclick="clCrear('${k}')"><span style="aspect-ratio:${f.ar}"></span><b>${f.n}</b><small>${k === 'historia' ? 'Historias y fondo de pantalla' : k === 'cuadrado' ? 'Instagram y Facebook' : 'Instagram'}</small></button>`).join('')}</div>`);
+    };
+    window.clCrear = f => { nuevoCollage(f); sel = null; clCerrar(); pintar(); guardar(); };
+
+    // ---------- descargar como imagen ----------
+    window.clDescargar = async function () {
+        const c = actual(); if (!c.items.length) { clHoja('foto'); return; }
+        sel = null; pintar(); marcar('Creando tu imagen…');
+        try {
+            try { await Promise.all([document.fonts.load('40px "Great Vibes"'), document.fonts.load('600 40px Lora'), document.fonts.load('italic 40px Lora'), document.fonts.load('600 40px Poppins')]); } catch (e) { }
+            const [W, H] = (FORMATOS[c.formato] || FORMATOS.vertical).px;
+            const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+            const f = FONDOS[c.fondo] || FONDOS.rosa;
+            const cols = f.css.match(/#[0-9A-Fa-f]{6}/g) || ['#FFF4F8', '#F6D3E2'];
+            const base = cols[cols.length - 1];
+            if (['puntos', 'rayas', 'cuadros'].includes(c.fondo)) {
+                x.fillStyle = c.fondo === 'cuadros' ? '#FFFAFC' : '#FFF6F9'; x.fillRect(0, 0, W, H);
+                const k = W / ($('clTablero').getBoundingClientRect().width || 360);
+                if (c.fondo === 'puntos') { x.fillStyle = '#F2B8CB'; for (let yy = 0; yy < H; yy += 22 * k) for (let xx = 0; xx < W; xx += 22 * k) { x.beginPath(); x.arc(xx + 11 * k, yy + 11 * k, 1.7 * k, 0, 7); x.fill(); } }
+                if (c.fondo === 'rayas') { x.fillStyle = '#FBE3EC'; for (let xx = 18 * k; xx < W; xx += 36 * k) x.fillRect(xx, 0, 18 * k, H); }
+                if (c.fondo === 'cuadros') { x.fillStyle = '#F4D9E3'; for (let xx = 0; xx < W; xx += 24 * k) x.fillRect(xx, 0, Math.max(1, k), H); for (let yy = 0; yy < H; yy += 24 * k) x.fillRect(0, yy, W, Math.max(1, k)); }
+            } else {
+                const gr = x.createLinearGradient(0, 0, W * 0.4, H); cols.forEach((col, i) => gr.addColorStop(i / Math.max(1, cols.length - 1), col)); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+            }
+            const imgs = await Promise.all(c.items.map(it => it.t !== 'foto' ? null : new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = it.src; })));
+            c.items.forEach((it, k) => {
+                x.save(); x.translate(W * it.x / 100, H * it.y / 100); x.rotate((it.g || 0) * Math.PI / 180);
+                if (it.t === 'foto') {
+                    const m = it.marco || 'polaroid', pw = W * it.w / 100;
+                    const pad = m === 'polaroid' ? pw * 0.05 : m === 'simple' ? pw * 0.035 : 0;
+                    const iw = pw - 2 * pad, ih = m === 'circulo' ? iw : iw / (it.ar || 1);
+                    const ph = ih + 2 * pad + (m === 'polaroid' ? pw * 0.13 : 0);
+                    const im = imgs[k];
+                    x.shadowColor = 'rgba(60,30,50,.22)'; x.shadowBlur = pw * 0.06; x.shadowOffsetY = pw * 0.02;
+                    if (m === 'polaroid' || m === 'simple') { x.fillStyle = '#fff'; x.fillRect(-pw / 2, -ph / 2, pw, ph); x.shadowColor = 'transparent'; }
+                    x.save();
+                    const ix = -pw / 2 + pad, iy = -ph / 2 + pad;
+                    x.beginPath();
+                    if (m === 'circulo') x.arc(0, iy + ih / 2, iw / 2, 0, Math.PI * 2);
+                    else if (m === 'redondo') { const r = pw * 0.08; x.roundRect ? x.roundRect(ix, iy, iw, ih, r) : x.rect(ix, iy, iw, ih); }
+                    else x.rect(ix, iy, iw, ih);
+                    if (m === 'circulo' || m === 'redondo' || m === 'libre') { x.fillStyle = '#fff'; x.fill(); x.shadowColor = 'transparent'; }
+                    x.clip();
+                    if (im) { const s = Math.max(iw / im.width, ih / im.height), sw = iw / s, sh = ih / s; x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, ix, iy, iw, ih); }
+                    x.restore();
+                    if (m === 'polaroid') {
+                        x.fillStyle = 'rgba(246,201,218,.78)'; x.save(); x.rotate(-0.05); x.fillRect(-pw * 0.17, -ph / 2 - pw * 0.04, pw * 0.34, pw * 0.09); x.restore();
+                        if (it.cap) { x.fillStyle = '#6E4A5E'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${pw * 0.085}px "Great Vibes", cursive`; x.fillText(it.cap, 0, ph / 2 - pw * 0.07, pw * 0.92); }
+                    }
+                } else {
+                    const tam = W * it.tam / 100; x.textAlign = 'center'; x.textBaseline = 'middle';
+                    if (it.t === 'sticker') { x.font = `${tam}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.fillText(it.e, 0, 0); }
+                    else {
+                        x.fillStyle = it.color;
+                        x.font = it.est === 'script' ? `${tam}px "Great Vibes", cursive` : it.est === 'mayus' ? `600 ${tam * 0.8}px "Lora", serif` : it.est === 'manos' ? `600 ${tam * 0.85}px "Poppins", sans-serif` : `italic ${tam}px "Lora", serif`;
+                        const txt = it.est === 'mayus' ? it.txt.toUpperCase() : it.txt;
+                        const max = W * 0.86, lineas = []; let l = '';
+                        txt.split(' ').forEach(p => { const t = l ? l + ' ' + p : p; if (x.measureText(t).width > max && l) { lineas.push(l); l = p; } else l = t; }); lineas.push(l);
+                        const lh = tam * (it.est === 'script' ? 1.05 : 1.2);
+                        lineas.forEach((ln, i) => x.fillText(ln, 0, (i - (lineas.length - 1) / 2) * lh));
+                    }
+                }
+                x.restore();
+            });
+            const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93));
+            const nombre = (c.nombre || 'collage').replace(/[^\w\-áéíóúñ ]/gi, '').trim().replace(/\s+/g, '-') + '.jpg';
+            const archivo = new File([blob], nombre, { type: 'image/jpeg' });
+            marcar('');
+            if (navigator.canShare && navigator.canShare({ files: [archivo] })) { try { await navigator.share({ files: [archivo], title: c.nombre }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (e) { marcar('No se pudo crear la imagen'); }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const t = $('clTablero'); if (!t) return;
+        t.addEventListener('pointerdown', alBajar); t.addEventListener('pointermove', alMover);
+        t.addEventListener('pointerup', alSoltar); t.addEventListener('pointercancel', alSoltar);
+        t.addEventListener('dblclick', e => { const el = e.target.closest('.vb-item'); if (el && !el.classList.contains('vb-sticker')) clEditar(el.dataset.id); });
     });
-    console.log('💾 Collage guardado en servidor');
-  } catch (error) {
-    console.error('Error auto-guardar:', error);
-  }
-}
-
-// Crear elemento de foto en el collage
-function crearElementoFotoCollage(imageSrc) {
-  if (!collageCanvas) {
-    collageCanvas = document.getElementById('collage-canvas');
-    const placeholder = collageCanvas.querySelector('.canvas-placeholder');
-    if (placeholder) placeholder.remove();
-  }
-  
-  const fotoElement = document.createElement('div');
-  fotoElement.className = 'canvas-element foto-element';
-  fotoElement.id = `collage-element-${collageElementCounter++}`;
-  fotoElement.style.left = `${Math.random() * 50}%`;
-  fotoElement.style.top = `${Math.random() * 40}%`;
-  
-  const img = document.createElement('img');
-  img.src = imageSrc;
-  img.style.width = '100%';
-  img.style.height = '100%';
-  img.style.objectFit = 'cover';
-  img.style.borderRadius = '8px';
-  img.style.pointerEvents = 'none';
-  
-  // Botón ELIMINAR (X roja arriba a la izquierda)
-  const btnEliminar = document.createElement('button');
-  btnEliminar.innerHTML = '✕';
-  btnEliminar.style.cssText = 'position:absolute; top:-12px; left:-12px; width:32px; height:32px; border-radius:50%; background:#e53935; color:white; border:2px solid white; cursor:pointer; font-size:16px; font-weight:bold; z-index:20; box-shadow: 0 2px 8px rgba(0,0,0,0.3);';
-  btnEliminar.onclick = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    fotoElement.remove();
-    autoGuardarCollage();
-    console.log('🗑️ Foto eliminada');
-  };
-  
-  // Botones de tamaño (abajo a la derecha)
-  const resizeBtns = document.createElement('div');
-  resizeBtns.style.cssText = 'position:absolute; bottom:-15px; right:-15px; display:flex; gap:8px; z-index:10;';
-  
-  const btnMas = document.createElement('button');
-  btnMas.innerHTML = '+';
-  btnMas.style.cssText = 'width:35px; height:35px; border-radius:50%; background:#4caf50; color:white; border:2px solid white; cursor:pointer; font-size:20px; font-weight:bold;';
-  btnMas.onclick = (e) => {
-    e.stopPropagation();
-    const currentWidth = fotoElement.offsetWidth;
-    fotoElement.style.width = `${currentWidth + 40}px`;
-    fotoElement.style.height = `${currentWidth + 40}px`;
-  };
-  
-  const btnMenos = document.createElement('button');
-  btnMenos.innerHTML = '−';
-  btnMenos.style.cssText = 'width:35px; height:35px; border-radius:50%; background:#ff9800; color:white; border:2px solid white; cursor:pointer; font-size:20px; font-weight:bold;';
-  btnMenos.onclick = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    const currentWidth = fotoElement.offsetWidth;
-    if (currentWidth > 100) {
-      fotoElement.style.width = `${currentWidth - 40}px`;
-      fotoElement.style.height = `${currentWidth - 40}px`;
-    }
-    setTimeout(() => autoGuardarCollage(), 500);
-  };
-  
-  resizeBtns.appendChild(btnMenos);
-  resizeBtns.appendChild(btnMas);
-  
-  fotoElement.appendChild(img);
-  fotoElement.appendChild(btnEliminar);
-  fotoElement.appendChild(resizeBtns);
-  
-  collageCanvas.appendChild(fotoElement);
-  hacerArrastrable(fotoElement);
-}
-
-// Agregar sticker al collage
-function agregarStickerAlCollage(emoji) {
-  if (!collageCanvas) {
-    collageCanvas = document.getElementById('collage-canvas');
-    const placeholder = collageCanvas.querySelector('.canvas-placeholder');
-    if (placeholder) placeholder.remove();
-  }
-  
-  const stickerElement = document.createElement('div');
-  stickerElement.className = 'canvas-element sticker-element';
-  stickerElement.id = `collage-element-${collageElementCounter++}`;
-  stickerElement.textContent = emoji;
-  stickerElement.style.left = `${Math.random() * 70}%`;
-  stickerElement.style.top = `${Math.random() * 70}%`;
-  stickerElement.style.fontSize = '3rem';
-  
-  const deleteBtn = document.createElement('button');
-  deleteBtn.className = 'element-delete-btn';
-  deleteBtn.innerHTML = '✕';
-  deleteBtn.onclick = () => stickerElement.remove();
-  
-  stickerElement.appendChild(deleteBtn);
-  collageCanvas.appendChild(stickerElement);
-  hacerArrastrable(stickerElement);
-  
-  // Auto-guardar
-  autoGuardarCollage();
-}
-
-// Agregar Badge Premium al collage
-function agregarBadgeAlCollage(texto, color) {
-  if (!collageCanvas) {
-    collageCanvas = document.getElementById('collage-canvas');
-    const placeholder = collageCanvas.querySelector('.canvas-placeholder');
-    if (placeholder) placeholder.remove();
-  }
-  
-  const badgeElement = document.createElement('div');
-  badgeElement.className = `canvas-element badge-element badge-canvas-${color}`;
-  badgeElement.id = `collage-element-${collageElementCounter++}`;
-  badgeElement.textContent = texto;
-  badgeElement.style.left = `${Math.random() * 60 + 10}%`;
-  badgeElement.style.top = `${Math.random() * 60 + 10}%`;
-  
-  const deleteBtn = document.createElement('button');
-  deleteBtn.className = 'element-delete-btn';
-  deleteBtn.innerHTML = '✕';
-  deleteBtn.onclick = (e) => {
-    e.stopPropagation();
-    badgeElement.remove();
-    autoGuardarCollage();
-  };
-  
-  badgeElement.appendChild(deleteBtn);
-  collageCanvas.appendChild(badgeElement);
-  hacerArrastrable(badgeElement);
-  
-  // Auto-guardar
-  autoGuardarCollage();
-  
-  console.log('👑 Badge Premium agregado:', texto);
-}
-
-// Agregar texto al collage
-function agregarTextoAlCollage() {
-  if (!collageCanvas) {
-    collageCanvas = document.getElementById('collage-canvas');
-    const placeholder = collageCanvas.querySelector('.canvas-placeholder');
-    if (placeholder) placeholder.remove();
-  }
-  
-  const contenedorTexto = document.createElement('div');
-  contenedorTexto.className = 'canvas-element';
-  contenedorTexto.id = `collage-element-${collageElementCounter++}`;
-  contenedorTexto.style.left = `${Math.random() * 50}%`;
-  contenedorTexto.style.top = `${Math.random() * 50}%`;
-  contenedorTexto.style.minWidth = '150px';
-  
-  const textoEditable = document.createElement('div');
-  textoEditable.className = 'texto-element';
-  textoEditable.contentEditable = true;
-  textoEditable.textContent = 'Tu texto aquí';
-  textoEditable.style.outline = 'none';
-  textoEditable.style.padding = '10px';
-  textoEditable.style.minHeight = '40px';
-  // Evitar que el arrastre interfiera con la edición
-  textoEditable.style.cursor = 'text';
-  
-  const deleteBtn = document.createElement('button');
-  deleteBtn.className = 'element-delete-btn';
-  deleteBtn.innerHTML = '✕';
-  deleteBtn.onclick = (e) => {
-    e.stopPropagation();
-    contenedorTexto.remove();
-  };
-  
-  contenedorTexto.appendChild(textoEditable);
-  contenedorTexto.appendChild(deleteBtn);
-  collageCanvas.appendChild(contenedorTexto);
-  hacerArrastrableTexto(contenedorTexto, textoEditable);
-}
-
-// Función especial para arrastrar elementos de texto
-function hacerArrastrableTexto(contenedor, textoEditable) {
-  let posX = 0, posY = 0, inicialX = 0, inicialY = 0;
-  let isDragging = false;
-  
-  // Solo arrastramos si tocamos el contenedor, NO el texto editable
-  contenedor.onmousedown = function(e) {
-    if (e.target === textoEditable || textoEditable.contains(e.target)) {
-      return; // No arrastrar si se hace click en el texto
-    }
-    iniciarArrastre(e);
-  };
-  
-  contenedor.ontouchstart = function(e) {
-    if (e.target === textoEditable || textoEditable.contains(e.target)) {
-      return; // No arrastrar si se toca el texto
-    }
-    iniciarArrastreTactil(e);
-  };
-  
-  function iniciarArrastre(e) {
-    e.preventDefault();
-    inicialX = e.clientX;
-    inicialY = e.clientY;
-    isDragging = true;
-    document.onmouseup = detenerArrastre;
-    document.onmousemove = arrastrarElemento;
-  }
-  
-  function iniciarArrastreTactil(e) {
-    e.preventDefault();
-    const touch = e.touches[0];
-    inicialX = touch.clientX;
-    inicialY = touch.clientY;
-    isDragging = true;
-    document.ontouchend = detenerArrastre;
-    document.ontouchmove = arrastrarElementoTactil;
-  }
-  
-  function arrastrarElemento(e) {
-    if (!isDragging) return;
-    e.preventDefault();
-    posX = inicialX - e.clientX;
-    posY = inicialY - e.clientY;
-    inicialX = e.clientX;
-    inicialY = e.clientY;
-    contenedor.style.top = (contenedor.offsetTop - posY) + 'px';
-    contenedor.style.left = (contenedor.offsetLeft - posX) + 'px';
-  }
-  
-  function arrastrarElementoTactil(e) {
-    if (!isDragging) return;
-    e.preventDefault();
-    const touch = e.touches[0];
-    posX = inicialX - touch.clientX;
-    posY = inicialY - touch.clientY;
-    inicialX = touch.clientX;
-    inicialY = touch.clientY;
-    contenedor.style.top = (contenedor.offsetTop - posY) + 'px';
-    contenedor.style.left = (contenedor.offsetLeft - posX) + 'px';
-  }
-  
-  function detenerArrastre() {
-    isDragging = false;
-    document.onmouseup = null;
-    document.onmousemove = null;
-    document.ontouchend = null;
-    document.ontouchmove = null;
-  }
-}
-
-// Cambiar fondo del collage
-function cambiarFondoCollage(fondo) {
-  if (!collageCanvas) {
-    collageCanvas = document.getElementById('collage-canvas');
-  }
-  collageCanvas.style.background = fondo;
-}
-
-// Hacer elemento arrastrable - VERSIÓN SIMPLIFICADA
-function hacerArrastrable(elemento) {
-  let offsetX = 0, offsetY = 0;
-  let isDragging = false;
-  
-  // Obtener el canvas padre
-  const canvas = document.getElementById('collage-canvas');
-  
-  function iniciarArrastre(e) {
-    if (e.target.tagName === 'BUTTON') return;
-    e.preventDefault();
-    e.stopPropagation();
-    
-    isDragging = true;
-    elemento.style.zIndex = '1000';
-    
-    // Calcular offset desde la posición actual del elemento
-    const rect = elemento.getBoundingClientRect();
-    offsetX = e.clientX - rect.left;
-    offsetY = e.clientY - rect.top;
-    
-    document.addEventListener('mousemove', moverElemento);
-    document.addEventListener('mouseup', soltarElemento);
-  }
-  
-  function iniciarArrastreTactil(e) {
-    if (e.target.tagName === 'BUTTON') {
-        return;
-    }
-    
-    e.preventDefault();
-    e.stopPropagation();
-    
-    isDragging = true;
-    elemento.style.zIndex = '1000';
-    
-    const touch = e.touches[0];
-    const rect = elemento.getBoundingClientRect();
-    offsetX = touch.clientX - rect.left;
-    offsetY = touch.clientY - rect.top;
-    
-    document.addEventListener('touchmove', moverElementoTactil, { passive: false });
-    document.addEventListener('touchend', soltarElemento);
-  }
-  
-  function moverElemento(e) {
-    if (!isDragging) return;
-    e.preventDefault();
-    
-    const canvasRect = canvas.getBoundingClientRect();
-    let newLeft = e.clientX - canvasRect.left - offsetX;
-    let newTop = e.clientY - canvasRect.top - offsetY;
-    
-    // Mantener dentro del canvas
-    newLeft = Math.max(0, Math.min(newLeft, canvasRect.width - elemento.offsetWidth));
-    newTop = Math.max(0, Math.min(newTop, canvasRect.height - elemento.offsetHeight));
-    
-    elemento.style.left = newLeft + 'px';
-    elemento.style.top = newTop + 'px';
-  }
-  
-  function moverElementoTactil(e) {
-    if (!isDragging) return;
-    e.preventDefault();
-    e.stopPropagation();
-    
-    const touch = e.touches[0];
-    const canvasRect = canvas.getBoundingClientRect();
-    let newLeft = touch.clientX - canvasRect.left - offsetX;
-    let newTop = touch.clientY - canvasRect.top - offsetY;
-    
-    // Mantener dentro del canvas
-    newLeft = Math.max(0, Math.min(newLeft, canvasRect.width - elemento.offsetWidth));
-    newTop = Math.max(0, Math.min(newTop, canvasRect.height - elemento.offsetHeight));
-    
-    elemento.style.left = newLeft + 'px';
-    elemento.style.top = newTop + 'px';
-  }
-  
-  function soltarElemento() {
-    if (!isDragging) return;
-    isDragging = false;
-    elemento.style.zIndex = '1';
-    
-    // Auto-guardar después de mover
-    autoGuardarCollage();
-    
-    document.removeEventListener('mousemove', moverElemento);
-    document.removeEventListener('mouseup', soltarElemento);
-    document.removeEventListener('touchmove', moverElementoTactil);
-    document.removeEventListener('touchend', soltarElemento);
-  }
-  
-  elemento.addEventListener('mousedown', iniciarArrastre);
-  elemento.addEventListener('touchstart', iniciarArrastreTactil, { passive: false });
-}
-
-// Guardar collage (botón principal)
-document.getElementById('collage-form')?.addEventListener('submit', async function(e) {
-  e.preventDefault();
-  
-  const canvas = document.getElementById('collage-canvas');
-  if (!canvas || !canvas.children.length) {
-    alert('Agrega al menos una foto o sticker a tu collage');
-    return;
-  }
-  
-  const mensaje = document.getElementById('mensaje-collage');
-  
-  try {
-    // Guardar en el servidor
-    const response = await fetch('/api/collage', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 
-        html_content: canvas.innerHTML,
-        background: canvas.style.background || ''
-      })
-    });
-    
-    if (response.ok) {
-      mensaje.textContent = '✨ Collage guardado exitosamente!';
-      mensaje.style.color = '#4caf50';
-      mensaje.style.display = 'block';
-      console.log('💾 Collage guardado manualmente');
-      
-      setTimeout(() => {
-        mensaje.style.display = 'none';
-      }, 3000);
-    } else {
-      throw new Error('Error al guardar');
-    }
-  } catch (error) {
-    mensaje.textContent = '❌ Error al guardar el collage';
-    mensaje.style.color = '#e57373';
-    mensaje.style.display = 'block';
-    console.error('Error guardando collage:', error);
-    
-    setTimeout(() => {
-      mensaje.style.display = 'none';
-    }, 3000);
-  }
-});
-
-// Cargar collages guardados
-function cargarCollagesGuardados() {
-  const collages = JSON.parse(localStorage.getItem('collages') || '[]');
-  const lista = document.getElementById('lista-collages');
-  
-  if (!lista) return;
-  
-  if (collages.length === 0) {
-    lista.innerHTML = '<p style="text-align: center; color: #8b7d7d; opacity: 0.7;">Aún no has guardado collages</p>';
-    return;
-  }
-  
-  lista.innerHTML = collages.map((collage, index) => `
-    <div class="scrapbook-entrada-item">
-      <div class="scrapbook-preview" style="background: ${collage.background}">
-        ${collage.html}
-      </div>
-      <div class="scrapbook-entrada-info">
-        <p class="scrapbook-fecha">${new Date(collage.fecha).toLocaleDateString('es-ES')}</p>
-        <button onclick="eliminarCollage(${index})" class="btn-eliminar-entrada">🗑️ Eliminar</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-// Eliminar collage
-function eliminarCollage(index) {
-  if (!confirm('¿Eliminar este collage?')) return;
-  
-  const collages = JSON.parse(localStorage.getItem('collages') || '[]');
-  collages.splice(index, 1);
-  localStorage.setItem('collages', JSON.stringify(collages));
-  cargarCollagesGuardados();
-}
-
-// Limpiar botones huérfanos del canvas
-function limpiarBotonesCollage() {
-  const canvas = document.getElementById('collage-canvas');
-  if (!canvas) return;
-  
-  // Eliminar todos los botones de delete huérfanos
-  const deleteButtons = canvas.querySelectorAll('.element-delete-btn');
-  deleteButtons.forEach(btn => {
-    const parent = btn.parentElement;
-    if (!parent || !parent.classList.contains('canvas-element')) {
-      btn.remove();
-    }
-  });
-  
-  // Eliminar todos los contenedores de resize huérfanos
-  const resizeContainers = canvas.querySelectorAll('.element-resize-btns');
-  resizeContainers.forEach(container => {
-    const parent = container.parentElement;
-    if (!parent || !parent.classList.contains('canvas-element')) {
-      container.remove();
-    }
-  });
-  
-  alert('🧹 Canvas limpio! Se eliminaron botones huérfanos.');
-}
-
-// Inicializar al cargar la sección
-document.addEventListener('DOMContentLoaded', () => {
-  cargarCollagesGuardados();
-});
+    // script.js la llama al abrir la sección
+    window.cargarCollageDelServidor = function () { if (!cargado) cargar(); else pintar(); };
+})();
