@@ -149,7 +149,7 @@
         const h = retoDeHoy(), c = CATS[h.cat] || CATS.valentia;
         $('pdReto').classList.toggle('hecho', !!h.hecho);
         $('pdReto').innerHTML = `
-            <div class="pd-reto-cab"><span class="pd-reto-etq">Reto de hoy</span><span class="pd-cat">${c[0]} ${c[1]}</span></div>
+            <div class="pd-reto-cab"><span class="pd-reto-etq">Reto de hoy</span><span class="pd-reto-der">${window.speechSynthesis ? `<button type="button" class="pd-oir" onclick="pdOirReto()" aria-label="Escuchar el reto">🔊</button>` : ''}<span class="pd-cat">${c[0]} ${c[1]}</span></span></div>
             <p class="pd-reto-txt">${esc(h.t)}</p>
             ${h.hecho ? `
               <p class="pd-reto-ok">✓ ¡Lo lograste! ¿Cómo te sentiste?</p>
@@ -215,12 +215,70 @@
     }
     function pintar() {
         if (!$('pdNivel')) return;
-        pintarNivel(); pintarReto(); pintarHerr(); pintarFrasco();
+        pintarNivel(); pintarReto(); if (!hablando) pintarEscuchar(); pintarHerr(); pintarFrasco();
     }
+
+
+    // ---------- Escúchate: la app te habla ----------
+    const MOMENTOS = {
+        dia: ['☀️', 'Para empezar el día', [
+            'Buenos días, hermosa. Respira profundo. Hoy no tienes que hacerlo todo perfecto; solo tienes que ser tú. Lleva contigo esta frase: yo me elijo. Y sal al mundo con la cabeza en alto.',
+            'Hoy es una página nueva. Lo que pasó ayer ya no te define. Tienes todo lo que necesitas para este día. Confía en ti, que tú sabes más de lo que crees.',
+            'Antes de mirar el teléfono, antes de pensar en los demás, piensa en ti. ¿Qué necesitas hoy? Date permiso de dártelo. Tú también estás en tu lista.',
+        ]],
+        miedo: ['💪', 'Cuando tengo miedo', [
+            'Está bien tener miedo. El miedo no significa que no puedas; significa que esto te importa. Respira conmigo. Inhala… y suelta. Tú ya has hecho cosas difíciles antes, y aquí sigues. Puedes hacerlo con miedo.',
+            'Pon una mano en tu pecho. Siente tu corazón: está contigo. No tienes que ver toda la escalera, solo el próximo escalón. Da ese pasito. Uno solo. Yo creo en ti.',
+            'La valentía no es no sentir miedo. Es sentirlo y avanzar de todas formas. Hoy eliges avanzar. Y si te tiembla la voz, que tiemble; lo importante es que hables.',
+        ]],
+        no: ['🛡️', 'Antes de decir que no', [
+            'Decir que no también es una forma de amor: amor por ti. No necesitas dar mil explicaciones. Un «no, gracias» es una respuesta completa. Respira, y dilo con calma.',
+            'Si dices que sí a todo, terminas diciéndote que no a ti misma. Tu tiempo y tu energía valen. Está bien poner un límite, aunque a alguien no le guste.',
+            'No eres egoísta por cuidarte. Las personas que te quieren de verdad van a respetar tu límite. Las que no, te están mostrando algo importante.',
+        ]],
+        menos: ['💗', 'Cuando me siento menos', [
+            'Escúchame bien: tú no eres menos que nadie. Tu valor no depende de lo que hagas, de cómo te veas ni de lo que otros opinen. Tú vales por el simple hecho de existir.',
+            'Deja de compararte. Estás viendo el capítulo final de otras personas mientras vives tu capítulo de en medio. Tu historia se está escribiendo, y va muy bien.',
+            'Háblate como le hablarías a tu mejor amiga. Con ternura, con paciencia, con amor. Tú mereces la misma bondad que les das a los demás.',
+        ]],
+        noche: ['🌙', 'Para cerrar el día', [
+            'Ya terminó el día. Lo que hiciste fue suficiente. Lo que quedó pendiente puede esperar a mañana. Suelta los hombros, afloja la mandíbula, y descansa. Te lo ganaste.',
+            'Antes de dormir, piensa en una cosa que hiciste bien hoy. Aunque sea pequeña. Quédate con esa. Eres más fuerte y más valiosa de lo que hoy sentiste.',
+            'Gracias, cuerpo, por cargarme todo el día. Gracias, corazón, por seguir adelante. Esta noche me perdono, me abrazo y descanso. Mañana vuelvo a florecer.',
+        ]],
+    };
+    let momento = (() => { const h = new Date().getHours(); return h < 11 ? 'dia' : h >= 20 ? 'noche' : 'miedo'; })();
+    let msjIdx = Math.floor(Math.random() * 3), hablando = false;
+    function pintarEscuchar() {
+        const caja = $('pdEscuchar'); if (!caja) return;
+        if (!window.ellaPuedeHablar || !ellaPuedeHablar()) { caja.hidden = true; return; }
+        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length];
+        caja.innerHTML = `
+            <div class="pd-esc-cab"><span class="pd-reto-etq">Escúchate</span><span class="pd-esc-sub">Una voz para ti</span></div>
+            <div class="pd-esc-chips">${Object.entries(MOMENTOS).map(([k, x]) => `<button type="button" class="${k === momento ? 'sel' : ''}" onclick="pdMomento('${k}')">${x[0]} ${x[1]}</button>`).join('')}</div>
+            <div class="pd-esc-centro">
+              <button type="button" class="pd-play${hablando ? ' sonando' : ''}" onclick="pdEscuchar()" aria-label="${hablando ? 'Detener' : 'Escuchar'}">
+                <span class="pd-ondas"><i></i><i></i><i></i></span><b>${hablando ? '■' : '▶'}</b></button>
+              <p class="pd-esc-txt" id="pdEscTxt">${txt.split(/(?<=[.!?…])\s+/).map((f, i) => `<span data-i="${i}">${esc(f)}</span>`).join(' ')}</p>
+            </div>
+            <button type="button" class="pd-esc-otro" onclick="pdOtroMensaje()">🔄 Otro mensaje</button>`;
+    }
+    window.pdMomento = k => { ellaCallar(); hablando = false; momento = k; msjIdx = Math.floor(Math.random() * 3); pintarEscuchar(); pdEscuchar(); };
+    window.pdOtroMensaje = () => { ellaCallar(); hablando = false; msjIdx++; pintarEscuchar(); pdEscuchar(); };
+    window.pdEscuchar = function () {
+        if (hablando) { ellaCallar(); hablando = false; pintarEscuchar(); return; }
+        const m = MOMENTOS[momento], txt = m[2][msjIdx % m[2].length];
+        hablando = true; pintarEscuchar();
+        ellaHabla(txt, {
+            alFrase: i => document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.toggle('ahora', +s.dataset.i === i)),
+            alTerminar: () => { hablando = false; pintarEscuchar(); },
+        });
+    };
+    window.pdOirReto = function () { const h = retoDeHoy(); if (window.ellaHabla) ellaHabla('Tu reto de hoy: ' + h.t + '. Tú puedes.'); };
 
     // ---------- hojas ----------
     function abrir(html) { $('pdHojaCuerpo').innerHTML = html; $('pdVelo').hidden = false; document.body.classList.add('mt-sin-scroll'); }
-    window.pdCerrar = function () { $('pdVelo').hidden = true; document.body.classList.remove('mt-sin-scroll'); clearInterval(poseT); pintar(); };
+    window.pdCerrar = function () { $('pdVelo').hidden = true; document.body.classList.remove('mt-sin-scroll'); clearInterval(poseT); if (window.ellaCallar) ellaCallar(); hablando = false; pintar(); };
     const val = id => ($(id)?.value || '').trim();
     function logro(tipo, t, unaVezPorDia) {
         if (unaVezPorDia && d.logros.some(l => l.tipo === tipo && l.t === t && l.f === hoy())) return false;
@@ -265,6 +323,7 @@
               <div class="pd-pose" id="pdPose"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="pd-anillo-fondo"/><circle cx="60" cy="60" r="52" id="pdPoseArco" class="pd-anillo-prog" style="stroke-dasharray:326.7;stroke-dashoffset:326.7"/></svg>
                 <div class="pd-pose-centro"><b id="pdPoseSeg">60</b><small>segundos</small></div></div>
               <p class="pd-pose-frase" id="pdPoseFrase">${AFIRM[0]}</p>
+              ${window.speechSynthesis ? `<button type="button" class="pd-pose-voz" onclick="pdPoseVoz(this)">${poseVoz ? '🔊 Con voz' : '🔇 Sin voz'}</button>` : ''}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="pdCerrar()">Cerrar</button><button type="button" class="vb-btn-pri" id="pdPoseBtn" onclick="pdPoseEmpezar()">Empezar</button></div>`);
         } else if (tipo === 'valiente') {
             abrir(`<h2>Hoy fui valiente cuando…</h2><p class="vb-ayuda-h">Lo grande y lo pequeño cuenta. Cada momento cae en tu frasco.</p>
@@ -329,7 +388,8 @@
         if (b && !b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Borrar?'; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ''; b.textContent = '🗑'; } }, 3000); return; }
         d[lista] = d[lista].filter(x => x.id !== id); guardar(); pdHoja(lista);
     };
-    let poseT = null;
+    let poseT = null, poseVoz = true;
+    window.pdPoseVoz = function (b) { poseVoz = !poseVoz; b.textContent = poseVoz ? '🔊 Con voz' : '🔇 Sin voz'; if (!poseVoz && window.ellaCallar) ellaCallar(); };
     window.pdPoseEmpezar = function () {
         const btn = $('pdPoseBtn'); btn.disabled = true; btn.textContent = 'Respira…';
         const fin = Date.now() + 60000;
@@ -340,11 +400,11 @@
             $('pdPoseSeg').textContent = s;
             $('pdPoseArco').style.strokeDashoffset = 326.7 * (falta / 60000);
             const fr = AFIRM[Math.min(AFIRM.length - 1, Math.floor((60000 - falta) / 10000))];
-            if ($('pdPoseFrase').textContent !== fr) { $('pdPoseFrase').classList.remove('pd-aparece'); void $('pdPoseFrase').offsetWidth; $('pdPoseFrase').textContent = fr; $('pdPoseFrase').classList.add('pd-aparece'); }
+            if ($('pdPoseFrase').textContent !== fr) { $('pdPoseFrase').classList.remove('pd-aparece'); void $('pdPoseFrase').offsetWidth; $('pdPoseFrase').textContent = fr; $('pdPoseFrase').classList.add('pd-aparece'); if (poseVoz && window.ellaHabla) ellaHabla(fr, { rapidez: 0.85 }); }
             if (!falta) {
                 clearInterval(poseT);
                 logro('pose', 'Hice mi postura de poder', true); guardar();
-                $('pdPoseFrase').textContent = '¡Lista! Sal al mundo así de fuerte 🦋';
+                $('pdPoseFrase').textContent = '¡Lista! Sal al mundo así de fuerte 🦋'; if (poseVoz && window.ellaHabla) setTimeout(() => ellaHabla('¡Lista! Sal al mundo así de fuerte.'), 1200);
                 btn.disabled = false; btn.textContent = 'Otra vez'; confeti($('pdPose'));
             }
         }, 200);
