@@ -1876,6 +1876,7 @@ def guardar_config_habitos():
             SET habitos = EXCLUDED.habitos, zona = EXCLUDED.zona, actualizado = CURRENT_TIMESTAMP
         ''', (usuario_id, json.dumps(habitos), zona))
         conn.commit(); cur.close(); conn.close()
+        _avisar_revisar_pronto()
         return jsonify({'success': True, 'habitos': habitos}), 200
     except Exception as e:
         print(f'Error guardar config hábitos: {e}')
@@ -1913,13 +1914,30 @@ FRASES_RECORDATORIO = [
     'Pequeños hábitos, grandes cambios 🌷',
 ]
 
+# Cuándo hay que volver a mirar la base de datos (hora UTC). Mientras no llegue ese momento,
+# el reloj no toca la base: así Neon (plan gratis) puede dormirse y no gasta horas de cómputo.
+_PROXIMO_REVISAR = {'cuando': None}
+
+def _avisar_revisar_pronto():
+    """Alguien cambió sus hábitos: este proceso revisa en el próximo minuto."""
+    _PROXIMO_REVISAR['cuando'] = None
+
+def _toca_revisar():
+    from datetime import timezone as _tz
+    cuando = _PROXIMO_REVISAR['cuando']
+    return cuando is None or datetime.now(_tz.utc) >= cuando
+
 def _enviar_recordatorios_ahora():
     """Manda los recordatorios cuya hora ya llegó (hasta 60 minutos de atraso),
-    una sola vez al día y solo si el hábito no está hecho. Devuelve cuántos mandó, o None si no pudo."""
+    una sola vez al día y solo si el hábito no está hecho. Devuelve cuántos mandó, o None si no pudo.
+    De paso calcula cuándo toca el siguiente recordatorio (_PROXIMO_REVISAR)."""
     if not os.environ.get('VAPID_PRIVATE_KEY'):
         return None
     from zoneinfo import ZoneInfo
+    from datetime import timedelta, timezone as _tz
     enviados_total = 0
+    utc_ahora = datetime.now(_tz.utc)
+    proximo = utc_ahora + timedelta(hours=3)        # como máximo, se revisa cada 3 horas
     conn = get_db()
     try:
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -1927,6 +1945,7 @@ def _enviar_recordatorios_ahora():
         cur.execute('SELECT pg_try_advisory_xact_lock(424242) AS libre')
         if not cur.fetchone()['libre']:
             conn.rollback()
+            _PROXIMO_REVISAR['cuando'] = utc_ahora + timedelta(minutes=2)
             return 0
         cur.execute('''
             SELECT c.usuario_id, c.habitos, c.zona, c.enviados
@@ -1945,9 +1964,17 @@ def _enviar_recordatorios_ahora():
             pendientes = []
             for h in c['habitos'] or []:
                 hora = h.get('hora') or ''
-                if not hora or enviados.get(h['id']) == hoy:
+                if not hora:
                     continue
-                atraso = minutos_ahora - (int(hora[:2]) * 60 + int(hora[3:]))
+                min_hora = int(hora[:2]) * 60 + int(hora[3:])
+                # cuándo vuelve a tocar este hábito: hoy si aún no llega su hora, si no mañana
+                cita = ahora.replace(hour=min_hora // 60, minute=min_hora % 60, second=0, microsecond=0)
+                if cita <= ahora:
+                    cita = cita + timedelta(days=1)
+                proximo = min(proximo, cita.astimezone(_tz.utc))
+                if enviados.get(h['id']) == hoy:
+                    continue
+                atraso = minutos_ahora - min_hora
                 if 0 <= atraso <= 60:
                     pendientes.append(h)
             if not pendientes:
@@ -1967,6 +1994,7 @@ def _enviar_recordatorios_ahora():
                     cur.execute('DELETE FROM push_subscriptions WHERE usuario_id = %s AND endpoint = %s', (c['usuario_id'], ep))
             cur.execute('UPDATE habitos_config SET enviados = %s WHERE usuario_id = %s', (json.dumps(enviados), c['usuario_id']))
         conn.commit()
+        _PROXIMO_REVISAR['cuando'] = proximo
         return enviados_total
     finally:
         conn.close()
@@ -1975,6 +2003,9 @@ def _enviar_recordatorios_ahora():
 @limiter.limit('30 per hour')
 def enviar_recordatorios():
     try:
+        if not _toca_revisar():
+            # no hay nada pendiente: no se despierta la base de datos
+            return jsonify({'ok': True, 'enviados': 0, 'proximo': _PROXIMO_REVISAR['cuando'].isoformat()}), 200
         n = _enviar_recordatorios_ahora()
         if n is None:
             return jsonify({'ok': False, 'motivo': 'faltan las claves VAPID'}), 200
@@ -1993,9 +2024,12 @@ def _reloj_recordatorios():
         vueltas = 0
         while True:
             try:
-                _enviar_recordatorios_ahora()
+                if _toca_revisar():          # sin recordatorios pendientes no se toca la base de datos
+                    _enviar_recordatorios_ahora()
             except Exception as e:
                 print(f'Reloj de recordatorios: {e}')
+                from datetime import timedelta, timezone as _tz
+                _PROXIMO_REVISAR['cuando'] = datetime.now(_tz.utc) + timedelta(minutes=5)
             url = os.environ.get('RENDER_EXTERNAL_URL') or os.environ.get('APP_URL')
             if url and vueltas % 10 == 0:
                 try:
