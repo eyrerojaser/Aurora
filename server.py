@@ -114,6 +114,48 @@ def check_static():
 stripe.api_key = os.environ.get('STRIPE_SECRET_KEY')
 resend.api_key = os.environ.get('RESEND_API_KEY')
 
+# ===== CORREOS: Brevo (si está BREVO_API_KEY) y, si no, Resend =====
+BREVO_API_KEY = (os.environ.get('BREVO_API_KEY') or '').strip()
+BREVO_LISTA_ID = (os.environ.get('BREVO_LISTA_ID') or '').strip()
+
+def _brevo(metodo, ruta, datos):
+    import urllib.request
+    req = urllib.request.Request('https://api.brevo.com/v3' + ruta, data=json.dumps(datos).encode('utf-8'), method=metodo,
+                                 headers={'api-key': BREVO_API_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.status
+
+def correo_configurado():
+    return bool(BREVO_API_KEY or resend.api_key)
+
+def _enviar_correo(para, asunto, html, remitente='Ella Florece'):
+    """Envía un correo con Brevo; si no hay clave de Brevo, con Resend. Devuelve True si salió."""
+    if BREVO_API_KEY:
+        try:
+            _brevo('POST', '/smtp/email', {'sender': {'name': remitente, 'email': EMAIL_REMITENTE}, 'to': [{'email': para}],
+                                          'replyTo': {'email': ADMIN_EMAIL}, 'subject': asunto, 'htmlContent': html})
+            return True
+        except Exception as e:
+            print(f"❌ Brevo no pudo enviar a {para}: {e}")
+            if not resend.api_key:
+                return False
+    if resend.api_key:
+        resend.Emails.send({"from": f"{remitente} <{EMAIL_REMITENTE}>", "reply_to": [ADMIN_EMAIL], "to": [para], "subject": asunto, "html": html})
+        return True
+    print("⚠️ No hay BREVO_API_KEY ni RESEND_API_KEY: no se envió el correo")
+    return False
+
+def brevo_agregar_contacto(email, nombre):
+    """Guarda a la persona de la lista de espera como contacto en Brevo (para boletines)."""
+    if not (BREVO_API_KEY and BREVO_LISTA_ID):
+        return False
+    try:
+        _brevo('POST', '/contacts', {'email': email, 'attributes': {'FIRSTNAME': nombre}, 'listIds': [int(BREVO_LISTA_ID)], 'updateEnabled': True})
+        return True
+    except Exception as e:
+        print(f"⚠️ Brevo no guardó el contacto {email}: {e}")
+        return False
+
 ADMIN_EMAIL = 'auroraempowerment26@gmail.com'
 # La contraseña del admin SOLO vive en los Secrets de Replit (ADMIN_PASSWORD).
 # Si no está configurada, el panel admin queda cerrado.
@@ -135,8 +177,8 @@ JOURNAL_LINK = "https://drive.google.com/file/d/1xugsU4D5UvwICkxYjhlQIpc_HIoY0TC
 def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
     """Correo de bienvenida a la lista de espera, con el regalo (introducción y regla 1 del libro)"""
     try:
-        if not resend.api_key:
-            print("⚠️ RESEND_API_KEY no configurada")
+        if not correo_configurado():
+            print("⚠️ Correo no configurado")
             return False
         from html import escape
         n = escape(nombre.split(' ')[0])
@@ -167,9 +209,9 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
             </div>
             """
         }
-        resend.Emails.send(params)
-        print(f"✅ Email de bienvenida enviado a {email}")
-        return True
+        ok = _enviar_correo(email, params["subject"], params["html"])
+        if ok: print(f"✅ Email de bienvenida enviado a {email}")
+        return ok
     except Exception as e:
         print(f"❌ Error enviando email de bienvenida: {e}")
         return False
@@ -177,8 +219,8 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
 def enviar_notificacion_lista_espera(nombre, email, telefono, intereses=None):
     """Envía email de notificación cuando alguien se registra en la lista de espera"""
     try:
-        if not resend.api_key:
-            print("⚠️ RESEND_API_KEY no configurada")
+        if not correo_configurado():
+            print("⚠️ Correo no configurado")
             return False
         
         telefono_texto = telefono if telefono else 'No proporcionado'
@@ -231,9 +273,9 @@ def enviar_notificacion_lista_espera(nombre, email, telefono, intereses=None):
             """
         }
         
-        resend.Emails.send(params)
-        print(f"✅ Email enviado a {ADMIN_EMAIL} para registro de {nombre}")
-        return True
+        ok = _enviar_correo(ADMIN_EMAIL, params["subject"], params["html"], 'Ella Florece Lista de Espera')
+        if ok: print(f"✅ Email enviado a {ADMIN_EMAIL} para registro de {nombre}")
+        return ok
         
     except Exception as e:
         print(f"❌ Error enviando email: {e}")
@@ -517,24 +559,17 @@ def _asegurar_tabla_codigos(cur):
 def enviar_codigo_acceso(email, codigo):
     """Envía el código de acceso de 6 dígitos al email de la usuaria."""
     try:
-        if not resend.api_key:
-            print("⚠️ RESEND_API_KEY no configurada: no se puede enviar el código de acceso")
+        if not correo_configurado():
+            print("⚠️ Correo no configurado: no se puede enviar el código de acceso")
             return False
-        resend.Emails.send({
-            "from": f"Ella Florece <{EMAIL_REMITENTE}>",
-            "reply_to": [ADMIN_EMAIL],
-            "to": [email],
-            "subject": f"🌸 Tu código para entrar a Ella Florece: {codigo}",
-            "html": f"""
+        return _enviar_correo(email, f"🌸 Tu código para entrar a Ella Florece: {codigo}", f"""
             <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%); border-radius: 20px; padding: 30px; text-align: center;">
-                <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Aurora</h1>
+                <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Ella Florece</h1>
                 <p style="color: #6b3f3f; font-size: 16px; line-height: 1.6;">Este es tu código para entrar:</p>
                 <p style="font-size: 36px; letter-spacing: 8px; font-weight: bold; color: #8b4789; background: white; border: 2px solid #f4c542; border-radius: 15px; padding: 15px; margin: 20px 0;">{codigo}</p>
                 <p style="color: #8b7d7d; font-size: 14px;">Vence en {CODIGO_MINUTOS} minutos. Si tú no lo pediste, ignora este mensaje.</p>
             </div>
-            """
-        })
-        return True
+            """)
     except Exception as e:
         print(f"❌ Error enviando código de acceso: {e}")
         return False
@@ -1815,6 +1850,7 @@ def registrar_lista_espera():
         enlace_regalo = request.host_url.rstrip('/') + '/regalo/regla-1.pdf'
         enviar_email_bienvenida_journal(nombre, email, enlace_regalo)
         enviar_notificacion_lista_espera(nombre, email, telefono, intereses_txt)
+        brevo_agregar_contacto(email, nombre)
 
         return jsonify({'success': True, 'mensaje': 'Registro exitoso'}), 201
     except Exception as e:
