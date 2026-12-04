@@ -25,6 +25,7 @@
     .envoltura { max-width: 980px; margin: 0 auto; padding: 0 1.2rem; }
 
     /* portada */
+    .entrar-app { position: absolute; z-index: 5; top: calc(1rem + env(safe-area-inset-top)); right: 1rem; padding: .45rem .95rem; border-radius: 999px; background: rgba(255,255,255,.75); color: var(--ciruela); font-weight: 700; font-size: .85rem; text-decoration: none; border: 1px solid #EED3E0; }
     .hero { position: relative; overflow: hidden; text-align: center; padding: calc(3rem + env(safe-area-inset-top)) 1.2rem 3.2rem;
       background: radial-gradient(120% 90% at 50% 0%, #FFF6F0 0%, #FCE3EC 50%, #EBD5EE 100%); }
     .hero::before, .hero::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
@@ -110,6 +111,11 @@
   </style>
 </head>
 <body>
+  <script>
+    // La app instalada en el teléfono siempre abre la app, no esta portada
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/app');
+  </script>
+  <a href="/app" class="entrar-app">Entrar</a>
 
   <header class="hero">
     <svg class="loto" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#E58BAE"><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(72)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(144)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(216)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(288)"/></g><circle r="2.6" fill="#D9A441"/></svg>

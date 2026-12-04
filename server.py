@@ -9,7 +9,7 @@ import hashlib
 import secrets
 from datetime import datetime, date, timedelta
 from werkzeug.middleware.proxy_fix import ProxyFix
-from flask import Flask, request, jsonify, send_from_directory, session, Response
+from flask import Flask, request, jsonify, send_from_directory, session, Response, redirect
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -461,6 +461,15 @@ def health():
     return jsonify({"status": "healthy"}), 200
 
 @app.route('/')
+@limiter.exempt
+def portada():
+    # La portada pública es la lista de espera; quien ya tiene sesión entra directo a la app
+    if session.get('usuario_id'):
+        return redirect('/app' + ('?' + request.query_string.decode() if request.query_string else ''))
+    response = send_from_directory('.', 'landing.html')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 @app.route('/app')
 @limiter.exempt
 def app_index():
@@ -1611,8 +1620,8 @@ def crear_checkout():
                 'quantity': 1,
             }],
             mode='subscription',
-            success_url=f'{base_url}?premium=success',
-            cancel_url=f'{base_url}?premium=cancelled',
+            success_url=f'{base_url}/app?premium=success',
+            cancel_url=f'{base_url}/app?premium=cancelled',
             metadata={'usuario_id': session['usuario_id'], 'plan': plan},
             **extra
         )

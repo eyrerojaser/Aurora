@@ -3,7 +3,7 @@
   "name": "Ella Florece – Tu Guía de Empoderamiento",
   "short_name": "Ella Florece",
   "version": "1.2.3",
-  "start_url": "/?v=123",
+  "start_url": "/app?v=124",
   "scope": "/",
   "display": "standalone",
   "background_color": "#faf5f0",

@@ -734,7 +734,7 @@ function cerrarModal() {
 
 // Compartir por WhatsApp
 function compartirWhatsApp() {
-    const urlApp = window.location.href.split("?")[0];
+    const urlApp = window.location.origin;
     const mensaje = encodeURIComponent(
         "✨ ¡Descubre Ella Florece! 🪷\n\n" +
         "Tu guía de empoderamiento personal donde puedes:\n" +
