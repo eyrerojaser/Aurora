@@ -322,6 +322,13 @@ CREATE TABLE IF NOT EXISTS collage_elementos (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT unique_usuario_collage UNIQUE (usuario_id)
 );
+CREATE TABLE IF NOT EXISTS seccion_datos (
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    clave VARCHAR(30) NOT NULL,
+    datos JSONB,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (usuario_id, clave)
+);
 CREATE TABLE IF NOT EXISTS poder_datos (
     usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
     datos JSONB,
@@ -740,6 +747,7 @@ def eliminar_todos_datos():
         cur.execute('DELETE FROM vision_board WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM collage_elementos WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
+        cur.execute('DELETE FROM seccion_datos WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM voz_grabaciones WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM afirmaciones_personales WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM cartas_reveladas WHERE usuario_id = %s', (usuario_id,))
@@ -1234,6 +1242,46 @@ def borrar_voz(clave):
     cur.execute('DELETE FROM voz_grabaciones WHERE usuario_id = %s AND clave = %s', (usuario_id, clave))
     conn.commit(); cur.close(); conn.close()
     return jsonify({'success': True}), 200
+
+# ===== DATOS DE SECCIONES (autoestima y las que vengan): un JSON por usuaria y sección =====
+SECCIONES_DATOS = ('autoestima',)
+
+@app.route('/api/seccion/<clave>', methods=['GET'])
+def obtener_seccion(clave):
+    usuario_id = session.get('usuario_id')
+    if not usuario_id or clave not in SECCIONES_DATOS:
+        return jsonify(None), 200
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT datos FROM seccion_datos WHERE usuario_id = %s AND clave = %s', (usuario_id, clave))
+        fila = cur.fetchone(); cur.close(); conn.close()
+        return jsonify(fila[0] if fila else None), 200
+    except Exception as e:
+        print(f'Error obtener sección: {e}')
+        return jsonify(None), 200
+
+@app.route('/api/seccion/<clave>', methods=['PUT'])
+def guardar_seccion(clave):
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    if clave not in SECCIONES_DATOS:
+        return jsonify({'error': 'Sección no válida'}), 400
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify({'error': 'Datos no válidos'}), 400
+    texto = json.dumps(datos, ensure_ascii=False)
+    if len(texto.encode('utf-8')) > 300 * 1024:
+        return jsonify({'error': 'Demasiado grande'}), 413
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('''INSERT INTO seccion_datos (usuario_id, clave, datos, updated_at) VALUES (%s, %s, %s::jsonb, NOW())
+                       ON CONFLICT (usuario_id, clave) DO UPDATE SET datos = EXCLUDED.datos, updated_at = NOW()''', (usuario_id, clave, texto))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        print(f'Error guardar sección: {e}')
+        return jsonify({'error': 'No se pudo guardar'}), 500
 
 @app.route('/api/afirmaciones', methods=['POST'])
 def guardar_afirmacion():
@@ -1893,7 +1941,7 @@ def guardar_habitos_calendario():
 JARDIN_ACCIONES = {
     'visita': (1, 1), 'animo': (1, 1), 'carta': (1, 1), 'reto': (2, 1),
     'diario': (3, 1), 'habito': (1, 6), 'calma': (1, 2),
-    'meta_paso': (1, 4), 'meta_logro': (5, 2), 'poder': (2, 3),
+    'meta_paso': (1, 4), 'meta_logro': (5, 2), 'poder': (2, 3), 'autoestima': (1, 3),
 }
 
 def _jardin_fila(cur, usuario_id):

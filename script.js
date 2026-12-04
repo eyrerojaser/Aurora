@@ -270,6 +270,7 @@ function mostrarSeccion(seccionId) {
     // Cargar datos si es la sección progreso
     
     if (seccionId === 'empoderamiento' && typeof window.pdCargar === 'function') window.pdCargar();
+    if (seccionId === 'autoestima' && typeof window.aeCargar === 'function') window.aeCargar();
 
     // Cargar collage desde servidor al abrir esa sección
     if (seccionId === 'collage' && typeof cargarCollageDelServidor === 'function') {

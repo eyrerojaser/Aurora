@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="/metas.css?v=1">
   <link rel="stylesheet" href="/vision.css?v=3">
   <link rel="stylesheet" href="/poder.css?v=4">
+  <link rel="stylesheet" href="/autoestima.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -653,71 +654,37 @@
       </div>
     </section>
 
-    <!-- SECCIÓN AUTOESTIMA -->
+    <!-- SECCIÓN AUTOESTIMA: cómo te ves y cómo te hablas -->
     <section id="seccion-autoestima" class="seccion">
-      <div class="bienvenida">
-        <h1>🌟 Autoestima</h1>
-        <p>✨ Fortalece tu valoración personal y reconoce tu grandeza</p>
-      </div>
-
-      <!-- Medidor Visual de Autoestima -->
-      <div class="medidor-autoestima-section">
-        <h3>📊 ¿Cómo está tu autoestima hoy?</h3>
-        <p class="medidor-descripcion">Mueve el deslizador para reflejar cómo te sientes</p>
-        
-        <div class="medidor-container">
-          <input type="range" id="medidor-autoestima" min="1" max="10" value="5" class="slider-autoestima" oninput="actualizarMedidor(this.value)">
-          <div class="medidor-valor">
-            <span id="valor-autoestima">5</span>/10
-          </div>
-          <p id="mensaje-autoestima" class="mensaje-autoestima">Estás en camino de brillar</p>
-        </div>
-        
-        <button onclick="guardarMedidorAutoestima()" class="btn-guardar-medidor">💾 Registrar Mi Estado</button>
-      </div>
-
-      <!-- Ejercicios de Autovaloración -->
-      <div class="autovaloracion-section">
-        <h3>💎 Ejercicios de Autovaloración</h3>
-        
-        <div class="ejercicio-valoracion">
-          <h4>🌟 Mis 5 Cualidades Más Valiosas</h4>
-          <p>Lista 5 cualidades que hacen de ti alguien especial</p>
-          <div class="cualidades-inputs">
-            <input type="text" id="cualidad1" placeholder="1. Soy..." />
-            <input type="text" id="cualidad2" placeholder="2. Soy..." />
-            <input type="text" id="cualidad3" placeholder="3. Soy..." />
-            <input type="text" id="cualidad4" placeholder="4. Soy..." />
-            <input type="text" id="cualidad5" placeholder="5. Soy..." />
-          </div>
-          <button onclick="guardarCualidades()" class="btn-guardar-cualidades">💾 Guardar</button>
+      <div class="pd-pagina ae-pagina">
+        <div class="ae-hero">
+          <p class="vb-sup">Cómo te ves · cómo te hablas</p>
+          <h1 class="vb-titulo">Autoestima</h1>
+          <div id="aeAnimo"></div>
         </div>
 
-        <div class="ejercicio-valoracion">
-          <h4>🏆 Logros de los que me siento orgullosa</h4>
-          <textarea id="logros-orgullosa" rows="6" placeholder="Escribe los logros que te hacen sentir orgullosa..."></textarea>
-          <button onclick="guardarLogrosOrgullosa()" class="btn-guardar-logros">💾 Guardar</button>
+        <div class="ae-ejercicio" id="aeEjercicio"></div>
+
+        <div class="ae-caja ae-c-voz" id="aeVozCaja">
+          <h2 class="pd-subt">💬 Cambia tu voz interior</h2>
+          <div id="aeVoz"></div>
+        </div>
+
+        <div class="ae-caja ae-c-espejo" id="aeEspejoCaja">
+          <h2 class="pd-subt">🪞 Mi espejo</h2>
+          <div id="aeEspejo"></div>
+        </div>
+
+        <div class="ae-caja ae-c-pruebas" id="aePruebasCaja">
+          <h2 class="pd-subt">📜 Mis pruebas</h2>
+          <div id="aePruebas"></div>
         </div>
       </div>
 
-      <!-- Registro de Fortalezas -->
-      <div class="fortalezas-section">
-        <h3>💪 Mi Banco de Fortalezas</h3>
-        <p>Cada vez que notes una fortaleza en ti, agrégala aquí</p>
-        
-        <div class="agregar-fortaleza">
-          <input type="text" id="nueva-fortaleza" placeholder="Ej: Soy resiliente, soy creativa, soy valiente..." />
-          <button onclick="agregarFortaleza()" class="btn-agregar-fortaleza">✨ Agregar Fortaleza</button>
-        </div>
-
-        <div id="mis-fortalezas" class="fortalezas-lista"></div>
-      </div>
-
-      <!-- Historial de Autoestima -->
-      <div class="historial-autoestima-section">
-        <h3>📈 Mi Evolución</h3>
-        <div id="grafico-autoestima" class="grafico-container">
-          <p>Aquí verás cómo ha evolucionado tu autoestima con el tiempo</p>
+      <div class="vb-velo" id="aeVelo" onclick="if(event.target===this) aeCerrar()" hidden>
+        <div class="vb-hoja" role="dialog" aria-modal="true">
+          <div class="vb-hoja-asa"></div>
+          <div id="aeHojaCuerpo"></div>
         </div>
       </div>
     </section>
@@ -1266,6 +1233,7 @@
   <script src="/voz.js?v=1"></script>
   <script src="/mivoz.js?v=1"></script>
   <script src="/poder.js?v=4"></script>
+  <script src="/autoestima.js?v=1"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
@@ -1274,7 +1242,7 @@
   <script src="aurora2.js?v=3"></script>
   <script src="aurora3.js?v=6"></script>
   <script src="hada.js?v=3"></script>
-  <script src="jardin.js?v=3"></script>
+  <script src="jardin.js?v=4"></script>
   <!-- Funciones de limpieza (inline para evitar caché) -->
   <script>
     function limpiarBotonesCollage() {
