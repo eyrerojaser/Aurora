@@ -351,12 +351,74 @@ async function habPintarRecordar() {
     const activos = await habAvisosActivos();
     const conHora = (misHabitos || []).filter(h => h.hora).length;
     if (activos) {
-        caja.innerHTML = `<p>🔔 Recordatorios activados${conHora ? ` · ${conHora} con hora` : ''}. <button type="button" onclick="probarNotificacionPush()">Probar</button></p>`;
+        caja.innerHTML = `<p>🔔 Recordatorios activados${conHora ? ` · ${conHora} con hora` : ' · ponle hora a un hábito para que te avise'}.</p>
+            <p class="hb-rec-btns"><button type="button" onclick="habProbarAhora(this)">Mandarme una de prueba</button> <button type="button" onclick="habRevisar()">Revisar</button></p>
+            <div id="hbRevision"></div>`;
     } else if (habEsIphoneSinInstalar()) {
         caja.innerHTML = '<p>🔔 Para recibir recordatorios en el iPhone, primero agrega Ella Florece a tu pantalla de inicio (Compartir → Agregar a pantalla de inicio) y ábrela desde ahí.</p>';
+    } else if ('Notification' in window && Notification.permission === 'denied') {
+        caja.innerHTML = '<p>🔕 Las notificaciones de Ella Florece están apagadas en tu teléfono. Actívalas en Ajustes → Notificaciones → Ella Florece, y vuelve aquí.</p>';
     } else {
         caja.innerHTML = '<button type="button" class="hb-activar" onclick="activarNotificacionesHabitos()">🔔 Activar recordatorios</button>';
     }
+}
+
+// Vuelve a registrar este teléfono en el servidor cada vez que se abre la app.
+// Así, si el servidor borró la suscripción (venció) o cambió la clave, se arregla sola.
+async function habResincronizarPush() {
+    try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
+        if (Notification.permission !== 'granted' || habEsIphoneSinInstalar()) return false;
+        const r = await fetch('/api/vapid-public-key'); const clave = (await r.json()).publicKey;
+        if (!clave) return false;
+        const reg = await registrarServiceWorkerPush(); if (!reg) return false;
+        const aBytes = (b64) => { const pad = '='.repeat((4 - b64.length % 4) % 4); const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
+        const llave = aBytes(clave);
+        let sub = await reg.pushManager.getSubscription();
+        // si la suscripción se hizo con otra clave, no sirve: se rehace
+        if (sub && sub.options && sub.options.applicationServerKey) {
+            const actual = new Uint8Array(sub.options.applicationServerKey);
+            if (actual.length !== llave.length || actual.some((v, i) => v !== llave[i])) { await sub.unsubscribe(); sub = null; }
+        }
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: llave });
+        const g = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ subscription: sub.toJSON() }) });
+        return g.ok;
+    } catch (e) { console.warn('Resincronizar push:', e); return false; }
+}
+
+async function habProbarAhora(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+    await habResincronizarPush();
+    let j = {};
+    try { j = await (await fetch('/api/push/test', { method: 'POST', credentials: 'include' })).json(); } catch (e) { j = { motivo: 'red' }; }
+    const msj = j.success
+        ? '✅ Enviada. Debe llegarte en unos segundos. Si no aparece, revisa en el teléfono: Ajustes → Notificaciones → Ella Florece (que esté permitido, con «Avisos» y sin modo Concentración).'
+        : j.motivo === 'servidor' ? '⚠️ El servidor no tiene las claves de notificaciones (VAPID) puestas en Render.'
+        : j.motivo === 'sin_suscripcion' ? '⚠️ Este teléfono no quedó registrado. Toca otra vez «Mandarme una de prueba»; si sigue igual, borra la app de la pantalla de inicio, vuelve a agregarla y activa los recordatorios.'
+        : j.motivo === 'vencida' ? '⚠️ El registro de este teléfono estaba vencido. Ya lo borré: cierra la app, ábrela de nuevo y vuelve a probar.'
+        : j.motivo === 'red' ? '⚠️ Sin conexión. Inténtalo con internet.'
+        : '⚠️ No se pudo enviar. Cierra y abre la app, y vuelve a probar.';
+    const r = document.getElementById('hbRevision'); if (r) r.innerHTML = `<p class="hb-rev">${msj}</p>`;
+    if (btn) { btn.disabled = false; btn.textContent = 'Mandarme una de prueba'; }
+}
+
+async function habRevisar() {
+    const r = document.getElementById('hbRevision'); if (!r) return;
+    r.innerHTML = '<p class="hb-rev">Revisando…</p>';
+    await habResincronizarPush();
+    try {
+        const e = await (await fetch('/api/recordatorios/estado', { credentials: 'include' })).json();
+        const zonaTel = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const linea = (ok, t) => `<li>${ok ? '✅' : '⚠️'} ${t}</li>`;
+        r.innerHTML = `<ul class="hb-rev">
+            ${linea(Notification.permission === 'granted', 'Notificaciones permitidas en este teléfono')}
+            ${linea(e.suscripciones > 0, e.suscripciones > 0 ? `Teléfono registrado (${e.suscripciones})` : 'Este teléfono no está registrado en el servidor')}
+            ${linea(e.vapid, e.vapid ? 'Servidor listo para enviar' : 'Faltan las claves VAPID en Render')}
+            ${linea(!e.zona || e.zona === zonaTel, `Tu hora para la app: ${e.hora_en_tu_zona} (${e.zona || 'sin zona'})`)}
+            ${e.habitos.length ? e.habitos.map(h => `<li>${h.emoji || '🌸'} ${h.nombre} · ${h.hora}${h.enviado_hoy ? ' · enviado hoy ✓' : ''}</li>`).join('') : linea(false, 'Ningún hábito tiene hora puesta')}
+            ${e.proximo ? `<li>⏰ Próximo aviso: ${e.proximo}</li>` : ''}
+          </ul>`;
+    } catch (err) { r.innerHTML = '<p class="hb-rev">No pude revisar ahora. Inténtalo con internet.</p>'; }
 }
 
 async function registrarServiceWorkerPush() {
@@ -422,6 +484,9 @@ async function suscribirNotificacionesPush() {
 async function probarNotificacionPush() {
     try { await fetch('/api/push/test', { method: 'POST', credentials: 'include' }); } catch (e) { /* nada */ }
 }
+
+// al abrir la app, si ya dio permiso, se vuelve a registrar el teléfono sin preguntar nada
+window.addEventListener('load', () => setTimeout(habResincronizarPush, 4000));
 
 async function activarNotificacionesHabitos() {
     const ok = await suscribirNotificacionesPush();

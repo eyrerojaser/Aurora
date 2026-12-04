@@ -2218,7 +2218,7 @@ def subscribe_push():
         
         conn.commit()
         conn.close()
-        
+        _avisar_revisar_pronto()
         return jsonify({'success': True, 'mensaje': 'Suscripción guardada'})
         
     except Exception as e:
@@ -2227,22 +2227,60 @@ def subscribe_push():
 
 @app.route('/api/push/test', methods=['POST'])
 def test_push_notification():
-    """Envía una notificación de prueba a la usuaria de esta sesión"""
+    """Envía una notificación de prueba a la usuaria de esta sesión y dice qué pasó"""
     usuario_id = session.get('usuario_id')
     if not usuario_id:
         return jsonify({'error': 'No hay sesión activa'}), 401
+    if not os.environ.get('VAPID_PRIVATE_KEY'):
+        return jsonify({'success': False, 'motivo': 'servidor'}), 200
     try:
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE usuario_id = %s', (usuario_id,))
         subs = cur.fetchall()
-        cur.close(); conn.close()
         if not subs:
-            return jsonify({'error': 'No hay suscripciones push activas'}), 400
-        n, _ = _enviar_push(subs, '🌸 ¡Listo!', 'Así te van a llegar los recordatorios de tus hábitos.', '/app')
-        return jsonify({'success': n > 0, 'enviados': n})
+            cur.close(); conn.close()
+            return jsonify({'success': False, 'motivo': 'sin_suscripcion'}), 200
+        n, vencidas = _enviar_push(subs, '🌸 ¡Listo!', 'Así te van a llegar los recordatorios de tus hábitos.', '/app')
+        for ep in vencidas:
+            cur.execute('DELETE FROM push_subscriptions WHERE usuario_id = %s AND endpoint = %s', (usuario_id, ep))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'success': n > 0, 'enviados': n, 'vencidas': len(vencidas), 'total': len(subs),
+                        'motivo': None if n > 0 else ('vencida' if vencidas else 'fallo')})
     except Exception as e:
         print(f"Error test push: {e}")
+        return jsonify({'error': 'Error en el servidor'}), 500
+
+@app.route('/api/recordatorios/estado', methods=['GET'])
+def estado_recordatorios():
+    """Para revisar desde la app por qué no llega un recordatorio."""
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    from zoneinfo import ZoneInfo
+    try:
+        conn = get_db()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('SELECT COUNT(*) AS n FROM push_subscriptions WHERE usuario_id = %s', (usuario_id,))
+        n = cur.fetchone()['n']
+        cur.execute('SELECT habitos, zona, enviados FROM habitos_config WHERE usuario_id = %s', (usuario_id,))
+        c = cur.fetchone() or {}
+        cur.close(); conn.close()
+        try:
+            zona = ZoneInfo(c.get('zona') or 'America/Chicago')
+        except Exception:
+            zona = ZoneInfo('America/Chicago')
+        ahora = datetime.now(zona)
+        hoy = ahora.strftime('%Y-%m-%d')
+        enviados = c.get('enviados') or {}
+        habitos = [{'nombre': h.get('nombre'), 'emoji': h.get('emoji'), 'hora': h.get('hora'), 'enviado_hoy': enviados.get(h.get('id')) == hoy}
+                   for h in (c.get('habitos') or []) if h.get('hora')]
+        prox = _PROXIMO_REVISAR['cuando']
+        return jsonify({'vapid': bool(os.environ.get('VAPID_PRIVATE_KEY')), 'suscripciones': n,
+                        'zona': c.get('zona'), 'hora_en_tu_zona': ahora.strftime('%H:%M'), 'habitos': habitos,
+                        'proximo': prox.astimezone(zona).strftime('%H:%M') if prox else None}), 200
+    except Exception as e:
+        print(f'Error estado recordatorios: {e}')
         return jsonify({'error': 'Error en el servidor'}), 500
 
 @app.after_request

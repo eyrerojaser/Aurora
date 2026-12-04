@@ -106,3 +106,5 @@
 .hb-modal-ok { background: #8B4789; color: #fff; }
 .hb-modal-quitar { background: #FBF0F5; color: #A35A80; }
 .hb-modal-cerrar { background: none; color: #9A8790; }
+.hb-rec-btns button { margin: 4px 4px 0 0; border: 1.5px solid #E7C9D7; background: #fff; color: #8B4789; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+.hb-rev { list-style: none; padding: 10px 12px; margin: 8px 0 0; background: #FFF9FB; border: 1px solid #F3E3EA; border-radius: 14px; font-size: .86rem; line-height: 1.5; text-align: left; }
