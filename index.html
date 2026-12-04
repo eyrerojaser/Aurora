@@ -67,6 +67,7 @@
   <link rel="stylesheet" href="/bienvenida.css?v=1">
   <link rel="stylesheet" href="/reto21.css?v=1">
   <link rel="stylesheet" href="/reglas.css?v=1">
+  <link rel="stylesheet" href="/ritual.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -234,7 +235,7 @@
         <p class="menu-categorias-subtitulo-unico">✨ Elige dónde quieres brillar hoy 💕</p>
         
         <div class="categorias-grid">
-          <div class="categoria-item" onclick="mostrarSeccion('inicio')">
+          <div class="categoria-item" onclick="mostrarSeccion('ritual')">
             <div class="categoria-card" style="background-image: url('/static/images/categorias/ritual-diario.png')">
               <div class="categoria-overlay"></div>
             </div>
@@ -690,7 +691,7 @@
         </div>
         <div class="a3-chips">
           <button type="button" onclick="document.querySelector('#seccion-calma .respiracion-card')?.scrollIntoView({behavior:'smooth', block:'start'})">🌬️ Respirar</button>
-          <button type="button" onclick="mostrarSeccion('inicio')">🌅 Mi ritual diario</button>
+          <button type="button" onclick="mostrarSeccion('ritual')">🌅 Mi ritual diario</button>
           <button type="button" onclick="mostrarSeccion('ai-coach')">💜 Mensajes de apoyo</button>
         </div>
 
@@ -1095,6 +1096,17 @@
       </div>
     </section>
 
+    <!-- SECCIÓN MI RITUAL DIARIO (mañana, pausa, noche) -->
+    <section id="seccion-ritual" class="seccion">
+      <div class="pd-pagina rt-pagina">
+        <div class="af-cab">
+          <p class="vb-sup">Mañana · pausa · noche</p>
+          <h1 class="vb-titulo">Mi ritual diario</h1>
+        </div>
+        <div id="rtCuerpo"><p class="pr-cargando">Preparando tu momento…</p></div>
+      </div>
+    </section>
+
     <!-- SECCIÓN LAS 17 REGLAS DE ORO (el libro en la app) -->
     <section id="seccion-reglas" class="seccion">
       <div class="pd-pagina rg-pagina">
@@ -1248,15 +1260,16 @@
   <script src="/bienvenida.js?v=1"></script>
   <script src="/reto21.js?v=1"></script>
   <script src="/reglas.js?v=1"></script>
+  <script src="/ritual.js?v=1"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
   <script src="premium.js?v=6"></script>
   <script src="habitos-calendario.js?v=13"></script>
   <script src="aurora2.js?v=3"></script>
-  <script src="aurora3.js?v=8"></script>
+  <script src="aurora3.js?v=9"></script>
   <script src="hada.js?v=3"></script>
-  <script src="jardin.js?v=8"></script>
+  <script src="jardin.js?v=9"></script>
   <!-- Funciones de limpieza (inline para evitar caché) -->
   <script>
     function limpiarBotonesCollage() {

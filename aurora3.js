@@ -11,7 +11,7 @@ const A3_PADRE = {
     'crecer': 'crecer', 'crecimiento': 'crecer', 'habitos-calendario': 'crecer', 'mi-año': 'crecer',
     'collage': 'crecer', 'cartas-poder': 'crecer', 'empoderamiento': 'crecer', 'autoestima': 'crecer',
     'amor-propio': 'crecer', 'afirmaciones': 'crecer', 'reto21': 'crecer', 'reglas': 'crecer',
-    'calma': 'calma', 'inicio': 'calma', 'ai-coach': 'calma',
+    'calma': 'calma', 'inicio': 'calma', 'ai-coach': 'calma', 'ritual': 'calma',
     'yo': 'yo', 'progreso': 'yo', 'premium': 'yo'
 };
 const A3_PESTANAS = ['hoy', 'diario', 'crecer', 'calma', 'yo'];

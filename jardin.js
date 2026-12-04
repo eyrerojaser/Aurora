@@ -17,7 +17,7 @@
     ];
     const ETAPAS = ['Semillita', 'Brotando', 'Tallito', 'Hojitas', 'Botón', 'Abriéndose', '¡Florecida!'];
     const COMO_REGAR = [
-        ['Escribir en tu diario', 3], ['Hacer tu reto del día', 2], ['Un momento valiente (Empoderamiento)', 2], ['Cuidar tu autoestima', 1], ['Un mimo de amor propio', 1], ['Decir tu afirmación 3 veces', 1], ['Un día del reto de 21 días', 2], ['Trabajar una de las 17 reglas', 2], ['Cada hábito cumplido', 1],
+        ['Escribir en tu diario', 3], ['Hacer tu reto del día', 2], ['Un momento valiente (Empoderamiento)', 2], ['Cuidar tu autoestima', 1], ['Un mimo de amor propio', 1], ['Decir tu afirmación 3 veces', 1], ['Un día del reto de 21 días', 2], ['Trabajar una de las 17 reglas', 2], ['Hacer un ritual del día', 1], ['Cada hábito cumplido', 1],
         ['Leer tu carta del día', 1], ['Decir cómo te sientes', 1], ['Respirar en Calma', 1], ['Entrar cada día', 1]
     ];
 

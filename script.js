@@ -276,6 +276,7 @@ function mostrarSeccion(seccionId) {
     if (seccionId === 'progreso' && typeof window.prCargar === 'function') window.prCargar();
     if (seccionId === 'reto21' && typeof window.r21Cargar === 'function') window.r21Cargar();
     if (seccionId === 'reglas' && typeof window.rgCargar === 'function') window.rgCargar();
+    if (seccionId === 'ritual' && typeof window.rtCargar === 'function') window.rtCargar();
 
     // Cargar collage desde servidor al abrir esa sección
     if (seccionId === 'collage' && typeof cargarCollageDelServidor === 'function') {

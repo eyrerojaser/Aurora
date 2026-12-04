@@ -1271,7 +1271,7 @@ def borrar_voz(clave):
     return jsonify({'success': True}), 200
 
 # ===== DATOS DE SECCIONES (autoestima y las que vengan): un JSON por usuaria y sección =====
-SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil', 'reto21', 'reglas')
+SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil', 'reto21', 'reglas', 'ritual')
 
 @app.route('/api/seccion/<clave>', methods=['GET'])
 def obtener_seccion(clave):
@@ -2002,7 +2002,7 @@ def guardar_habitos_calendario():
 JARDIN_ACCIONES = {
     'visita': (1, 1), 'animo': (1, 1), 'carta': (1, 1), 'reto': (2, 1),
     'diario': (3, 1), 'habito': (1, 6), 'calma': (1, 2),
-    'meta_paso': (1, 4), 'meta_logro': (5, 2), 'poder': (2, 3), 'autoestima': (1, 3), 'amor': (1, 3), 'afirmacion': (1, 1), 'reto21': (2, 1), 'reglas': (2, 2),
+    'meta_paso': (1, 4), 'meta_logro': (5, 2), 'poder': (2, 3), 'autoestima': (1, 3), 'amor': (1, 3), 'afirmacion': (1, 1), 'reto21': (2, 1), 'reglas': (2, 2), 'ritual': (1, 3),
 }
 
 def _jardin_fila(cur, usuario_id):
