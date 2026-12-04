@@ -60,7 +60,8 @@
   <link rel="stylesheet" href="/metas.css?v=1">
   <link rel="stylesheet" href="/vision.css?v=3">
   <link rel="stylesheet" href="/poder.css?v=4">
-  <link rel="stylesheet" href="/autoestima.css?v=1">
+  <link rel="stylesheet" href="/autoestima.css?v=2">
+  <link rel="stylesheet" href="/amorpropio.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -615,42 +616,38 @@
       </div>
     </section>
 
-    <!-- SECCIÓN AMOR PROPIO -->
+    <!-- SECCIÓN AMOR PROPIO: tratarte con el amor que das a los demás -->
     <section id="seccion-amor-propio" class="seccion">
-      <div class="bienvenida">
-        <h1>💗 Amor Propio</h1>
-        <p>✨ Cultiva una relación amorosa contigo misma</p>
+      <div class="pd-pagina ap-pagina">
+        <div class="ap-hero">
+          <p class="vb-sup">Trátate como a quien más amas</p>
+          <h1 class="vb-titulo">Amor propio</h1>
+          <div id="apCorazon"></div>
+        </div>
+
+        <div class="ap-pausa" id="apPausa"></div>
+
+        <div class="ae-caja ap-c-mimos">
+          <h2 class="pd-subt">🎀 Menú de mimos</h2>
+          <div id="apMimos"></div>
+        </div>
+
+        <div class="ae-caja ap-c-celebro">
+          <h2 class="pd-subt">🎉 Hoy me celebro por…</h2>
+          <div id="apCelebro"></div>
+        </div>
+
+        <div class="ae-caja ap-c-cartas">
+          <h2 class="pd-subt">💌 Querida yo</h2>
+          <div id="apCartas"></div>
+        </div>
       </div>
 
-      <!-- Reflexiones Guiadas -->
-      <div class="reflexiones-section">
-        <h3>📝 Reflexiones de Amor Propio</h3>
-        
-        <div class="reflexion-card">
-          <h4>🌸 ¿Qué amas de ti hoy?</h4>
-          <textarea id="reflexion-amor" rows="6" placeholder="Escribe 3 cosas que amas de ti..."></textarea>
-          <button onclick="guardarReflexion('amor')" class="btn-guardar-reflexion">💾 Guardar</button>
+      <div class="vb-velo" id="apVelo" onclick="if(event.target===this) apCerrar()" hidden>
+        <div class="vb-hoja" role="dialog" aria-modal="true">
+          <div class="vb-hoja-asa"></div>
+          <div id="apHojaCuerpo"></div>
         </div>
-
-        <div class="reflexion-card">
-          <h4>💝 Carta a Ti Misma</h4>
-          <p>Escríbete una carta de amor y compasión</p>
-          <textarea id="carta-amor" rows="8" placeholder="Querida yo..."></textarea>
-          <button onclick="guardarReflexion('carta')" class="btn-guardar-reflexion">💾 Guardar</button>
-        </div>
-      </div>
-
-      <!-- Celebración de Victorias -->
-      <div class="victorias-section">
-        <h3>🎉 Celebra Tus Victorias</h3>
-        <p>Cada logro merece ser celebrado, sin importar cuán pequeño parezca</p>
-        
-        <div class="nueva-victoria">
-          <input type="text" id="nueva-victoria" placeholder="Hoy me siento orgullosa de..." />
-          <button onclick="agregarVictoria()" class="btn-agregar-victoria">✨ Celebrar</button>
-        </div>
-
-        <div id="mis-victorias" class="victorias-lista"></div>
       </div>
     </section>
 
@@ -1234,6 +1231,7 @@
   <script src="/mivoz.js?v=1"></script>
   <script src="/poder.js?v=4"></script>
   <script src="/autoestima.js?v=1"></script>
+  <script src="/amorpropio.js?v=1"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
@@ -1242,7 +1240,7 @@
   <script src="aurora2.js?v=3"></script>
   <script src="aurora3.js?v=6"></script>
   <script src="hada.js?v=3"></script>
-  <script src="jardin.js?v=4"></script>
+  <script src="jardin.js?v=5"></script>
   <!-- Funciones de limpieza (inline para evitar caché) -->
   <script>
     function limpiarBotonesCollage() {
