@@ -274,6 +274,7 @@ function mostrarSeccion(seccionId) {
     if (seccionId === 'amor-propio' && typeof window.apCargar === 'function') window.apCargar();
     if (seccionId === 'afirmaciones' && typeof window.afCargar === 'function') window.afCargar();
     if (seccionId === 'progreso' && typeof window.prCargar === 'function') window.prCargar();
+    if (seccionId === 'reto21' && typeof window.r21Cargar === 'function') window.r21Cargar();
 
     // Cargar collage desde servidor al abrir esa sección
     if (seccionId === 'collage' && typeof cargarCollageDelServidor === 'function') {

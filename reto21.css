@@ -1,0 +1,52 @@
+/* ============ RETO DE 21 DÍAS ============ */
+#seccion-reto21 { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #56414A; }
+.r21-intro { text-align: center; padding: 1rem 1rem 1.4rem; border-radius: 28px; background: radial-gradient(120% 90% at 50% 0%, #FFF6F0, #FCE3EC 55%, #EFDDF1); border: 1px solid #F3DDE7; box-shadow: 0 10px 26px rgba(139,71,137,.10); }
+.r21-intro-flor { width: 130px; height: 140px; margin: 0 auto; }
+.r21-intro-flor svg { width: 100%; height: 100%; }
+.r21-intro h2 { font-family: 'Lora', Georgia, serif; color: #8B4789; font-size: 1.45rem; margin: .4rem 0; }
+.r21-intro p { color: #6E5A64; line-height: 1.55; margin: 0 auto 1rem; max-width: 360px; }
+.r21-semanas-intro { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1.2rem; }
+.r21-semanas-intro div { display: flex; flex-direction: column; align-items: center; padding: .7rem .3rem; border-radius: 18px; background: rgba(255,255,255,.8); }
+.r21-semanas-intro span { font-size: 1.6rem; }
+.r21-semanas-intro b { font-size: .78rem; color: #8B4789; }
+.r21-semanas-intro small { font-size: .76rem; color: #8F7D84; }
+.r21-progreso { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; border-radius: 26px; margin-bottom: .9rem; background: radial-gradient(120% 90% at 0% 0%, #FFF6F0, #FBE3EC 55%, #EFDDF1); border: 1px solid #F3DDE7; }
+.r21-anillo { width: 88px; height: 88px; flex: 0 0 88px; }
+.r21-anillo span { flex-direction: column; animation: none !important; }
+.r21-anillo span b { font-family: 'Lora', Georgia, serif; font-size: 1.6rem; color: #8B4789; line-height: 1; }
+.r21-anillo span small { font-size: .7rem; color: #A893A0; }
+.r21-progreso small { display: block; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.r21-progreso b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.3rem; color: #8B4789; margin: .1rem 0; }
+.r21-progreso p { margin: 0; font-size: .84rem; color: #8F7D84; line-height: 1.35; }
+.r21-cert-btn { margin-bottom: 1rem !important; background: linear-gradient(135deg, #D9A441, #C2577E) !important; }
+.r21-dia { border-radius: 26px; padding: 1.1rem 1.1rem 1.15rem; margin-bottom: 1rem; background: #fff; border: 1px solid #F1E2E8; box-shadow: 0 10px 24px rgba(139,71,137,.10); animation: mt-aparecer .35s ease; }
+.r21-dia-cab { display: flex; justify-content: space-between; align-items: center; }
+.r21-dia-cab span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #C39A3B; font-weight: 700; }
+.r21-dia-cab em { font-style: normal; font-size: .8rem; color: #3F8A63; font-weight: 700; }
+.r21-dia h3 { font-family: 'Lora', Georgia, serif; font-size: 1.45rem; color: #6E3A6C; margin: .35rem 0 .5rem; }
+.r21-ens { margin: 0 0 .8rem; font-family: 'Lora', Georgia, serif; font-style: italic; color: #6E5A64; line-height: 1.55; }
+.r21-que { padding: .75rem .9rem; border-radius: 16px; background: linear-gradient(160deg, #FFF4F8, #F9E3EE); color: #5E3A57; font-size: .93rem; line-height: 1.45; margin-bottom: .9rem; }
+.r21-txt { margin-bottom: .9rem; font-family: 'Lora', Georgia, serif; }
+.r21-ir { display: block; width: 100%; margin-bottom: .7rem; }
+.r21-dia .ef-btn { max-width: none; }
+.r21-camino { background: #fff; }
+.r21-semana p { margin: .2rem 0 .5rem; font-size: .82rem; font-weight: 700; color: #8B4789; }
+.r21-semana + .r21-semana { margin-top: .8rem; }
+.r21-puntos { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
+.r21-punto { aspect-ratio: 1; border-radius: 50%; border: 2px solid #F1D9E5; background: #fff; color: #8B4789; font-weight: 700; font-size: .9rem; cursor: pointer; display: grid; place-items: center; padding: 0; transition: transform .2s; }
+.r21-punto.hecho { background: linear-gradient(135deg, #FDE3EC, #F6C9DA); border-color: #E89BBB; font-size: 1.05rem; }
+.r21-punto.cerrado { background: #F8F4F6; border-color: transparent; font-size: .7rem; opacity: .7; cursor: default; }
+.r21-punto.abierto { border-color: #B4569A; }
+.r21-punto.sel { transform: scale(1.15); box-shadow: 0 0 0 3px #F2D28A; }
+.r21-reiniciar { color: #B3A0AA !important; font-weight: 500 !important; margin-bottom: 4rem !important; }
+/* tarjeta en Crecer */
+.r21-tarjeta { position: relative; display: flex; align-items: center; gap: .8rem; width: 100%; box-sizing: border-box; padding: .95rem 1rem; margin: 0 0 1rem; border: 0; border-radius: 22px; cursor: pointer; text-align: left; color: #fff; font: inherit;
+    background: radial-gradient(130% 120% at 0% 0%, #E58BAE 0%, #B4569A 50%, #8B4789 100%); box-shadow: 0 10px 22px rgba(139,71,137,.25); overflow: hidden; }
+.r21-tarjeta.pendiente::after { content: ''; position: absolute; top: 12px; right: 38px; width: 10px; height: 10px; border-radius: 50%; background: #FFE3A3; box-shadow: 0 0 0 4px rgba(255,227,163,.3); }
+.r21-t-ico { font-size: 1.9rem; }
+.r21-t-txt { flex: 1; display: flex; flex-direction: column; }
+.r21-t-txt b { font-family: 'Lora', Georgia, serif; font-size: 1.08rem; }
+.r21-t-txt small { font-size: .8rem; opacity: .9; }
+.r21-t-barra { position: absolute; left: 1rem; right: 1rem; bottom: .45rem; height: 4px; border-radius: 4px; background: rgba(255,255,255,.25); }
+.r21-t-barra i { display: block; height: 100%; border-radius: 4px; background: #FFE3A3; }
+.r21-t-flecha { font-style: normal; font-size: 1.5rem; opacity: .8; }

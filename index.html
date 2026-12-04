@@ -65,6 +65,7 @@
   <link rel="stylesheet" href="/afirmaciones.css?v=1">
   <link rel="stylesheet" href="/progreso.css?v=2">
   <link rel="stylesheet" href="/bienvenida.css?v=1">
+  <link rel="stylesheet" href="/reto21.css?v=1">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -185,6 +186,7 @@
         <h1>Crecer</h1>
         <p>Tus metas, tus hábitos y tu año</p>
       </div>
+      <div id="r21Tarjeta"></div>
       <div id="efParaTi"></div>
       <div class="a3-tarjetas">
         <button type="button" class="a3-tarjeta pal-a" onclick="mostrarSeccion('crecimiento')"><span class="a3-ico">🎯</span><b>Mis metas</b><small>Lo que quiero lograr</small></button>
@@ -1091,6 +1093,17 @@
       </div>
     </section>
 
+    <!-- SECCIÓN RETO DE 21 DÍAS -->
+    <section id="seccion-reto21" class="seccion">
+      <div class="pd-pagina r21-pagina">
+        <div class="af-cab">
+          <p class="vb-sup">Florece en 21 días</p>
+          <h1 class="vb-titulo">Reto de amor propio</h1>
+        </div>
+        <div id="r21Cuerpo"><p class="pr-cargando">Preparando tu camino…</p></div>
+      </div>
+    </section>
+
     <!-- SECCIÓN MI PROGRESO: todo lo que has florecido -->
     <section id="seccion-progreso" class="seccion">
       <div class="pd-pagina pr-pagina">
@@ -1220,6 +1233,7 @@
   <script src="/afirmaciones.js?v=1"></script>
   <script src="/progreso.js?v=1"></script>
   <script src="/bienvenida.js?v=1"></script>
+  <script src="/reto21.js?v=1"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
@@ -1228,7 +1242,7 @@
   <script src="aurora2.js?v=3"></script>
   <script src="aurora3.js?v=6"></script>
   <script src="hada.js?v=3"></script>
-  <script src="jardin.js?v=6"></script>
+  <script src="jardin.js?v=7"></script>
   <!-- Funciones de limpieza (inline para evitar caché) -->
   <script>
     function limpiarBotonesCollage() {
