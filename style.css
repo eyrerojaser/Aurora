@@ -33,10 +33,12 @@ textarea {
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #f4c542 0%, #d4a5a5 100%);
-    border: 2px solid white;
-    box-shadow: 0 4px 15px rgba(244, 197, 66, 0.5);
-    font-size: 1.5rem;
+    background: radial-gradient(120% 120% at 30% 20%, #D77BAE 0%, #B4569A 45%, #8B4789 100%);
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 6px 16px rgba(139, 71, 137, 0.35);
+    display: grid;
+    place-items: center;
+    padding: 0;
     cursor: pointer;
     z-index: 1000;
     transition: all 0.3s ease;
@@ -44,8 +46,10 @@ textarea {
 
 .btn-menu-flotante:hover {
     transform: scale(1.1);
-    box-shadow: 0 6px 25px rgba(244, 197, 66, 0.7);
+    box-shadow: 0 8px 22px rgba(139, 71, 137, 0.45);
 }
+.btn-menu-flotante svg { width: 26px; height: 26px; transition: transform .6s ease; }
+.btn-menu-flotante:hover svg { transform: rotate(72deg); }
 
 .btn-menu-flotante:active {
     transform: scale(0.95);

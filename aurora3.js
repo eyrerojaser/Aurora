@@ -10,7 +10,7 @@ const A3_PADRE = {
     'diario': 'diario',
     'crecer': 'crecer', 'crecimiento': 'crecer', 'habitos-calendario': 'crecer', 'mi-año': 'crecer',
     'collage': 'crecer', 'cartas-poder': 'crecer', 'empoderamiento': 'crecer', 'autoestima': 'crecer',
-    'amor-propio': 'crecer', 'afirmaciones': 'crecer',
+    'amor-propio': 'crecer', 'afirmaciones': 'crecer', 'reto21': 'crecer',
     'calma': 'calma', 'inicio': 'calma', 'ai-coach': 'calma',
     'yo': 'yo', 'progreso': 'yo', 'premium': 'yo'
 };
