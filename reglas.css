@@ -1,0 +1,46 @@
+/* ============ LAS 17 REGLAS DE ORO ============ */
+#seccion-reglas { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #56414A; }
+.rg-hero { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; border-radius: 28px; margin-bottom: 1rem;
+    background: radial-gradient(120% 90% at 0% 0%, #FFF8EC 0%, #FBE6EE 55%, #EFDDF1 100%); border: 1px solid #F0DCC0; box-shadow: 0 10px 26px rgba(140,100,40,.10); }
+.rg-flor { width: 116px; height: 116px; flex: 0 0 116px; }
+.rg-petalo { fill: #F6EBF0; stroke: #EBD3DF; stroke-width: .8; cursor: pointer; transition: fill .4s; }
+.rg-petalo.si { fill: #E58BAE; stroke: #C2577E; animation: rg-abrir .6s ease both; }
+@keyframes rg-abrir { from { opacity: .3; } to { opacity: 1; } }
+.rg-hero-info small { display: block; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.rg-hero-info b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.3rem; color: #8B4789; margin: .1rem 0; }
+.rg-hero-info p { margin: 0; font-size: .84rem; color: #8F7D84; line-height: 1.4; }
+.rg-lista { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.2rem; }
+.rg-regla { border-radius: 20px; background: #fff; border: 1px solid #F1E2E8; box-shadow: 0 5px 14px rgba(139,71,137,.06); overflow: hidden; scroll-margin-top: 70px; }
+.rg-regla.hecha { background: linear-gradient(165deg, #FFFFFF, #FDF1F6); }
+.rg-regla.abierta { border-color: #E3AECB; box-shadow: 0 10px 24px rgba(139,71,137,.12); }
+.rg-cab { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .8rem .9rem; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.rg-num { flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: 'Lora', Georgia, serif; font-weight: 700; color: #B48C3C; background: linear-gradient(145deg, #FFF6DD, #F5E1B0); border: 1.5px solid #E5C27A; }
+.rg-regla.hecha .rg-num { background: #FDE3EC; border-color: #E89BBB; }
+.rg-txt { flex: 1; min-width: 0; }
+.rg-txt small { display: block; font-size: .72rem; color: #A893A0; }
+.rg-txt b { display: block; font-family: 'Lora', Georgia, serif; font-size: .98rem; color: #5E3A57; line-height: 1.3; }
+.rg-cab i { font-style: normal; font-size: 1.3rem; color: #C9A7BC; }
+.rg-cuerpo { padding: 0 1rem 1rem; animation: mt-aparecer .3s ease; }
+.rg-pregunta { margin: .2rem 0 .6rem; font-family: 'Lora', Georgia, serif; font-style: italic; color: #6E3A6C; font-size: 1.02rem; line-height: 1.45; }
+.rg-afirm { display: flex; align-items: center; gap: .6rem; margin: .8rem 0; padding: .8rem .9rem; border-radius: 16px; color: #fff; background: radial-gradient(120% 100% at 0% 0%, #E58BAE, #B4569A 55%, #8B4789); }
+.rg-afirm p { flex: 1; margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; line-height: 1.4; }
+.rg-afirm button { flex: 0 0 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; }
+.rg-ir { display: block; width: 100%; margin-bottom: .6rem; }
+.rg-cuerpo .ef-btn { max-width: none; }
+.rg-libro-nota { margin: .7rem 0 0; font-size: .78rem; color: #A893A0; text-align: center; }
+.rg-libro { display: flex; gap: 1rem; align-items: center; padding: 1rem; margin-bottom: 4rem; border-radius: 26px; background: linear-gradient(160deg, #4E2A52, #6B3B6E); color: #fff; box-shadow: 0 14px 30px rgba(78,42,82,.3); }
+.rg-libro img { width: 92px; border-radius: 6px; box-shadow: 0 8px 18px rgba(0,0,0,.35); flex: 0 0 auto; }
+.rg-libro small { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #F2D28A; font-weight: 600; }
+.rg-libro b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1rem; line-height: 1.3; margin: .2rem 0 .3rem; }
+.rg-libro p { margin: 0 0 .7rem; font-size: .8rem; opacity: .85; line-height: 1.4; }
+.rg-libro a, .rg-libro button { display: inline-block; padding: .6rem 1rem; border-radius: 999px; border: 0; background: linear-gradient(135deg, #F2D28A, #D9A441); color: #4E2A52; font-weight: 700; font-size: .85rem; text-decoration: none; cursor: pointer; }
+.rg-libro em { display: block; font-style: normal; font-size: .74rem; opacity: .75; margin-top: .4rem; }
+.rg-avisada { font-size: .84rem; color: #F2D28A; font-weight: 600; }
+/* tarjeta en Crecer */
+.rg-tarjeta { display: flex; align-items: center; gap: .8rem; width: 100%; box-sizing: border-box; padding: .7rem 1rem .7rem .8rem; margin: 0 0 1rem; border: 0; border-radius: 22px; cursor: pointer; text-align: left; font: inherit; color: #fff;
+    background: linear-gradient(160deg, #4E2A52, #6B3B6E); box-shadow: 0 10px 22px rgba(78,42,82,.25); }
+.rg-tarjeta img { width: 40px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.rg-tarjeta span { flex: 1; display: flex; flex-direction: column; }
+.rg-tarjeta b { font-family: 'Lora', Georgia, serif; font-size: 1.05rem; color: #F2D28A; }
+.rg-tarjeta small { font-size: .8rem; opacity: .85; }
+.rg-tarjeta i { font-style: normal; font-size: 1.5rem; opacity: .7; }
