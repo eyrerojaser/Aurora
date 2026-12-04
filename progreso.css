@@ -1,0 +1,65 @@
+/* ============ MI PROGRESO ============ */
+#seccion-progreso { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #56414A; }
+.pr-cargando { text-align: center; color: #A893A0; font-family: 'Lora', Georgia, serif; font-style: italic; padding: 2rem 0; }
+.pr-hero { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border-radius: 28px; margin-bottom: .8rem;
+    background: radial-gradient(120% 90% at 0% 0%, #FFF6F0 0%, #FBE3EC 55%, #EFDDF1 100%); border: 1px solid #F3DDE7; box-shadow: 0 10px 26px rgba(139,71,137,.10); }
+.pr-flor { flex: 0 0 110px; height: 118px; }
+.pr-flor svg { width: 100%; height: 100%; }
+.pr-hero-info small { display: block; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.pr-hero-info b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.45rem; color: #8B4789; line-height: 1.2; margin: .15rem 0; }
+.pr-hero-info p { margin: 0; font-size: .82rem; color: #8F7D84; line-height: 1.35; }
+.pr-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1rem; }
+.pr-numeros div { text-align: center; padding: .8rem .3rem; border-radius: 20px; background: #fff; border: 1px solid #F1E2E8; box-shadow: 0 5px 14px rgba(139,71,137,.07); }
+.pr-numeros b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.6rem; color: #8B4789; line-height: 1.1; }
+.pr-numeros small { font-size: .72rem; color: #8F7D84; }
+.pr-caja { background: #fff; }
+.pr-mapa { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; }
+.pr-mapa i, .pr-leyenda i { display: block; aspect-ratio: 1; border-radius: 5px; background: #F6EBF0; }
+.pr-mapa i.n1, .pr-leyenda i.n1 { background: #F6CADB; }
+.pr-mapa i.n2, .pr-leyenda i.n2 { background: #EB97B8; }
+.pr-mapa i.n3, .pr-leyenda i.n3 { background: #D0679A; }
+.pr-mapa i.n4, .pr-leyenda i.n4 { background: #8B4789; }
+.pr-mapa i.fut { background: transparent; }
+.pr-mapa i.hoy { outline: 2px solid #C39A3B; outline-offset: 1px; }
+.pr-mapa-dias { display: none; }
+.pr-leyenda { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: .6rem; font-size: .7rem; color: #A893A0; }
+.pr-leyenda i { width: 12px; }
+.pr-animo { width: 100%; height: auto; display: block; }
+.pr-guia { stroke: #F4E8EE; stroke-width: 1; }
+.pr-curva { fill: none; stroke: #E3AECB; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pr-nota { margin: .4rem 0 0; font-size: .82rem; color: #8F7D84; }
+.pr-tit { margin-top: .3rem; }
+.pr-areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .55rem; margin-bottom: 1.1rem; }
+.pr-area { display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; padding: .85rem .8rem; border-radius: 20px; border: 1px solid #F1E2E8; background: linear-gradient(165deg, #FFFFFF, #FCF3F7); cursor: pointer; text-align: left; font: inherit; color: #56414A; box-shadow: 0 5px 14px rgba(139,71,137,.06); }
+.pr-area:active { transform: scale(.97); }
+.pr-area span { font-size: 1.35rem; }
+.pr-area b { font-family: 'Lora', Georgia, serif; font-size: 1.5rem; color: #8B4789; line-height: 1.15; }
+.pr-area b i { font-style: normal; font-size: .95rem; color: #C9A7BC; }
+.pr-area small { font-size: .8rem; font-weight: 600; color: #5E3A57; }
+.pr-area em { font-style: normal; font-size: .72rem; color: #A893A0; margin-top: .1rem; }
+.pr-cuenta { font-family: system-ui, sans-serif; font-size: .78rem; color: #A893A0; font-weight: 500; margin-left: .3rem; }
+.pr-insignias { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.pr-ins { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .15rem; padding: .7rem .3rem; border-radius: 18px; background: #F8F4F6; filter: grayscale(1); opacity: .55; }
+.pr-ins span { font-size: 1.7rem; }
+.pr-ins b { font-size: .76rem; color: #5E3A57; }
+.pr-ins small { font-size: .66rem; color: #8F7D84; line-height: 1.25; }
+.pr-ins.si { filter: none; opacity: 1; background: linear-gradient(160deg, #FFF8E8, #FBE3EC); box-shadow: 0 5px 12px rgba(195,154,59,.18); }
+.pr-ins.si small { color: #B48C3C; font-weight: 700; }
+.pr-peligro { max-width: 620px; margin: 1.2rem auto 5rem; padding: 0 1rem; color: #A893A0; font-size: .85rem; }
+.pr-peligro summary { cursor: pointer; text-align: center; }
+.pr-peligro p { margin: .6rem 0; }
+/* compartir y planners, al estilo de la app */
+#seccion-progreso .compartir-whatsapp-section, #seccion-progreso .amazon-journal-banner { max-width: 588px; margin: 0 auto 1rem; box-sizing: border-box; border-radius: 26px; padding: 1.1rem 1.1rem; text-align: center; border: 1px solid #F1E2E8; box-shadow: 0 6px 18px rgba(139,71,137,.07); background: linear-gradient(170deg, #FFFFFF, #FCF3F7); }
+#seccion-progreso .compartir-whatsapp-section h3, #seccion-progreso .amazon-journal-banner h3 { font-family: 'Lora', Georgia, serif; font-size: 1.12rem; color: #6E3A6C; margin: 0 0 .35rem; background: none; -webkit-text-fill-color: currentColor; }
+#seccion-progreso .compartir-descripcion, #seccion-progreso .journal-text p { font-size: .88rem; color: #8F7D84; margin: 0 0 .8rem; text-shadow: none; }
+#seccion-progreso .btn-whatsapp { padding: .75rem 1.3rem; border-radius: 999px; font-size: .95rem; }
+#seccion-progreso .amazon-journal-banner { background: linear-gradient(170deg, #FFFDF6, #FBF0DB); }
+#seccion-progreso .journal-icon { font-size: 1.8rem; margin: 0 0 .2rem; }
+#seccion-progreso .journal-content { display: block; }
+#seccion-progreso .btn-amazon-journal { display: inline-block; padding: .75rem 1.3rem; border-radius: 999px; background: linear-gradient(135deg, #D9A441, #C2577E); color: #fff; border: 0; font-weight: 700; text-decoration: none; font-size: .95rem; }
+#seccion-progreso .btn-amazon-journal span { color: #fff; text-shadow: none; }
+.pr-tienda { max-width: 588px; margin: 0 auto 1rem; box-sizing: border-box; border-radius: 26px; padding: 1.1rem; text-align: center; border: 1px solid #EEDDBE; background: linear-gradient(170deg, #FFFDF6, #FBF0DB); box-shadow: 0 6px 18px rgba(140,100,40,.08); }
+.pr-tienda-ico { font-size: 1.8rem; }
+.pr-tienda h3 { font-family: 'Lora', Georgia, serif; font-size: 1.12rem; color: #6E3A6C; margin: .2rem 0 .35rem; }
+.pr-tienda p { font-size: .88rem; color: #8F7D84; margin: 0 0 .8rem; line-height: 1.45; }
+.pr-tienda a { display: inline-block; padding: .75rem 1.3rem; border-radius: 999px; background: linear-gradient(135deg, #D9A441, #C2577E); color: #fff; font-weight: 700; text-decoration: none; font-size: .95rem; box-shadow: 0 6px 16px rgba(194,87,126,.25); }

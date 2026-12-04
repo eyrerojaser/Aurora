@@ -1283,6 +1283,51 @@ def guardar_seccion(clave):
         print(f'Error guardar sección: {e}')
         return jsonify({'error': 'No se pudo guardar'}), 500
 
+# ===== MI PROGRESO: un resumen de todo lo que la usuaria ha hecho en la app =====
+@app.route('/api/progreso', methods=['GET'])
+def obtener_progreso():
+    usuario_id = session.get('usuario_id')
+    if not usuario_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    try:
+        conn = get_db()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        r = {}
+        cur.execute('SELECT nombre, email, fecha_registro FROM usuarios WHERE id = %s', (usuario_id,))
+        u = cur.fetchone() or {}
+        r['desde'] = u['fecha_registro'].strftime('%Y-%m-%d') if u.get('fecha_registro') else None
+        cur.execute('SELECT puntos, registro FROM jardin_usuario WHERE usuario_id = %s', (usuario_id,))
+        j = cur.fetchone() or {}
+        reg = j.get('registro') or {}
+        r['gotas'] = j.get('puntos') or 0
+        r['dias'] = {f: sum(v.values()) if isinstance(v, dict) else 1 for f, v in reg.items()}
+        r['metas'] = {'total': 0, 'logradas': 0, 'pasos': 0}
+        if u.get('email'):
+            cur.execute("SELECT COUNT(*) AS t, COUNT(*) FILTER (WHERE completada) AS l, COALESCE(SUM((SELECT COUNT(*) FROM jsonb_array_elements(COALESCE(pasos, '[]'::jsonb)) x WHERE (x->>'hecho')::boolean)),0) AS p FROM metas WHERE usuario_email = %s", (u['email'],))
+            m = cur.fetchone(); r['metas'] = {'total': m['t'], 'logradas': m['l'], 'pasos': int(m['p'])}
+        cur.execute('SELECT COUNT(*) AS n FROM diario_paginas WHERE usuario_id = %s AND NOT borrada', (usuario_id,))
+        r['diario'] = cur.fetchone()['n']
+        cur.execute("SELECT fecha::text AS f, jsonb_array_length(COALESCE(habitos_completados, '[]'::jsonb)) AS n FROM habitos_calendario WHERE usuario_id = %s AND fecha > CURRENT_DATE - 400", (usuario_id,))
+        r['habitos'] = {x['f']: x['n'] for x in cur.fetchall() if x['n']}
+        cur.execute('SELECT COUNT(*) AS n FROM cartas_reveladas WHERE usuario_id = %s', (usuario_id,))
+        r['cartas_poder'] = cur.fetchone()['n']
+        cur.execute('SELECT datos FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
+        pd = (cur.fetchone() or {}).get('datos') or {}
+        logros = pd.get('logros') or []
+        r['poder'] = {'logros': len(logros), 'retos': sum(1 for l in logros if l.get('tipo') == 'reto')}
+        cur.execute('SELECT clave, datos FROM seccion_datos WHERE usuario_id = %s', (usuario_id,))
+        s = {x['clave']: (x['datos'] or {}) for x in cur.fetchall()}
+        ae, ap, af = s.get('autoestima', {}), s.get('amorpropio', {}), s.get('afirmaciones', {})
+        r['animo'] = ae.get('animo') or {}
+        r['autoestima'] = {'voz': len(ae.get('voz') or []), 'pruebas': len(ae.get('pruebas') or []), 'ejercicios': sum(1 for v in (ae.get('ejercicios') or {}).values() if isinstance(v, dict) and v.get('hecho'))}
+        r['amor'] = {'mimos': sum(len(v) for v in (ap.get('mimos') or {}).values() if isinstance(v, list)), 'cartas': len(ap.get('cartas') or []), 'celebro': len(ap.get('celebro') or [])}
+        r['afirmaciones'] = {'dias': len(af.get('dichas') or {}), 'favs': len(af.get('favs') or []), 'mias': len(af.get('mias') or [])}
+        cur.close(); conn.close()
+        return jsonify(r), 200
+    except Exception as e:
+        print(f'Error progreso: {e}')
+        return jsonify({'error': 'Error en el servidor'}), 500
+
 @app.route('/api/afirmaciones', methods=['POST'])
 def guardar_afirmacion():
     try:
