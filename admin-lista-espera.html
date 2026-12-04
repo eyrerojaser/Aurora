@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Lista de Espera Aurora</title>
+  <title>Admin - Lista de Espera Ella Florece</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
@@ -190,7 +190,7 @@
 <body>
   <div class="container">
     <h1>🌸 Panel de Administración</h1>
-    <p class="subtitle">Lista de Espera Aurora</p>
+    <p class="subtitle">Lista de Espera Ella Florece</p>
 
     <!-- Login Form -->
     <div id="loginForm" class="login-form">
@@ -237,12 +237,13 @@
               <th>Nombre</th>
               <th>Email</th>
               <th>Teléfono</th>
+              <th>Le interesa</th>
               <th>Fecha de Registro</th>
             </tr>
           </thead>
           <tbody id="listaBody">
             <tr>
-              <td colspan="5" style="text-align: center; padding: 2rem;">Cargando...</td>
+              <td colspan="6" style="text-align: center; padding: 2rem;">Cargando...</td>
             </tr>
           </tbody>
         </table>
@@ -341,7 +342,7 @@
       const tbody = document.getElementById('listaBody');
       
       if (registros.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No hay registros aún</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No hay registros aún</td></tr>';
         return;
       }
 
@@ -361,6 +362,7 @@
             <td>${r.nombre}</td>
             <td>${r.email}</td>
             <td>${r.telefono || '-'}</td>
+            <td>${(r.intereses || '-').replace(/,/g, ', ')}</td>
             <td>${fechaFormateada}</td>
           </tr>
         `;
@@ -374,7 +376,7 @@
       }
 
       // Crear CSV
-      const headers = ['#', 'Nombre', 'Email', 'Teléfono', 'Fecha de Registro'];
+      const headers = ['#', 'Nombre', 'Email', 'Teléfono', 'Le interesa', 'Fecha de Registro'];
       const rows = registrosData.map((r, index) => {
         const fecha = new Date(r.fecha_registro).toLocaleString('es-MX');
         return [
@@ -382,6 +384,7 @@
           r.nombre,
           r.email,
           r.telefono || '',
+          r.intereses || '',
           fecha
         ];
       });

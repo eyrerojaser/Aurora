@@ -132,79 +132,49 @@ def es_admin():
 
 JOURNAL_LINK = "https://drive.google.com/file/d/1xugsU4D5UvwICkxYjhlQIpc_HIoY0TCO/view?usp=sharing"
 
-def enviar_email_bienvenida_journal(nombre, email):
-    """Envía email de bienvenida con el Journal Digital a la usuaria"""
+def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
+    """Correo de bienvenida a la lista de espera, con el regalo (introducción y regla 1 del libro)"""
     try:
         if not resend.api_key:
             print("⚠️ RESEND_API_KEY no configurada")
             return False
-        
+        from html import escape
+        n = escape(nombre.split(' ')[0])
         params = {
-            "from": "Ella Florece <onboarding@resend.dev>",
+            "from": f"Ella Florece <{EMAIL_REMITENTE}>",
             "reply_to": [ADMIN_EMAIL],
             "to": [email],
-            "subject": f"🎁 {nombre}, aquí está tu Journal de Empoderamiento",
+            "subject": f"🌸 {nombre.split(' ')[0]}, bienvenida a Ella Florece (y tu regalo)",
             "html": f"""
-            <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%); border-radius: 20px; padding: 30px;">
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #8b4789; font-size: 32px; margin: 0;">🌸 Aurora</h1>
-                    <p style="color: #8b7d7d; margin: 10px 0 0 0;">Tu Guía de Empoderamiento Personal</p>
+            <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 560px; margin: 0 auto; background: #FFF8F8; border-radius: 22px; overflow: hidden; color: #56414A;">
+              <div style="background: linear-gradient(160deg, #4E2A52, #6B3B6E); padding: 34px 24px; text-align: center;">
+                <p style="margin: 0; color: #F2D28A; font: 700 11px Arial, sans-serif; letter-spacing: 3px;">BIENVENIDA</p>
+                <h1 style="margin: 8px 0 0; color: #ffffff; font-size: 34px; font-weight: normal; font-style: italic;">Ella Florece</h1>
+              </div>
+              <div style="padding: 28px 26px;">
+                <p style="font-size: 18px; color: #8B4789; margin: 0 0 14px;">Hola, {n} 💗</p>
+                <p style="font-size: 16px; line-height: 1.6; margin: 0 0 14px;">Gracias por unirte a la lista de espera. Vas a ser de las primeras en saber cuándo salen la app y el libro <em>Ella Florece: 17 reglas de oro para cultivar el amor propio</em>.</p>
+                <p style="font-size: 16px; line-height: 1.6; margin: 0 0 22px;">Mientras tanto, aquí tienes tu regalo: la introducción y la primera regla del libro, para que empieces hoy.</p>
+                <div style="text-align: center; margin: 0 0 24px;">
+                  <a href="{enlace_regalo}" style="display: inline-block; background: #8B4789; color: #ffffff; padding: 15px 28px; border-radius: 30px; text-decoration: none; font: 700 16px Arial, sans-serif;">📥 Descargar mi regalo</a>
                 </div>
-                
-                <div style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(255, 212, 229, 0.3);">
-                    <h2 style="color: #8b4789; margin-top: 0; text-align: center;">¡Hola {nombre}! 💖</h2>
-                    
-                    <p style="color: #6b3f3f; line-height: 1.6; font-size: 16px;">
-                        ¡Bienvenida a la familia Ella Florece! Estamos tan emocionadas de tenerte aquí.
-                    </p>
-                    
-                    <p style="color: #6b3f3f; line-height: 1.6; font-size: 16px;">
-                        Como prometimos, aquí está tu regalo especial:
-                    </p>
-                    
-                    <div style="background: linear-gradient(135deg, #fff9e6 0%, #fffdf5 100%); border: 2px solid #f4c542; border-radius: 15px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <p style="font-size: 40px; margin: 0;">🎁</p>
-                        <h3 style="color: #8b4789; margin: 10px 0;">Journal Digital de Empoderamiento</h3>
-                        <p style="color: #6b3f3f; margin: 5px 0;">📖 100 páginas con frases motivadoras</p>
-                        <p style="color: #8b7d7d; font-size: 14px; margin: 5px 0;">Para acompañarte en tu camino de crecimiento personal</p>
-                        
-                        <a href="{JOURNAL_LINK}" style="display: inline-block; background: linear-gradient(135deg, #f4c542 0%, #f4a742 100%); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 15px; font-size: 16px;">
-                            📥 DESCARGAR MI JOURNAL
-                        </a>
-                    </div>
-                    
-                    <p style="color: #6b3f3f; line-height: 1.6; font-size: 16px;">
-                        Ella Florece estará lista para ti en <strong>Enero 2026</strong>. Serás de las primeras en saberlo.
-                    </p>
-                    
-                    <p style="color: #6b3f3f; line-height: 1.6; font-size: 16px;">
-                        Mientras tanto, disfruta tu Journal y empieza a escribir tus sueños. ✨
-                    </p>
-                </div>
-                
-                <div style="text-align: center; margin-top: 25px;">
-                    <p style="color: #8b7d7d; font-size: 14px;">
-                        Con amor,<br>
-                        <strong style="color: #8b4789;">El equipo Aurora</strong> 💜
-                    </p>
-                    <p style="color: #8b7d7d; font-size: 12px; margin-top: 15px;">
-                        ¿Tienes alguna pregunta? Responde a este email o escríbenos a:<br>
-                        <a href="mailto:auroraempowerment26@gmail.com" style="color: #8b4789; text-decoration: none;">auroraempowerment26@gmail.com</a>
-                    </p>
-                </div>
+                <p style="font-size: 16px; line-height: 1.6; margin: 0 0 6px;">Con amor,</p>
+                <p style="font-size: 22px; color: #8B4789; font-style: italic; margin: 0;">Eyre</p>
+              </div>
+              <div style="background: #FCE8EF; padding: 16px; text-align: center; font: 13px Arial, sans-serif; color: #8F7D84;">
+                Síguenos en Instagram: <a href="https://instagram.com/ellafloreceapp" style="color: #8B4789; font-weight: bold; text-decoration: none;">@ellafloreceapp</a>
+              </div>
             </div>
             """
         }
-        
         resend.Emails.send(params)
-        print(f"✅ Email de bienvenida con Journal enviado a {email}")
+        print(f"✅ Email de bienvenida enviado a {email}")
         return True
-        
     except Exception as e:
         print(f"❌ Error enviando email de bienvenida: {e}")
         return False
 
-def enviar_notificacion_lista_espera(nombre, email, telefono):
+def enviar_notificacion_lista_espera(nombre, email, telefono, intereses=None):
     """Envía email de notificación cuando alguien se registra en la lista de espera"""
     try:
         if not resend.api_key:
@@ -221,7 +191,7 @@ def enviar_notificacion_lista_espera(nombre, email, telefono):
             "html": f"""
             <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%); border-radius: 20px; padding: 30px;">
                 <div style="text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Aurora</h1>
+                    <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Ella Florece</h1>
                     <p style="color: #8b7d7d; margin: 10px 0 0 0;">Nueva inscripción en la lista de espera</p>
                 </div>
                 
@@ -240,6 +210,10 @@ def enviar_notificacion_lista_espera(nombre, email, telefono):
                         <tr>
                             <td style="padding: 12px 0; border-bottom: 1px solid #ffd4e5; color: #8b7d7d; font-weight: 600;">📱 Teléfono:</td>
                             <td style="padding: 12px 0; border-bottom: 1px solid #ffd4e5; color: #6b3f3f;">{telefono_texto}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px 0; border-bottom: 1px solid #ffd4e5; color: #8b7d7d; font-weight: 600;">💗 Le interesa:</td>
+                            <td style="padding: 12px 0; border-bottom: 1px solid #ffd4e5; color: #6b3f3f;">{(intereses or '-').replace(',', ', ')}</td>
                         </tr>
                         <tr>
                             <td style="padding: 12px 0; color: #8b7d7d; font-weight: 600;">📅 Fecha:</td>
@@ -377,6 +351,7 @@ CREATE TABLE IF NOT EXISTS lista_espera (
     telefono VARCHAR(50),
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE lista_espera ADD COLUMN IF NOT EXISTS intereses TEXT;
 CREATE TABLE IF NOT EXISTS habitos_calendario (
     id SERIAL PRIMARY KEY,
     usuario_id INTEGER REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -454,6 +429,7 @@ def app_index():
     return response
 
 @app.route('/lista-espera')
+@app.route('/lista')
 @app.route('/landing')
 @limiter.exempt
 def landing():
@@ -462,6 +438,13 @@ def landing():
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
     return response
+
+@app.route('/regalo/regla-1.pdf')
+@limiter.exempt
+def regalo_regla_1():
+    # Regalo de la lista de espera: introducción y regla 1 del libro
+    return send_from_directory('static/regalo', 'Ella-Florece-regalo-regla-1.pdf', mimetype='application/pdf',
+                               download_name='Ella-Florece-regalo-regla-1.pdf')
 
 @app.route('/admin')
 @limiter.exempt
@@ -1802,50 +1785,38 @@ def ai_coach():
 @limiter.limit("3 per hour")  # Máximo 3 registros en lista de espera por IP por hora
 def registrar_lista_espera():
     try:
-        data = request.get_json()
-        nombre = data.get('nombre', '').strip()
-        email = data.get('email', '').strip().lower()
-        telefono = data.get('telefono', '').strip()
-        
-        if not nombre or not email or not telefono:
-            return jsonify({'error': 'Nombre, email y teléfono son requeridos'}), 400
-        
-        # Validación básica de email
-        if '@' not in email or '.' not in email:
-            return jsonify({'error': 'Email inválido'}), 400
-        
+        data = request.get_json(silent=True) or {}
+        nombre = str(data.get('nombre', '')).strip()[:80]
+        email = str(data.get('email', '')).strip().lower()[:160]
+        telefono = str(data.get('telefono', '')).strip()[:30]
+        intereses = [i for i in (data.get('intereses') or []) if i in ('app', 'libro', 'planners')]
+        intereses_txt = ','.join(intereses) or None
+
+        if not nombre or not email:
+            return jsonify({'error': 'Escribe tu nombre y tu correo'}), 400
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+            return jsonify({'error': 'Revisa tu correo, parece que le falta algo.'}), 400
+
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
-        
-        # Verificar si el email ya existe
         cur.execute('SELECT id FROM lista_espera WHERE email = %s', (email,))
         if cur.fetchone():
             conn.close()
             return jsonify({'error': 'EMAIL_YA_REGISTRADO'}), 400
-        
-        # Insertar nuevo registro
         cur.execute('''
-            INSERT INTO lista_espera (nombre, email, telefono)
-            VALUES (%s, %s, %s)
-            RETURNING id, nombre, email, telefono, fecha_registro
-        ''', (nombre, email, telefono if telefono else None))
-        
+            INSERT INTO lista_espera (nombre, email, telefono, intereses)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, nombre, email, telefono, intereses, fecha_registro
+        ''', (nombre, email, telefono or None, intereses_txt))
         nuevo_registro = cur.fetchone()
         conn.commit()
         conn.close()
-        
-        # Enviar email de bienvenida con Journal a la usuaria
-        enviar_email_bienvenida_journal(nombre, email)
-        
-        # Enviar email de notificación al admin
-        enviar_notificacion_lista_espera(nombre, email, telefono)
-        
-        return jsonify({
-            'success': True,
-            'mensaje': 'Registro exitoso',
-            'registro': dict(nuevo_registro)
-        }), 201
-        
+
+        enlace_regalo = request.host_url.rstrip('/') + '/regalo/regla-1.pdf'
+        enviar_email_bienvenida_journal(nombre, email, enlace_regalo)
+        enviar_notificacion_lista_espera(nombre, email, telefono, intereses_txt)
+
+        return jsonify({'success': True, 'mensaje': 'Registro exitoso'}), 201
     except Exception as e:
         print(f"Error al registrar lista espera: {e}")
         return jsonify({'error': 'Error en el servidor'}), 500
@@ -1861,7 +1832,7 @@ def obtener_lista_espera():
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
         cur.execute('''
-            SELECT id, nombre, email, telefono, fecha_registro
+            SELECT id, nombre, email, telefono, intereses, fecha_registro
             FROM lista_espera
             ORDER BY fecha_registro DESC
         ''')

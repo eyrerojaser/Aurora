@@ -2,507 +2,251 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Únete a la lista de espera de Aurora - Tu guía de empoderamiento personal">
-  <title>Aurora - Lista de Espera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ella Florece · Lista de espera</title>
+  <meta name="description" content="Únete a la lista de espera de Ella Florece: la app de amor propio y el libro «17 reglas de oro para cultivar el amor propio» de Eyre Rojas. Recibe gratis la primera regla.">
+  <meta property="og:title" content="Ella Florece · Lista de espera">
+  <meta property="og:description" content="La app y el libro de amor propio de Eyre Rojas. Únete y recibe gratis la primera regla del libro.">
+  <meta property="og:image" content="/static/images/libro-17-reglas.jpg">
+  <meta name="theme-color" content="#8B4789">
+  <link rel="icon" href="/static/images/cartas-aurora/loto.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    @font-face { font-family: 'GV Local'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ciruela: #8B4789; --ciruela-osc: #4E2A52; --rosa: #C2577E; --oro: #D9A441; --oro-claro: #F2D28A; --texto: #56414A; --suave: #8F7D84; }
+    html { scroll-behavior: smooth; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--texto); background: #FFF8F8; line-height: 1.55; }
+    .script { font-family: 'Great Vibes', 'GV Local', cursive; font-weight: 400; }
+    .serif { font-family: 'Lora', Georgia, serif; }
+    .sup { font-size: .74rem; letter-spacing: .22em; text-transform: uppercase; color: #C39A3B; font-weight: 700; }
+    .envoltura { max-width: 980px; margin: 0 auto; padding: 0 1.2rem; }
 
-    body {
-      font-family: 'Quicksand', sans-serif;
-      background: linear-gradient(135deg, #ffd4e5 0%, #ffe9f3 50%, #faf5f0 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
+    /* portada */
+    .hero { position: relative; overflow: hidden; text-align: center; padding: calc(3rem + env(safe-area-inset-top)) 1.2rem 3.2rem;
+      background: radial-gradient(120% 90% at 50% 0%, #FFF6F0 0%, #FCE3EC 50%, #EBD5EE 100%); }
+    .hero::before, .hero::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+    .hero::before { width: 320px; height: 320px; right: -120px; top: -110px; background: rgba(242,210,138,.35); }
+    .hero::after { width: 360px; height: 360px; left: -150px; bottom: -160px; background: rgba(230,180,210,.4); }
+    .hero > * { position: relative; z-index: 1; }
+    .loto { width: 64px; height: 64px; margin: 0 auto .6rem; animation: girar 24s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .hero h1 { font-size: clamp(3.4rem, 12vw, 5.4rem); color: var(--ciruela); line-height: 1; margin: .2rem 0 .6rem; }
+    .hero .lema { font-family: 'Lora', Georgia, serif; font-size: clamp(1.1rem, 3.6vw, 1.4rem); color: #6E3A6C; max-width: 560px; margin: 0 auto 1.4rem; }
+    .btn { display: inline-block; padding: 1rem 1.8rem; border: 0; border-radius: 999px; font-size: 1.05rem; font-weight: 700; color: #fff; text-decoration: none; cursor: pointer;
+      background: linear-gradient(135deg, #B4569A, var(--ciruela)); box-shadow: 0 12px 26px rgba(139,71,137,.32); transition: transform .15s; font-family: inherit; }
+    .btn:active { transform: scale(.97); }
+    .hero small { display: block; margin-top: .8rem; color: var(--suave); font-size: .86rem; }
 
-    .landing-container {
-      max-width: 600px;
-      width: 100%;
-      background: white;
-      border-radius: 30px;
-      padding: 3rem 2rem;
-      box-shadow: 0 20px 60px rgba(255, 212, 229, 0.4);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
+    /* bloques */
+    section { padding: 3.2rem 0; }
+    .titulo { text-align: center; margin-bottom: 1.8rem; }
+    .titulo h2 { font-family: 'Lora', Georgia, serif; font-size: clamp(1.5rem, 5vw, 2rem); color: var(--ciruela-osc); margin-top: .3rem; }
+    .titulo p { color: var(--suave); max-width: 560px; margin: .5rem auto 0; }
 
-    .landing-container::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      right: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(244, 197, 66, 0.1) 0%, transparent 70%);
-      animation: pulse 8s ease-in-out infinite;
-    }
+    /* la app */
+    .app-grid { display: grid; grid-template-columns: 1fr; gap: 1.6rem; align-items: center; }
+    .telefonos { display: flex; justify-content: center; gap: .8rem; }
+    .telefono { width: 31%; max-width: 190px; border-radius: 26px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 16px 34px rgba(110,58,108,.22); background: #fff; }
+    .telefono:nth-child(2) { transform: translateY(-18px); }
+    .telefono img { display: block; width: 100%; }
+    .rasgos { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    .rasgo { padding: 1rem .9rem; border-radius: 20px; background: #fff; border: 1px solid #F3E3EA; box-shadow: 0 6px 16px rgba(139,71,137,.06); }
+    .rasgo span { font-size: 1.6rem; }
+    .rasgo b { display: block; font-family: 'Lora', Georgia, serif; color: #5E3A57; margin: .25rem 0 .15rem; }
+    .rasgo p { font-size: .86rem; color: var(--suave); line-height: 1.4; }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.5; }
-      50% { transform: scale(1.1); opacity: 0.8; }
-    }
+    /* el libro */
+    .libro { background: linear-gradient(160deg, var(--ciruela-osc), #6B3B6E); color: #fff; }
+    .libro .titulo h2 { color: #fff; }
+    .libro .titulo p { color: rgba(255,255,255,.8); }
+    .libro-fila { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+    .libro img { width: 210px; border-radius: 8px; box-shadow: 0 22px 44px rgba(0,0,0,.4); transform: rotate(-3deg); }
+    .libro ul { list-style: none; max-width: 420px; }
+    .libro li { display: flex; gap: .7rem; padding: .55rem 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: .98rem; }
+    .libro li::before { content: '✦'; color: var(--oro-claro); }
+    .fecha { display: inline-block; margin-top: 1.2rem; padding: .45rem 1rem; border-radius: 999px; background: rgba(242,210,138,.18); color: var(--oro-claro); font-weight: 700; font-size: .9rem; }
 
-    .logo-container {
-      width: 120px;
-      height: 120px;
-      margin: 0 auto 1.5rem;
-      position: relative;
-      z-index: 1;
-    }
+    /* regalo + formulario */
+    .formulario { background: radial-gradient(120% 90% at 50% 0%, #FFF8EC, #FBE6EE 60%, #F3E4F3); }
+    .caja { max-width: 520px; margin: 0 auto; padding: 1.8rem 1.4rem; border-radius: 30px; background: #fff; box-shadow: 0 20px 44px rgba(139,71,137,.14); border: 1px solid #F3E3EA; }
+    .regalo { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: 20px; background: linear-gradient(160deg, #FFF8E8, #FBEFD6); border: 1px solid #EEDDBE; margin-bottom: 1.3rem; }
+    .regalo span { font-size: 2rem; }
+    .regalo b { display: block; font-family: 'Lora', Georgia, serif; color: #6E3A6C; }
+    .regalo p { font-size: .86rem; color: var(--suave); line-height: 1.4; }
+    label { display: block; font-size: .86rem; font-weight: 700; color: #6E3A6C; margin: .9rem 0 .35rem; }
+    label small { font-weight: 400; color: #A893A0; }
+    input[type=text], input[type=email], input[type=tel] { width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 1.5px solid #EED3E0; font-size: 1rem; font-family: inherit; color: var(--texto); background: #FFFCFD; }
+    input:focus { outline: none; border-color: var(--ciruela); box-shadow: 0 0 0 3px rgba(139,71,137,.12); }
+    .intereses { display: grid; grid-template-columns: 1fr; gap: .45rem; }
+    .interes { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border-radius: 14px; border: 1.5px solid #F1DCE6; cursor: pointer; font-weight: 600; color: #5E3A57; transition: all .2s; }
+    .interes input { accent-color: var(--ciruela); width: 18px; height: 18px; }
+    .interes:has(input:checked) { border-color: var(--ciruela); background: #FDF3F8; }
+    .caja .btn { width: 100%; margin-top: 1.3rem; }
+    .error { margin-top: .8rem; padding: .7rem .9rem; border-radius: 12px; background: #FDECEF; color: #B03A5B; font-size: .9rem; display: none; }
+    .privado { margin-top: .8rem; font-size: .76rem; color: #A893A0; text-align: center; }
+    .gracias { text-align: center; display: none; }
+    .gracias .script { font-size: 3rem; color: var(--ciruela); line-height: 1.1; }
+    .gracias p { color: var(--suave); margin: .6rem 0 1.1rem; }
+    .gracias .btn { width: auto; margin: .3rem; }
+    .btn-sec { background: #fff; color: var(--ciruela); border: 1.5px solid #E7C9D7; box-shadow: none; }
 
-    .logo-container img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 20px rgba(244, 197, 66, 0.3));
-    }
+    /* autora + pie */
+    .autora { text-align: center; }
+    .autora p { max-width: 560px; margin: 0 auto; font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 1.08rem; color: #6E5A64; }
+    .autora .firma { font-size: 2.4rem; color: var(--ciruela); margin-top: .6rem; }
+    footer { text-align: center; padding: 2.2rem 1rem calc(2.2rem + env(safe-area-inset-bottom)); background: var(--ciruela-osc); color: rgba(255,255,255,.8); font-size: .86rem; }
+    footer a { color: var(--oro-claro); text-decoration: none; font-weight: 700; }
+    footer .script { font-size: 2rem; color: #fff; display: block; margin-bottom: .3rem; }
 
-    h1 {
-      font-size: 2.5rem;
-      color: #8b4789;
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-      position: relative;
-      z-index: 1;
-    }
-
-    .subtitle {
-      font-size: 1.4rem;
-      color: #5a4f4f;
-      margin-bottom: 1rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .description {
-      font-size: 1rem;
-      color: #6b3f3f;
-      line-height: 1.6;
-      margin-bottom: 1rem;
-      padding: 0 1rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .features-list {
-      list-style: none;
-      text-align: left;
-      max-width: 450px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .features-list li {
-      color: #6b3f3f;
-      font-size: 1rem;
-      margin-bottom: 0.8rem;
-      line-height: 1.5;
-      display: flex;
-      align-items: flex-start;
-    }
-
-    .features-list li::before {
-      content: '🌸';
-      margin-right: 0.8rem;
-      flex-shrink: 0;
-    }
-
-    .closing-text {
-      font-size: 1rem;
-      color: #6b3f3f;
-      margin-bottom: 2rem;
-      padding: 0 1rem;
-      position: relative;
-      z-index: 1;
-      font-style: italic;
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-      text-align: left;
-      position: relative;
-      z-index: 1;
-    }
-
-    .form-group label {
-      display: block;
-      color: #8b4789;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      font-size: 1rem;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 1rem 1.5rem;
-      border: 2px solid #ffd4e5;
-      border-radius: 15px;
-      font-size: 1rem;
-      font-family: 'Quicksand', sans-serif;
-      transition: all 0.3s ease;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: #f4c542;
-      box-shadow: 0 0 0 3px rgba(244, 197, 66, 0.1);
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 1.2rem 2rem;
-      background: linear-gradient(135deg, #f4c542 0%, #f4a742 100%);
-      color: white;
-      border: none;
-      border-radius: 25px;
-      font-size: 1.2rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 25px rgba(244, 197, 66, 0.3);
-      transition: all 0.3s ease;
-      font-family: 'Quicksand', sans-serif;
-      position: relative;
-      z-index: 1;
-    }
-
-    .btn-submit:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 30px rgba(244, 197, 66, 0.4);
-    }
-
-    .btn-submit:active {
-      transform: translateY(-1px);
-    }
-
-    .success-message {
-      display: none;
-      background: linear-gradient(135deg, #d4f4dd 0%, #e8f8ec 100%);
-      border: 2px solid #4caf50;
-      border-radius: 20px;
-      padding: 2rem;
-      margin-top: 2rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .success-message.visible {
-      display: block;
-      animation: slideIn 0.5s ease-out;
-    }
-
-    @keyframes slideIn {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .success-message h3 {
-      color: #4caf50;
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .success-message p {
-      color: #2e7d32;
-      font-size: 1rem;
-    }
-
-    .benefits {
-      margin-top: 2rem;
-      text-align: left;
-      background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%);
-      padding: 1.5rem;
-      border-radius: 20px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .benefits h3 {
-      color: #8b4789;
-      font-size: 1.2rem;
-      margin-bottom: 1rem;
-      text-align: center;
-    }
-
-    .benefit-item {
-      display: flex;
-      align-items: center;
-      margin-bottom: 0.8rem;
-      color: #6b3f3f;
-    }
-
-    .benefit-item::before {
-      content: '✨';
-      margin-right: 0.8rem;
-      font-size: 1.2rem;
-    }
-
-    .coming-soon-banner {
-      background: linear-gradient(135deg, #8b4789 0%, #a855a7 100%);
-      color: white;
-      padding: 0.8rem 1.5rem;
-      border-radius: 25px;
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 1.5rem;
-      display: inline-block;
-      position: relative;
-      z-index: 1;
-      animation: gentle-pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes gentle-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
-    }
-
-    .gift-box {
-      background: linear-gradient(135deg, #fff9e6 0%, #fffdf5 100%);
-      border: 2px solid #f4c542;
-      border-radius: 20px;
-      padding: 1.5rem;
-      margin: 1.5rem 0 2rem 0;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      position: relative;
-      z-index: 1;
-      animation: gift-glow 3s ease-in-out infinite;
-    }
-
-    @keyframes gift-glow {
-      0%, 100% { box-shadow: 0 5px 20px rgba(244, 197, 66, 0.2); }
-      50% { box-shadow: 0 8px 30px rgba(244, 197, 66, 0.4); }
-    }
-
-    .gift-icon {
-      font-size: 2.5rem;
-      flex-shrink: 0;
-    }
-
-    .gift-text {
-      text-align: left;
-    }
-
-    .gift-text strong {
-      color: #8b4789;
-      font-size: 1.1rem;
-      display: block;
-      margin-bottom: 0.3rem;
-    }
-
-    .gift-text p {
-      color: #6b3f3f;
-      margin: 0.2rem 0;
-      font-size: 0.95rem;
-    }
-
-    .gift-details {
-      color: #8b7d7d !important;
-      font-size: 0.85rem !important;
-    }
-
-    .journal-download {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px dashed #4caf50;
-    }
-
-    .btn-download {
-      display: inline-block;
-      background: linear-gradient(135deg, #f4c542 0%, #f4a742 100%);
-      color: white;
-      padding: 1rem 2rem;
-      border-radius: 25px;
-      text-decoration: none;
-      font-weight: 700;
-      margin: 0.8rem 0;
-      box-shadow: 0 5px 15px rgba(244, 197, 66, 0.3);
-      transition: all 0.3s ease;
-    }
-
-    .btn-download:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(244, 197, 66, 0.4);
-    }
-
-    .email-note {
-      font-size: 0.9rem;
-      color: #2e7d32;
-      margin-top: 0.5rem;
-    }
-
-    @media (max-width: 768px) {
-      .landing-container {
-        padding: 2rem 1.5rem;
-      }
-
-      h1 {
-        font-size: 2rem;
-      }
-
-      .subtitle {
-        font-size: 1rem;
-      }
-
-      .logo-container {
-        width: 100px;
-        height: 100px;
-      }
-
-      .gift-box {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      .gift-text {
-        text-align: center;
-      }
-
-      .coming-soon-banner {
-        font-size: 0.9rem;
-        padding: 0.6rem 1.2rem;
-      }
+    @media (min-width: 760px) {
+      .app-grid { grid-template-columns: 1.1fr 1fr; }
+      .libro-fila { flex-direction: row; justify-content: center; gap: 3rem; }
+      .intereses { grid-template-columns: 1fr 1fr 1fr; }
+      .interes { flex-direction: column; text-align: center; gap: .3rem; font-size: .88rem; }
     }
   </style>
 </head>
 <body>
-  <div class="landing-container">
-    <div class="coming-soon-banner">
-      🚀 Lanzamiento: Enero 2026
-    </div>
-    
-    <div class="logo-container">
-      <img src="/icon-512.png" alt="Aurora Logo">
-    </div>
-    
-    <h1>✨ Aurora ✨</h1>
-    <p class="subtitle">Tu App de Empoderamiento Personal</p>
-    
-    <p class="description">
-      Estamos preparando algo hermoso para ti. Únete a la lista de espera y sé de las primeras en recibir acceso exclusivo a Aurora:
-    </p>
 
-    <ul class="features-list">
-      <li>Diario emocional</li>
-      <li>Cartas de poder</li>
-      <li>Herramientas para metas, hábitos y crecimiento</li>
-    </ul>
+  <header class="hero">
+    <svg class="loto" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#E58BAE"><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(72)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(144)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(216)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(288)"/></g><circle r="2.6" fill="#D9A441"/></svg>
+    <p class="sup">Muy pronto</p>
+    <h1 class="script">Ella Florece</h1>
+    <p class="lema">Una app y un libro para que aprendas a quererte, a tu ritmo y un día a la vez.</p>
+    <a href="#unirme" class="btn">🌸 Quiero ser de las primeras</a>
+    <small>Únete gratis y recibe de regalo la primera regla del libro.</small>
+  </header>
 
-    <p class="closing-text">
-      ...y una comunidad que te inspira a brillar.
-    </p>
-    
-    <div class="gift-box">
-      <div class="gift-icon">🎁</div>
-      <div class="gift-text">
-        <strong>¡Regalo exclusivo al registrarte!</strong>
-        <p>Recibe GRATIS nuestro Journal Digital de Empoderamiento</p>
-        <p class="gift-details">📖 100 páginas con frases motivadoras para cada día</p>
+  <section>
+    <div class="envoltura">
+      <div class="titulo">
+        <p class="sup">La app</p>
+        <h2>Tu espacio diario de amor propio</h2>
+        <p>Unos minutos al día para cuidarte, hablarte bonito y ver cómo floreces.</p>
+      </div>
+      <div class="app-grid">
+        <div class="telefonos">
+          <div class="telefono"><img src="/static/images/landing/app-1.jpg" alt="Afirmación del día en la app" loading="lazy"></div>
+          <div class="telefono"><img src="/static/images/landing/app-2.jpg" alt="Amor propio en la app" loading="lazy"></div>
+          <div class="telefono"><img src="/static/images/landing/app-3.jpg" alt="Reto de 21 días en la app" loading="lazy"></div>
+        </div>
+        <div class="rasgos">
+          <div class="rasgo"><span>🌸</span><b>Tu jardín</b><p>Cada cosa bonita que haces por ti hace crecer tu flor.</p></div>
+          <div class="rasgo"><span>✨</span><b>Afirmaciones</b><p>Para decir, escuchar y compartir, también con tu propia voz.</p></div>
+          <div class="rasgo"><span>💗</span><b>Amor propio</b><p>Mimos, pausas de amor y cartas para ti misma.</p></div>
+          <div class="rasgo"><span>🎯</span><b>Metas y hábitos</b><p>Con recordatorios suaves que te acompañan.</p></div>
+          <div class="rasgo"><span>📖</span><b>Diario</b><p>Para escribir, soltar y entenderte mejor.</p></div>
+          <div class="rasgo"><span>🌷</span><b>Reto de 21 días</b><p>Un camino guiado para elegirte cada día.</p></div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <form id="waitlistForm">
-      <div class="form-group">
-        <label for="nombre">💫 Tu nombre</label>
-        <input type="text" id="nombre" name="nombre" placeholder="Ej: María García" required>
+  <section class="libro">
+    <div class="envoltura">
+      <div class="titulo">
+        <p class="sup" style="color:var(--oro-claro)">El libro</p>
+        <h2>17 reglas de oro para cultivar el amor propio</h2>
+        <p>Un libro guiado, para leer despacio y escribir en él.</p>
       </div>
-
-      <div class="form-group">
-        <label for="email">📧 Tu email</label>
-        <input type="email" id="email" name="email" placeholder="tu@email.com" required>
-      </div>
-
-      <div class="form-group">
-        <label for="telefono">📱 Tu teléfono</label>
-        <input type="tel" id="telefono" name="telefono" placeholder="+52 123 456 7890" required>
-      </div>
-
-      <button type="submit" class="btn-submit">
-        🌸 Quiero ser de las primeras
-      </button>
-    </form>
-
-    <div class="success-message" id="successMessage">
-      <h3>¡Bienvenida a Aurora! 🎉</h3>
-      <p>Te has registrado exitosamente.</p>
-      <div class="journal-download">
-        <p>🎁 <strong>Tu regalo está listo:</strong></p>
-        <a href="https://drive.google.com/file/d/1xugsU4D5UvwICkxYjhlQIpc_HIoY0TCO/view?usp=sharing" target="_blank" class="btn-download">
-          📖 Descargar mi Journal de Empoderamiento
-        </a>
-        <p class="email-note">También te lo enviamos a tu email 💌</p>
+      <div class="libro-fila">
+        <img src="/static/images/libro-17-reglas.jpg" alt="Portada del libro Ella Florece, 17 reglas de oro para cultivar el amor propio">
+        <div>
+          <ul>
+            <li>Una regla de oro en cada capítulo, con una historia que te va a sonar.</li>
+            <li>Preguntas para reflexionar y espacio para escribir.</li>
+            <li>Una afirmación para llevarte en cada capítulo.</li>
+            <li>Conectado con la app: cada regla tiene su práctica.</li>
+          </ul>
+          <span class="fecha">📖 Disponible en enero de 2027</span>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="benefits">
-      <h3>💖 ¿Qué obtendrás con Aurora?</h3>
-      <div class="benefit-item">Diario emocional con detección de sentimientos</div>
-      <div class="benefit-item">Cartas de poder personalizadas</div>
-      <div class="benefit-item">Sistema de metas y hábitos</div>
-      <div class="benefit-item">Afirmaciones diarias transformadoras</div>
-      <div class="benefit-item">Collage y vision board creativo</div>
-      <div class="benefit-item">Comunidad de mujeres empoderadas</div>
+  <section class="formulario" id="unirme">
+    <div class="envoltura">
+      <div class="titulo">
+        <p class="sup">Lista de espera</p>
+        <h2>Sé de las primeras en florecer</h2>
+        <p>Te escribimos cuando la app y el libro estén listos. Nada de correos de más.</p>
+      </div>
+      <div class="caja">
+        <form id="forma" novalidate>
+          <div class="regalo"><span>🎁</span><div><b>Tu regalo al unirte</b><p>La introducción y la primera regla del libro, para que empieces hoy.</p></div></div>
+          <label for="nombre">¿Cómo te llamas?</label>
+          <input type="text" id="nombre" autocomplete="given-name" maxlength="80" placeholder="Tu nombre" required>
+          <label for="email">Tu correo</label>
+          <input type="email" id="email" autocomplete="email" maxlength="160" placeholder="tucorreo@ejemplo.com" required>
+          <label for="telefono">WhatsApp <small>(opcional)</small></label>
+          <input type="tel" id="telefono" autocomplete="tel" maxlength="30" placeholder="Para avisarte por WhatsApp">
+          <label>¿Qué te interesa?</label>
+          <div class="intereses">
+            <label class="interes"><input type="checkbox" value="app" checked> 📱 La app</label>
+            <label class="interes"><input type="checkbox" value="libro" checked> 📖 El libro</label>
+            <label class="interes"><input type="checkbox" value="planners"> 🗓️ Planners</label>
+          </div>
+          <button type="submit" class="btn" id="enviar">🌸 Unirme a la lista</button>
+          <div class="error" id="error"></div>
+          <p class="privado">Tus datos son solo para Ella Florece. Nunca los compartimos.</p>
+        </form>
+        <div class="gracias" id="gracias">
+          <p class="script" id="graciasTitulo">¡Bienvenida!</p>
+          <p>Ya estás en la lista. Aquí tienes tu regalo; también te lo mandamos por correo.</p>
+          <a class="btn" href="/regalo/regla-1.pdf" target="_blank" rel="noopener">📥 Descargar mi regalo</a>
+          <button type="button" class="btn btn-sec" id="compartir">💌 Compartir con una amiga</button>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="autora">
+    <div class="envoltura">
+      <p class="sup">De Eyre, para ti</p>
+      <p style="margin-top:.8rem">«Creé Ella Florece porque yo también estoy aprendiendo a quererme. No hace falta tenerlo todo resuelto para empezar: basta con elegirte hoy, un poquito.»</p>
+      <p class="script firma">Eyre Rojas</p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="script">Ella Florece</span>
+    Síguenos en Instagram: <a href="https://instagram.com/ellafloreceapp" target="_blank" rel="noopener">@ellafloreceapp</a><br>
+    <a href="https://amazon.com/author/eyrejournals" target="_blank" rel="noopener" style="font-weight:400">Planners de Eyre en Amazon</a> · <a href="/privacidad.html" style="font-weight:400">Privacidad</a>
+  </footer>
 
   <script>
-    const form = document.getElementById('waitlistForm');
-    const successMessage = document.getElementById('successMessage');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const formData = {
-        nombre: document.getElementById('nombre').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        telefono: document.getElementById('telefono').value.trim() || null
-      };
-
+    const forma = document.getElementById('forma'), error = document.getElementById('error'), boton = document.getElementById('enviar');
+    function mostrarError(t) { error.textContent = t; error.style.display = 'block'; }
+    function listo(nombre) {
+      forma.style.display = 'none';
+      document.getElementById('gracias').style.display = 'block';
+      document.getElementById('graciasTitulo').textContent = '¡Bienvenida, ' + nombre.split(' ')[0] + '!';
+    }
+    forma.addEventListener('submit', async e => {
+      e.preventDefault(); error.style.display = 'none';
+      const nombre = document.getElementById('nombre').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const intereses = [...document.querySelectorAll('.intereses input:checked')].map(i => i.value);
+      if (!nombre) return mostrarError('Escribe tu nombre 🌸');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostrarError('Revisa tu correo, parece que le falta algo.');
+      boton.disabled = true; boton.textContent = 'Un momento…';
       try {
-        const response = await fetch('/api/lista-espera', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(formData)
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          form.style.display = 'none';
-          successMessage.classList.add('visible');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          if (data.error === 'EMAIL_YA_REGISTRADO') {
-            alert('✅ Este email ya está en nuestra lista de espera.\n\n💌 Revisa tu bandeja de entrada (y spam) para encontrar tu Journal de Empoderamiento.\n\nSi no lo encuentras, escríbenos a auroraempowerment26@gmail.com');
-          } else {
-            alert('Hubo un error al registrarte. Por favor intenta de nuevo.');
-          }
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        alert('Hubo un error de conexión. Por favor intenta de nuevo.');
-      }
+        const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, telefono, intereses }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok || j.error === 'EMAIL_YA_REGISTRADO') return listo(nombre);
+        if (r.status === 429) mostrarError('Muchos intentos seguidos. Espera un ratito y vuelve a intentarlo.');
+        else mostrarError(j.error || 'No se pudo guardar. Inténtalo de nuevo.');
+      } catch (err) { mostrarError('Sin conexión. Revisa tu internet e inténtalo de nuevo.'); }
+      boton.disabled = false; boton.textContent = '🌸 Unirme a la lista';
+    });
+    document.getElementById('compartir').addEventListener('click', async () => {
+      const datos = { title: 'Ella Florece', text: 'Mira esto: una app y un libro de amor propio. Si te unes a la lista te regalan la primera regla del libro 🌸', url: location.origin + '/lista-espera' };
+      if (navigator.share) { try { await navigator.share(datos); } catch (e) { } }
+      else window.open('https://wa.me/?text=' + encodeURIComponent(datos.text + ' ' + datos.url), '_blank');
     });
   </script>
 </body>
