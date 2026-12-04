@@ -272,6 +272,7 @@ function mostrarSeccion(seccionId) {
     if (seccionId === 'empoderamiento' && typeof window.pdCargar === 'function') window.pdCargar();
     if (seccionId === 'autoestima' && typeof window.aeCargar === 'function') window.aeCargar();
     if (seccionId === 'amor-propio' && typeof window.apCargar === 'function') window.apCargar();
+    if (seccionId === 'afirmaciones' && typeof window.afCargar === 'function') window.afCargar();
 
     // Cargar collage desde servidor al abrir esa sección
     if (seccionId === 'collage' && typeof cargarCollageDelServidor === 'function') {
