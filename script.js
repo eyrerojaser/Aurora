@@ -495,7 +495,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     verificarEstadoPremium();
                 }
                 
-                // Ir al menú de categorías
+                // Usuaria nueva: primero la bienvenida; si ya la vio, al menú de categorías
+                if (typeof efQuizasBienvenida === 'function' && await efQuizasBienvenida(data.usuario.nombre || nombre)) {
+                    coachResponse.innerHTML = '';
+                    document.querySelector('header').classList.add('oculto');
+                    return;
+                }
                 setTimeout(() => {
                     coachResponse.innerHTML = '';
                     document.querySelector('header').classList.add('oculto');

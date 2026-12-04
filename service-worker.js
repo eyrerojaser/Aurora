@@ -1,7 +1,7 @@
 // Las notificaciones push viven en este mismo service worker (antes eran dos y se pisaban)
 importScripts('/sw-push.js');
 
-const CACHE_NAME = 'aurora-pwa-v2.15.0';
+const CACHE_NAME = 'aurora-pwa-v2.16.0';
 const urlsToCache = [
   '/',
   '/index.html',

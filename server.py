@@ -1244,7 +1244,7 @@ def borrar_voz(clave):
     return jsonify({'success': True}), 200
 
 # ===== DATOS DE SECCIONES (autoestima y las que vengan): un JSON por usuaria y sección =====
-SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones')
+SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil')
 
 @app.route('/api/seccion/<clave>', methods=['GET'])
 def obtener_seccion(clave):

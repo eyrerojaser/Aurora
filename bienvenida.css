@@ -1,0 +1,48 @@
+/* ============ BIENVENIDA ============ */
+.ef-capa { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: radial-gradient(130% 90% at 50% 0%, #FFF6F0 0%, #FCE3EC 45%, #EBD5EE 100%); animation: mt-aparecer .35s ease; }
+.ef-capa.ef-sale { opacity: 0; transition: opacity .35s; }
+.ef-capa::before, .ef-capa::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.ef-capa::before { width: 260px; height: 260px; right: -90px; top: -80px; background: rgba(242,210,138,.35); }
+.ef-capa::after { width: 300px; height: 300px; left: -120px; bottom: -110px; background: rgba(230,180,210,.35); }
+.ef-hoja { position: relative; z-index: 1; width: 100%; max-width: 440px; max-height: 100dvh; overflow-y: auto; box-sizing: border-box; padding: calc(1.2rem + env(safe-area-inset-top)) 1.4rem calc(1.6rem + env(safe-area-inset-bottom)); text-align: center; color: #56414A; }
+.ef-atras { position: absolute; left: .8rem; top: calc(.7rem + env(safe-area-inset-top)); width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.7); color: #8B4789; font-size: 1.5rem; cursor: pointer; }
+.ef-puntos { display: flex; justify-content: center; gap: 6px; margin: .5rem 0 1.2rem; }
+.ef-puntos i { width: 7px; height: 7px; border-radius: 4px; background: #E9CFDC; transition: all .3s; }
+.ef-puntos i.ya { background: #D7A3C2; }
+.ef-puntos i.sel { width: 22px; background: #8B4789; }
+.ef-entra { animation: ef-entrar .45s ease; }
+@keyframes ef-entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.ef-flor { width: 170px; height: 180px; margin: 0 auto .4rem; }
+.ef-flor svg { width: 100%; height: 100%; }
+.ef-crece { animation: ef-crecer 1.2s cubic-bezier(.2,.9,.3,1.2); transform-origin: 50% 100%; }
+@keyframes ef-crecer { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.ef-sup { margin: 0; font-size: .74rem; letter-spacing: .22em; text-transform: uppercase; color: #C39A3B; font-weight: 700; }
+.ef-titulo { margin: .3rem 0 .6rem; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 3rem; line-height: 1.05; color: #8B4789; }
+.ef-titulo.ef-chico { font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 1.55rem; line-height: 1.25; }
+.ef-texto { margin: 0 auto 1.3rem; max-width: 340px; font-size: 1rem; line-height: 1.55; color: #6E5A64; }
+.ef-btn { display: block; width: 100%; max-width: 340px; margin: 0 auto; padding: 1rem; border: 0; border-radius: 18px; font-size: 1.05rem; font-weight: 700; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #B4569A, #8B4789); box-shadow: 0 10px 22px rgba(139,71,137,.3); transition: transform .15s, opacity .2s; }
+.ef-btn:active { transform: scale(.97); }
+.ef-btn:disabled { opacity: .45; box-shadow: none; }
+.ef-link { display: block; margin: .9rem auto 0; border: 0; background: none; color: #8B4789; font-weight: 600; font-size: .92rem; cursor: pointer; }
+.ef-enfoques { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.3rem; }
+.ef-enfoques button { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .85rem .5rem; border-radius: 18px; border: 2px solid transparent; background: rgba(255,255,255,.85); color: #5E3A57; font-size: .86rem; font-weight: 600; cursor: pointer; line-height: 1.25; transition: all .2s; }
+.ef-enfoques button span { font-size: 1.6rem; }
+.ef-enfoques button.sel { border-color: #8B4789; background: #fff; box-shadow: 0 6px 14px rgba(139,71,137,.18); transform: translateY(-2px); }
+.ef-etapas { display: flex; align-items: flex-end; justify-content: center; gap: .1rem; margin: .4rem 0 1rem; }
+.ef-etapas div { width: 72px; height: 78px; animation: mt-aparecer .6s ease both; }
+.ef-etapas div svg { width: 100%; height: 100%; }
+.ef-etapas span { color: #D7A3C2; font-size: 1.2rem; margin-bottom: 1.6rem; }
+.ef-carta { margin: .6rem auto 1rem; max-width: 340px; min-height: 160px; display: flex; align-items: center; justify-content: center; padding: 1.4rem; box-sizing: border-box; border-radius: 26px; color: #fff;
+    background: radial-gradient(120% 90% at 20% 0%, #F7C9A8 0%, #E58BAE 50%, #9C4F8E 100%); box-shadow: 0 16px 30px rgba(110,58,108,.28); transition: transform .4s; }
+.ef-carta p { margin: 0; font-family: 'Lora', Georgia, serif; font-size: 1.35rem; font-weight: 600; line-height: 1.4; }
+.ef-carta.dicha { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(242,210,138,.6), 0 16px 30px rgba(110,58,108,.28); }
+.ef-horas { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-bottom: 1rem; }
+.ef-horas button { padding: .65rem .95rem; border-radius: 999px; border: 2px solid transparent; background: rgba(255,255,255,.85); color: #5E3A57; font-weight: 600; cursor: pointer; }
+.ef-horas button.sel { border-color: #8B4789; background: #fff; }
+.ef-nota { font-size: .82rem; color: #8F7D84; margin: 0 auto 1rem; max-width: 330px; }
+.ef-para-ti { display: flex; flex-direction: column; gap: .45rem; max-width: 340px; margin: 0 auto 1.1rem; }
+.ef-para-ti button { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; border-radius: 16px; border: 1px solid #F1D9E5; background: rgba(255,255,255,.9); color: #5E3A57; font-weight: 600; font-size: .92rem; cursor: pointer; text-align: left; }
+.ef-para-ti button span { font-size: 1.25rem; }
+.ef-en-crecer { max-width: none; margin: 0 0 1rem; }
