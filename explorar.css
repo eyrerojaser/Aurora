@@ -1,0 +1,37 @@
+/* ============ EXPLORAR ============ */
+.ex-cab-der { display: flex; align-items: center; gap: .5rem; }
+.ex-btn { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; border: 1px solid #F1DCE6; background: rgba(255,255,255,.85); font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 12px rgba(139,71,137,.1); }
+.ex-titulo { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.ex-atajos { display: flex; gap: .7rem; overflow-x: auto; scrollbar-width: none; padding: .2rem .1rem .9rem; margin: 0 -.2rem .4rem; }
+.ex-atajos::-webkit-scrollbar { display: none; }
+.ex-atajo { flex: 0 0 auto; width: 70px; display: flex; flex-direction: column; align-items: center; gap: .3rem; border: 0; background: none; cursor: pointer; padding: 0; }
+.ex-burbuja { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 1.55rem; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #EBC6D8, 0 6px 14px rgba(139,71,137,.15); transition: transform .15s; }
+.ex-atajo:active .ex-burbuja { transform: scale(.92); }
+.ex-todo { background: #fff; color: #8B4789; font-size: 1.4rem; font-weight: 700; }
+.ex-atajo small { max-width: 70px; overflow-wrap: anywhere; font-size: .68rem; color: #5E3A57; font-weight: 600; text-align: center; line-height: 1.15; }
+.ex-temas { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+.ex-temas button { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .95rem .85rem; border: 0; border-radius: 22px; cursor: pointer; text-align: left; font: inherit; color: #4E3A57; box-shadow: 0 6px 16px rgba(139,71,137,.1); transition: transform .15s; }
+.ex-temas button:active { transform: scale(.97); }
+.ex-temas span { font-size: 1.7rem; margin-bottom: .2rem; }
+.ex-temas b { font-family: 'Lora', Georgia, serif; font-size: 1.02rem; }
+.ex-temas small { font-size: .76rem; color: #6E5A64; }
+.ex-capa { position: fixed; inset: 0; z-index: 4500; background: rgba(46,25,52,.45); display: flex; align-items: flex-end; justify-content: center; animation: mt-aparecer .2s ease; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.ex-capa.ex-sale { opacity: 0; transition: opacity .25s; }
+.ex-hoja { width: 100%; max-width: 620px; height: 92dvh; overflow-y: auto; box-sizing: border-box; padding: 1rem 1.1rem calc(1.5rem + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #FFF8FA, #FFFFFF 30%); animation: mt-subir .3s cubic-bezier(.2,.9,.3,1.1); color: #56414A; }
+.ex-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; }
+.ex-cab h2 { margin: 0; font-family: 'Great Vibes', 'GV Local', cursive; font-weight: 400; font-size: 2.4rem; color: #8B4789; }
+.ex-cerrar { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #F6E8EF; color: #8B4789; font-size: 1.4rem; cursor: pointer; }
+.ex-buscar { position: sticky; top: -1rem; z-index: 2; display: flex; align-items: center; gap: .5rem; padding: .7rem .9rem; border-radius: 16px; background: #fff; border: 1.5px solid #EED3E0; box-shadow: 0 6px 16px rgba(139,71,137,.08); margin-bottom: .6rem; }
+.ex-buscar input { flex: 1; border: 0; outline: none; font-size: 1rem; background: transparent; color: #56414A; font-family: inherit; }
+.ex-grupo { margin: 1.1rem 0 .5rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #B48C3C; }
+.ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.ex-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; padding: .8rem; border-radius: 18px; border: 1px solid #F1E2E8; background: #fff; cursor: pointer; text-align: left; font: inherit; color: #56414A; box-shadow: 0 4px 12px rgba(139,71,137,.05); }
+.ex-tarjeta:active { transform: scale(.97); }
+.ex-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; margin-bottom: .2rem; }
+.ex-tarjeta b { font-size: .9rem; color: #4E3A57; }
+.ex-tarjeta small { font-size: .74rem; color: #8F7D84; line-height: 1.3; }
+.ex-prem { font-style: normal; color: #C39A3B; font-size: .8rem; }
+.ex-recientes { display: flex; gap: .4rem; flex-wrap: wrap; }
+.ex-recientes button { display: flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: 999px; border: 1.5px solid #F1DCE6; background: #fff; color: #5E3A57; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.ex-nada { text-align: center; color: #A893A0; margin-top: 2rem; }
+.ex-pie { text-align: center; color: #B3A0AA; font-size: .76rem; margin-top: 1.2rem; }

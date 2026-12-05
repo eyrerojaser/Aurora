@@ -69,6 +69,7 @@
   <link rel="stylesheet" href="/reglas.css?v=1">
   <link rel="stylesheet" href="/ritual.css?v=1">
   <link rel="stylesheet" href="/calma.css?v=1">
+  <link rel="stylesheet" href="/explorar.css?v=2">
 </head>
 <body>
   <header class="oculto">Ella Florece</header>
@@ -128,8 +129,12 @@
           <p class="a3-fecha" id="a3Fecha"></p>
           <h1 class="a3-saludo" id="a3Saludo">Hola</h1>
         </div>
-        <div class="a3-racha" id="a3Racha" title="Días seguidos entrando a Ella Florece"><span class="a3-racha-num" id="a3RachaNum">1</span><span class="a3-racha-txt" id="a3RachaTxt">día</span></div>
+        <div class="ex-cab-der">
+          <button type="button" class="ex-btn" onclick="exAbrir()" aria-label="Explorar todas las secciones">🔍</button>
+          <div class="a3-racha" id="a3Racha" title="Días seguidos entrando a Ella Florece"><span class="a3-racha-num" id="a3RachaNum">1</span><span class="a3-racha-txt" id="a3RachaTxt">día</span></div>
+        </div>
       </div>
+      <div class="ex-atajos" id="exAtajos" aria-label="Atajos"></div>
 
       <div class="jd-tarjeta">
         <button type="button" class="jd-escena" id="jdEscena" onclick="jardinComoRegar()" aria-label="Tu flor. Toca para ver cómo regarla"></button>
@@ -185,9 +190,16 @@
 
     <!-- ===== AURORA 3 · CRECER ===== -->
     <section id="seccion-crecer" class="seccion a3-pantalla">
-      <div class="a3-titulo">
-        <h1>Crecer</h1>
-        <p>Tus metas, tus hábitos y tu año</p>
+      <div class="a3-titulo ex-titulo">
+        <div><h1>Crecer</h1>
+        <p>Tu camino para quererte y florecer</p></div>
+        <button type="button" class="ex-btn" onclick="exAbrir()" aria-label="Explorar todas las secciones">🔍</button>
+      </div>
+      <div class="ex-temas">
+        <button type="button" onclick="mostrarSeccion('amor-propio')" style="background:linear-gradient(150deg,#FCE3EC,#F6C3D6)"><span>💗</span><b>Amor propio</b><small>Mimos, pausas y cartas</small></button>
+        <button type="button" onclick="mostrarSeccion('autoestima')" style="background:linear-gradient(150deg,#FFF3DC,#F6DDAA)"><span>🪞</span><b>Autoestima</b><small>Tu espejo y tu voz</small></button>
+        <button type="button" onclick="mostrarSeccion('empoderamiento')" style="background:linear-gradient(150deg,#F4E6F8,#DCC2EA)"><span>🔥</span><b>Empoderamiento</b><small>Retos y límites</small></button>
+        <button type="button" onclick="verificarAccesoPremium('afirmaciones')" style="background:linear-gradient(150deg,#FFE9DD,#F6C6B2)"><span>✨</span><b>Afirmaciones</b><small>Decir y escuchar</small></button>
       </div>
       <div id="r21Tarjeta"></div>
       <button type="button" class="rg-tarjeta" onclick="mostrarSeccion('reglas')"><img src="/static/images/libro-17-reglas.jpg" alt="" loading="lazy"><span><b>Las 17 reglas de oro</b><small>El libro de Ella Florece, paso a paso</small></span><i>›</i></button>
@@ -199,13 +211,6 @@
         <button type="button" class="a3-tarjeta pal-d a3-premium" onclick="verificarAccesoPremium('collage')"><span class="a3-ico">🎨</span><b>Mi collage</b><small>Crea con imágenes</small></button>
       </div>
       <button type="button" class="a3-fila-grande" onclick="mostrarSeccion('cartas-poder')"><span class="a3-ico">🎴</span><span><b>Cartas de poder</b><small>Voltea una carta cuando la necesites</small></span><i>›</i></button>
-      <p class="a3-subtitulo">Ejercicios por tema</p>
-      <div class="a3-lista">
-        <button type="button" onclick="mostrarSeccion('empoderamiento')"><span class="a3-ico">💪</span><span><b>Empoderamiento</b><small>Tu voz, tus límites, tus logros</small></span><i>›</i></button>
-        <button type="button" onclick="mostrarSeccion('autoestima')"><span class="a3-ico">🌟</span><span><b>Autoestima</b><small>Tus cualidades y fortalezas</small></span><i>›</i></button>
-        <button type="button" onclick="mostrarSeccion('amor-propio')"><span class="a3-ico">💗</span><span><b>Amor propio</b><small>Carta a ti misma y tus victorias</small></span><i>›</i></button>
-        <button type="button" class="a3-premium" onclick="verificarAccesoPremium('afirmaciones')"><span class="a3-ico">💫</span><span><b>Afirmaciones</b><small>Frases para repetir y crear las tuyas</small></span><i>›</i></button>
-      </div>
     </section>
 
     <!-- ===== AURORA 3 · YO ===== -->
@@ -1263,6 +1268,7 @@
   <script src="/reglas.js?v=1"></script>
   <script src="/ritual.js?v=1"></script>
   <script src="/calma.js?v=1"></script>
+  <script src="/explorar.js?v=2"></script>
   <script src="collage.js?v=2001"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
