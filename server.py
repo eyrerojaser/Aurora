@@ -156,7 +156,7 @@ def brevo_agregar_contacto(email, nombre):
         print(f"⚠️ Brevo no guardó el contacto {email}: {e}")
         return False
 
-ADMIN_EMAIL = 'auroraempowerment26@gmail.com'
+ADMIN_EMAIL = (os.environ.get('ADMIN_EMAIL') or 'auroraempowerment26@gmail.com').strip()
 # La contraseña del admin SOLO vive en los Secrets de Replit (ADMIN_PASSWORD).
 # Si no está configurada, el panel admin queda cerrado.
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
