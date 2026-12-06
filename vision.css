@@ -269,3 +269,6 @@
 .ax-q3 .ax-est-cab small { color: #C0603A !important; }
 .ax-q4 .ax-est-cab small { color: #9A7420 !important; }
 .ax-est label { color: #6E4A5E !important; }
+/* carta: cada renglón escrito queda justo sobre su línea, y las líneas bajan con el texto */
+.ax-papel { padding: 12px 1rem 12px !important; background: repeating-linear-gradient(#FFFDF9 0, #FFFDF9 29px, #E9CFDB 29px, #E9CFDB 30px) !important;
+    background-position: 0 12px !important; background-attachment: local !important; line-height: 30px !important; background-color: #FFFDF9 !important; }
