@@ -279,3 +279,12 @@
 #seccion-calma .bienvenida         { --b-fondo: #EAF4F4; --b-medio: #BEDDDD; --b-osc: #4F8A8B; }
 #seccion-crecimiento .bienvenida   { --b-fondo: #F1F5EA; --b-medio: #CFDDBB; --b-osc: #6E8A52; }
 #seccion-progreso .bienvenida      { --b-fondo: #FBF1E4; --b-medio: #EFCFA3; --b-osc: #A8702F; }
+
+/* celebración al descubrir todas las cartas: suave, con los colores de la app */
+.celebracion-overlay { background: rgba(86, 65, 74, .28) !important; backdrop-filter: blur(4px) !important; padding: 20px; box-sizing: border-box; }
+.celebracion-mensaje { background: #FFFCFD !important; border: 1px solid var(--a2-linea, #E8D6DD) !important; border-radius: 24px !important; box-shadow: 0 18px 40px rgba(86, 65, 74, .18) !important; padding: 26px 26px 22px !important; max-width: 340px !important; width: 100%; box-sizing: border-box; text-align: center; }
+.celebracion-loto { width: 46px; height: auto; display: block; margin: 0 auto 6px; }
+.celebracion-mensaje h2 { font: 500 1.6rem var(--a2-serif, 'Lora', Georgia, serif) !important; color: var(--a2-ciruela, #8B4789) !important; margin: 0 0 6px !important; background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; letter-spacing: 0 !important; text-transform: none !important; }
+.celebracion-mensaje p { font: 1rem/1.45 var(--a2-serif, 'Lora', Georgia, serif) !important; color: var(--a2-texto, #56414A) !important; margin: 0 0 4px !important; }
+.celebracion-frase { font: italic 1rem/1.45 var(--a2-serif, 'Lora', Georgia, serif) !important; color: #9A6B86 !important; margin: 6px 0 18px !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.btn-cerrar-celebracion { background: var(--a2-ciruela, #8B4789) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; padding: 11px 34px !important; font: 600 .95rem system-ui, -apple-system, sans-serif !important; box-shadow: 0 6px 14px rgba(139, 71, 137, .25) !important; text-transform: none !important; letter-spacing: 0 !important; }

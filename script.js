@@ -932,10 +932,11 @@ function celebrarCompletacion() {
     overlay.innerHTML = `
         <div class="celebracion-contenido">
             <div class="celebracion-mensaje">
-                <h2>✨ ¡FELICIDADES! ✨</h2>
-                <p>Has revelado todas las cartas de poder</p>
-                <p class="celebracion-frase">💫 Ahora es tiempo de BRILLAR sin miedo 💫</p>
-                <button onclick="cerrarCelebracion()" class="btn-cerrar-celebracion">Continuar Brillando ✨</button>
+                <img src="/static/images/cartas-aurora/loto.svg" alt="" class="celebracion-loto">
+                <h2>¡Felicidades!</h2>
+                <p>Descubriste todas tus cartas de poder.</p>
+                <p class="celebracion-frase">Ahora llévalas contigo y brilla sin miedo.</p>
+                <button onclick="cerrarCelebracion()" class="btn-cerrar-celebracion">Seguir</button>
             </div>
         </div>
     `;
@@ -962,35 +963,36 @@ function cerrarCelebracion() {
 }
 
 function crearConfetti() {
-    const colores = ['#f4c542', '#ffd4e5', '#ffe9f3', '#ffffff', '#ffb6d9'];
-    const emojis = ['✨', '⭐', '💫', '🌟', '💖', '👑', '💎'];
+    const colores = ['#F6C9DA', '#EDA9C4', '#E3D6F5', '#F4E3C1', '#FFFFFF'];
+    const emojis = ['🌸', '✨'];
     
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 18; i++) {
         setTimeout(() => {
             const confetti = document.createElement('div');
             confetti.className = 'confetti';
             
             // Alterna entre círculos de color y emojis
-            if (Math.random() > 0.5) {
+            if (Math.random() > 0.7) {
                 confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                confetti.style.fontSize = `${Math.random() * 20 + 15}px`;
+                confetti.style.fontSize = `${Math.random() * 6 + 12}px`;
+                confetti.style.opacity = '.8';
             } else {
                 confetti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
-                confetti.style.width = `${Math.random() * 10 + 5}px`;
+                confetti.style.width = `${Math.random() * 6 + 5}px`;
                 confetti.style.height = confetti.style.width;
                 confetti.style.borderRadius = '50%';
             }
             
             confetti.style.left = `${Math.random() * 100}%`;
-            confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            confetti.style.animationDuration = `${Math.random() * 3 + 3.5}s`;
             confetti.style.animationDelay = `${Math.random() * 0.5}s`;
             
             document.body.appendChild(confetti);
             
             setTimeout(() => {
                 confetti.remove();
-            }, 5000);
-        }, i * 50);
+            }, 7500);
+        }, i * 90);
     }
 }
 
