@@ -59,7 +59,7 @@
     };
     // stickers ilustrados de Ella Florece (webp con su miniatura _t)
     const STK = {"Rosas vintage": ["rosas-01", "rosas-02", "rosas-03", "rosas-04", "rosas-05", "rosas-06", "rosas-07", "rosas-08", "rosas-09", "rosas-10", "rosas-11", "rosas-12", "rosas-13", "rosas-14", "rosas-15", "rosas-16", "rosas-17", "rosas-18", "rosas-19", "rosas-20"], "Café y dulzura": ["cafe-01", "cafe-02", "cafe-03", "cafe-04", "cafe-05", "cafe-06", "cafe-07", "cafe-08", "cafe-09", "cafe-10", "cafe-11", "cafe-12", "cafe-13", "cafe-14", "cafe-15", "cafe-16", "cafe-17", "cafe-18", "cafe-19", "cafe-20", "cafe-21", "cafe-22", "cafe-23", "cafe-24"], "Mi vida soñada": ["vida-01", "vida-02", "vida-03", "vida-04", "vida-05", "vida-06", "vida-07", "vida-08", "vida-09", "vida-10", "vida-11", "vida-12", "vida-14", "vida-15", "vida-16", "vida-17", "vida-18", "vida-19", "vida-20", "vida-21", "vida-22", "vida-23", "vida-24", "vida-26", "vida-28", "vida-29", "vida-30", "vida-31", "vida-33", "vida-34", "vida-35", "vida-36", "vida-37"]};
-    const decoAncho = n => n.startsWith('washi') ? 46 : n.startsWith('papel') ? 50 : n.startsWith('blonda') ? 40 : n === 'clip-oro' ? 10 : n === 'etiqueta-kraft' ? 22 : 40;
+    const decoAncho = n => n.startsWith('washi') ? 38 : n.startsWith('papel') ? 40 : n.startsWith('blonda') ? 30 : n === 'clip-oro' ? 24 : n === 'etiqueta-kraft' ? 30 : n.startsWith('nota') ? 28 : 34;
     const MARCOS = { polaroid: 'Polaroid', simple: 'Borde blanco', redondo: 'Redondeada', circulo: 'Círculo', libre: 'Sin marco' };
     const COLORES_TXT = ['#8B4789', '#C2577E', '#B48C3C', '#4A3740', '#2F7F8C', '#FFFFFF'];
     const ESTILOS = { script: 'Cursiva', serif: 'Clásica', mayus: 'MAYÚSCULAS', manos: 'Moderna' };
@@ -293,15 +293,26 @@
         const t = ($('clTxt')?.value || '').trim(); if (!t) { $('clTxt')?.focus(); return; }
         agregar({ t: 'frase', txt: t, x: 50, y: lim(15 + Math.random() * 70, 10, 90), tam: est === 'script' ? 10 : 7, g: Math.round(Math.random() * 6 - 3), est, color }); clCerrar();
     };
-    window.clSticker = s => { agregar({ t: 'sticker', e: s, x: lim(12 + Math.random() * 76, 8, 92), y: lim(10 + Math.random() * 80, 8, 92), tam: 13, g: Math.round(Math.random() * 20 - 10) }); clCerrar(); };
+    window.clSticker = s => { const p = lugarLibre(); agregar({ t: 'sticker', e: s, x: p.x, y: p.y, tam: 13, g: Math.round(Math.random() * 20 - 10) }); clCerrar(); };
+    function lugarLibre() {
+        const items = actual().items; let mejor = null, dmax = -1;
+        for (let k = 0; k < 40; k++) {
+            const x = 18 + Math.random() * 64, y = 14 + Math.random() * 72;
+            const d = items.length ? Math.min(...items.map(i => Math.hypot(i.x - x, i.y - y))) : 100;
+            if (d > dmax) { dmax = d; mejor = { x, y }; }
+        }
+        return mejor;
+    }
+    // tamaño parejo: el lado más largo del sticker mide más o menos lo mismo, sea alto o ancho
+    const anchoParejo = (ar, base) => +(ar >= 1 ? base : base * Math.max(0.45, ar)).toFixed(1);
     window.clStk = function (n) {
         const src = `${IMG}stk/${n}.webp`, img = new Image();
-        img.onload = () => { agregar({ t: 'deco', src, x: lim(20 + Math.random() * 60, 15, 85), y: lim(15 + Math.random() * 70, 12, 88), w: 30, ar: +(img.width / img.height).toFixed(3), g: Math.round(Math.random() * 10 - 5) }); clCerrar(); };
+        img.onload = () => { const ar = img.width / img.height, p = lugarLibre(); agregar({ t: 'deco', src, x: p.x, y: p.y, w: anchoParejo(ar, 24), ar: +ar.toFixed(3), g: Math.round(Math.random() * 10 - 5) }); clCerrar(); };
         img.src = src;
     };
     window.clDeco = function (n) {
         const src = `${IMG}deco/${n}.png`, img = new Image();
-        img.onload = () => { agregar({ t: 'deco', src, x: lim(25 + Math.random() * 50, 15, 85), y: lim(20 + Math.random() * 60, 12, 88), w: decoAncho(n), ar: +(img.width / img.height).toFixed(3), g: 0 }); clCerrar(); };
+        img.onload = () => { const ar = img.width / img.height, p = lugarLibre(); agregar({ t: 'deco', src, x: p.x, y: p.y, w: anchoParejo(ar, decoAncho(n)), ar: +ar.toFixed(3), g: 0 }); clCerrar(); };
         img.src = src;
     };
     window.clFondo = function (k) {
