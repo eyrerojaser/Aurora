@@ -51,6 +51,28 @@
             const d = DESTINOS.find(x => x[0] === id); if (!d) return '';
             return `<button type="button" class="ex-atajo" onclick="exIr('${id}')"><span class="ex-burbuja" style="background:linear-gradient(145deg,${d[6][0]},${d[6][1]})">${d[1]}</span><small>${esc(CORTO[id] || d[2])}</small></button>`;
         }).join('') + `<button type="button" class="ex-atajo" onclick="exAbrir()"><span class="ex-burbuja ex-todo">⋯</span><small>Ver todo</small></button>`;
+        flechasAtajos(c);
+    }
+    // en la computadora: flechas para pasar las categorías y la rueda del mouse también las mueve
+    function flechasAtajos(c) {
+        if (!c.parentElement.classList.contains('ex-atajos-caja')) {
+            const caja = document.createElement('div'); caja.className = 'ex-atajos-caja';
+            c.parentNode.insertBefore(caja, c); caja.appendChild(c);
+            caja.insertAdjacentHTML('beforeend', '<button type="button" class="ex-flecha ex-izq" aria-label="Ver anteriores">‹</button><button type="button" class="ex-flecha ex-der" aria-label="Ver más">›</button>');
+            const paso = () => Math.max(160, c.clientWidth * 0.7);
+            caja.querySelector('.ex-izq').onclick = () => c.scrollBy({ left: -paso(), behavior: 'smooth' });
+            caja.querySelector('.ex-der').onclick = () => c.scrollBy({ left: paso(), behavior: 'smooth' });
+            c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && c.scrollWidth > c.clientWidth) { e.preventDefault(); c.scrollBy({ left: e.deltaY }); } }, { passive: false });
+            c.addEventListener('scroll', () => actualizarFlechas(c));
+            window.addEventListener('resize', () => actualizarFlechas(c));
+        }
+        requestAnimationFrame(() => actualizarFlechas(c));
+    }
+    function actualizarFlechas(c) {
+        const caja = c.parentElement; if (!caja) return;
+        const hayMas = c.scrollWidth > c.clientWidth + 4;
+        caja.classList.toggle('puede-izq', hayMas && c.scrollLeft > 4);
+        caja.classList.toggle('puede-der', hayMas && c.scrollLeft + c.clientWidth < c.scrollWidth - 4);
     }
 
     // ---------- pantalla Explorar ----------

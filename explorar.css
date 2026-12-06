@@ -35,3 +35,12 @@
 .ex-recientes button { display: flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: 999px; border: 1.5px solid #F1DCE6; background: #fff; color: #5E3A57; font-size: .84rem; font-weight: 600; cursor: pointer; }
 .ex-nada { text-align: center; color: #A893A0; margin-top: 2rem; }
 .ex-pie { text-align: center; color: #B3A0AA; font-size: .76rem; margin-top: 1.2rem; }
+
+/* flechas para pasar las categorías (sobre todo en la computadora) */
+.ex-atajos-caja { position: relative; }
+.ex-flecha { display: none; position: absolute; top: 18px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #EBC6D8; background: rgba(255,255,255,.95); color: #8B4789; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 12px rgba(139,71,137,.18); z-index: 2; padding: 0 0 3px; }
+.ex-izq { left: -6px; } .ex-der { right: -6px; }
+.ex-atajos-caja.puede-izq .ex-izq, .ex-atajos-caja.puede-der .ex-der { display: grid; place-items: center; }
+.ex-atajos-caja.puede-der::after { content: ''; position: absolute; right: 0; top: 0; bottom: .9rem; width: 46px; pointer-events: none; background: linear-gradient(90deg, rgba(251,233,241,0), rgba(251,233,241,.9)); }
+@media (hover: none) and (pointer: coarse) { .ex-atajos-caja .ex-flecha { display: none !important; } }
+.ex-atajo { width: 76px; } .ex-atajo small { max-width: 76px; overflow-wrap: normal; word-break: normal; letter-spacing: -.01em; }
