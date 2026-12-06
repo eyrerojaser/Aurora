@@ -108,3 +108,57 @@
 .hb-modal-cerrar { background: none; color: #9A8790; }
 .hb-rec-btns button { margin: 4px 4px 0 0; border: 1.5px solid #E7C9D7; background: #fff; color: #8B4789; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
 .hb-rev { list-style: none; padding: 10px 12px; margin: 8px 0 0; background: #FFF9FB; border: 1px solid #F3E3EA; border-radius: 14px; font-size: .86rem; line-height: 1.5; text-align: left; }
+
+/* ===== hábitos vivos: tarjetas con notas, fotos y stickers ===== */
+.hbv-pista { margin: 4px 2px 10px; font-size: .78rem; color: #9A8790; text-align: center; }
+.hbv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { .hbv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hbv-card { position: relative; border-radius: 20px; background: linear-gradient(160deg, var(--t1, #FFF1F6), var(--t2, #FBD9E7)); box-shadow: 0 4px 14px rgba(139, 71, 137, .10); overflow: hidden; min-height: 138px; transition: transform .15s; border: 0; padding: 0; }
+.hbv-card:active { transform: scale(.97); }
+.hbv-abrir, .hbv-nuevo { width: 100%; height: 100%; min-height: 138px; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 12px 12px; text-align: left; box-sizing: border-box; }
+.hbv-ico { width: 46px; height: 46px; border-radius: 15px; background: rgba(255,255,255,.75); display: grid; place-items: center; font-size: 1.55rem; margin-bottom: 6px; }
+.hbv-foto { width: 100%; height: 78px; border-radius: 13px; background: center/cover no-repeat; margin-bottom: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.hbv-stk { position: absolute; top: 8px; right: 44px; width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); transform: rotate(-8deg); }
+.con-foto .hbv-stk { top: 62px; right: 8px; }
+.hbv-card b { font-size: .92rem; font-weight: 700; color: #5A3D52; line-height: 1.2; }
+.hbv-card small { font-size: .72rem; color: #8E6B7E; }
+.hbv-marcas { display: flex; gap: 3px; margin-top: 2px; } .hbv-marcas i { font-style: normal; font-size: .8rem; background: rgba(255,255,255,.7); border-radius: 8px; padding: 1px 4px; }
+.hbv-check { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #D9A7C0; background: rgba(255,255,255,.85); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; transition: all .2s; }
+.hbv-card.hecho { background: linear-gradient(160deg, #F7D6E6, #E7B3CF); }
+.hbv-card.hecho .hbv-check { background: linear-gradient(145deg, #C46A9C, #8B4789); border-color: transparent; transform: scale(1.08); box-shadow: 0 3px 8px rgba(139,71,137,.35); }
+.hbv-card.hecho b::after { content: ' ✓'; color: #8B4789; }
+.hbv-nuevo { background: #fff; border: 1.5px dashed #E7C3D5 !important; box-shadow: none; }
+.hbv-nuevo .hbv-ico { background: #FBF0F5; color: #8B4789; font-weight: 700; }
+.hbv-momentos { display: flex; gap: 12px; overflow-x: auto; padding: 6px 4px 12px; scrollbar-width: none; }
+.hbv-momentos::-webkit-scrollbar { display: none; }
+.hbv-momentos button { flex: 0 0 auto; width: 104px; border: 0; background: #fff; padding: 6px 6px 8px; box-shadow: 0 3px 10px rgba(86,65,74,.18); transform: rotate(var(--g, 0deg)); cursor: pointer; }
+.hbv-momentos span { display: block; width: 92px; height: 92px; background: center/cover no-repeat; }
+.hbv-momentos small { display: block; margin-top: 5px; font: italic .7rem var(--a2-serif, 'Lora', Georgia, serif); color: #6E4A60; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* la hoja de cada hábito */
+.hbv-hoja { text-align: left; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.hbv-hoja-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.hbv-hoja-cab h3 { margin: 0 !important; } .hbv-hoja-cab p { margin: 2px 0 0 !important; font-size: .82rem !important; }
+.hbv-hoja-cab > div { flex: 1; min-width: 0; }
+.hbv-hoja-ico { width: 52px; height: 52px; border-radius: 16px; background: #FBEAF2; display: grid; place-items: center; font-size: 1.7rem; flex-shrink: 0; }
+.hbv-x { border: 0; background: #FBF0F5; color: #8B4789; width: 34px; height: 34px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; flex-shrink: 0; }
+.hbv-lohice { width: 100%; border: 2px solid #E2B6CB; background: #fff; color: #8B4789; border-radius: 16px; padding: 13px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.hbv-lohice.si { background: linear-gradient(135deg, #C46A9C, #8B4789); color: #fff; border-color: transparent; }
+.hbv-etq { margin: 14px 0 6px !important; font: 500 .95rem var(--a2-serif, 'Lora', Georgia, serif) !important; color: #56414A !important; }
+.hbv-animos { display: flex; flex-wrap: wrap; gap: 6px; }
+.hbv-animos button { border: 1.5px solid #EED3E0; background: #fff; color: #6E4A60; border-radius: 999px; padding: 6px 11px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.hbv-animos button.sel { background: #FBE3EE; border-color: #C46A9C; color: #8B4789; }
+#hbvHoja .hbv-nota { width: 100%; box-sizing: border-box; border: 1.5px solid #EED3E0 !important; border-radius: 14px !important; padding: 10px 12px !important; font: 1rem/1.5 var(--a2-serif, 'Lora', Georgia, serif) !important; color: #4A3740; background: #FFFCFD repeating-linear-gradient(transparent 0 23px, #F3E1EA 23px 24px) !important; resize: vertical; box-shadow: none !important; margin: 0 !important; }
+.hbv-foto-add { width: 100%; border: 1.5px dashed #E2B6CB; background: #FFF8FB; color: #8B4789; border-radius: 16px; padding: 16px; font-weight: 700; font-size: .95rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.hbv-foto-add small { font-weight: 400; color: #9A8790; font-size: .78rem; }
+.hbv-polaroid { position: relative; width: 70%; max-width: 260px; margin: 4px auto 8px; background: #fff; padding: 8px 8px 26px; box-shadow: 0 4px 14px rgba(86,65,74,.2); transform: rotate(-2deg); }
+.hbv-polaroid img:first-child { display: block; width: 100%; height: auto; }
+.hbv-polaroid-stk { position: absolute; right: -16px; bottom: -10px; width: 74px; height: 74px; object-fit: contain; transform: rotate(10deg); filter: drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
+.hbv-foto-btns { display: flex; justify-content: center; gap: 8px; }
+.hbv-foto-btns button { border: 1px solid #EED3E0; background: #fff; color: #8B4789; border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
+.hbv-stks { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+.hbv-stks button { flex: 0 0 auto; width: 62px; height: 62px; border: 1.5px solid #F1DFE8; background: #FBF4F7; border-radius: 14px; padding: 5px; cursor: pointer; }
+.hbv-stks button.sel { border-color: #C46A9C; background: #FBE3EE; }
+.hbv-stks img { width: 100%; height: 100%; object-fit: contain; }
+.hbv-hoja-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.hbv-hoja-pie .hb-modal-ok { border: 0; border-radius: 14px; padding: 12px 26px; font-size: 1rem; font-weight: 700; cursor: pointer; }

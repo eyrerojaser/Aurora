@@ -1272,11 +1272,17 @@ def borrar_voz(clave):
 
 # ===== DATOS DE SECCIONES (autoestima y las que vengan): un JSON por usuaria y sección =====
 SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil', 'reto21', 'reglas', 'ritual')
+import re as _re_sec
+def _seccion_valida(clave):
+    # las notas y fotos de los hábitos se guardan un mes por clave: habd-2026-12
+    return clave in SECCIONES_DATOS or bool(_re_sec.fullmatch(r'habd-\d{4}-\d{2}', clave or ''))
+def _seccion_limite(clave):
+    return 2 * 1024 * 1024 if clave.startswith('habd-') else 300 * 1024
 
 @app.route('/api/seccion/<clave>', methods=['GET'])
 def obtener_seccion(clave):
     usuario_id = session.get('usuario_id')
-    if not usuario_id or clave not in SECCIONES_DATOS:
+    if not usuario_id or not _seccion_valida(clave):
         return jsonify(None), 200
     try:
         conn = get_db(); cur = conn.cursor()
@@ -1292,13 +1298,13 @@ def guardar_seccion(clave):
     usuario_id = session.get('usuario_id')
     if not usuario_id:
         return jsonify({'error': 'No autenticado'}), 401
-    if clave not in SECCIONES_DATOS:
+    if not _seccion_valida(clave):
         return jsonify({'error': 'Sección no válida'}), 400
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
         return jsonify({'error': 'Datos no válidos'}), 400
     texto = json.dumps(datos, ensure_ascii=False)
-    if len(texto.encode('utf-8')) > 300 * 1024:
+    if len(texto.encode('utf-8')) > _seccion_limite(clave):
         return jsonify({'error': 'Demasiado grande'}), 413
     try:
         conn = get_db(); cur = conn.cursor()
@@ -2234,7 +2240,7 @@ def _enviar_recordatorios_ahora():
                 enviados[h['id']] = hoy
                 if h['id'] in hechos:
                     continue
-                n, vencidas = _enviar_push(subs, f"{h.get('emoji', '🌸')} {h['nombre']}", random.choice(FRASES_RECORDATORIO), '/app')
+                n, vencidas = _enviar_push(subs, f"{h.get('emoji', '🌸')} {h['nombre']}", random.choice(FRASES_RECORDATORIO), '/app?ir=habitos')
                 enviados_total += n
                 for ep in vencidas:
                     cur.execute('DELETE FROM push_subscriptions WHERE usuario_id = %s AND endpoint = %s', (c['usuario_id'], ep))
@@ -2350,7 +2356,7 @@ def test_push_notification():
         if not subs:
             cur.close(); conn.close()
             return jsonify({'success': False, 'motivo': 'sin_suscripcion'}), 200
-        n, vencidas = _enviar_push(subs, '🌸 ¡Listo!', 'Así te van a llegar los recordatorios de tus hábitos.', '/app')
+        n, vencidas = _enviar_push(subs, '🌸 ¡Listo!', 'Así te van a llegar los recordatorios de tus hábitos.', '/app?ir=habitos')
         for ep in vencidas:
             cur.execute('DELETE FROM push_subscriptions WHERE usuario_id = %s AND endpoint = %s', (usuario_id, ep))
         conn.commit(); cur.close(); conn.close()

@@ -89,6 +89,7 @@ async function habGuardarConfig() {
 async function cargarHabitosDelMes() {
     try {
         const res = await fetch(`/api/habitos-calendario?mes=${mesActual + 1}&anio=${anioActual}`, { credentials: 'include' });
+        await habdCargar(`${anioActual}-${String(mesActual + 1).padStart(2, '0')}`);
         if (res.ok) {
             const data = await res.json();
             habitosDelMes = {};
@@ -174,17 +175,26 @@ function habPintarDia() {
     if (habEditando) {
         lista = habHtmlEditar();
     } else {
-        lista = misHabitos.map(h => {
-            const ok = hechos.includes(h.id);
-            return `<div class="hb-fila${ok ? ' hecho' : ''}">
-                <button type="button" class="hb-fila-toque" onclick="toggleHabito('${habFechaSel}', '${h.id}')">
-                    <span class="hb-emoji">${habEsc(h.emoji)}</span>
-                    <span class="hb-nombre">${habEsc(h.nombre)}</span>
-                    <span class="hb-check" aria-label="${ok ? 'Hecho' : 'Marcar'}">${ok ? '✓' : ''}</span>
+        const dia = habdDia(habFechaSel);
+        lista = misHabitos.length ? `<div class="hbv-grid">${misHabitos.map((h, k) => {
+            const ok = hechos.includes(h.id), e = dia[h.id] || {};
+            const tono = HBV_TONOS[k % HBV_TONOS.length];
+            const portada = e.foto ? `<span class="hbv-foto" style="background-image:url('${e.foto}')"></span>` : `<span class="hbv-ico">${habEsc(h.emoji)}</span>`;
+            const marcas = (e.nota ? '<i>📝</i>' : '') + (e.foto ? '<i>📷</i>' : '') + (e.animo ? `<i>${habEsc(e.animo.split(' ')[0])}</i>` : '');
+            const racha = habRacha(h.id, habFechaSel);
+            return `<div class="hbv-card${ok ? ' hecho' : ''}${e.foto ? ' con-foto' : ''}" style="--t1:${tono[0]};--t2:${tono[1]}">
+                <button type="button" class="hbv-abrir" onclick="habAbrirHabito('${h.id}')" aria-label="Abrir ${habEsc(h.nombre)}">
+                    ${portada}
+                    ${e.sticker ? `<img class="hbv-stk" src="${habEsc(e.sticker)}" alt="">` : ''}
+                    <b>${habEsc(h.nombre)}</b>
+                    <small>${racha > 1 ? `🔥 ${racha} días` : h.hora ? '⏰ ' + habHoraBonita(h.hora) : 'Toca para escribir'}</small>
+                    ${marcas ? `<span class="hbv-marcas">${marcas}</span>` : ''}
                 </button>
-                <button type="button" class="hb-hora${h.hora ? ' puesta' : ''}" onclick="habAbrirHora('${h.id}')">${h.hora ? '⏰ ' + habHoraBonita(h.hora) : '+ Recordatorio'}</button>
+                <button type="button" class="hbv-check" onclick="toggleHabito('${habFechaSel}', '${h.id}')" aria-label="${ok ? 'Hecho' : 'Marcar como hecho'}">${ok ? '✓' : ''}</button>
             </div>`;
-        }).join('') || '<p class="hb-vacio-txt">Todavía no tienes hábitos. Toca "Editar" para elegir o crear los tuyos.</p>';
+        }).join('')}
+            <button type="button" class="hbv-card hbv-nuevo" onclick="habCambiarEdicion()"><span class="hbv-ico">＋</span><b>Nuevo hábito</b><small>Elige o crea el tuyo</small></button>
+        </div>${habHtmlMomentos()}` : '<p class="hb-vacio-txt">Todavía no tienes hábitos. Toca "Editar" para elegir o crear los tuyos.</p>';
     }
 
     panel.innerHTML = `
@@ -195,12 +205,157 @@ function habPintarDia() {
                 <i class="hb-chev">⌄</i>
             </button>
             <div class="hb-tarjeta-cuerpo">
+                ${habEditando ? '' : '<p class="hbv-pista">Toca el círculo para marcarlo. Toca la tarjeta para escribir, poner una foto o un sticker.</p>'}
                 <div class="hb-lista">${lista}</div>
                 <div class="hb-acciones">
                     <button type="button" class="hb-editar" onclick="habCambiarEdicion()">${habEditando ? 'Listo' : '✎ Editar mis hábitos'}</button>
                 </div>
             </div>
         </div>`;
+}
+
+// ---------- hábitos vivos: notas, fotos, ánimo y stickers de cada día ----------
+const HBV_TONOS = [['#FFF1F6', '#FBD9E7'], ['#FFF8EC', '#F8E3C0'], ['#F3F9F5', '#D7EEE1'], ['#F7F2FF', '#E3D6F5'], ['#FFF3EE', '#F9D4C6'], ['#F1F7FD', '#D6E6F6']];
+const HBV_ANIMOS = ['💪 Con energía', '😌 Tranquila', '🌟 Orgullosa', '😅 Me costó', '😴 Cansada'];
+let habdDatos = {};        // { '2026-12': { '2026-12-06': { agua: {nota, foto, animo, sticker} } } }
+let habdTimer = null;
+
+function habdMes(f) { return f.slice(0, 7); }
+function habdDia(f) { return (habdDatos[habdMes(f)] || {})[f] || {}; }
+async function habdCargar(mes) {
+    if (habdDatos[mes]) return;
+    try { habdDatos[mes] = JSON.parse(localStorage.getItem('habd-' + mes) || '{}'); } catch (e) { habdDatos[mes] = {}; }
+    try {
+        const r = await fetch('/api/seccion/habd-' + mes, { credentials: 'include' });
+        if (r.ok) { const j = await r.json(); if (j && typeof j === 'object') habdDatos[mes] = j; }
+    } catch (e) { /* sin conexión: queda lo del teléfono */ }
+}
+function habdGuardar(mes) {
+    try { localStorage.setItem('habd-' + mes, JSON.stringify(habdDatos[mes] || {})); } catch (e) { /* lleno */ }
+    clearTimeout(habdTimer);
+    habdTimer = setTimeout(async () => {
+        try {
+            const r = await fetch('/api/seccion/habd-' + mes, { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(habdDatos[mes] || {}) });
+            if (r.status === 413) habAviso('Este mes ya tiene muchas fotos guardadas. Las nuevas quedan solo en este teléfono.');
+        } catch (e) { /* se guarda la próxima vez */ }
+    }, 700);
+}
+function habdPoner(f, id, cambios) {
+    const mes = habdMes(f);
+    habdDatos[mes] = habdDatos[mes] || {};
+    const d = habdDatos[mes][f] = habdDatos[mes][f] || {};
+    d[id] = Object.assign({}, d[id] || {}, cambios);
+    Object.keys(d[id]).forEach(k => { if (!d[id][k]) delete d[id][k]; });
+    if (!Object.keys(d[id]).length) delete d[id];
+    if (!Object.keys(d).length) delete habdDatos[mes][f];
+    habdGuardar(mes);
+}
+
+// días seguidos haciendo el hábito, contando hacia atrás desde la fecha
+function habRacha(id, f) {
+    let n = 0; const d = new Date(f + 'T12:00:00');
+    for (let i = 0; i < 62; i++) {
+        const k = habFecha(d);
+        if ((habitosDelMes[k] || []).includes(id)) n++; else if (i > 0 || k !== habFecha(new Date())) break;
+        d.setDate(d.getDate() - 1);
+    }
+    return n;
+}
+
+// tira de fotos del mes
+function habHtmlMomentos() {
+    const mes = `${anioActual}-${String(mesActual + 1).padStart(2, '0')}`;
+    const fotos = [];
+    Object.entries(habdDatos[mes] || {}).sort((a, b) => b[0].localeCompare(a[0])).forEach(([f, hs]) => Object.entries(hs).forEach(([id, e]) => {
+        if (e.foto) { const h = (misHabitos || []).find(x => x.id === id); fotos.push({ f, id, foto: e.foto, nombre: h ? h.nombre : '' }); }
+    }));
+    if (!fotos.length) return '';
+    return `<p class="hb-sub">📸 Mis momentos de ${MESES_HAB[mesActual].toLowerCase()}</p>
+        <div class="hbv-momentos">${fotos.map((x, k) => `<button type="button" style="--g:${[-3, 2, -1, 3][k % 4]}deg" onclick="habFechaSel='${x.f}';habAbrirHabito('${x.id}')"><span style="background-image:url('${x.foto}')"></span><small>${habEsc(x.nombre)} · ${+x.f.slice(8)}</small></button>`).join('')}</div>`;
+}
+
+function habAbrirHabito(id) {
+    const h = misHabitos.find(x => x.id === id); if (!h) return;
+    const f = habFechaSel, e = habdDia(f)[id] || {};
+    const ok = (habitosDelMes[f] || []).includes(id);
+    const [a, m, d] = f.split('-').map(Number);
+    const esHoy = f === habFecha(new Date());
+    const racha = habRacha(id, f);
+    const stk = (window.EF_STK && window.EF_STK.grupos['Mis hábitos']) || [];
+    const base = window.EF_STK ? window.EF_STK.base : '';
+    document.getElementById('hbvHoja')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="hb-modal" id="hbvHoja" onclick="if(event.target===this)habCerrarHabito()">
+        <div class="hb-modal-caja hbv-hoja">
+          <div class="hbv-hoja-cab">
+            <span class="hbv-hoja-ico">${habEsc(h.emoji)}</span>
+            <div><h3>${habEsc(h.nombre)}</h3><p>${esHoy ? 'Hoy' : ''}${esHoy ? ', ' : ''}${d} de ${MESES_HAB[m - 1].toLowerCase()}${racha > 1 ? ` · 🔥 ${racha} días seguidos` : ''}</p></div>
+            <button type="button" class="hbv-x" onclick="habCerrarHabito()" aria-label="Cerrar">×</button>
+          </div>
+          <button type="button" class="hbv-lohice${ok ? ' si' : ''}" id="hbvLoHice" onclick="habHojaMarcar('${id}')">${ok ? '✓ ¡Lo hice!' : 'Marcar como hecho'}</button>
+          <p class="hbv-etq">¿Cómo me sentí?</p>
+          <div class="hbv-animos">${HBV_ANIMOS.map(x => `<button type="button" class="${e.animo === x ? 'sel' : ''}" onclick="habHojaAnimo('${id}', this, '${x}')">${x}</button>`).join('')}</div>
+          <p class="hbv-etq">Mi nota de hoy</p>
+          <textarea id="hbvNota" class="hbv-nota" rows="3" maxlength="600" placeholder="¿Qué hiciste? ¿Cómo te fue? Escribe lo que quieras recordar…" oninput="habdPoner('${f}', '${id}', { nota: this.value }); habPintarDiaSuave()">${habEsc(e.nota || '')}</textarea>
+          <p class="hbv-etq">Mi foto</p>
+          <div class="hbv-foto-zona" id="hbvFotoZona">${habHtmlFotoHoja(f, id, e)}</div>
+          <input type="file" id="hbvFotoInput" accept="image/*" hidden onchange="habHojaFoto(event, '${id}')">
+          ${stk.length ? `<p class="hbv-etq">Ponle un sticker</p>
+          <div class="hbv-stks">${stk.map(n => { const src = `${base}${n}.webp`; return `<button type="button" class="${e.sticker === src ? 'sel' : ''}" onclick="habHojaSticker('${id}', this, '${src}')"><img src="${base}${n}_t.webp" alt="" loading="lazy"></button>`; }).join('')}</div>` : ''}
+          <div class="hbv-hoja-pie">
+            <button type="button" class="hb-hora${h.hora ? ' puesta' : ''}" onclick="habCerrarHabito(); habAbrirHora('${id}')">${h.hora ? '⏰ ' + habHoraBonita(h.hora) : '+ Recordatorio'}</button>
+            <button type="button" class="hb-modal-ok" onclick="habCerrarHabito()">Listo</button>
+          </div>
+        </div>
+      </div>`);
+}
+function habHtmlFotoHoja(f, id, e) {
+    return e.foto
+        ? `<div class="hbv-polaroid"><img src="${e.foto}" alt="Mi foto">${e.sticker ? `<img class="hbv-polaroid-stk" src="${habEsc(e.sticker)}" alt="">` : ''}</div>
+           <div class="hbv-foto-btns"><button type="button" onclick="document.getElementById('hbvFotoInput').click()">Cambiar</button><button type="button" onclick="habdPoner('${f}', '${id}', { foto: '' }); habRepintarHoja('${id}')">Quitar</button></div>`
+        : `<button type="button" class="hbv-foto-add" onclick="document.getElementById('hbvFotoInput').click()">📷 Agregar una foto<small>tu caminata, tu libro, tu agua, tu clase…</small></button>`;
+}
+function habRepintarHoja(id) {
+    const z = document.getElementById('hbvFotoZona'); if (!z) return;
+    z.innerHTML = habHtmlFotoHoja(habFechaSel, id, habdDia(habFechaSel)[id] || {});
+    habPintarDia();
+}
+function habPintarDiaSuave() { clearTimeout(habPintarDiaSuave.t); habPintarDiaSuave.t = setTimeout(habPintarDia, 500); }
+function habCerrarHabito() { document.getElementById('hbvHoja')?.remove(); habPintarDia(); }
+async function habHojaMarcar(id) {
+    await toggleHabito(habFechaSel, id);
+    const ok = (habitosDelMes[habFechaSel] || []).includes(id), b = document.getElementById('hbvLoHice');
+    if (b) { b.classList.toggle('si', ok); b.textContent = ok ? '✓ ¡Lo hice!' : 'Marcar como hecho'; }
+}
+function habHojaAnimo(id, btn, x) {
+    const ya = btn.classList.contains('sel');
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel'));
+    if (!ya) btn.classList.add('sel');
+    habdPoner(habFechaSel, id, { animo: ya ? '' : x });
+}
+function habHojaSticker(id, btn, src) {
+    const ya = btn.classList.contains('sel');
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel'));
+    if (!ya) btn.classList.add('sel');
+    habdPoner(habFechaSel, id, { sticker: ya ? '' : src });
+    habRepintarHoja(id);
+}
+function habHojaFoto(ev, id) {
+    const archivo = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if (!archivo) return;
+    const lector = new FileReader();
+    lector.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+            const esc = Math.min(1, 560 / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas'); cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
+            const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+            habdPoner(habFechaSel, id, { foto: cv.toDataURL('image/jpeg', 0.72) });
+            habRepintarHoja(id);
+        };
+        img.src = e.target.result;
+    };
+    lector.readAsDataURL(archivo);
 }
 
 function habAbrirCerrar() {
@@ -690,3 +845,27 @@ function mostrarAnimacionTodosCompletos() {
     }, 5000);
 }
 
+
+// ---------- al tocar una notificación de hábito, abrir Mis hábitos ----------
+function habIrDesdeAviso() {
+    habFechaSel = habFecha(new Date()); habListaAbierta = true;
+    if (typeof mostrarSeccion === 'function') mostrarSeccion('habitos-calendario');
+}
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.tipo === 'ir' && ev.data.ir === 'habitos') habIrDesdeAviso(); });
+}
+(function () {
+    try {
+        const q = new URLSearchParams(location.search);
+        if (q.get('ir') !== 'habitos') return;
+        q.delete('ir'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+        let intentos = 0;
+        const esperar = () => {   // espera a que la app termine de abrir (sesión y pantallas)
+            const lista = document.getElementById('seccion-habitos-calendario');
+            let u = null; try { u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || localStorage.getItem('usuario'); } catch (e) { }
+            if (lista && typeof mostrarSeccion === 'function' && u && intentos > 2) habIrDesdeAviso();
+            else if (intentos++ < 25) setTimeout(esperar, 300);
+        };
+        window.addEventListener('load', () => setTimeout(esperar, 400));
+    } catch (e) { /* nada */ }
+})();

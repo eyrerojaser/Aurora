@@ -27,17 +27,17 @@ self.addEventListener('push', function(event) {
 
 self.addEventListener('notificationclick', function(event) {
     event.notification.close();
-    
-    const urlToOpen = event.notification.data?.url || '/app';
-    
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
-            for (let client of clientList) {
-                if (client.url.includes('/app') && 'focus' in client) {
-                    return client.focus();
-                }
-            }
-            return clients.openWindow(urlToOpen);
-        })
-    );
+    const destino = new URL(event.notification.data?.url || '/app?ir=habitos', self.location.origin).href;
+    const ir = new URL(destino).searchParams.get('ir') || '';
+    event.waitUntil((async () => {
+        const lista = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const abierta = lista.find(c => c.url.includes('/app'));
+        if (abierta) {
+            // la app ya está abierta: la traemos al frente y le decimos a qué parte ir
+            try { await abierta.focus(); } catch (e) { }
+            abierta.postMessage({ tipo: 'ir', ir });
+            return;
+        }
+        return clients.openWindow(destino);
+    })());
 });
