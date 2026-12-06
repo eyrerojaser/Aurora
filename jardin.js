@@ -57,9 +57,7 @@
         const h = ALTOS[k], w = h * ar;
         let s = `<defs><radialGradient id="${uid}l"><stop offset="0" stop-color="#FFF4D6" stop-opacity=".9"/><stop offset="1" stop-color="#FFF4D6" stop-opacity="0"/></radialGradient>
           <radialGradient id="${uid}s"><stop offset="0" stop-color="#B9927A" stop-opacity=".35"/><stop offset="1" stop-color="#B9927A" stop-opacity="0"/></radialGradient></defs>`;
-        s += `<ellipse cx="100" cy="${base + 2}" rx="58" ry="10" fill="url(#${uid}s)"/>`;   // sombrita suave, sin maceta
-        if (p >= 1 && !dormida) s += `<circle cx="100" cy="${base - h * 0.62}" r="62" fill="url(#${uid}l)" class="jd-aura"/>`;
-        s += `<image href="${src}" x="${100 - w / 2}" y="${base - h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${dormida ? ' opacity=".8"' : ''}/>`;
+        s += `<image href="${src}" x="${100 - w / 2}" y="${base - h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
         return s;
     }
     let _uid = 0;
@@ -74,7 +72,7 @@
         // flores ya abiertas, chiquitas, alrededor
         const lugares = [[-58, 0.5], [58, 0.5], [-90, 0.4], [90, 0.4], [-30, 0.36], [30, 0.36], [-118, 0.34], [118, 0.34]];
         let jardin = '';
-        for (let i = 0; i < Math.min(flores, lugares.length); i++) {
+        for (let i = 0; i < 0; i++) {   // ya no se dibujan flores chiquitas alrededor
             const [dx, esc] = lugares[i];
             const c = COLORES[(flores - 1 - i) % COLORES.length];
             jardin += `<g transform="translate(${100 + dx - 100 * esc} ${196 - 196 * esc + 6}) scale(${esc})" opacity=".9">${svgFlor(1, c, false, 'mini')}</g>`;
