@@ -811,49 +811,49 @@ window.addEventListener('DOMContentLoaded', function() {
 // ===== CARTAS DE PODER =====
 // Las 40 Cartas de Poder (las mismas del libro). Las 20 primeras son gratis; las otras 20, Premium.
 const FRASES_PODER_BASICAS = [
-    "Tu luz es DEMASIADO brillante para esconderla",
-    "Eres suficiente, SIEMPRE lo has sido",
-    "No tienes que ganarte el derecho a descansar",
-    "Tu valor no baja cuando alguien no lo ve",
-    "No eres “demasiado”: estabas en el lugar equivocado",
-    "Lo que ya lograste TAMBIÉN cuenta",
-    "No necesitas ser perfecta para ser querida",
-    "Mereces lo mismo que le deseas a tu mejor amiga",
-    "Ocupar espacio NO es egoísmo, es tu derecho",
-    "Tu presencia es un REGALO, no una molestia",
-    "No te hagas pequeña por comodidad ajena",
-    "Tu éxito NO opaca a nadie",
-    "Di lo que piensas aunque te tiemble la voz",
-    "Tu opinión no necesita un “perdón” delante",
-    "Puedes cambiar de idea sin dar explicaciones",
-    "“NO” es una frase completa",
-    "Decepcionar a otros no te hace mala persona",
-    "Cuidarte no es abandonar a nadie",
-    "No tienes que cargar lo que NO es tuyo",
-    "Un límite claro también es una forma de amor"
+    "Hoy no tienes que poder con todo. Con lo de hoy BASTA",
+    "Eres suficiente, también en los días en que nada te sale",
+    "Descansar no es un premio: es parte de CUIDARTE",
+    "Que alguien no vea tu valor no lo hace más pequeño",
+    "Hay lugares y personas donde vas a brillar sin tener que esforzarte TANTO",
+    "Mira lo lejos que has llegado. Eso lo hiciste TÚ",
+    "No tienes que ser perfecta para merecer CARIÑO",
+    "Háblate como le hablarías a tu mejor amiga",
+    "Tu tiempo también cuenta. Apártalo para ti, sin CULPA",
+    "Las personas correctas se alegran cuando LLEGAS",
+    "No tienes que achicarte para que otros estén cómodos",
+    "Cuando te va bien, le enseñas a otras que sí se PUEDE",
+    "Dilo, aunque te tiemble la voz. Tu voz IMPORTA",
+    "No tienes que pedir perdón por pensar distinto",
+    "Cambiar de opinión también es CRECER",
+    "Puedes decir que no con cariño y sin dar mil explicaciones",
+    "A quien le molestan tus límites, le convenía que no los tuvieras",
+    "Cuidarte a ti también es cuidar a los TUYOS",
+    "Suelta lo que no te toca cargar. Ese peso no es TUYO",
+    "Poner un límite es decirte: yo también IMPORTO"
 ];
 
 const FRASES_PODER_PREMIUM = [
-    "Puedes tener miedo y hacerlo IGUAL",
-    "No tienes que tenerlo todo claro para empezar",
-    "Ya sobreviviste a TODOS tus días difíciles",
-    "Empezar de nuevo no es volver a cero",
-    "Lo que hoy te cuesta, mañana te va a sostener",
-    "Pedir ayuda también es de valientes",
-    "Tus cicatrices cuentan historias de victoria",
-    "Tu vulnerabilidad es tu fortaleza",
-    "Llorar no te quita lo fuerte",
-    "No le debes tu versión de antes a nadie",
-    "Perdonarte también es avanzar",
-    "Lo que te pasó no es todo lo que eres",
-    "Vas a tu ritmo, y tu ritmo está bien",
-    "La perfección es una ilusión, tu esencia es real",
-    "Tu vida no tiene que parecerse a la de nadie",
-    "Tu alegría no tiene que esperar a que todo esté bien",
-    "Lo que es para ti no te pide que te traiciones",
-    "Confía en lo que sientes: tu cuerpo ya lo sabe",
-    "Hoy puedes elegirte, aunque ayer no lo hicieras",
-    "La mujer que quieres ser YA vive en ti"
+    "Ten miedo y hazlo igual. El valor llega CAMINANDO",
+    "No necesitas el plan completo, solo el siguiente PASO",
+    "Has salido de todos tus días difíciles. De este también vas a SALIR",
+    "Empezar de nuevo es empezar con todo lo que ya APRENDISTE",
+    "Lo que hoy te cuesta, mañana te va a hacer más FUERTE",
+    "Pedir ayuda no te hace menos. Te hace HUMANA",
+    "Tus cicatrices no dicen que te rompiste: dicen que SANASTE",
+    "Mostrar lo que sientes también es VALENTÍA",
+    "Llora si lo necesitas. Las lágrimas también LIMPIAN",
+    "No tienes que volver a ser la de antes. Puedes ser alguien NUEVA",
+    "Perdónate. Hiciste lo mejor que pudiste con lo que sabías ENTONCES",
+    "Lo que te pasó es parte de tu historia, no tu FINAL",
+    "Vas a tu ritmo, y está bien. Las flores no se APURAN",
+    "No tienes que ser perfecta. Tienes que ser TÚ",
+    "Tu vida no tiene que parecerse a la de nadie para ser BONITA",
+    "No esperes a que todo esté en orden para disfrutar HOY",
+    "Lo que es para ti no te va a pedir que dejes de ser TÚ",
+    "Si algo te quita la paz, ya te está dando una RESPUESTA",
+    "Hoy puedes elegirte, aunque ayer no lo hayas hecho",
+    "La mujer que quieres ser ya está en ti. Déjala SALIR"
 ];
 
 let FRASES_PODER = [...FRASES_PODER_BASICAS];
@@ -888,7 +888,7 @@ function inicializarCartasPoder() {
                 <div class="carta-reverso">
                     <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-reverso-loto">
                     <div class="${mensajeClass}">${fraseHTML}</div>
-                    <span class="a2-reverso-pie">${esPremium ? '✦ PREMIUM ✦' : 'AURORA'}</span>
+                    <span class="a2-reverso-pie">${esPremium ? '✦ PREMIUM ✦' : 'ELLA FLORECE'}</span>
                 </div>
             </div>
         `;
