@@ -284,6 +284,12 @@
         ]],
     };
     MOMENTOS.mio = ['🎙️', 'Mis mensajes', []];
+    window.PD_MOMENTOS = MOMENTOS;   // el panel de voz de locutora usa estos mismos textos
+    // voz de locutora (ElevenLabs): audios guardados en el servidor, uno por mensaje
+    const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
+    window.PD_HUELLA = huella;
+    let locutora = {}, audioLoc = null;
+    fetch('/api/locutora').then(r => r.ok ? r.json() : {}).then(j => { locutora = j || {}; }).catch(() => { });
     let momento = (() => { const h = new Date().getHours(); return h < 11 ? 'dia' : h >= 20 ? 'noche' : 'miedo'; })();
     let msjIdx = Math.floor(Math.random() * 10), hablando = false, sonandoMio = null;
     const MV = () => window.miVoz;
@@ -327,7 +333,7 @@
                 : `<button type="button" class="pd-esc-otro pd-esc-grabar" onclick="pdGrabarMsj()">🎙️ Grabarlo con mi voz</button>`) : ''}
             </div>`;
     }
-    function callarTodo() { if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
+    function callarTodo() { if (audioLoc) { audioLoc.pause(); audioLoc = null; } if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
     window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 10); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
     window.pdOtroMensaje = () => { callarTodo(); msjIdx++; pintarEscuchar(); pdEscuchar(); };
     window.pdEscuchar = async function () {
@@ -340,11 +346,24 @@
             const ok = await MV().reproducir(k, { alAvanzar: f => { const b = $('pdEscBarra'); if (b) b.style.width = (f * 100) + '%'; }, alTerminar: fin });
             if (ok) return;
         }
+        const kl = `l-${momento}-${msjIdx % m[2].length}`;
+        if (locutora[kl] && locutora[kl] === huella(txt)) {
+            try {
+                audioLoc = new Audio(`/api/locutora/${kl}.mp3?h=${locutora[kl]}`);
+                document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.add('ahora'));
+                audioLoc.onended = () => { audioLoc = null; fin(); };
+                audioLoc.onerror = () => { audioLoc = null; hablarRobot(); };
+                await audioLoc.play(); return;
+            } catch (e) { audioLoc = null; }
+        }
+        hablarRobot();
+        function hablarRobot() {
         if (!window.ellaHabla) return fin();
         ellaHabla(txt, {
             alFrase: i => document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.toggle('ahora', +s.dataset.i === i)),
             alTerminar: fin,
         });
+        }
     };
     window.pdGrabarMsj = function () {
         callarTodo(); pintarEscuchar();

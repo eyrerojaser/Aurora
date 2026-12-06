@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ella Florece · Voz de locutora</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(180deg, #FFFBFC, #FBE9F0); color: #4A3740; min-height: 100vh; }
+  .caja { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 400 2.6rem 'Great Vibes', cursive; color: #8B4789; margin: 0; text-align: center; }
+  .sub { text-align: center; font: italic 1rem Lora, serif; color: #8E6B7E; margin: 4px 0 22px; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(139,71,137,.10); margin-bottom: 16px; }
+  h2 { font: 600 1.1rem Lora, serif; color: #5E3A57; margin: 0 0 10px; }
+  p.ayuda { font-size: .88rem; color: #7A5A6C; margin: 0 0 12px; line-height: 1.45; }
+  input, select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #EED3E0; border-radius: 12px; font-size: 1rem; background: #FFFCFD; }
+  button { border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: .95rem; cursor: pointer; background: #8B4789; color: #fff; }
+  button.sec { background: #fff; color: #8B4789; border: 1.5px solid #E2B6CB; }
+  button:disabled { opacity: .5; cursor: default; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .voces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding: 2px; }
+  .voz { border: 1.5px solid #F1DFE8; border-radius: 14px; padding: 9px 10px; cursor: pointer; background: #FFFAFC; }
+  .voz.sel { border-color: #8B4789; background: #FBE3EE; }
+  .voz b { display: block; color: #5E3A57; } .voz small { color: #8E6B7E; font-size: .75rem; }
+  .voz button { margin-top: 6px; padding: 5px 10px; font-size: .78rem; }
+  .barra { height: 10px; background: #F6E2EB; border-radius: 6px; overflow: hidden; margin-top: 12px; } .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E58BAE, #8B4789); transition: width .3s; }
+  .log { font-size: .82rem; color: #7A5A6C; margin-top: 8px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  .error { color: #B0284A; font-weight: 600; }
+  .ok { color: #2F7A5A; font-weight: 600; }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; color: #6E4A60; } label.chk input { width: auto; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <h1>Voz de locutora</h1>
+  <p class="sub">Los 50 mensajes de «Escúchate» con una voz natural de ElevenLabs</p>
+
+  <div class="tarjeta" id="login" hidden>
+    <h2>Entra como administradora</h2>
+    <input type="password" id="clave" placeholder="Contraseña de administradora">
+    <div class="fila"><button onclick="entrar()">Entrar</button><span id="loginErr" class="error"></span></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="tarjeta" id="sinClave" hidden>
+      <h2>Falta la clave de ElevenLabs</h2>
+      <p class="ayuda">En ElevenLabs: <b>Developers → API Keys → Create Key</b> (con permiso de <b>Text to Speech</b> y <b>Voices: Read</b>). Copia la clave y pégala en <b>Render → Environment</b> con el nombre <code>ELEVENLABS_API_KEY</code>. Guarda, espera que Render reinicie y vuelve a abrir esta página.</p>
+    </div>
+
+    <div class="tarjeta" id="pasoVoz" hidden>
+      <h2>1. Elige la voz</h2>
+      <p class="ayuda">Estas son las voces de tu cuenta de ElevenLabs. Toca ▶ para oír su muestra. Si no ves una voz en español que te guste, en ElevenLabs ve a <b>Voices → Voice Library</b>, busca en español (mujer), agrégala a tu cuenta y recarga esta página.</p>
+      <input id="filtro" placeholder="Buscar voz…" oninput="pintarVoces()">
+      <div class="voces" id="voces" style="margin-top:10px"></div>
+    </div>
+
+    <div class="tarjeta" id="pasoProbar" hidden>
+      <h2>2. Pruébala con un mensaje</h2>
+      <select id="msjPrueba"></select>
+      <div class="fila"><button class="sec" onclick="probar()" id="btnProbar">🔊 Probar con esta voz</button><span id="probarEstado"></span></div>
+    </div>
+
+    <div class="tarjeta" id="pasoGenerar" hidden>
+      <h2>3. Hacer los audios</h2>
+      <p class="ayuda">Se hace cada mensaje con la voz elegida y se guarda en la app. Los que ya estén hechos con el mismo texto se saltan, así no gastas créditos dos veces. Tarda unos minutos: deja esta página abierta.</p>
+      <label class="chk"><input type="checkbox" id="todos"> Volver a hacer todos (si cambiaste de voz)</label>
+      <div class="fila"><button onclick="generar()" id="btnGenerar">🎙️ Hacer los audios</button><span id="genResumen"></span></div>
+      <div class="barra"><i id="barra"></i></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let voces = [], vozSel = localStorage.getItem('efLocutoraVoz') || '', mensajes = [], hechos = {};
+const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function inicio() {
+  const r = await fetch('/api/admin/locutora/estado', { credentials: 'include' });
+  if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  const e = await r.json();
+  if (!e.clave) { $('sinClave').hidden = false; return; }
+  await cargarMensajes();
+  hechos = await (await fetch('/api/locutora')).json();
+  const rv = await fetch('/api/admin/locutora/voces', { credentials: 'include' });
+  const jv = await rv.json();
+  if (!rv.ok) { $('pasoVoz').hidden = false; $('voces').innerHTML = `<p class="error">${esc(jv.error)} ${esc(jv.detalle || '')}</p>`; return; }
+  voces = jv; ['pasoVoz', 'pasoProbar', 'pasoGenerar'].forEach(id => $(id).hidden = false);
+  pintarVoces(); resumen();
+}
+async function entrar() {
+  $('loginErr').textContent = '';
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.success) inicio(); else $('loginErr').textContent = r.status === 429 ? 'Demasiados intentos, espera un rato.' : (j.message || 'Contraseña incorrecta');
+}
+async function cargarMensajes() {
+  // los textos salen del mismo archivo de la app, así siempre coinciden
+  const src = await (await fetch('/poder.js?x=' + Date.now())).text();
+  const lit = src.match(/const MOMENTOS = (\{[\s\S]*?\n    \});/)[1];
+  const M = Function('return ' + lit)();
+  mensajes = [];
+  Object.entries(M).forEach(([k, v]) => v[2].forEach((t, i) => mensajes.push({ clave: `l-${k}-${i}`, grupo: v[1], texto: t })));
+  $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
+}
+function pintarVoces() {
+  const f = $('filtro').value.toLowerCase();
+  const lista = voces.filter(v => !f || (v.nombre + ' ' + Object.values(v.etiquetas).join(' ')).toLowerCase().includes(f));
+  $('voces').innerHTML = lista.map(v => `<div class="voz${v.id === vozSel ? ' sel' : ''}" onclick="elegir('${v.id}')"><b>${esc(v.nombre)}</b><small>${esc(Object.values(v.etiquetas).join(' · '))}</small>${v.muestra ? `<br><button class="sec" onclick="event.stopPropagation(); new Audio('${esc(v.muestra)}').play()">▶ Muestra</button>` : ''}</div>`).join('') || '<p class="ayuda">No hay voces con ese nombre.</p>';
+}
+function elegir(id) { vozSel = id; localStorage.setItem('efLocutoraVoz', id); pintarVoces(); }
+async function probar() {
+  if (!vozSel) return alert('Primero elige una voz.');
+  const m = mensajes[+$('msjPrueba').value];
+  $('btnProbar').disabled = true; $('probarEstado').textContent = 'Haciendo el audio…';
+  const r = await fetch('/api/admin/locutora/probar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voz: vozSel, texto: m.texto }) });
+  $('btnProbar').disabled = false;
+  if (!r.ok) { const j = await r.json().catch(() => ({})); $('probarEstado').innerHTML = `<span class="error">${esc(j.error || 'Error')} ${esc(j.detalle || '')}</span>`; return; }
+  $('probarEstado').textContent = '';
+  new Audio(URL.createObjectURL(await r.blob())).play();
+}
+function resumen() {
+  const listos = mensajes.filter(m => hechos[m.clave] === huella(m.texto)).length;
+  $('genResumen').textContent = `${listos} de ${mensajes.length} listos`;
+}
+async function generar() {
+  if (!vozSel) return alert('Primero elige una voz.');
+  const todos = $('todos').checked;
+  const pendientes = mensajes.filter(m => todos || hechos[m.clave] !== huella(m.texto));
+  if (!pendientes.length) { $('log').innerHTML = '<span class="ok">Todos los audios ya están hechos 💗</span>'; return; }
+  $('btnGenerar').disabled = true; $('log').textContent = '';
+  let n = 0, fallos = 0;
+  for (const m of pendientes) {
+    const r = await fetch('/api/admin/locutora/' + m.clave, { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voz: vozSel, texto: m.texto, huella: huella(m.texto) }) });
+    n++;
+    if (r.ok) { hechos[m.clave] = huella(m.texto); $('log').textContent = `✓ ${m.grupo}: ${m.texto.slice(0, 60)}…\n` + $('log').textContent; }
+    else {
+      fallos++; const j = await r.json().catch(() => ({}));
+      $('log').innerHTML = `<span class="error">✗ ${esc(m.texto.slice(0, 50))}… ${esc(j.error || '')} ${esc(j.detalle || '')}</span>\n` + $('log').innerHTML;
+      if (r.status === 401 || /quota|credits|401/.test(j.detalle || '')) break;
+    }
+    $('barra').style.width = (n / pendientes.length * 100) + '%'; resumen();
+  }
+  $('btnGenerar').disabled = false;
+  $('log').innerHTML = (fallos ? `<span class="error">Terminó con ${fallos} errores. Revisa tus créditos en ElevenLabs y vuelve a tocar el botón: solo hará los que faltan.</span>` : '<span class="ok">¡Listo! Los mensajes ya suenan con la voz de locutora 💗</span>') + '\n' + $('log').innerHTML;
+}
+inicio();
+</script>
+</body>
+</html>

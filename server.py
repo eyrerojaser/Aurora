@@ -350,6 +350,12 @@ CREATE TABLE IF NOT EXISTS poder_datos (
     datos JSONB,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS locutora_audios (
+    clave VARCHAR(40) PRIMARY KEY,
+    huella VARCHAR(40) NOT NULL,
+    audio BYTEA NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS voz_grabaciones (
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     clave VARCHAR(40) NOT NULL,
@@ -2438,6 +2444,104 @@ def admin_login():
     except Exception as e:
         print(f"Error admin login: {e}")
         return jsonify({'error': str(e)}), 500
+
+# ============ VOZ DE LOCUTORA (ElevenLabs) ============
+# Los mensajes de «Escúchate» con voz natural. La clave de ElevenLabs vive solo en Render (ELEVENLABS_API_KEY).
+ELEVEN_KEY = lambda: (os.environ.get('ELEVENLABS_API_KEY') or '').strip()
+_CLAVE_LOC = re.compile(r'^l-[a-z]{2,8}-\d{1,3}$')
+
+def _eleven(ruta, datos=None, aceptar='application/json', timeout=60):
+    import urllib.request, urllib.error
+    req = urllib.request.Request('https://api.elevenlabs.io/v1' + ruta,
+                                 data=json.dumps(datos).encode('utf-8') if datos is not None else None,
+                                 method='POST' if datos is not None else 'GET',
+                                 headers={'xi-api-key': ELEVEN_KEY(), 'Content-Type': 'application/json', 'Accept': aceptar})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except Exception as e:
+        return 599, str(e).encode()
+
+def _eleven_hablar(voice_id, texto):
+    voice_id = re.sub(r'[^A-Za-z0-9]', '', str(voice_id or ''))[:40]
+    return _eleven(f'/text-to-speech/{voice_id}?output_format=mp3_44100_128', {
+        'text': str(texto or '')[:1200], 'model_id': 'eleven_multilingual_v2',
+        'voice_settings': {'stability': 0.55, 'similarity_boost': 0.75, 'style': 0.15, 'use_speaker_boost': True}}, 'audio/mpeg', 90)
+
+@app.route('/api/locutora', methods=['GET'])
+def locutora_lista():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT clave, huella FROM locutora_audios')
+        filas = cur.fetchall(); cur.close(); conn.close()
+        return jsonify({c: h for c, h in filas})
+    except Exception as e:
+        print(f'locutora lista: {e}'); return jsonify({})
+
+@app.route('/api/locutora/<clave>.mp3', methods=['GET'])
+def locutora_audio(clave):
+    if not _CLAVE_LOC.match(clave or ''):
+        return jsonify({'error': 'No encontrado'}), 404
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT audio FROM locutora_audios WHERE clave = %s', (clave,))
+    fila = cur.fetchone(); cur.close(); conn.close()
+    if not fila:
+        return jsonify({'error': 'No encontrado'}), 404
+    return Response(bytes(fila[0]), mimetype='audio/mpeg', headers={'Cache-Control': 'public, max-age=604800'})
+
+@app.route('/api/admin/locutora/estado', methods=['GET'])
+def locutora_estado():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    return jsonify({'clave': bool(ELEVEN_KEY())})
+
+@app.route('/api/admin/locutora/voces', methods=['GET'])
+def locutora_voces():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    if not ELEVEN_KEY(): return jsonify({'error': 'Falta ELEVENLABS_API_KEY en Render'}), 400
+    st, cuerpo = _eleven('/voices')
+    if st != 200: return jsonify({'error': f'ElevenLabs respondió {st}', 'detalle': cuerpo[:300].decode('utf-8', 'ignore')}), 502
+    voces = json.loads(cuerpo).get('voices', [])
+    return jsonify([{'id': v.get('voice_id'), 'nombre': v.get('name'), 'etiquetas': v.get('labels') or {}, 'muestra': v.get('preview_url')} for v in voces])
+
+@app.route('/api/admin/locutora/probar', methods=['POST'])
+@limiter.limit("60 per hour")
+def locutora_probar():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    d = request.get_json(silent=True) or {}
+    st, cuerpo = _eleven_hablar(d.get('voz'), d.get('texto'))
+    if st != 200: return jsonify({'error': f'ElevenLabs respondió {st}', 'detalle': cuerpo[:300].decode('utf-8', 'ignore')}), 502
+    return Response(cuerpo, mimetype='audio/mpeg')
+
+SQL_LOC = ("INSERT INTO locutora_audios (clave, huella, audio, updated_at) VALUES (%s, %s, %s, NOW()) "
+           "ON CONFLICT (clave) DO UPDATE SET huella = EXCLUDED.huella, audio = EXCLUDED.audio, updated_at = NOW()")
+
+@app.route('/api/admin/locutora/<clave>', methods=['PUT', 'DELETE'])
+@limiter.limit("300 per hour")
+def locutora_guardar(clave):
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    if not _CLAVE_LOC.match(clave or ''): return jsonify({'error': 'Clave no válida'}), 400
+    if request.method == 'DELETE':
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('DELETE FROM locutora_audios WHERE clave = %s', (clave,)); conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+    d = request.get_json(silent=True) or {}
+    st, cuerpo = _eleven_hablar(d.get('voz'), d.get('texto'))
+    if st != 200:
+        return jsonify({'error': f'ElevenLabs respondió {st}', 'detalle': cuerpo[:300].decode('utf-8', 'ignore')}), 502
+    conn = get_db(); cur = conn.cursor()
+    cur.execute(SQL_LOC, (clave, str(d.get('huella') or '')[:40], psycopg2.Binary(cuerpo)))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True, 'bytes': len(cuerpo)})
+
+@app.route('/admin/voz')
+@limiter.exempt
+def admin_voz():
+    r = send_from_directory('.', 'admin-voz.html')
+    r.headers['Cache-Control'] = 'no-store'
+    return r
+
 
 if __name__ == '__main__':
     # Solo para probar en tu computadora (sin HTTPS)
