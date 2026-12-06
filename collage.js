@@ -12,6 +12,9 @@
     };
     const IMG = '/static/images/collage/';
     const foto = (n, nombre, claro = true) => ({ n: nombre, css: `url(${IMG}fondos/${n}.jpg) center/cover`, mini: `url(${IMG}fondos/${n}_t.jpg) center/cover`, img: `${IMG}fondos/${n}.jpg`, claro });
+    // fondos de Eyre: una imagen para cada formato (cuadrado, vertical, historia)
+    const fotoF = (n, nombre) => ({ n: nombre, porFormato: true, base: `${IMG}fondos/${n}`, mini: `url(${IMG}fondos/${n}_t.jpg) center/cover`, claro: true,
+        css: `url(${IMG}fondos/${n}-cuadrado.jpg) center/cover` });
     const FONDOS = {
         rosa:      { n: 'Rosa',      css: 'linear-gradient(160deg,#FFF4F8,#F6D3E2)', claro: true },
         crema:     { n: 'Crema',     css: 'linear-gradient(160deg,#FFFBF4,#F2E2CB)', claro: true },
@@ -25,11 +28,11 @@
         salvia:    { n: 'Salvia',    css: 'linear-gradient(160deg,#F4F8F1,#C9D8C1)', claro: true },
         dorado:    { n: 'Dorado',    css: 'linear-gradient(160deg,#FBF4E4,#E4C989)', claro: true },
         blanco:    { n: 'Blanco',    css: 'linear-gradient(160deg,#FFFFFF,#F6F3F4)', claro: true },
-        rosas:         foto('rosas', 'Rosas'),
-        rosasRosa:     foto('rosas-rosa', 'Rosas rosa'),
-        rosasLila:     foto('rosas-lila', 'Rosas lila'),
-        florecitas:    foto('florecitas', 'Florecitas'),
-        florecitasMenta: foto('florecitas-menta', 'Flores menta'),
+        floresCorazones:   fotoF('flores-corazones', 'Flores y corazones'),
+        papelRasgadoRosa:  fotoF('papel-rasgado-rosa', 'Papel rasgado'),
+        marcoCuadrosRosa:  fotoF('marco-cuadros-rosa', 'Marco rosa'),
+        cuadrosLilaFlores: fotoF('cuadros-lila-flores', 'Cuadros lila'),
+        floresLila:        fotoF('flores-lila', 'Flores lila'),
         corazones:     foto('corazones', 'Corazones'),
         acuarela:      foto('acuarela', 'Acuarela'),
         cuadrosRosa:   foto('cuadros-rosa', 'Cuadros rosa'),
@@ -45,11 +48,16 @@
         ciruela:   { n: 'Ciruela',   css: 'radial-gradient(120% 90% at 50% 0%,#6B3B6E,#2E1934)', claro: false },
         negro:     { n: 'Negro',     css: 'linear-gradient(160deg,#2B2529,#121012)', claro: false },
     };
+    // collages guardados con los fondos de flores anteriores
+    Object.assign(FONDOS, { rosas: FONDOS.floresCorazones, rosasRosa: FONDOS.marcoCuadrosRosa, rosasLila: FONDOS.floresLila, florecitas: FONDOS.floresCorazones, florecitasMenta: FONDOS.floresLila });
     const GRUPOS_FONDO = { 'Colores': ['rosa', 'crema', 'lavanda', 'durazno', 'menta', 'cielo', 'rojito', 'coral', 'amarillo', 'salvia', 'dorado', 'blanco', 'ciruela', 'negro'],
-        'Flores': ['rosas', 'rosasRosa', 'rosasLila', 'florecitas', 'florecitasMenta', 'acuarela', 'corazones'],
-        'Diseños': ['cuadrosRosa', 'cuadrosRojo', 'cuadrosLila', 'lunaresOro', 'puntos', 'rayas', 'cuadros'],
+        'Flores': ['floresCorazones', 'papelRasgadoRosa', 'marcoCuadrosRosa', 'cuadrosLilaFlores', 'floresLila'],
+        'Diseños': ['cuadrosRosa', 'cuadrosRojo', 'cuadrosLila', 'lunaresOro', 'corazones', 'acuarela', 'puntos', 'rayas', 'cuadros'],
         'Papeles': ['kraft', 'cuaderno', 'cuadricula'] };
     const miniFondo = f => f.mini || f.css;
+    const fmtImg = formato => formato === 'cuadrado' ? 'cuadrado' : formato === 'historia' ? 'historia' : 'vertical';
+    const cssFondo = (f, formato) => f.porFormato ? `url(${f.base}-${fmtImg(formato)}.jpg) center/cover` : f.css;
+    const imgFondo = (f, formato) => f.porFormato ? `${f.base}-${fmtImg(formato)}.jpg` : f.img;
     // decoraciones tipo scrapbook (PNG transparentes): [archivo, ancho inicial %, proporción ancho/alto]
     const DECOS = {
         'Papel rasgado': ['papel-blanco', 'papel-crema', 'papel-rosa', 'papel-lila', 'papel-cuaderno', 'papel-cuadricula', 'papel-kraft'],
@@ -163,7 +171,7 @@
         const f = FORMATOS[c.formato] || FORMATOS.vertical;
         t.style.aspectRatio = String(f.ar);
         t.style.maxWidth = c.formato === 'historia' ? '360px' : '';
-        t.style.background = (FONDOS[c.fondo] || FONDOS.rosa).css;
+        t.style.background = cssFondo(FONDOS[c.fondo] || FONDOS.rosa, c.formato);
         t.dataset.fondo = c.fondo;
         t.innerHTML = c.items.map(htmlItem).join('') || `<div class="vb-vacio"><p class="vb-vacio-t">Crea algo bonito</p><p>Agrega fotos, frases y stickers. Muévelos, agrándalos y gíralos a tu gusto.</p></div>`;
         $('clNombre').textContent = c.nombre;
@@ -281,7 +289,7 @@
             abrirHoja(`<h2>Decorar</h2><p class="vb-ayuda-h">Para meter una foto en el sobre: pon la foto, luego toca el sobre y su botón ⬆ para pasarlo al frente.</p>${Object.entries(DECOS).map(([g, ns]) => `<p class="vb-etq">${g}</p><div class="cl-decos">${ns.map(n => `<button type="button" onclick="clDeco('${n}')"><img src="${IMG}deco/${n}.png" alt="" loading="lazy"></button>`).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
         } else if (tipo === 'fondo') {
-            abrirHoja(`<h2>Fondo</h2>${Object.entries(GRUPOS_FONDO).map(([g, ks]) => `<p class="vb-etq">${g}</p><div class="vb-fondos cl-fondos">${ks.map(k => { const f = FONDOS[k]; return `<button type="button" class="${k === c.fondo ? 'sel' : ''}" style="background:${miniFondo(f)}" onclick="clFondo('${k}')"><span class="${f.img ? 'cl-f-img' : ''}" style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`; }).join('')}</div>`).join('')}
+            abrirHoja(`<h2>Fondo</h2>${Object.entries(GRUPOS_FONDO).map(([g, ks]) => `<p class="vb-etq">${g}</p><div class="vb-fondos cl-fondos">${ks.map(k => { const f = FONDOS[k]; return `<button type="button" class="${k === c.fondo ? 'sel' : ''}" style="background:${miniFondo(f)}" onclick="clFondo('${k}')"><span class="${f.img || f.porFormato ? 'cl-f-img' : ''}" style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`; }).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
         } else if (tipo === 'ajustes') {
             abrirHoja(`<h2>Mi collage</h2><p class="vb-etq">Nombre</p><input id="clNom" class="vb-campo" maxlength="30" value="${esc(c.nombre)}">
@@ -377,8 +385,8 @@
             const f = FONDOS[c.fondo] || FONDOS.rosa;
             const cols = f.css.match(/#[0-9A-Fa-f]{6}/g) || ['#FFF4F8', '#F6D3E2'];
             const base = cols[cols.length - 1];
-            if (f.img) {
-                const bg = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = f.img; });
+            if (imgFondo(f, c.formato)) {
+                const bg = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = imgFondo(f, c.formato); });
                 if (bg) { const e = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * e) / 2, (H - bg.height * e) / 2, bg.width * e, bg.height * e); }
                 else { x.fillStyle = '#FFF6F9'; x.fillRect(0, 0, W, H); }
             } else if (['puntos', 'rayas', 'cuadros'].includes(c.fondo)) {
