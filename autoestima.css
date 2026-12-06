@@ -85,3 +85,16 @@
 .ae-lista { display: flex; flex-direction: column; gap: .5rem; }
 .ae-item { position: relative; padding: .7rem 2rem .7rem .9rem; border-radius: 14px; background: #FBF8FE; border: 1px solid #EEE4F6; }
 .ae-item p { margin: 0; line-height: 1.4; }
+
+/* más alegre: fondo de la app y tarjeta rosa coral */
+#seccion-autoestima { background: transparent !important; }
+.ae-hero { background: linear-gradient(160deg, #FFEFF5 0%, #FFD6E5 55%, #FFDCCB 100%) !important; border-color: #F8CFDF !important; box-shadow: 0 12px 28px rgba(229,139,174,.22) !important; }
+.ae-hero::before { background: #FFFFFF !important; opacity: .45 !important; }
+.ae-caritas button { background: rgba(255,255,255,.9) !important; }
+.ae-caritas button small { color: #7A5A6C !important; }
+.ae-semana { background: rgba(255,255,255,.7); border-radius: 18px; padding: .6rem .5rem .4rem; }
+.ae-semana small { color: #B04D78 !important; }
+.ae-punto { fill: #EBC6D8; } .ae-punto.si { fill: #C46A9C; }
+.ae-dia { font-size: 8.5px; fill: #9A7A8C; font-family: system-ui, sans-serif; } .ae-dia.hoy { fill: #8B4789; font-weight: 700; }
+.ae-linea { stroke: #D98AB0 !important; }
+.ae-semana-pista { margin: .2rem 0 0; font: italic .78rem 'Lora', Georgia, serif; color: #8E6B7E; text-align: center; }

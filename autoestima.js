@@ -76,14 +76,17 @@
         const n = d.animo[hoy()];
         const dias = []; for (let i = 13; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); dias.push(fecha(x)); }
         const pts = dias.map((f, i) => ({ i, v: d.animo[f] })).filter(p => p.v);
-        const X = i => 10 + i * (280 / 13), Y = v => 66 - (v - 1) * 13;
+        const X = i => 12 + i * (276 / 13), Y = v => 60 - (v - 1) * 12;
+        const LET = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+        const base = dias.map((f, i) => { const dd = new Date(f + 'T12:00:00'); return `<circle cx="${X(i).toFixed(1)}" cy="60" r="2" class="ae-punto${d.animo[f] ? ' si' : ''}"/><text x="${X(i).toFixed(1)}" y="80" text-anchor="middle" class="ae-dia${i === 13 ? ' hoy' : ''}">${i === 13 ? 'Hoy' : LET[dd.getDay()]}</text>`; }).join('');
         const linea = pts.map((p, k) => `${k ? 'L' : 'M'}${X(p.i).toFixed(1)} ${Y(p.v)}`).join(' ');
         $('aeAnimo').innerHTML = `
             <p class="ae-pregunta">¿Cómo te sientes contigo hoy?</p>
             <div class="ae-caritas">${ANIMO.map((a, i) => `<button type="button" class="${n === i + 1 ? 'sel' : ''}" onclick="aeAnimo(${i + 1})" aria-label="${a[1]}"><span>${a[0]}</span><small>${a[1]}</small></button>`).join('')}</div>
             ${n ? `<div class="ae-respuesta"><p>${ANIMO[n - 1][2]}</p><button type="button" onclick="aeIr('${ANIMO[n - 1][3]}')">${{ voz: '💬 Cambia tu voz interior', pruebas: '📜 Ver mis pruebas', ejercicio: '🌷 Hacer el ejercicio de hoy', espejo: '🪞 Ir a mi espejo' }[ANIMO[n - 1][3]]} ›</button></div>` : ''}
             ${pts.length > 1 ? `<div class="ae-semana"><small>Tus últimas dos semanas contigo</small>
-              <svg viewBox="0 0 300 76" aria-hidden="true"><path d="${linea}" class="ae-linea"/>${pts.map(p => `<text x="${X(p.i)}" y="${Y(p.v) + 5}" text-anchor="middle" font-size="13">${ANIMO[p.v - 1][0]}</text>`).join('')}</svg></div>` : ''}`;
+              <svg viewBox="0 0 300 86" aria-hidden="true">${base}<path d="${linea}" class="ae-linea"/>${pts.map(p => `<text x="${X(p.i)}" y="${Y(p.v) + 5}" text-anchor="middle" font-size="14">${ANIMO[p.v - 1][0]}</text>`).join('')}</svg>
+              ${pts.length < 5 ? '<p class="ae-semana-pista">Marca cómo te sientes cada día y aquí irás viendo tu camino 🌸</p>' : ''}</div>` : ''}`;
     }
     window.aeAnimo = function (n) {
         const primera = !d.animo[hoy()]; d.animo[hoy()] = n;
