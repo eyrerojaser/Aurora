@@ -254,7 +254,45 @@ function dcHtmlItem(d, i, editable) {
             ? `<img class="dc-img" src="${dcEscapar(d.src)}" alt="Sticker" draggable="false">`
             : `<span class="dc-st">${dcEscapar(d.src)}</span>`;
     const controles = editable ? `<button type="button" class="dc-x" data-accion="quitar" aria-label="Quitar">×</button><span class="dc-tam" data-accion="tamano" aria-label="Cambiar tamaño" title="Más grande o más pequeño"></span><span class="dc-girar" data-accion="girar" aria-label="Girar o enderezar" title="Toca para enderezar, arrastra para girar">↻</span>` : '';
-    return `<div class="dc-item dc-item-${d.tipo}${editable && i === dcSeleccion ? ' sel' : ''}" data-i="${i}" style="left:${d.x}%;top:${d.y}%;width:${d.w}%;--giro:${d.giro || 0}deg">${dentro}${controles}</div>`;
+    return `<div class="dc-item dc-item-${d.tipo}${editable && i === dcSeleccion ? ' sel' : ''}" data-i="${i}"${!editable ? (d.tl != null ? ` data-tl="${d.tl}"${d.hw ? ` data-px="${(d.w / 100 * d.hw).toFixed(1)}" data-lx="${(d.x / 100 * d.hw).toFixed(1)}"` : ''}` : ` data-y="${d.y}" data-hoja="${d.hoja}"`) : ''} style="left:${d.x}%;top:${d.y}%;width:${d.w}%;--giro:${d.giro || 0}deg">${dentro}${controles}</div>`;
+}
+
+// mide dónde quedó cada foto o sticker respecto a la primera línea de texto de su hoja,
+// para que al leer la página quede en el mismo lugar junto al texto
+function dcMedirTexto(d) {
+    const hojas = dcHojas(), h = hojas[d.hoja - 1];
+    if (!h || !h.clientWidth) return {};
+    const t = h.querySelector('.dc-renglones, textarea');
+    if (!t) return {};
+    const topTexto = t.getBoundingClientRect().top - h.getBoundingClientRect().top;
+    const topItem = d.y / 100 * h.clientHeight;
+    const lh = parseFloat(getComputedStyle(t).lineHeight) || 32;
+    return { tl: +((topItem - topTexto) / lh).toFixed(3), hw: h.clientWidth };   // en renglones: así coincide con las líneas al leer
+}
+
+function dcAcomodarLeidos(raiz) {
+    raiz.querySelectorAll('.dc-libro-leer .dc-hoja').forEach(h => {
+        const t = h.querySelector('.dc-texto-leer'); if (!t) return;
+        const topTexto = t.getBoundingClientRect().top - h.getBoundingClientRect().top;
+        let fondo = 0;
+        h.querySelectorAll('.dc-item[data-y]').forEach(el => {   // páginas guardadas antes: se calcula con la hoja de escribir
+            const m = dcMedirTexto({ y: parseFloat(el.dataset.y), hoja: dcHojas()[+el.dataset.hoja - 1]?.clientWidth ? +el.dataset.hoja : 1 });
+            if (m.tl != null) el.dataset.tl = m.tl;
+        });
+        const lh = parseFloat(getComputedStyle(t).lineHeight) || 32;
+        h.querySelectorAll('.dc-item[data-px]').forEach(el => {
+            const w = Math.min(parseFloat(el.dataset.px), h.clientWidth * 0.9);
+            el.style.width = w + 'px';
+            el.style.left = Math.max(0, Math.min(parseFloat(el.dataset.lx), h.clientWidth - w)) + 'px';
+        });   // mismo tamaño que al escribir
+        h.querySelectorAll('.dc-item[data-tl]').forEach(el => {
+            const top = topTexto + parseFloat(el.dataset.tl) * lh;
+            el.style.top = Math.max(0, top) + 'px';
+            fondo = Math.max(fondo, top + el.getBoundingClientRect().height);
+        });
+        h.querySelectorAll('.dc-item').forEach(el => { fondo = Math.max(fondo, el.offsetTop + el.getBoundingClientRect().height); });
+        if (fondo) h.style.minHeight = Math.ceil(fondo + 28) + 'px';
+    });
 }
 
 function dcPintarDeco() {
@@ -392,7 +430,7 @@ async function guardarPaginaScrapbook(event) {
         mood: moodSeleccionado ? moodSeleccionado.dataset.mood : '',
         moodEmoji: '',
         gratitudes: gratitudes,
-        deco: dcDeco.map(d => Object.assign({}, d, { hoja: Math.min(d.hoja, totalHojas) })),
+        deco: dcDeco.map(d => Object.assign({}, d, { hoja: Math.min(d.hoja, totalHojas) }, dcMedirTexto(d))),
         fuente: localStorage.getItem('diarioFuenteSeleccionada') || "'Lora', Georgia, serif",
         elementos: [],
         fondo: ''
@@ -486,7 +524,8 @@ function cargarPaginasAnteriores() {
             <button type="button" class="dc-flecha${i === 0 ? ' apagada' : ''}" onclick="dcIrAPagina(${i - 1})" aria-label="Página más nueva">›</button>
         </div>
         <button type="button" class="dc-borrar" onclick="eliminarPaginaDiario(${i})">Borrar esta página</button>`;
-    requestAnimationFrame(() => dcAjustarStickers(listaDiv));
+    requestAnimationFrame(() => { dcAjustarStickers(listaDiv); dcAcomodarLeidos(listaDiv); });
+    listaDiv.querySelectorAll('.dc-item img').forEach(im => { if (!im.complete) im.addEventListener('load', () => dcAcomodarLeidos(listaDiv), { once: true }); });
 }
 
 function dcIrAPagina(n) {
