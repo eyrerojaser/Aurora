@@ -229,8 +229,8 @@ function dcPonerImagen(src) {
         alert(`Puedes poner hasta ${DC_MAX_STICKERS} stickers por página.`);
         return;
     }
-    const n = dcDeco.length;
-    dcDeco.push({ tipo: 'img', src, hoja: dcHojaParaNuevo(), x: 30 + (n * 17) % 45, y: 42 + (n * 11) % 40, w: 24, giro: DC_GIROS[n % 8] / 2 });
+    const n = dcDeco.length, tira = /encaje-0[1-8]\./.test(src);   // los encajes largos entran anchos y derechos
+    dcDeco.push({ tipo: 'img', src, hoja: dcHojaParaNuevo(), x: tira ? 8 : 30 + (n * 17) % 45, y: 42 + (n * 11) % 40, w: tira ? 80 : 24, giro: tira ? 0 : DC_GIROS[n % 8] / 2 });
     dcSeleccion = dcDeco.length - 1;
     dcPintarDeco();
     document.querySelector('.dc-bloque-deco')?.classList.remove('abierta');

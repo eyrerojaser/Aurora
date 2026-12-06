@@ -11,11 +11,33 @@
         salvia:    { n: 'Salvia',     css: 'linear-gradient(160deg,#F5F9F2 0%,#E1ECDD 60%,#CFE0CB 100%)', claro: true },
         noche:     { n: 'Noche',      css: 'radial-gradient(120% 90% at 50% 0%,#6B3B6E 0%,#4A2850 55%,#2E1934 100%)', claro: false },
     };
+    // fondos con imagen (los mismos de Mi collage, en formato vertical)
+    const FI = '/static/images/collage/fondos/';
+    const fImg = (n, nombre, archivo) => ({ n: nombre, img: FI + archivo, css: `url(${FI}${archivo}) center/cover`, mini: `url(${FI}${n}_t.jpg) center/cover`, claro: true });
+    Object.assign(FONDOS, {
+        floresCorazones: fImg('flores-corazones', 'Flores y corazones', 'flores-corazones-vertical.jpg'),
+        papelRasgado:    fImg('papel-rasgado-rosa', 'Papel rasgado', 'papel-rasgado-rosa-vertical.jpg'),
+        marcoRosa:       fImg('marco-cuadros-rosa', 'Marco rosa', 'marco-cuadros-rosa-vertical.jpg'),
+        cuadrosLila:     fImg('cuadros-lila-flores', 'Cuadros lila', 'cuadros-lila-flores-vertical.jpg'),
+        floresLila:      fImg('flores-lila', 'Flores lila', 'flores-lila-vertical.jpg'),
+        cuadrosRosaP:    fImg('cuadros-rosa', 'Cuadros rosa', 'cuadros-rosa.jpg'),
+        corazones:       fImg('corazones', 'Corazones', 'corazones.jpg'),
+        acuarela:        fImg('acuarela', 'Acuarela', 'acuarela.jpg'),
+        lunaresOro:      fImg('lunares-oro', 'Lunares oro', 'lunares-oro.jpg'),
+        kraft:           fImg('kraft', 'Papel kraft', 'kraft.jpg'),
+        cuaderno:        fImg('cuaderno', 'Cuaderno', 'cuaderno.jpg'),
+    });
+    const GRUPOS_FONDO = { 'Colores': ['rosa', 'crema', 'lavanda', 'atardecer', 'salvia', 'noche'],
+        'Flores': ['floresCorazones', 'papelRasgado', 'marcoRosa', 'cuadrosLila', 'floresLila'],
+        'Diseños y papeles': ['cuadrosRosaP', 'corazones', 'acuarela', 'lunaresOro', 'kraft', 'cuaderno'] };
+    const miniF = f => f.mini || f.css;
     const COLORES_TXT = ['#8B4789', '#B48C3C', '#C2577E', '#4A3740', '#FFFFFF'];
     const FRASES = {
-        'Para mí': ['Este es mi año', 'Yo me elijo', 'Soy suficiente', 'Florezco cada día', 'Confío en mí'],
-        'Mi vida': ['Mi casa, mi paz', 'Viajo, descubro, vivo', 'Amo y soy amada', 'Mi cuerpo es mi hogar', 'Vivo con calma'],
-        'Mis sueños': ['Merezco abundancia', 'Mi proyecto florece', 'Todo es posible', 'Lo hago con miedo y lo hago', 'Mis sueños son válidos'],
+        'Para mí': ['Este es mi año', 'Yo me elijo', 'Soy suficiente', 'Florezco cada día', 'Confío en mí', 'Me trato con amor', 'Brillo a mi manera', 'Soy mi prioridad'],
+        'Mi vida': ['Mi casa, mi paz', 'Viajo, descubro, vivo', 'Amo y soy amada', 'Mi cuerpo es mi hogar', 'Vivo con calma', 'Mi familia, mi tesoro', 'Tiempo para mí', 'Una vida que me encanta'],
+        'Mis sueños': ['Merezco abundancia', 'Mi proyecto florece', 'Todo es posible', 'Lo hago con miedo y lo hago', 'Mis sueños son válidos', 'Libertad financiera', 'Lo estoy logrando', 'Paso a paso'],
+        'Salud y bienestar': ['Me muevo con alegría', 'Duermo en paz', 'Como rico y sano', 'Mi mente en calma', 'Fuerte por dentro y por fuera'],
+        'Fe y gratitud': ['Gracias, Dios', 'Todo obra para bien', 'Agradecida y bendecida', 'Lo que es para mí, llega', 'Confío en el proceso'],
     };
     const STICKERS = {
         'Flores': ['🌸', '🌷', '🌹', '🌺', '🪷', '🌻', '🌼', '💐', '🌿', '🦋'],
@@ -131,6 +153,8 @@
                 <div class="vb-polaroid"><span class="vb-cinta"></span>
                   <div class="vb-foto-img" style="aspect-ratio:${it.ar || 1}"><img src="${esc(it.src)}" alt="" draggable="false"></div>
                   <p class="vb-cap">${esc(it.cap || '')}</p></div>`;
+        } else if (it.t === 'img') {
+            cont = `<div ${base}width:${it.w}%"><img class="vb-img-it" src="${esc(it.src)}" alt="" draggable="false">`;
         } else if (it.t === 'sticker') {
             cont = `<div ${base}font-size:${it.tam}cqw">${esc(it.e)}`;
         } else {
@@ -140,7 +164,7 @@
             cont += `<button type="button" class="vb-h vb-h-borrar" data-h="borrar" aria-label="Quitar">×</button>
                 <button type="button" class="vb-h vb-h-girar" data-h="girar" aria-label="Girar">↻</button>
                 <button type="button" class="vb-h vb-h-tam" data-h="tam" aria-label="Agrandar o achicar">⤡</button>
-                ${it.t !== 'sticker' ? `<button type="button" class="vb-h vb-h-editar" data-h="editar" aria-label="Escribir">✎</button>` : ''}
+                ${it.t !== 'sticker' && it.t !== 'img' ? `<button type="button" class="vb-h vb-h-editar" data-h="editar" aria-label="Escribir">✎</button>` : ''}
                 <button type="button" class="vb-h vb-h-frente" data-h="frente" aria-label="Traer al frente">⬆</button>`;
         }
         return cont + '</div>';
@@ -150,6 +174,7 @@
         const t = $('vbTablero'); if (!t) return;
         t.dataset.fondo = datos.fondo in FONDOS ? datos.fondo : 'rosa';
         t.style.background = FONDOS[t.dataset.fondo].css;
+        t.style.backgroundSize = 'cover';
         t.innerHTML = datos.items.map(htmlItem).join('') + (datos.items.length ? '' : `<div class="vb-vacio" id="vbVacio">
             <p class="vb-vacio-t">¿Cómo se ve tu 2027?</p>
             <p>Imagina tu hogar, tu cuerpo, tus amores, tus viajes, tu dinero y tu paz. Pon aquí fotos y frases de esa vida.</p></div>`);
@@ -163,12 +188,12 @@
     function rect() { return $('vbTablero').getBoundingClientRect(); }
     function itemDe(id) { return datos.items.find(i => i.id === id); }
     function centroPx(it) { const r = rect(); return { x: r.left + r.width * it.x / 100, y: r.top + r.height * it.y / 100 }; }
-    function tamDe(it) { return it.t === 'foto' ? it.w : it.tam; }
-    function ponerTam(it, v) { if (it.t === 'foto') it.w = lim(v, 14, 95); else it.tam = lim(v, it.t === 'sticker' ? 5 : 3.5, it.t === 'sticker' ? 40 : 22); }
+    function tamDe(it) { return (it.t === 'foto' || it.t === 'img') ? it.w : it.tam; }
+    function ponerTam(it, v) { if (it.t === 'foto') it.w = lim(v, 14, 95); else if (it.t === 'img') it.w = lim(v, 5, 100); else it.tam = lim(v, it.t === 'sticker' ? 5 : 3.5, it.t === 'sticker' ? 40 : 22); }
     function aplicar(it) {
         const el = $('vbTablero').querySelector(`[data-id="${it.id}"]`); if (!el) return;
         el.style.left = it.x + '%'; el.style.top = it.y + '%'; el.style.setProperty('--g', (it.g || 0) + 'deg');
-        if (it.t === 'foto') el.style.width = it.w + '%'; else el.style.fontSize = it.tam + 'cqw';
+        if (it.t === 'foto' || it.t === 'img') el.style.width = it.w + '%'; else el.style.fontSize = it.tam + 'cqw';
     }
 
     function alBajar(e) {
@@ -283,10 +308,12 @@
               <button type="button" class="vb-btn-pri" onclick="vbFraseRapida(document.getElementById('vbFraseTxt').value)">Poner en mi tablero</button></div>`);
             fraseEst = 'script';
         } else if (tipo === 'sticker') {
-            abrirHoja(`<h2>Stickers</h2>${Object.entries(STICKERS).map(([g, es]) => `<p class="vb-etq">${g}</p><div class="vb-stickers">${es.map(s => `<button type="button" onclick="vbSticker('${s}')">${s}</button>`).join('')}</div>`).join('')}
+            const ilus = window.EF_STK ? Object.entries(window.EF_STK.grupos).map(([g, ns]) => `<p class="vb-etq">${g}</p><div class="cl-decos">${ns.map(n => `<button type="button" onclick="vbStkImg('${window.EF_STK.base}${n}.webp', 26)"><img src="${window.EF_STK.base}${n}_t.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('') : '';
+            const deco = window.EF_DECO ? Object.entries(window.EF_DECO.grupos).map(([g, ns]) => `<p class="vb-etq">${g}</p><div class="cl-decos">${ns.map(n => `<button type="button" onclick="vbStkImg('${window.EF_DECO.base}${n}.png', ${window.EF_DECO.ancho(n)})"><img src="${window.EF_DECO.base}${n}.png" alt="" loading="lazy"></button>`).join('')}</div>`).join('') : '';
+            abrirHoja(`<h2>Stickers y decoración</h2>${ilus}${deco}<p class="vb-etq" style="margin-top:1.2rem">Emojis</p>${Object.entries(STICKERS).map(([g, es]) => `<p class="vb-etq">${g}</p><div class="vb-stickers">${es.map(s => `<button type="button" onclick="vbSticker('${s}')">${s}</button>`).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="vbCerrar()">Listo</button></div>`);
         } else if (tipo === 'fondo') {
-            abrirHoja(`<h2>Fondo de tu tablero</h2><div class="vb-fondos">${Object.entries(FONDOS).map(([k, f]) => `<button type="button" class="${k === datos.fondo ? 'sel' : ''}" style="background:${f.css}" onclick="vbFondo('${k}')"><span style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`).join('')}</div>
+            abrirHoja(`<h2>Fondo de tu tablero</h2>${Object.entries(GRUPOS_FONDO).map(([g, ks]) => `<p class="vb-etq">${g}</p><div class="vb-fondos">${ks.map(k => { const f = FONDOS[k]; return `<button type="button" class="${k === datos.fondo ? 'sel' : ''}" style="background:${miniF(f)}" onclick="vbFondo('${k}')"><span class="${f.img ? 'cl-f-img' : ''}" style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`; }).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="vbCerrar()">Listo</button></div>`);
         }
     };
@@ -300,6 +327,25 @@
     window.vbSticker = function (s) {
         agregar({ t: 'sticker', e: s, x: lim(15 + Math.random() * 70, 8, 92), y: lim(10 + Math.random() * 80, 8, 92), tam: 12, g: Math.round(Math.random() * 20 - 10) });
         vbCerrar();
+    };
+    // stickers ilustrados y decoraciones: se ponen en el lugar más libre, con tamaño parejo
+    function lugarLibre() {
+        let mejor = { x: 50, y: 50 }, dmax = -1;
+        for (let k = 0; k < 40; k++) {
+            const x = 18 + Math.random() * 64, y = 14 + Math.random() * 72;
+            const d = datos.items.length ? Math.min(...datos.items.map(i => Math.hypot(i.x - x, i.y - y))) : 100;
+            if (d > dmax) { dmax = d; mejor = { x, y }; }
+        }
+        return mejor;
+    }
+    window.vbStkImg = function (src, ancho) {
+        const img = new Image();
+        img.onload = () => {
+            const ar = img.width / img.height, p = lugarLibre();
+            agregar({ t: 'img', src, x: p.x, y: p.y, w: ar > 3 ? 70 : +(ar >= 1 ? ancho : ancho * Math.max(0.45, ar)).toFixed(1), ar: +ar.toFixed(3), g: Math.round(Math.random() * 10 - 5) });
+            vbCerrar();
+        };
+        img.src = src;
     };
     window.vbFondo = function (k) {
         const antes = FONDOS[datos.fondo]?.claro !== false;
@@ -360,6 +406,9 @@
         const gr = x.createLinearGradient(0, 0, ancho * 0.4, alto);
         colores.forEach((col, i) => gr.addColorStop(i / Math.max(1, colores.length - 1), col));
         x.fillStyle = gr; x.fillRect(0, 0, ancho, alto);
+        const cubrir = (im, X, Y, W2, H2) => { const e = Math.max(W2 / im.width, H2 / im.height); x.drawImage(im, X + (W2 - im.width * e) / 2, Y + (H2 - im.height * e) / 2, im.width * e, im.height * e); };
+        const bgImg = f.img ? await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = f.img; }) : null;
+        if (bgImg && !conMarco) { x.save(); cubrir(bgImg, 0, 0, ancho, alto); x.restore(); }
         let ox = 0, oy = 0, W = ancho, H = alto;
         if (conMarco) {
             // tablero 4:5 centrado en una pantalla de teléfono, con la palabra arriba
@@ -372,12 +421,16 @@
             x.font = `${ancho * 0.11}px "Great Vibes", cursive`;
             x.fillText(datos.palabra ? datos.palabra.charAt(0) + datos.palabra.slice(1).toLowerCase() : 'El año donde florezco', ancho / 2, alto * 0.165);
         }
-        const imgs = await Promise.all(datos.items.map(it => it.t !== 'foto' ? null : new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = it.src; })));
+        if (bgImg && conMarco) { x.save(); x.beginPath(); x.rect(ox, oy, W, H); x.clip(); cubrir(bgImg, ox, oy, W, H); x.restore(); }
+        const imgs = await Promise.all(datos.items.map(it => (it.t !== 'foto' && it.t !== 'img') ? null : new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = it.src; })));
         datos.items.forEach((it, k) => {
             x.save();
             x.translate(ox + W * it.x / 100, oy + H * it.y / 100);
             x.rotate((it.g || 0) * Math.PI / 180);
-            if (it.t === 'foto') {
+            if (it.t === 'img') {
+                const dw = W * it.w / 100, dh = dw / (it.ar || 1);
+                if (imgs[k]) x.drawImage(imgs[k], -dw / 2, -dh / 2, dw, dh);
+            } else if (it.t === 'foto') {
                 const pw = W * it.w / 100, pad = pw * 0.05, iw = pw - 2 * pad, ih = iw / (it.ar || 1), ph = ih + pad + pw * 0.16;
                 x.shadowColor = 'rgba(80,40,60,.22)'; x.shadowBlur = pw * 0.06; x.shadowOffsetY = pw * 0.02;
                 x.fillStyle = '#FFFFFF'; x.fillRect(-pw / 2, -ph / 2, pw, ph);

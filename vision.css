@@ -259,3 +259,6 @@
 .cl-decos button img { position: absolute; top: 9%; left: 9%; width: 82%; height: 82%; max-width: none; max-height: none; object-fit: contain; }
 .cl-decos button:active { transform: scale(.94); }
 .cl-fondos button span.cl-f-img { background: rgba(255,255,255,.88); padding: 1px 7px; border-radius: 9px; font-size: .72rem; }
+
+.vb-img .vb-img-it { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 5px rgba(60,30,50,.14)); }
+.vb-fondos button span.cl-f-img { background: rgba(255,255,255,.88); padding: 1px 7px; border-radius: 9px; font-size: .72rem; }
