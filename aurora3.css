@@ -522,3 +522,6 @@ body.a3-es-premium .a3-premium::after { display: none; }
 .dc-bandeja .dc-stk-ilus button img { position: absolute; top: 8%; left: 8%; width: 84%; height: 84%; object-fit: contain; }
 .dc-bandeja p.dc-stk-emojis { margin-top: 12px; }
 .dc-item .dc-img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(86, 65, 74, .18)); }
+
+/* fondo general más claro y limpio (antes rosado fuerte #FFD4E5) */
+body { background: linear-gradient(180deg, #FFFBFC 0%, #FDF1F5 55%, #FBE9F0 100%) !important; background-attachment: fixed !important; }
