@@ -11,7 +11,7 @@ let dcDeco = [];               // fotos y stickers de la página que se está es
 let dcHoja = 1;                // hoja que se ve (en pantalla ancha: la de la izquierda)
 let dcSeleccion = -1;
 const DC_MAX_FOTOS = 3;
-const DC_MAX_STICKERS = 12;
+const DC_MAX_STICKERS = 20;
 const DC_MAX_HOJAS_EXTRA = 12;
 const DC_GIROS = [-8, 6, -4, 10, -10, 4, -6, 8];
 
@@ -214,8 +214,30 @@ function dcReducirFoto(archivo, listo) {
     lector.readAsDataURL(archivo);
 }
 
+// stickers ilustrados de Ella Florece (los mismos del collage) arriba de los emojis
+function dcPrepararBandeja() {
+    const b = document.getElementById('dcBandeja');
+    if (!b || b.dataset.ilustrados || !window.EF_STK) return;
+    b.dataset.ilustrados = '1';
+    const { base, grupos } = window.EF_STK;
+    const html = Object.entries(grupos).map(([g, ns]) => `<p>${g}</p><div class="dc-stk-ilus">${ns.map(n => `<button type="button" onclick="dcPonerImagen('${base}${n}.webp')"><img src="${base}${n}_t.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+    b.insertAdjacentHTML('afterbegin', html + '<p class="dc-stk-emojis">Emojis</p>');
+}
+
+function dcPonerImagen(src) {
+    if (dcDeco.filter(d => d.tipo === 'sticker' || d.tipo === 'img').length >= DC_MAX_STICKERS) {
+        alert(`Puedes poner hasta ${DC_MAX_STICKERS} stickers por página.`);
+        return;
+    }
+    const n = dcDeco.length;
+    dcDeco.push({ tipo: 'img', src, hoja: dcHojaParaNuevo(), x: 30 + (n * 17) % 45, y: 42 + (n * 11) % 40, w: 24, giro: DC_GIROS[n % 8] / 2 });
+    dcSeleccion = dcDeco.length - 1;
+    dcPintarDeco();
+    document.querySelector('.dc-bloque-deco')?.classList.remove('abierta');
+}
+
 function dcPonerSticker(emoji) {
-    if (dcDeco.filter(d => d.tipo === 'sticker').length >= DC_MAX_STICKERS) {
+    if (dcDeco.filter(d => d.tipo === 'sticker' || d.tipo === 'img').length >= DC_MAX_STICKERS) {
         alert(`Puedes poner hasta ${DC_MAX_STICKERS} stickers por página.`);
         return;
     }
@@ -228,7 +250,9 @@ function dcPonerSticker(emoji) {
 function dcHtmlItem(d, i, editable) {
     const dentro = d.tipo === 'foto'
         ? `<figure class="dc-polaroid"><img src="${d.src}" alt="Foto" draggable="false"></figure>`
-        : `<span class="dc-st">${dcEscapar(d.src)}</span>`;
+        : d.tipo === 'img'
+            ? `<img class="dc-img" src="${dcEscapar(d.src)}" alt="Sticker" draggable="false">`
+            : `<span class="dc-st">${dcEscapar(d.src)}</span>`;
     const controles = editable ? `<button type="button" class="dc-x" data-accion="quitar" aria-label="Quitar">×</button><span class="dc-tam" data-accion="tamano" aria-label="Cambiar tamaño" title="Más grande o más pequeño"></span><span class="dc-girar" data-accion="girar" aria-label="Girar o enderezar" title="Toca para enderezar, arrastra para girar">↻</span>` : '';
     return `<div class="dc-item dc-item-${d.tipo}${editable && i === dcSeleccion ? ' sel' : ''}" data-i="${i}" style="left:${d.x}%;top:${d.y}%;width:${d.w}%;--giro:${d.giro || 0}deg">${dentro}${controles}</div>`;
 }

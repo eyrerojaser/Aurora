@@ -53,7 +53,7 @@
     }
   </script>
   <link rel="stylesheet" href="/aurora2.css?v=1">
-  <link rel="stylesheet" href="/aurora3.css?v=12">
+  <link rel="stylesheet" href="/aurora3.css?v=13">
   <link rel="stylesheet" href="/hada.css?v=2">
   <link rel="stylesheet" href="/habitos.css?v=2">
   <link rel="stylesheet" href="/jardin.css?v=2">
@@ -823,7 +823,7 @@
                 <div class="dc-letra-menu"><button type="button" class="diario-font-btn active" data-font="'Lora', Georgia, serif" data-nombre="Clásica" onclick="cambiarFuenteDiario(this)" style="font-family: 'Lora', Georgia, serif;">Clásica</button><button type="button" class="diario-font-btn" data-font="'Palatino Linotype', 'Book Antiqua', Palatino, serif" data-nombre="Elegante" onclick="cambiarFuenteDiario(this)" style="font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;">Elegante</button><button type="button" class="diario-font-btn" data-font="'Trebuchet MS', 'Lucida Sans', sans-serif" data-nombre="Sencilla" onclick="cambiarFuenteDiario(this)" style="font-family: 'Trebuchet MS', 'Lucida Sans', sans-serif;">Sencilla</button><button type="button" class="diario-font-btn" data-font="'Comic Sans MS', 'Segoe Print', cursive" data-nombre="Divertida" onclick="cambiarFuenteDiario(this)" style="font-family: 'Comic Sans MS', 'Segoe Print', cursive;">Divertida</button><button type="button" class="diario-font-btn" data-font="'Brush Script MT', 'Segoe Script', cursive" data-nombre="A mano" onclick="cambiarFuenteDiario(this)" style="font-family: 'Brush Script MT', 'Segoe Script', cursive;">A mano</button><button type="button" class="diario-font-btn" data-font="'Courier New', monospace" data-nombre="Máquina de escribir" onclick="cambiarFuenteDiario(this)" style="font-family: 'Courier New', monospace;">Máquina de escribir</button></div>
               </div>
                 <button type="button" class="dc-deco-btn" onclick="document.getElementById('dcFotoInput').click()">Foto</button>
-                <button type="button" class="dc-deco-btn" onclick="event.stopPropagation(); this.closest('.dc-bloque-deco').classList.toggle('abierta')">Sticker</button>
+                <button type="button" class="dc-deco-btn" onclick="event.stopPropagation(); dcPrepararBandeja(); this.closest('.dc-bloque-deco').classList.toggle('abierta')">Sticker</button>
                 <input type="file" id="dcFotoInput" accept="image/*" hidden onchange="dcAgregarFoto(event)" />
                 <div class="dc-bandeja" id="dcBandeja"><p>Flores</p><div><button type="button" onclick="dcPonerSticker('🌸')">🌸</button><button type="button" onclick="dcPonerSticker('🌺')">🌺</button><button type="button" onclick="dcPonerSticker('🌷')">🌷</button><button type="button" onclick="dcPonerSticker('🪷')">🪷</button><button type="button" onclick="dcPonerSticker('🌻')">🌻</button><button type="button" onclick="dcPonerSticker('🍀')">🍀</button><button type="button" onclick="dcPonerSticker('🌿')">🌿</button><button type="button" onclick="dcPonerSticker('🦋')">🦋</button></div><p>Amor</p><div><button type="button" onclick="dcPonerSticker('💕')">💕</button><button type="button" onclick="dcPonerSticker('💗')">💗</button><button type="button" onclick="dcPonerSticker('💝')">💝</button><button type="button" onclick="dcPonerSticker('🩷')">🩷</button><button type="button" onclick="dcPonerSticker('🩵')">🩵</button><button type="button" onclick="dcPonerSticker('💜')">💜</button><button type="button" onclick="dcPonerSticker('🤍')">🤍</button><button type="button" onclick="dcPonerSticker('🫶')">🫶</button></div><p>Brillos</p><div><button type="button" onclick="dcPonerSticker('✨')">✨</button><button type="button" onclick="dcPonerSticker('💫')">💫</button><button type="button" onclick="dcPonerSticker('🌟')">🌟</button><button type="button" onclick="dcPonerSticker('⭐')">⭐</button><button type="button" onclick="dcPonerSticker('🔮')">🔮</button><button type="button" onclick="dcPonerSticker('💎')">💎</button><button type="button" onclick="dcPonerSticker('🌙')">🌙</button><button type="button" onclick="dcPonerSticker('☀️')">☀️</button></div><p>Dulce</p><div><button type="button" onclick="dcPonerSticker('🎀')">🎀</button><button type="button" onclick="dcPonerSticker('🧸')">🧸</button><button type="button" onclick="dcPonerSticker('🍭')">🍭</button><button type="button" onclick="dcPonerSticker('🍰')">🍰</button><button type="button" onclick="dcPonerSticker('🧁')">🧁</button><button type="button" onclick="dcPonerSticker('🍓')">🍓</button><button type="button" onclick="dcPonerSticker('🍒')">🍒</button><button type="button" onclick="dcPonerSticker('🌈')">🌈</button></div><p>Poder</p><div><button type="button" onclick="dcPonerSticker('👑')">👑</button><button type="button" onclick="dcPonerSticker('🏆')">🏆</button><button type="button" onclick="dcPonerSticker('💪')">💪</button><button type="button" onclick="dcPonerSticker('🎯')">🎯</button><button type="button" onclick="dcPonerSticker('🔥')">🔥</button><button type="button" onclick="dcPonerSticker('⚡')">⚡</button><button type="button" onclick="dcPonerSticker('🚀')">🚀</button><button type="button" onclick="dcPonerSticker('💯')">💯</button></div></div>
               </div>
@@ -1252,7 +1252,7 @@
   <script src="sync.js?v=1000"></script>
   <script src="script.js?v=1009"></script>
   <script src="diario.js?v=1009"></script>
-  <script src="diario-cuaderno.js?v=6"></script>
+  <script src="diario-cuaderno.js?v=7"></script>
   <script src="metas.js?v=2001"></script>
   <script src="dashboard.js?v=1001"></script>
   <script src="datos.js?v=1000"></script>
@@ -1270,7 +1270,7 @@
   <script src="/ritual.js?v=1"></script>
   <script src="/calma.js?v=1"></script>
   <script src="/explorar.js?v=2"></script>
-  <script src="collage.js?v=2005"></script>
+  <script src="collage.js?v=2006"></script>
   <script src="/vision-board.js?v=2002"></script>
   <script src="/anio-extra.js?v=1"></script>
   <script src="premium.js?v=6"></script>

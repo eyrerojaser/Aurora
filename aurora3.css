@@ -514,3 +514,11 @@ body.a3-es-premium .a3-premium::after { display: none; }
 .cp-brillo.b3 { left: 20%; bottom: 6%; animation-delay: 1.4s; font-size: 22px; } .cp-brillo.b4 { right: 18%; bottom: 14%; animation-delay: 2s; font-size: 11px; }
 @keyframes cpTitila { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .cp-abanico *, .cp-abanico { animation: none !important; } }
+
+/* stickers ilustrados en el diario */
+.dc-herramientas .dc-bandeja { max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.dc-bandeja div.dc-stk-ilus { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.dc-bandeja .dc-stk-ilus button { position: relative; display: block; width: 100%; height: 0; padding: 0 0 100% 0; background: #FBF4F7; border-radius: 10px; overflow: hidden; }
+.dc-bandeja .dc-stk-ilus button img { position: absolute; top: 8%; left: 8%; width: 84%; height: 84%; object-fit: contain; }
+.dc-bandeja p.dc-stk-emojis { margin-top: 12px; }
+.dc-item .dc-img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(86, 65, 74, .18)); }
