@@ -10,6 +10,8 @@
         vertical: { n: 'Post vertical', ar: 4 / 5, ico: '🖼️', px: [1080, 1350] },
         historia: { n: 'Historia', ar: 9 / 16, ico: '📱', px: [1080, 1920] },
     };
+    const IMG = '/static/images/collage/';
+    const foto = (n, nombre, claro = true) => ({ n: nombre, css: `url(${IMG}fondos/${n}.jpg) center/cover`, mini: `url(${IMG}fondos/${n}_t.jpg) center/cover`, img: `${IMG}fondos/${n}.jpg`, claro });
     const FONDOS = {
         rosa:      { n: 'Rosa',      css: 'linear-gradient(160deg,#FFF4F8,#F6D3E2)', claro: true },
         crema:     { n: 'Crema',     css: 'linear-gradient(160deg,#FFFBF4,#F2E2CB)', claro: true },
@@ -17,13 +19,47 @@
         durazno:   { n: 'Durazno',   css: 'linear-gradient(170deg,#FFF1E6,#F9C9B6)', claro: true },
         menta:     { n: 'Menta',     css: 'linear-gradient(160deg,#F2FBF7,#CBEBDD)', claro: true },
         cielo:     { n: 'Cielo',     css: 'linear-gradient(160deg,#F2F8FF,#C9DDF5)', claro: true },
+        rojito:    { n: 'Rojito',    css: 'linear-gradient(160deg,#FFF1F1,#F4BDBD)', claro: true },
+        coral:     { n: 'Coral',     css: 'linear-gradient(160deg,#FFF3EE,#F7B8A6)', claro: true },
+        amarillo:  { n: 'Amarillo',  css: 'linear-gradient(160deg,#FFFCEB,#F8E3A0)', claro: true },
+        salvia:    { n: 'Salvia',    css: 'linear-gradient(160deg,#F4F8F1,#C9D8C1)', claro: true },
+        dorado:    { n: 'Dorado',    css: 'linear-gradient(160deg,#FBF4E4,#E4C989)', claro: true },
         blanco:    { n: 'Blanco',    css: 'linear-gradient(160deg,#FFFFFF,#F6F3F4)', claro: true },
+        rosas:         foto('rosas', 'Rosas'),
+        rosasRosa:     foto('rosas-rosa', 'Rosas rosa'),
+        rosasLila:     foto('rosas-lila', 'Rosas lila'),
+        florecitas:    foto('florecitas', 'Florecitas'),
+        florecitasMenta: foto('florecitas-menta', 'Flores menta'),
+        corazones:     foto('corazones', 'Corazones'),
+        acuarela:      foto('acuarela', 'Acuarela'),
+        cuadrosRosa:   foto('cuadros-rosa', 'Cuadros rosa'),
+        cuadrosRojo:   foto('cuadros-rojo', 'Cuadros rojo'),
+        cuadrosLila:   foto('cuadros-lila', 'Cuadros lila'),
+        lunaresOro:    foto('lunares-oro', 'Lunares oro'),
+        kraft:         foto('kraft', 'Papel kraft'),
+        cuaderno:      foto('cuaderno', 'Cuaderno'),
+        cuadricula:    foto('cuadricula', 'Cuadrícula'),
         puntos:    { n: 'Puntitos',  css: 'radial-gradient(#F2B8CB 1.6px, transparent 1.8px) 0 0/22px 22px, #FFF6F9', claro: true },
         rayas:     { n: 'Rayas',     css: 'repeating-linear-gradient(90deg,#FFF6F9 0 18px,#FBE3EC 18px 36px)', claro: true },
         cuadros:   { n: 'Cuadritos', css: 'linear-gradient(#F4D9E3 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg,#F4D9E3 1px, #FFFAFC 1px) 0 0/24px 24px', claro: true },
         ciruela:   { n: 'Ciruela',   css: 'radial-gradient(120% 90% at 50% 0%,#6B3B6E,#2E1934)', claro: false },
         negro:     { n: 'Negro',     css: 'linear-gradient(160deg,#2B2529,#121012)', claro: false },
     };
+    const GRUPOS_FONDO = { 'Colores': ['rosa', 'crema', 'lavanda', 'durazno', 'menta', 'cielo', 'rojito', 'coral', 'amarillo', 'salvia', 'dorado', 'blanco', 'ciruela', 'negro'],
+        'Flores': ['rosas', 'rosasRosa', 'rosasLila', 'florecitas', 'florecitasMenta', 'acuarela', 'corazones'],
+        'Diseños': ['cuadrosRosa', 'cuadrosRojo', 'cuadrosLila', 'lunaresOro', 'puntos', 'rayas', 'cuadros'],
+        'Papeles': ['kraft', 'cuaderno', 'cuadricula'] };
+    const miniFondo = f => f.mini || f.css;
+    // decoraciones tipo scrapbook (PNG transparentes): [archivo, ancho inicial %, proporción ancho/alto]
+    const DECOS = {
+        'Papel rasgado': ['papel-blanco', 'papel-crema', 'papel-rosa', 'papel-lila', 'papel-cuaderno', 'papel-cuadricula', 'papel-kraft'],
+        'Washi tape': ['washi-flores', 'washi-rayas', 'washi-cuadros', 'washi-puntos', 'washi-corazones', 'washi-menta', 'washi-rojo', 'washi-oro'],
+        'Sobres y notas': ['sobre-abierto', 'sobre-abierto-lila', 'sobre-abierto-kraft', 'sobre', 'nota-amarilla', 'nota-rosa', 'boleto', 'etiqueta-kraft'],
+        'Detalles': ['blonda-oro', 'blonda-blanca', 'clip-oro'],
+    };
+    // stickers ilustrados de Ella Florece (webp con su miniatura _t)
+    const STK = {"Rosas vintage": ["rosas-01", "rosas-02", "rosas-03", "rosas-04", "rosas-05", "rosas-06", "rosas-07", "rosas-08", "rosas-09", "rosas-10", "rosas-11", "rosas-12", "rosas-13", "rosas-14", "rosas-15", "rosas-16", "rosas-17", "rosas-18", "rosas-19", "rosas-20"], "Café y dulzura": ["cafe-01", "cafe-02", "cafe-03", "cafe-04", "cafe-05", "cafe-06", "cafe-07", "cafe-08", "cafe-09", "cafe-10", "cafe-11", "cafe-12", "cafe-13", "cafe-14", "cafe-15", "cafe-16", "cafe-17", "cafe-18", "cafe-19", "cafe-20", "cafe-21", "cafe-22", "cafe-23", "cafe-24"], "Mi vida soñada": ["vida-01", "vida-02", "vida-03", "vida-04", "vida-05", "vida-06", "vida-07", "vida-08", "vida-09", "vida-10", "vida-11", "vida-12", "vida-14", "vida-15", "vida-16", "vida-17", "vida-18", "vida-19", "vida-20", "vida-21", "vida-22", "vida-23", "vida-24", "vida-26", "vida-28", "vida-29", "vida-30", "vida-31", "vida-33", "vida-34", "vida-35", "vida-36", "vida-37"]};
+    const decoAncho = n => n.startsWith('washi') ? 46 : n.startsWith('papel') ? 50 : n.startsWith('blonda') ? 40 : n === 'clip-oro' ? 10 : n === 'etiqueta-kraft' ? 22 : 40;
     const MARCOS = { polaroid: 'Polaroid', simple: 'Borde blanco', redondo: 'Redondeada', circulo: 'Círculo', libre: 'Sin marco' };
     const COLORES_TXT = ['#8B4789', '#C2577E', '#B48C3C', '#4A3740', '#2F7F8C', '#FFFFFF'];
     const ESTILOS = { script: 'Cursiva', serif: 'Clásica', mayus: 'MAYÚSCULAS', manos: 'Moderna' };
@@ -106,6 +142,8 @@
             h = `<div ${base}width:${it.w}%"><div class="vb-polaroid">${m === 'polaroid' ? '<span class="vb-cinta"></span>' : ''}
                 <div class="vb-foto-img" style="aspect-ratio:${ar}"><img src="${esc(it.src)}" alt="" draggable="false"></div>
                 ${m === 'polaroid' ? `<p class="vb-cap">${esc(it.cap || '')}</p>` : ''}</div>`;
+        } else if (it.t === 'deco') {
+            h = `<div ${base}width:${it.w}%"><img class="cl-deco-img" src="${esc(it.src)}" alt="" draggable="false">`;
         } else if (it.t === 'sticker') {
             h = `<div ${base}font-size:${it.tam}cqw">${esc(it.e)}`;
         } else {
@@ -114,7 +152,7 @@
         if (s) h += `<button type="button" class="vb-h vb-h-borrar" data-h="borrar" aria-label="Quitar">×</button>
             <button type="button" class="vb-h vb-h-girar" data-h="girar" aria-label="Girar">↻</button>
             <button type="button" class="vb-h vb-h-tam" data-h="tam" aria-label="Tamaño">⤡</button>
-            ${it.t !== 'sticker' ? `<button type="button" class="vb-h vb-h-editar" data-h="editar" aria-label="Editar">✎</button>` : ''}
+            ${it.t !== 'sticker' && it.t !== 'deco' ? `<button type="button" class="vb-h vb-h-editar" data-h="editar" aria-label="Editar">✎</button>` : ''}
             <button type="button" class="vb-h vb-h-frente" data-h="frente" aria-label="Al frente">⬆</button>`;
         return h + '</div>';
     }
@@ -132,7 +170,7 @@
         $('clLista').innerHTML = todo.collages.map(x => {
             const fx = FORMATOS[x.formato] || FORMATOS.vertical;
             const foto = x.items.find(i => i.t === 'foto');
-            return `<button type="button" class="cl-mini${x.id === c.id ? ' sel' : ''}" onclick="clAbrir('${x.id}')" style="background:${(FONDOS[x.fondo] || FONDOS.rosa).css}">
+            return `<button type="button" class="cl-mini${x.id === c.id ? ' sel' : ''}" onclick="clAbrir('${x.id}')" style="background:${miniFondo(FONDOS[x.fondo] || FONDOS.rosa)}">
                 <span class="cl-mini-cuadro" style="aspect-ratio:${fx.ar}">${foto ? `<img src="${esc(foto.src)}" alt="">` : (x.items.find(i => i.t === 'sticker')?.e || '🌸')}</span>
                 <small>${esc(x.nombre)}</small></button>`;
         }).join('') + `<button type="button" class="cl-mini cl-mini-nuevo" onclick="clNuevo()"><span>＋</span><small>Nuevo</small></button>`;
@@ -143,12 +181,12 @@
     const rect = () => $('clTablero').getBoundingClientRect();
     const itemDe = id => actual().items.find(i => i.id === id);
     const centroPx = it => { const r = rect(); return { x: r.left + r.width * it.x / 100, y: r.top + r.height * it.y / 100 }; };
-    const tamDe = it => it.t === 'foto' ? it.w : it.tam;
-    const ponerTam = (it, v) => { if (it.t === 'foto') it.w = lim(v, 12, 98); else it.tam = lim(v, it.t === 'sticker' ? 5 : 3.5, it.t === 'sticker' ? 45 : 26); };
+    const tamDe = it => (it.t === 'foto' || it.t === 'deco') ? it.w : it.tam;
+    const ponerTam = (it, v) => { if (it.t === 'foto') it.w = lim(v, 12, 98); else if (it.t === 'deco') it.w = lim(v, 5, 100); else it.tam = lim(v, it.t === 'sticker' ? 5 : 3.5, it.t === 'sticker' ? 45 : 26); };
     function aplicar(it) {
         const el = $('clTablero').querySelector(`[data-id="${it.id}"]`); if (!el) return;
         el.style.left = it.x + '%'; el.style.top = it.y + '%'; el.style.setProperty('--g', (it.g || 0) + 'deg');
-        if (it.t === 'foto') el.style.width = it.w + '%'; else el.style.fontSize = it.tam + 'cqw';
+        if (it.t === 'foto' || it.t === 'deco') el.style.width = it.w + '%'; else el.style.fontSize = it.tam + 'cqw';
     }
     function alBajar(e) {
         const t = $('clTablero'), h = e.target.closest('.vb-h'), el = e.target.closest('.vb-item');
@@ -236,10 +274,13 @@
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Cerrar</button><button type="button" class="vb-btn-pri" onclick="clTexto()">Poner</button></div>`);
             setTimeout(() => $('clTxt')?.focus(), 200);
         } else if (tipo === 'sticker') {
-            abrirHoja(`<h2>Stickers</h2>${Object.entries(STICKERS).map(([g, es]) => `<p class="vb-etq">${g}</p><div class="vb-stickers cl-stickers">${es.map(s => `<button type="button" onclick="clSticker('${s}')">${s}</button>`).join('')}</div>`).join('')}
+            abrirHoja(`<h2>Stickers</h2>${Object.entries(STK).map(([g, ns]) => `<p class="vb-etq">${g}</p><div class="cl-decos cl-stk">${ns.map(n => `<button type="button" onclick="clStk('${n}')"><img src="${IMG}stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('')}<p class="vb-etq" style="margin-top:1.2rem">Emojis</p>${Object.entries(STICKERS).map(([g, es]) => `<p class="vb-etq">${g}</p><div class="vb-stickers cl-stickers">${es.map(s => `<button type="button" onclick="clSticker('${s}')">${s}</button>`).join('')}</div>`).join('')}
+              <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
+        } else if (tipo === 'deco') {
+            abrirHoja(`<h2>Decorar</h2><p class="vb-ayuda-h">Para meter una foto en el sobre: pon la foto, luego toca el sobre y su botón ⬆ para pasarlo al frente.</p>${Object.entries(DECOS).map(([g, ns]) => `<p class="vb-etq">${g}</p><div class="cl-decos">${ns.map(n => `<button type="button" onclick="clDeco('${n}')"><img src="${IMG}deco/${n}.png" alt="" loading="lazy"></button>`).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
         } else if (tipo === 'fondo') {
-            abrirHoja(`<h2>Fondo</h2><div class="vb-fondos cl-fondos">${Object.entries(FONDOS).map(([k, f]) => `<button type="button" class="${k === c.fondo ? 'sel' : ''}" style="background:${f.css}" onclick="clFondo('${k}')"><span style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`).join('')}</div>
+            abrirHoja(`<h2>Fondo</h2>${Object.entries(GRUPOS_FONDO).map(([g, ks]) => `<p class="vb-etq">${g}</p><div class="vb-fondos cl-fondos">${ks.map(k => { const f = FONDOS[k]; return `<button type="button" class="${k === c.fondo ? 'sel' : ''}" style="background:${miniFondo(f)}" onclick="clFondo('${k}')"><span class="${f.img ? 'cl-f-img' : ''}" style="color:${f.claro ? '#5E4452' : '#fff'}">${f.n}</span></button>`; }).join('')}</div>`).join('')}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="clCerrar()">Listo</button></div>`);
         } else if (tipo === 'ajustes') {
             abrirHoja(`<h2>Mi collage</h2><p class="vb-etq">Nombre</p><input id="clNom" class="vb-campo" maxlength="30" value="${esc(c.nombre)}">
@@ -253,6 +294,16 @@
         agregar({ t: 'frase', txt: t, x: 50, y: lim(15 + Math.random() * 70, 10, 90), tam: est === 'script' ? 10 : 7, g: Math.round(Math.random() * 6 - 3), est, color }); clCerrar();
     };
     window.clSticker = s => { agregar({ t: 'sticker', e: s, x: lim(12 + Math.random() * 76, 8, 92), y: lim(10 + Math.random() * 80, 8, 92), tam: 13, g: Math.round(Math.random() * 20 - 10) }); clCerrar(); };
+    window.clStk = function (n) {
+        const src = `${IMG}stk/${n}.webp`, img = new Image();
+        img.onload = () => { agregar({ t: 'deco', src, x: lim(20 + Math.random() * 60, 15, 85), y: lim(15 + Math.random() * 70, 12, 88), w: 30, ar: +(img.width / img.height).toFixed(3), g: Math.round(Math.random() * 10 - 5) }); clCerrar(); };
+        img.src = src;
+    };
+    window.clDeco = function (n) {
+        const src = `${IMG}deco/${n}.png`, img = new Image();
+        img.onload = () => { agregar({ t: 'deco', src, x: lim(25 + Math.random() * 50, 15, 85), y: lim(20 + Math.random() * 60, 12, 88), w: decoAncho(n), ar: +(img.width / img.height).toFixed(3), g: 0 }); clCerrar(); };
+        img.src = src;
+    };
     window.clFondo = function (k) {
         const c = actual(), antes = FONDOS[c.fondo]?.claro !== false, ahora = FONDOS[k].claro;
         c.fondo = k;
@@ -314,7 +365,11 @@
             const f = FONDOS[c.fondo] || FONDOS.rosa;
             const cols = f.css.match(/#[0-9A-Fa-f]{6}/g) || ['#FFF4F8', '#F6D3E2'];
             const base = cols[cols.length - 1];
-            if (['puntos', 'rayas', 'cuadros'].includes(c.fondo)) {
+            if (f.img) {
+                const bg = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = f.img; });
+                if (bg) { const e = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * e) / 2, (H - bg.height * e) / 2, bg.width * e, bg.height * e); }
+                else { x.fillStyle = '#FFF6F9'; x.fillRect(0, 0, W, H); }
+            } else if (['puntos', 'rayas', 'cuadros'].includes(c.fondo)) {
                 x.fillStyle = c.fondo === 'cuadros' ? '#FFFAFC' : '#FFF6F9'; x.fillRect(0, 0, W, H);
                 const k = W / ($('clTablero').getBoundingClientRect().width || 360);
                 if (c.fondo === 'puntos') { x.fillStyle = '#F2B8CB'; for (let yy = 0; yy < H; yy += 22 * k) for (let xx = 0; xx < W; xx += 22 * k) { x.beginPath(); x.arc(xx + 11 * k, yy + 11 * k, 1.7 * k, 0, 7); x.fill(); } }
@@ -323,10 +378,13 @@
             } else {
                 const gr = x.createLinearGradient(0, 0, W * 0.4, H); cols.forEach((col, i) => gr.addColorStop(i / Math.max(1, cols.length - 1), col)); x.fillStyle = gr; x.fillRect(0, 0, W, H);
             }
-            const imgs = await Promise.all(c.items.map(it => it.t !== 'foto' ? null : new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = it.src; })));
+            const imgs = await Promise.all(c.items.map(it => (it.t !== 'foto' && it.t !== 'deco') ? null : new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = it.src; })));
             c.items.forEach((it, k) => {
                 x.save(); x.translate(W * it.x / 100, H * it.y / 100); x.rotate((it.g || 0) * Math.PI / 180);
-                if (it.t === 'foto') {
+                if (it.t === 'deco') {
+                    const im = imgs[k], dw = W * it.w / 100, dh = dw / (it.ar || 1);
+                    if (im) x.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+                } else if (it.t === 'foto') {
                     const m = it.marco || 'polaroid', pw = W * it.w / 100;
                     const pad = m === 'polaroid' ? pw * 0.05 : m === 'simple' ? pw * 0.035 : 0;
                     const iw = pw - 2 * pad, ih = m === 'circulo' ? iw : iw / (it.ar || 1);

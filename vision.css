@@ -248,3 +248,14 @@
 .vb-frase[data-est="manos"] { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; line-height: 1.15; font-size: .85em; }
 .cl-tablero[data-fondo="ciruela"] .vb-frase, .cl-tablero[data-fondo="negro"] .vb-frase { text-shadow: 0 1px 8px rgba(0,0,0,.3); }
 .cl-mini small { background: rgba(255,255,255,.8); border-radius: 8px; padding: 0 .35rem; }
+
+/* collage: decoraciones y stickers ilustrados */
+.cl-barra { grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+.cl-barra .vb-herr { font-size: .74rem; }
+.vb-deco .cl-deco-img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
+.vb-item.vb-deco { filter: drop-shadow(0 3px 5px rgba(60,30,50,.14)); }
+.cl-decos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .4rem; }
+.cl-decos button { aspect-ratio: 1; border: 1px solid #F1DFE8; border-radius: 14px; background: #FBF4F7; display: flex; align-items: center; justify-content: center; padding: .35rem; cursor: pointer; }
+.cl-decos button img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cl-decos button:active { transform: scale(.94); }
+.cl-fondos button span.cl-f-img { background: rgba(255,255,255,.88); padding: 1px 7px; border-radius: 9px; font-size: .72rem; }
