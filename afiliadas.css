@@ -1,0 +1,40 @@
+/* Ella Florece · programa de afiliadas */
+.af-velo { position: fixed; inset: 0; z-index: 9000; background: rgba(86, 65, 74, .32); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; }
+@media (min-width: 640px) { .af-velo { align-items: center; } }
+.af-hoja { position: relative; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: #FFFCFD; border-radius: 26px 26px 0 0; padding: 26px 20px 30px; box-sizing: border-box; box-shadow: 0 -10px 30px rgba(86,65,74,.18); font-family: system-ui, -apple-system, sans-serif; color: #4A3740; }
+@media (min-width: 640px) { .af-hoja { border-radius: 26px; } }
+.af-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #FBF0F5; color: #8B4789; font-size: 1.3rem; cursor: pointer; }
+.af-cargando { text-align: center; color: #9A7A8C; padding: 30px 0; }
+.af-etq { margin: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #C39A3B; font-weight: 700; text-align: center; }
+.af-titulo { margin: 2px 0 10px; font: 400 2.1rem 'Great Vibes', cursive; color: #8B4789; text-align: center; }
+.af-intro { font: 1.02rem/1.5 'Lora', Georgia, serif; text-align: center; margin: 0 0 16px; }
+.af-pasos { display: grid; gap: 10px; margin-bottom: 14px; }
+.af-pasos div { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #F3E1EA; border-radius: 16px; padding: 11px 12px; }
+.af-pasos span { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(145deg, #E58BAE, #8B4789); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.af-pasos p { margin: 3px 0 0; font-size: .92rem; line-height: 1.4; }
+.af-ejemplo { background: #FFF6E6; border-radius: 14px; padding: 11px 13px; font-size: .9rem; color: #6E5530; margin-bottom: 16px; text-align: center; }
+.af-btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px; font-size: 1rem; font-weight: 700; background: #8B4789; color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(139,71,137,.25); }
+.af-btn:disabled { opacity: .6; }
+.af-btn-sec { border: 1.5px solid #E2B6CB; background: #fff; color: #8B4789; border-radius: 999px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+.af-ancho { display: block; width: 100%; margin-top: 8px; }
+.af-letra { font-size: .76rem; color: #9A7A8C; line-height: 1.45; margin: 14px 0 0; text-align: center; }
+.af-sub { margin: 16px 0 6px; font: 600 .95rem 'Lora', Georgia, serif; color: #5E3A57; }
+.af-enlace { display: flex; gap: 6px; }
+.af-enlace input { flex: 1; min-width: 0; border: 1.5px solid #EED3E0; border-radius: 12px; padding: 10px 11px; font-size: .9rem; background: #fff; color: #4A3740; }
+.af-enlace button { border: 0; border-radius: 12px; background: #8B4789; color: #fff; font-weight: 700; padding: 0 14px; cursor: pointer; }
+.af-fila-btn { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.af-cod { font-size: .85rem; color: #7A5A6C; }
+.af-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.af-numeros div, .af-dinero div { background: #fff; border: 1px solid #F3E1EA; border-radius: 16px; padding: 10px 6px; text-align: center; }
+.af-numeros b { display: block; font: 600 1.4rem 'Lora', Georgia, serif; color: #8B4789; }
+.af-numeros small, .af-dinero small { font-size: .74rem; color: #8E6B7E; }
+.af-dinero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.af-dinero div { background: linear-gradient(160deg, #FFF1F6, #FBDDEA); border: 0; }
+.af-dinero b { display: block; font: 600 1.5rem 'Lora', Georgia, serif; color: #5E3A57; }
+.af-conectar { margin-top: 14px; background: #fff; border: 1.5px dashed #E2B6CB; border-radius: 18px; padding: 14px; }
+.af-conectar b { color: #5E3A57; } .af-conectar p { font-size: .88rem; color: #7A5A6C; margin: 4px 0 12px; line-height: 1.4; }
+.af-ok { margin: 14px 0 0; color: #2F7A5A; font-weight: 600; font-size: .9rem; text-align: center; }
+.af-aviso { background: #FFF1E6; color: #8A4524; border-radius: 12px; padding: 9px 12px; font-size: .88rem; }
+.af-lista div { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid #F3E1EA; font-size: .86rem; }
+.af-lista span { color: #8E6B7E; min-width: 74px; } .af-lista b { color: #5E3A57; } .af-lista i { margin-left: auto; font-style: normal; font-size: .76rem; color: #9A7A8C; }
+.af-lista .af-e-pagada { color: #2F7A5A; font-weight: 600; } .af-lista .af-e-anulada { color: #B0284A; }

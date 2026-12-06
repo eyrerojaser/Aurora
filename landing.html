@@ -255,5 +255,11 @@
       else window.open('https://wa.me/?text=' + encodeURIComponent(datos.text + ' ' + datos.url), '_blank');
     });
   </script>
+<script>
+// enlace de afiliada: guarda el código para cuando la persona cree su cuenta
+try { const q = new URLSearchParams(location.search), ref = (q.get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (ref.length >= 3) { if (!localStorage.getItem('efRef')) localStorage.setItem('efRef', JSON.stringify({ c: ref, t: Date.now() }));
+    if (!sessionStorage.getItem('efRefClic')) { sessionStorage.setItem('efRefClic', '1'); fetch('/api/afiliados/clic', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: ref }) }).catch(() => {}); } } } catch (e) {}
+</script>
 </body>
 </html>

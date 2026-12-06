@@ -350,6 +350,37 @@ CREATE TABLE IF NOT EXISTS poder_datos (
     datos JSONB,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS afiliadas (
+    id SERIAL PRIMARY KEY,
+    usuario_id INTEGER UNIQUE REFERENCES usuarios(id) ON DELETE CASCADE,
+    codigo VARCHAR(20) UNIQUE NOT NULL,
+    nombre VARCHAR(100),
+    stripe_account_id VARCHAR(80),
+    cobros_listos BOOLEAN DEFAULT FALSE,
+    estado VARCHAR(20) DEFAULT 'activa',
+    porcentaje INTEGER DEFAULT 30,
+    clics INTEGER DEFAULT 0,
+    creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS afiliado_referidos (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    afiliada_id INTEGER REFERENCES afiliadas(id) ON DELETE CASCADE,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS afiliado_comisiones (
+    id SERIAL PRIMARY KEY,
+    afiliada_id INTEGER REFERENCES afiliadas(id) ON DELETE CASCADE,
+    usuario_id INTEGER,
+    invoice_id VARCHAR(80) UNIQUE,
+    charge_id VARCHAR(80),
+    monto_cents INTEGER NOT NULL,
+    comision_cents INTEGER NOT NULL,
+    estado VARCHAR(20) DEFAULT 'retenida',
+    disponible_en TIMESTAMP,
+    transfer_id VARCHAR(80),
+    pagada_en TIMESTAMP,
+    creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS locutora_audios (
     clave VARCHAR(40) PRIMARY KEY,
     huella VARCHAR(40) NOT NULL,
@@ -1683,6 +1714,12 @@ def stripe_webhook():
                 ''', (usuario_id, customer_id, subscription_id, plan))
                 print(f'✅ Usuario {usuario_id} activado como Premium')
             
+        elif event['type'] == 'invoice.paid':
+            afi_registrar_cobro(cur, event['data']['object'])
+
+        elif event['type'] == 'charge.refunded':
+            afi_anular_por_reembolso(cur, event['data']['object'])
+
         elif event['type'] == 'customer.subscription.deleted':
             subscription = event['data']['object']
             cur.execute('''
@@ -1709,6 +1746,7 @@ def stripe_webhook():
         conn.commit()
         cur.close()
         conn.close()
+        afi_pagar_vencidas()   # aprovecha cada aviso de Stripe para pagar comisiones vencidas
         
         return jsonify({'success': True}), 200
         
@@ -2539,6 +2577,234 @@ def locutora_guardar(clave):
 @limiter.exempt
 def admin_voz():
     r = send_from_directory('.', 'admin-voz.html')
+    r.headers['Cache-Control'] = 'no-store'
+    return r
+
+
+# ============ PROGRAMA DE AFILIADAS (automático con Stripe Connect) ============
+# 1) Cada afiliada tiene un enlace ellaflorece.com/?ref=CODIGO.
+# 2) Quien entra por ese enlace y se registra queda anotada a nombre de la afiliada.
+# 3) Cada cobro de Premium de esa persona (invoice.paid) genera una comisión.
+# 4) La comisión espera AFILIADO_DIAS_RETENCION días (por si hay reembolso) y luego
+#    se transfiere sola a la cuenta Stripe de la afiliada (Stripe Connect Express).
+AFI_PORCENTAJE = lambda: max(0, min(90, int(os.environ.get('AFILIADO_PORCENTAJE', '30') or 30)))
+AFI_DIAS = lambda: max(0, int(os.environ.get('AFILIADO_DIAS_RETENCION', '30') or 30))
+AFI_PAIS = lambda: (os.environ.get('AFILIADO_PAIS', 'US') or 'US').strip().upper()[:2]
+_COD_AFI = re.compile(r'^[A-Z0-9]{3,20}$')
+
+def _afi_codigo_nuevo(cur, nombre):
+    import unicodedata
+    plano = unicodedata.normalize('NFD', (nombre or 'ELLA').split()[0] if (nombre or '').split() else 'ELLA')
+    plano = ''.join(ch for ch in plano if unicodedata.category(ch) != 'Mn')
+    base = re.sub(r'[^A-Z0-9]', '', plano.upper())[:10] or 'ELLA'
+    for i in range(50):
+        cod = base if i == 0 else f'{base}{secrets.randbelow(900) + 100}'
+        if len(cod) < 3: cod = (cod + 'FLOR')[:6]
+        cur.execute('SELECT 1 FROM afiliadas WHERE codigo = %s', (cod,))
+        if not cur.fetchone(): return cod
+    return 'EF' + secrets.token_hex(4).upper()
+
+@app.route('/api/afiliados/clic', methods=['POST'])
+@limiter.limit("120 per hour")
+def afi_clic():
+    cod = str((request.get_json(silent=True) or {}).get('codigo', '')).upper()
+    if not _COD_AFI.match(cod): return jsonify({'ok': False})
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("UPDATE afiliadas SET clics = clics + 1 WHERE codigo = %s AND estado = 'activa'", (cod,))
+        ok = cur.rowcount > 0; conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': ok})
+    except Exception as e:
+        print(f'afi clic: {e}'); return jsonify({'ok': False})
+
+@app.route('/api/afiliados/atribuir', methods=['POST'])
+def afi_atribuir():
+    """Anota que esta usuaria llegó por el enlace de una afiliada (solo la primera vez)."""
+    uid = session.get('usuario_id')
+    cod = str((request.get_json(silent=True) or {}).get('codigo', '')).upper()
+    if not uid or not _COD_AFI.match(cod): return jsonify({'ok': False})
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT id, usuario_id FROM afiliadas WHERE codigo = %s AND estado = 'activa'", (cod,))
+        a = cur.fetchone()
+        ok = False
+        if a and a[1] != uid:
+            cur.execute('SELECT 1 FROM premium_usuarios WHERE usuario_id = %s AND stripe_subscription_id IS NOT NULL', (uid,))
+            if not cur.fetchone():   # solo cuentan personas que todavía no habían pagado nunca
+                cur.execute('INSERT INTO afiliado_referidos (usuario_id, afiliada_id) VALUES (%s, %s) ON CONFLICT (usuario_id) DO NOTHING', (uid, a[0]))
+                ok = cur.rowcount > 0
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': ok})
+    except Exception as e:
+        print(f'afi atribuir: {e}'); return jsonify({'ok': False})
+
+def _afi_de_usuaria(cur, uid):
+    cur.execute('SELECT id, codigo, nombre, stripe_account_id, estado, porcentaje, clics, cobros_listos FROM afiliadas WHERE usuario_id = %s', (uid,))
+    return cur.fetchone()
+
+@app.route('/api/afiliados/yo', methods=['GET'])
+def afi_yo():
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'No autenticado'}), 401
+    afi_pagar_vencidas()
+    conn = get_db(); cur = conn.cursor()
+    a = _afi_de_usuaria(cur, uid)
+    if not a:
+        cur.close(); conn.close()
+        return jsonify({'afiliada': False, 'porcentaje': AFI_PORCENTAJE(), 'dias': AFI_DIAS()})
+    aid = a[0]
+    # si conectó Stripe, revisar si ya puede recibir pagos
+    listos = a[7]
+    if a[3] and not listos and stripe.api_key:
+        try:
+            acc = stripe.Account.retrieve(a[3])
+            listos = bool(acc.get('payouts_enabled'))
+            if listos: cur.execute('UPDATE afiliadas SET cobros_listos = TRUE WHERE id = %s', (aid,)); conn.commit()
+        except Exception as e: print(f'afi cuenta: {e}')
+    cur.execute('SELECT COUNT(*) FROM afiliado_referidos WHERE afiliada_id = %s', (aid,)); registradas = cur.fetchone()[0]
+    cur.execute('''SELECT COUNT(*) FROM afiliado_referidos r JOIN premium_usuarios p ON p.usuario_id = r.usuario_id
+                   WHERE r.afiliada_id = %s AND p.estado = 'activo' ''', (aid,)); activas = cur.fetchone()[0]
+    cur.execute('''SELECT estado, COALESCE(SUM(comision_cents), 0) FROM afiliado_comisiones WHERE afiliada_id = %s GROUP BY estado''', (aid,))
+    sumas = {e: int(v) for e, v in cur.fetchall()}
+    cur.execute('''SELECT comision_cents, estado, creada, disponible_en FROM afiliado_comisiones WHERE afiliada_id = %s ORDER BY creada DESC LIMIT 20''', (aid,))
+    ult = [{'monto': c, 'estado': e, 'fecha': f.isoformat() if f else None, 'disponible': d.isoformat() if d else None} for c, e, f, d in cur.fetchall()]
+    cur.close(); conn.close()
+    base = APP_URL or request.host_url.rstrip('/')
+    return jsonify({'afiliada': True, 'codigo': a[1], 'enlace': f'{base}/?ref={a[1]}', 'estado': a[4], 'porcentaje': a[5], 'dias': AFI_DIAS(),
+                    'stripe': bool(a[3]), 'cobros_listos': bool(listos), 'clics': a[6], 'registradas': registradas, 'activas': activas,
+                    'pendiente': sumas.get('retenida', 0), 'pagado': sumas.get('pagada', 0), 'ultimas': ult})
+
+@app.route('/api/afiliados/unirme', methods=['POST'])
+@limiter.limit("10 per hour")
+def afi_unirme():
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'No autenticado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    if _afi_de_usuaria(cur, uid):
+        cur.close(); conn.close(); return jsonify({'ok': True})
+    cur.execute('SELECT nombre FROM usuarios WHERE id = %s', (uid,)); fila = cur.fetchone()
+    cod = _afi_codigo_nuevo(cur, fila[0] if fila else '')
+    cur.execute('INSERT INTO afiliadas (usuario_id, codigo, nombre, porcentaje) VALUES (%s, %s, %s, %s)', (uid, cod, fila[0] if fila else '', AFI_PORCENTAJE()))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True, 'codigo': cod})
+
+@app.route('/api/afiliados/conectar', methods=['POST'])
+@limiter.limit("20 per hour")
+def afi_conectar():
+    """Abre el registro de Stripe para que la afiliada ponga sus datos y su banco."""
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'No autenticado'}), 401
+    if not stripe.api_key: return jsonify({'error': 'Los cobros todavía no están activos. Vuelve pronto 💗'}), 400
+    conn = get_db(); cur = conn.cursor()
+    a = _afi_de_usuaria(cur, uid)
+    if not a: cur.close(); conn.close(); return jsonify({'error': 'Primero únete al programa'}), 400
+    try:
+        acc_id = a[3]
+        if not acc_id:
+            cur.execute('SELECT email FROM usuarios WHERE id = %s', (uid,)); em = (cur.fetchone() or [None])[0]
+            acc = stripe.Account.create(type='express', country=AFI_PAIS(), email=em or None,
+                                        capabilities={'transfers': {'requested': True}},
+                                        business_profile={'product_description': 'Afiliada de Ella Florece'},
+                                        metadata={'usuario_id': uid, 'codigo': a[1]})
+            acc_id = acc.id
+            cur.execute('UPDATE afiliadas SET stripe_account_id = %s WHERE id = %s', (acc_id, a[0])); conn.commit()
+        base = APP_URL or request.host_url.rstrip('/')
+        if a[7]:
+            enlace = stripe.Account.create_login_link(acc_id).url   # ya conectada: su panel de Stripe
+        else:
+            enlace = stripe.AccountLink.create(account=acc_id, refresh_url=f'{base}/app?afiliada=reintentar',
+                                               return_url=f'{base}/app?afiliada=listo', type='account_onboarding').url
+        cur.close(); conn.close()
+        return jsonify({'url': enlace})
+    except Exception as e:
+        cur.close(); conn.close(); print(f'afi conectar: {e}')
+        return jsonify({'error': 'No se pudo abrir Stripe. Intenta de nuevo en un rato.'}), 500
+
+def afi_registrar_cobro(cur, invoice):
+    """Llamado desde el webhook cuando Stripe cobra una factura de Premium."""
+    pagado = int(invoice.get('amount_paid') or 0)
+    if pagado <= 0: return
+    cur.execute('SELECT usuario_id FROM premium_usuarios WHERE stripe_customer_id = %s', (invoice.get('customer'),))
+    u = cur.fetchone()
+    if not u:   # el aviso del cobro puede llegar antes que el del checkout: se busca en el cliente de Stripe
+        try:
+            uid = int((stripe.Customer.retrieve(invoice.get('customer')).get('metadata') or {}).get('usuario_id') or 0)
+            u = (uid,) if uid else None
+        except Exception as e:
+            print(f'afi cliente: {e}'); u = None
+    if not u: return
+    cur.execute('''SELECT a.id, a.porcentaje FROM afiliado_referidos r JOIN afiliadas a ON a.id = r.afiliada_id
+                   WHERE r.usuario_id = %s AND a.estado = 'activa' ''', (u[0],))
+    a = cur.fetchone()
+    if not a: return
+    comision = pagado * int(a[1]) // 100
+    cur.execute('''INSERT INTO afiliado_comisiones (afiliada_id, usuario_id, invoice_id, charge_id, monto_cents, comision_cents, disponible_en)
+                   VALUES (%s, %s, %s, %s, %s, %s, NOW() + make_interval(days => %s)) ON CONFLICT (invoice_id) DO NOTHING''',
+                (a[0], u[0], invoice.get('id'), invoice.get('charge'), pagado, comision, AFI_DIAS()))
+
+def afi_anular_por_reembolso(cur, charge):
+    cur.execute("UPDATE afiliado_comisiones SET estado = 'anulada' WHERE (charge_id = %s OR invoice_id = %s) AND estado = 'retenida'",
+                (charge.get('id'), charge.get('invoice') or '-'))
+
+_afi_ultimo_pago = [0]
+def afi_pagar_vencidas(forzar=False):
+    """Transfiere a cada afiliada las comisiones que ya pasaron su tiempo de espera. Corre como mucho una vez por hora."""
+    if not stripe.api_key: return 0
+    if not forzar and time.time() - _afi_ultimo_pago[0] < 3600: return 0
+    _afi_ultimo_pago[0] = time.time()
+    hechas = 0
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('''SELECT c.afiliada_id, a.stripe_account_id, SUM(c.comision_cents), array_agg(c.id)
+                       FROM afiliado_comisiones c JOIN afiliadas a ON a.id = c.afiliada_id
+                       WHERE c.estado = 'retenida' AND c.disponible_en <= NOW() AND a.stripe_account_id IS NOT NULL AND a.cobros_listos AND a.estado = 'activa'
+                       GROUP BY c.afiliada_id, a.stripe_account_id''')
+        for aid, acc, total, ids in cur.fetchall():
+            if not total or total < 50: continue   # Stripe pide un mínimo; se junta con el próximo mes
+            try:
+                tr = stripe.Transfer.create(amount=int(total), currency='usd', destination=acc,
+                                            description='Comisiones Ella Florece', metadata={'afiliada_id': aid},
+                                            idempotency_key=f'afi-{aid}-{min(ids)}-{max(ids)}-{len(ids)}')
+                cur.execute("UPDATE afiliado_comisiones SET estado = 'pagada', transfer_id = %s, pagada_en = NOW() WHERE id = ANY(%s)", (tr.id, ids))
+                conn.commit(); hechas += 1
+            except Exception as e:
+                conn.rollback(); print(f'afi transferencia {aid}: {e}')
+        cur.close(); conn.close()
+    except Exception as e:
+        print(f'afi pagar: {e}')
+    return hechas
+
+@app.route('/api/admin/afiliadas', methods=['GET'])
+def admin_afiliadas():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('''SELECT a.id, a.codigo, a.nombre, u.email, a.estado, a.porcentaje, a.clics, a.cobros_listos,
+                          (SELECT COUNT(*) FROM afiliado_referidos r WHERE r.afiliada_id = a.id),
+                          COALESCE((SELECT SUM(comision_cents) FROM afiliado_comisiones c WHERE c.afiliada_id = a.id AND c.estado = 'retenida'), 0),
+                          COALESCE((SELECT SUM(comision_cents) FROM afiliado_comisiones c WHERE c.afiliada_id = a.id AND c.estado = 'pagada'), 0),
+                          a.creada
+                   FROM afiliadas a LEFT JOIN usuarios u ON u.id = a.usuario_id ORDER BY a.creada DESC''')
+    filas = [dict(zip(['id', 'codigo', 'nombre', 'email', 'estado', 'porcentaje', 'clics', 'cobros_listos', 'registradas', 'pendiente', 'pagado', 'creada'], f)) for f in cur.fetchall()]
+    for f in filas: f['creada'] = f['creada'].isoformat() if f['creada'] else None
+    cur.close(); conn.close()
+    return jsonify(filas)
+
+@app.route('/api/admin/afiliadas/<int:aid>', methods=['PATCH'])
+def admin_afiliada_cambiar(aid):
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    d = request.get_json(silent=True) or {}
+    conn = get_db(); cur = conn.cursor()
+    if d.get('estado') in ('activa', 'pausada'):
+        cur.execute('UPDATE afiliadas SET estado = %s WHERE id = %s', (d['estado'], aid))
+    if isinstance(d.get('porcentaje'), int) and 0 <= d['porcentaje'] <= 90:
+        cur.execute('UPDATE afiliadas SET porcentaje = %s WHERE id = %s', (d['porcentaje'], aid))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True})
+
+@app.route('/admin/afiliadas')
+@limiter.exempt
+def admin_afiliadas_pagina():
+    r = send_from_directory('.', 'admin-afiliadas.html')
     r.headers['Cache-Control'] = 'no-store'
     return r
 

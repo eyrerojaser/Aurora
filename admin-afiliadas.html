@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ella Florece · Afiliadas</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(180deg, #FFFBFC, #FBE9F0); color: #4A3740; min-height: 100vh; }
+  .caja { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 400 2.6rem 'Great Vibes', cursive; color: #8B4789; margin: 0; text-align: center; }
+  .sub { text-align: center; font: italic 1rem Lora, serif; color: #8E6B7E; margin: 4px 0 22px; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(139,71,137,.10); margin-bottom: 16px; }
+  h2 { font: 600 1.1rem Lora, serif; color: #5E3A57; margin: 0 0 10px; }
+  p.ayuda { font-size: .88rem; color: #7A5A6C; margin: 0 0 12px; line-height: 1.45; }
+  input, select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #EED3E0; border-radius: 12px; font-size: 1rem; background: #FFFCFD; }
+  button { border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: .95rem; cursor: pointer; background: #8B4789; color: #fff; }
+  button.sec { background: #fff; color: #8B4789; border: 1.5px solid #E2B6CB; }
+  button:disabled { opacity: .5; cursor: default; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .voces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding: 2px; }
+  .voz { border: 1.5px solid #F1DFE8; border-radius: 14px; padding: 9px 10px; cursor: pointer; background: #FFFAFC; }
+  .voz.sel { border-color: #8B4789; background: #FBE3EE; }
+  .voz b { display: block; color: #5E3A57; } .voz small { color: #8E6B7E; font-size: .75rem; }
+  .voz button { margin-top: 6px; padding: 5px 10px; font-size: .78rem; }
+  .barra { height: 10px; background: #F6E2EB; border-radius: 6px; overflow: hidden; margin-top: 12px; } .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E58BAE, #8B4789); transition: width .3s; }
+  .log { font-size: .82rem; color: #7A5A6C; margin-top: 8px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  .error { color: #B0284A; font-weight: 600; }
+  .ok { color: #2F7A5A; font-weight: 600; }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; color: #6E4A60; } label.chk input { width: auto; }
+</style>
+</head>
+<body>
+<div class="caja" style="max-width:960px">
+  <h1>Afiliadas</h1>
+  <p class="sub">Quién recomienda Ella Florece, cuánto ha traído y lo que se le paga</p>
+  <div class="tarjeta" id="login" hidden>
+    <h2>Entra como administradora</h2>
+    <input type="password" id="clave" placeholder="Contraseña de administradora">
+    <div class="fila"><button onclick="entrar()">Entrar</button><span id="loginErr" class="error"></span></div>
+  </div>
+  <div class="tarjeta" id="panel" hidden>
+    <p class="ayuda">Las comisiones se calculan y se pagan solas por Stripe. Aquí puedes pausar a una afiliada o cambiarle el porcentaje.</p>
+    <div style="overflow-x:auto"><table id="tabla" style="width:100%;border-collapse:collapse;font-size:.88rem"></table></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dinero = c => '$' + (Number(c || 0) / 100).toFixed(2);
+async function inicio() {
+  const r = await fetch('/api/admin/afiliadas', { credentials: 'include' });
+  if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  const filas = await r.json();
+  $('tabla').innerHTML = '<tr style="text-align:left;color:#8E6B7E"><th>Afiliada</th><th>Código</th><th>Visitas</th><th>Registradas</th><th>Por pagar</th><th>Pagado</th><th>Cobro</th><th>%</th><th></th></tr>' +
+    (filas.map(f => `<tr style="border-top:1px solid #F3E1EA"><td><b>${esc(f.nombre)}</b><br><small>${esc(f.email || '')}</small></td><td>${esc(f.codigo)}</td><td>${f.clics}</td><td>${f.registradas}</td><td>${dinero(f.pendiente)}</td><td>${dinero(f.pagado)}</td><td>${f.cobros_listos ? '✓ Stripe' : '<small>sin conectar</small>'}</td>
+      <td><input type="number" min="0" max="90" value="${f.porcentaje}" style="width:64px" onchange="cambiar(${f.id}, { porcentaje: +this.value })"></td>
+      <td><button class="sec" onclick="cambiar(${f.id}, { estado: '${f.estado === 'activa' ? 'pausada' : 'activa'}' })">${f.estado === 'activa' ? 'Pausar' : 'Activar'}</button></td></tr>`).join('') || '<tr><td colspan="9" class="ayuda">Todavía no hay afiliadas.</td></tr>');
+}
+async function cambiar(id, d) { await fetch('/api/admin/afiliadas/' + id, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); inicio(); }
+async function entrar() {
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.success) inicio(); else $('loginErr').textContent = j.message || 'Contraseña incorrecta';
+}
+inicio();
+</script>
+</body>
+</html>
