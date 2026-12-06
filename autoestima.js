@@ -84,10 +84,14 @@
             <p class="ae-pregunta">¿Cómo te sientes contigo hoy?</p>
             <div class="ae-caritas">${ANIMO.map((a, i) => `<button type="button" class="${n === i + 1 ? 'sel' : ''}" onclick="aeAnimo(${i + 1})" aria-label="${a[1]}"><span>${a[0]}</span><small>${a[1]}</small></button>`).join('')}</div>
             ${n ? `<div class="ae-respuesta"><p>${ANIMO[n - 1][2]}</p><button type="button" onclick="aeIr('${ANIMO[n - 1][3]}')">${{ voz: '💬 Cambia tu voz interior', pruebas: '📜 Ver mis pruebas', ejercicio: '🌷 Hacer el ejercicio de hoy', espejo: '🪞 Ir a mi espejo' }[ANIMO[n - 1][3]]} ›</button></div>` : ''}
-            ${pts.length > 1 ? `<div class="ae-semana"><small>Tus últimas dos semanas contigo</small>
-              <svg viewBox="0 0 300 86" aria-hidden="true">${base}<path d="${linea}" class="ae-linea"/>${pts.map(p => `<text x="${X(p.i)}" y="${Y(p.v) + 5}" text-anchor="middle" font-size="14">${ANIMO[p.v - 1][0]}</text>`).join('')}</svg>
-              ${pts.length < 5 ? '<p class="ae-semana-pista">Marca cómo te sientes cada día y aquí irás viendo tu camino 🌸</p>' : ''}</div>` : ''}`;
+            ${pts.length > 1 ? `<button type="button" class="ae-ver-camino" onclick="aeVerCamino()">${aeCaminoAbierto ? 'Ocultar mi camino ⌃' : '📈 Ver cómo me he sentido estas dos semanas'}</button>` : ''}
+            ${pts.length > 1 && aeCaminoAbierto ? `<div class="ae-semana"><small>Cómo me he sentido estas dos semanas</small>
+              <div class="ae-dias">${dias.map((f, i) => { const v = d.animo[f], dd = new Date(f + 'T12:00:00'); return `<div class="ae-diab${v ? ' si' : ''}${i === 13 ? ' hoy' : ''}"><span>${v ? ANIMO[v - 1][0] : ''}</span><i>${i === 13 ? 'Hoy' : ['D', 'L', 'M', 'X', 'J', 'V', 'S'][dd.getDay()] + ' ' + dd.getDate()}</i></div>`; }).join('')}</div>
+              ${pts.length < 5 ? '<p class="ae-semana-pista">Cada día que marcas cómo te sientes aparece aquí 🌸</p>' : ''}</div>` : ''}`;
     }
+    // la gráfica queda guardada: solo se ve si la persona la abre
+    let aeCaminoAbierto = false;
+    window.aeVerCamino = function () { aeCaminoAbierto = !aeCaminoAbierto; pintarAnimo(); };
     window.aeAnimo = function (n) {
         const primera = !d.animo[hoy()]; d.animo[hoy()] = n;
         const ks = Object.keys(d.animo).sort(); ks.slice(0, -120).forEach(k => delete d.animo[k]);

@@ -98,3 +98,10 @@
 .ae-dia { font-size: 8.5px; fill: #9A7A8C; font-family: system-ui, sans-serif; } .ae-dia.hoy { fill: #8B4789; font-weight: 700; }
 .ae-linea { stroke: #D98AB0 !important; }
 .ae-semana-pista { margin: .2rem 0 0; font: italic .78rem 'Lora', Georgia, serif; color: #8E6B7E; text-align: center; }
+.ae-ver-camino { display: block; margin: .8rem auto 0; border: 1.5px solid #F2C3D7; background: rgba(255,255,255,.85); color: #8B4789; border-radius: 999px; padding: .5rem 1rem; font-weight: 600; font-size: .84rem; cursor: pointer; }
+.ae-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: .3rem; }
+.ae-diab { background: #fff; border: 1.5px dashed #F0D3E1; border-radius: 12px; padding: 4px 0 3px; display: flex; flex-direction: column; align-items: center; min-height: 46px; justify-content: space-between; }
+.ae-diab span { font-size: 1.15rem; line-height: 1.4; min-height: 1.4em; }
+.ae-diab i { font-style: normal; font-size: .62rem; color: #9A7A8C; }
+.ae-diab.si { border-style: solid; border-color: #F2C3D7; background: #FFF6FA; }
+.ae-diab.hoy { border-color: #C46A9C; } .ae-diab.hoy i { color: #8B4789; font-weight: 700; }
