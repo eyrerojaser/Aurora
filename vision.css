@@ -181,14 +181,14 @@
 /* estaciones */
 .ax-estaciones { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
 .ax-est { border-radius: 18px; padding: .65rem .6rem .7rem; border: 2px solid transparent; min-width: 0; }
-.ax-q1 { background: linear-gradient(180deg, #F1F7EF, #E6F0E3); }
-.ax-q2 { background: linear-gradient(180deg, #F0F8F3, #DDEFE3); }
-.ax-q3 { background: linear-gradient(180deg, #FFF2F6, #FBE1EA); }
-.ax-q4 { background: linear-gradient(180deg, #FFF6EA, #F8E6CC); }
+.ax-q1 { background: linear-gradient(160deg, #F4EEFF, #DFD0F7); }
+.ax-q2 { background: linear-gradient(160deg, #FFF0F6, #F9CFE0); }
+.ax-q3 { background: linear-gradient(160deg, #FFF4EC, #FBD5C2); }
+.ax-q4 { background: linear-gradient(160deg, #FFF9E9, #F6E2A8); }
 .ax-est.actual { border-color: #C77AA7; box-shadow: 0 6px 16px rgba(139,71,137,.14); }
 .ax-est-cab { display: flex; flex-direction: column; align-items: center; margin-bottom: .3rem; }
 .ax-est-cab span { font-size: 1.5rem; }
-.ax-est-cab b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.6rem; color: #6E4A5E; line-height: 1; }
+.ax-est-cab b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.6rem; color: #8B4789; line-height: 1.1; }
 .ax-est-cab small { font-size: .68rem; color: #8F7D84; text-transform: uppercase; letter-spacing: .06em; }
 .ax-est.actual .ax-est-cab small { color: #B04D78; font-weight: 700; }
 .ax-est label { display: block; font-size: .72rem; font-weight: 600; color: #7A5A6C; margin: .35rem 0 .2rem; }
@@ -262,3 +262,10 @@
 
 .vb-img .vb-img-it { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 5px rgba(60,30,50,.14)); }
 .vb-fondos button span.cl-f-img { background: rgba(255,255,255,.88); padding: 1px 7px; border-radius: 9px; font-size: .72rem; }
+/* meses de cada estación siempre en color, como el de la estación actual */
+.ax-est-cab small { font-weight: 700 !important; }
+.ax-q1 .ax-est-cab small { color: #7B55B5 !important; }
+.ax-q2 .ax-est-cab small { color: #B04D78 !important; }
+.ax-q3 .ax-est-cab small { color: #C0603A !important; }
+.ax-q4 .ax-est-cab small { color: #9A7420 !important; }
+.ax-est label { color: #6E4A5E !important; }

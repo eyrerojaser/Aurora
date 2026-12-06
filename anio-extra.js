@@ -181,10 +181,10 @@
 
     // ================= 4. MIS 4 ESTACIONES =================
     const ESTACIONES = [
-        ['q1', 'Semilla', 'enero · marzo', '🌱', 'Lo que siembro'],
-        ['q2', 'Brote', 'abril · junio', '🌿', 'Lo que hago crecer'],
-        ['q3', 'Flor', 'julio · septiembre', '🌸', 'Lo que disfruto'],
-        ['q4', 'Cosecha', 'octubre · diciembre', '🍯', 'Lo que celebro'],
+        ['q1', 'Comienzo', 'enero · marzo', '✨', 'Lo que empiezo'],
+        ['q2', 'Crecimiento', 'abril · junio', '🌷', 'Lo que hago crecer'],
+        ['q3', 'Plenitud', 'julio · septiembre', '🌸', 'Lo que disfruto'],
+        ['q4', 'Celebración', 'octubre · diciembre', '🥂', 'Lo que celebro'],
     ];
     function estacionActual() {
         const h = new Date();
@@ -200,7 +200,7 @@
         const d = D(); if (!d) return; asegurar(d);
         const actual = estacionActual();
         $('axEstaciones').innerHTML = `
-          <div class="ax-cab"><span class="ax-ico">🗓️</span><div><h3>Mis 4 estaciones</h3><p>Tu año en cuatro etapas, como una flor</p></div></div>
+          <div class="ax-cab"><span class="ax-ico">🗓️</span><div><h3>Mis 4 estaciones</h3><p>Tu año en cuatro etapas, una cada tres meses</p></div></div>
           <div class="ax-estaciones">${ESTACIONES.map(([q, n, meses, e, pide]) => {
               const est = d.estaciones[q] || {};
               const termino = estacionTermino(q);
