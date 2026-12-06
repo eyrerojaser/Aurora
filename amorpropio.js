@@ -19,11 +19,12 @@
         ['Gracias, cuerpo', 'Querido cuerpo:\nGracias por '],
     ];
     const PAUSA = [
-        'Pon una mano sobre tu corazón. Siente su calor.',
-        'Respira despacio. Inhala… y suelta.',
-        'Dite en silencio: este es un momento difícil, y está bien sentirlo.',
-        'No estás sola. Todas las personas pasamos por momentos así.',
-        'Ahora dite con ternura: que pueda ser amable conmigo. Que pueda darme lo que necesito.',
+        'Pon una mano sobre tu corazón y siente su calor.',
+        'Respira despacio. Toma aire… y suéltalo poco a poco.',
+        'Si hoy estás pasando por algo difícil, está bien sentirlo. No tienes que fingir que todo está bien.',
+        'No eres la única. A todas nos tocan días así, y también pasan.',
+        'Ahora háblate con cariño, como le hablarías a alguien que quieres mucho.',
+        'Dite en silencio: estoy aquí para mí. Me cuido. Me quiero.',
         'Respira una vez más. Te mereces tu propio amor.',
     ];
     let d = { v: 1, mimos: {}, propios: [], celebro: [], cartas: [], pausas: 0, migrado: 0 };
