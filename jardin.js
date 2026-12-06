@@ -39,7 +39,7 @@
     // ---------- la rosa: crece de semilla a rosa abierta (p de 0 a 1) ----------
     // flor en acuarela: una imagen por etapa (de hojitas a rosa abierta), con el color de cada flor
     const JD = '/static/images/jardin/';
-    const ALTOS = [44, 66, 92, 112, 126, 140, 156];
+    const ALTOS = [92, 108, 120, 132, 140, 150, 160];
     const PROP = {};   // proporción ancho/alto de cada imagen, se va guardando al cargar
     [0, 1, 2, 3].forEach(k => precargar(`${JD}etapa-${k}.webp`));
     function precargar(src) { const im = new Image(); im.onload = () => { PROP[src] = im.width / im.height; }; im.src = src; }

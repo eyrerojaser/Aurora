@@ -3,7 +3,7 @@
    ===================================================================== */
 .jd-tarjeta {
     position: relative; margin-bottom: 0.9rem; border-radius: 24px; overflow: hidden;
-    background: linear-gradient(180deg, #FDEFF5 0%, #FBF5EF 62%, #F4EADF 100%);
+    background: linear-gradient(180deg, #FFF6FA 0%, #FDE8F1 60%, #FBDCEA 100%);
     border: 1px solid #F3DDE7; box-shadow: 0 8px 24px rgba(139, 71, 137, .10);
 }
 .jd-escena {
@@ -12,7 +12,7 @@
 }
 .jd-escena::before {   /* sol suave detrás */
     content: ''; position: absolute; left: 50%; top: 18px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 233, 196, .9) 0%, rgba(255, 233, 196, 0) 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(255, 240, 247, .6) 45%, rgba(255, 240, 247, 0) 72%);
 }
 .jd-svg { position: relative; display: block; height: 100%; margin: 0 auto; overflow: visible; }
 
