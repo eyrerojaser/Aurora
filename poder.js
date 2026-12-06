@@ -226,33 +226,68 @@
             'Buenos días, hermosa. Respira profundo. Hoy no tienes que hacerlo todo perfecto; solo tienes que ser tú. Lleva contigo esta frase: yo me elijo. Y sal al mundo con la cabeza en alto.',
             'Hoy es una página nueva. Lo que pasó ayer ya no te define. Tienes todo lo que necesitas para este día. Confía en ti, que tú sabes más de lo que crees.',
             'Antes de mirar el teléfono, antes de pensar en los demás, piensa en ti. ¿Qué necesitas hoy? Date permiso de dártelo. Tú también estás en tu lista.',
+            'Respira hondo antes de empezar. No tienes que ganarle al día; solo vivirlo a tu ritmo. Hoy, haz una cosa por ti, aunque sea pequeña.',
+            'Mírate un momento al espejo y sonríete. Esa mujer que ves ha llegado muy lejos. Hoy también va a poder.',
+            'Que hoy tu prioridad sea tu paz. Si algo no te deja tranquila, no tiene que ser urgente. Ve paso a paso.',
+            'Toma tu café o tu agua con calma, sin prisa. Este momento es tuyo. El mundo puede esperar cinco minutos.',
+            'Hoy elige una intención para tu día: calma, alegría, valentía… La que tú quieras. Repítela cuando lo necesites.',
+            'No necesitas sentirte lista para empezar. Empieza, y las ganas llegan por el camino.',
+            'Hoy alguien va a sonreír gracias a ti. Y ojalá esa persona también seas tú.',
         ]],
         miedo: ['💪', 'Cuando tengo miedo', [
             'Está bien tener miedo. El miedo no significa que no puedas; significa que esto te importa. Respira conmigo. Inhala… y suelta. Tú ya has hecho cosas difíciles antes, y aquí sigues. Puedes hacerlo con miedo.',
             'Pon una mano en tu pecho. Siente tu corazón: está contigo. No tienes que ver toda la escalera, solo el próximo escalón. Da ese pasito. Uno solo. Yo creo en ti.',
             'La valentía no es no sentir miedo. Es sentirlo y avanzar de todas formas. Hoy eliges avanzar. Y si te tiembla la voz, que tiemble; lo importante es que hables.',
+            'Lo que sientes ahora no es para siempre. El miedo sube como una ola y también baja. Respira y espera que pase; tú sigues aquí.',
+            'Pregúntate: ¿qué es lo peor que puede pasar? Casi siempre es algo que puedes manejar. Y si sale mal, también aprendes.',
+            'Piensa en una vez que tuviste miedo y lo hiciste igual. Esa mujer sigue dentro de ti. Hoy la vuelves a llamar.',
+            'No tienes que hacerlo todo hoy. Haz la parte que te toca ahora y deja el resto para después.',
+            'Tus manos pueden temblar y aun así hacerlo bien. Lo valiente no es no temblar: es seguir.',
+            'Si nadie más cree en ti hoy, que te alcance con que tú sí. Y yo también.',
+            'Respira cuatro veces despacio. Con cada respiración, suelta un poquito de ese miedo. Ya estás más tranquila.',
         ]],
         no: ['🛡️', 'Antes de decir que no', [
             'Decir que no también es una forma de amor: amor por ti. No necesitas dar mil explicaciones. Un «no, gracias» es una respuesta completa. Respira, y dilo con calma.',
             'Si dices que sí a todo, terminas diciéndote que no a ti misma. Tu tiempo y tu energía valen. Está bien poner un límite, aunque a alguien no le guste.',
             'No eres egoísta por cuidarte. Las personas que te quieren de verdad van a respetar tu límite. Las que no, te están mostrando algo importante.',
+            'Antes de responder, tómate un momento. No tienes que decidir en ese instante. «Déjame pensarlo» también es una respuesta.',
+            'Tu «sí» vale más cuando también sabes decir «no». Cuida tu energía para lo que de verdad te importa.',
+            'Puedes decir que no con cariño: «Gracias por pensar en mí, pero esta vez no puedo». Y ya está.',
+            'Si te sientes culpable por poner un límite, recuerda: la culpa no significa que hiciste algo mal. Significa que estás aprendiendo algo nuevo.',
+            'No eres responsable de cómo reaccionan los demás a tus límites. Tú eres responsable de cuidarte.',
+            'Cada vez que dices que no a lo que no quieres, le dices que sí a tu paz.',
+            'Respira, endereza la espalda y habla despacio. Tu voz es firme, aunque por dentro sientas nervios.',
         ]],
         menos: ['💗', 'Cuando me siento menos', [
             'Escúchame bien: tú no eres menos que nadie. Tu valor no depende de lo que hagas, de cómo te veas ni de lo que otros opinen. Tú vales por el simple hecho de existir.',
             'Deja de compararte. Estás viendo el capítulo final de otras personas mientras vives tu capítulo de en medio. Tu historia se está escribiendo, y va muy bien.',
             'Háblate como le hablarías a tu mejor amiga. Con ternura, con paciencia, con amor. Tú mereces la misma bondad que les das a los demás.',
+            'Lo que ves en redes no es toda la historia. Nadie publica sus días difíciles. Tú estás bien así, con tu vida real.',
+            'Eres suficiente hoy. No cuando bajes de peso, no cuando tengas más dinero, no cuando todo esté perfecto. Hoy.',
+            'Piensa en tres cosas que te gustan de ti. No tienen que ser grandes. Quédate con ellas un ratito.',
+            'Que alguien no te valore no quiere decir que no vales. Quiere decir que esa persona no supo ver lo que tienes.',
+            'Tu cuerpo te ha llevado a todas partes. Merece que le hables bonito, no que lo critiques.',
+            'Equivocarte no te hace menos. Te hace humana, como todas. Perdónate y sigue.',
+            'Hay personas que darían todo por tener una amiga como tú. Empieza por ser esa amiga para ti misma.',
         ]],
         noche: ['🌙', 'Para cerrar el día', [
             'Ya terminó el día. Lo que hiciste fue suficiente. Lo que quedó pendiente puede esperar a mañana. Suelta los hombros, afloja la mandíbula, y descansa. Te lo ganaste.',
             'Antes de dormir, piensa en una cosa que hiciste bien hoy. Aunque sea pequeña. Quédate con esa. Eres más fuerte y más valiosa de lo que hoy sentiste.',
             'Gracias, cuerpo, por cargarme todo el día. Gracias, corazón, por seguir adelante. Esta noche me perdono, me abrazo y descanso. Mañana vuelvo a florecer.',
+            'Si hoy no fue un buen día, está bien. No todos lo son. Mañana tienes otra oportunidad para empezar de nuevo.',
+            'Deja el teléfono a un lado. Respira despacio. Tu mente también necesita apagarse para descansar.',
+            'Hoy diste lo que pudiste, y eso es suficiente. No te vayas a dormir pensando en lo que faltó.',
+            'Agradece tres cosas de hoy. Una persona, un momento, algo que comiste. La gratitud te ayuda a dormir en paz.',
+            'Suelta lo que no puedes controlar. Pon tus preocupaciones en manos de Dios y descansa.',
+            'Abrázate antes de dormir. Sí, a ti misma. Te lo mereces después de todo lo que cargaste hoy.',
+            'Mañana te espera un día nuevo. Hoy solo te toca descansar. Buenas noches, hermosa.',
         ]],
     };
     MOMENTOS.mio = ['🎙️', 'Mis mensajes', []];
     let momento = (() => { const h = new Date().getHours(); return h < 11 ? 'dia' : h >= 20 ? 'noche' : 'miedo'; })();
-    let msjIdx = Math.floor(Math.random() * 3), hablando = false, sonandoMio = null;
+    let msjIdx = Math.floor(Math.random() * 10), hablando = false, sonandoMio = null;
     const MV = () => window.miVoz;
-    const claveMsj = () => `m-${momento}-${msjIdx % 3}`;
+    const claveMsj = () => `m-${momento}-${msjIdx % MOMENTOS[momento][2].length}`;
     const durTxt = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
     function pintarEscuchar() {
         const caja = $('pdEscuchar'); if (!caja) return;
@@ -293,7 +328,7 @@
             </div>`;
     }
     function callarTodo() { if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
-    window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 3); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
+    window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 10); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
     window.pdOtroMensaje = () => { callarTodo(); msjIdx++; pintarEscuchar(); pdEscuchar(); };
     window.pdEscuchar = async function () {
         if (hablando) { callarTodo(); pintarEscuchar(); return; }
