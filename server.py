@@ -2,6 +2,7 @@
 import os
 import re
 import time
+import tienda
 import uuid
 import json
 import hmac
@@ -489,7 +490,7 @@ CREATE TABLE IF NOT EXISTS codigos_acceso (
     creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_metas_usuario_email ON metas (usuario_email);
-'''
+''' + tienda.ESQUEMA_TIENDA
 
 def inicializar_db():
     if not get_database_url():
@@ -511,6 +512,19 @@ def inicializar_db():
         return False
 
 inicializar_db()
+
+def _html_correo(titulo, cuerpo):
+    return f'''<div style="background:#FFF9F2;padding:28px 12px;font-family:Georgia,serif;color:#4E3B49">
+      <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #F1E1E8">
+        <div style="background:#8E5466;padding:22px;text-align:center;border-bottom:3px solid #D9B86A">
+          <div style="font-size:30px;color:#FFF3E4;font-style:italic">Ella Florece</div>
+          <div style="font-size:11px;letter-spacing:3px;color:#D9B86A;margin-top:4px">PAPELERÍA DE AMOR PROPIO</div></div>
+        <div style="padding:26px 26px 30px;line-height:1.6"><h2 style="color:#7A3E7E;font-weight:normal;margin:0 0 12px">{titulo}</h2>{cuerpo}</div></div>
+      <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Ella Florece · Eyre Rojas</p></div>'''
+
+tienda_confirmar_pago, tienda_anular_reembolso = tienda.instalar(
+    app, get_db, es_admin, _enviar_correo, limiter, stripe,
+    lambda: APP_URL or request.host_url.rstrip('/'), _html_correo)
 
 @app.route('/health')
 def health():
@@ -544,15 +558,6 @@ def landing():
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
-    return response
-
-@app.route('/papeleria')
-@app.route('/tienda')
-@limiter.exempt
-def papeleria():
-    # Tienda pública de papelería (journals, stickers, planners)
-    response = send_from_directory('.', 'papeleria.html')
-    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
 
 @app.route('/journal')
@@ -1729,7 +1734,11 @@ def stripe_webhook():
         conn = get_db()
         cur = conn.cursor()
         
-        if event['type'] == 'checkout.session.completed':
+        if event['type'] in ('checkout.session.completed', 'checkout.session.async_payment_succeeded') and (event['data']['object'].get('metadata') or {}).get('tienda_pedido'):
+            # Compra en la tienda: se confirma aquí, y recién entonces se crea el enlace de descarga
+            tienda_confirmar_pago(cur, event['data']['object'])
+
+        elif event['type'] == 'checkout.session.completed':
             session_data = event['data']['object']
             metadata = session_data.get('metadata', {})
             
@@ -1760,6 +1769,7 @@ def stripe_webhook():
 
         elif event['type'] == 'charge.refunded':
             afi_anular_por_reembolso(cur, event['data']['object'])
+            tienda_anular_reembolso(cur, event['data']['object'])
 
         elif event['type'] == 'customer.subscription.deleted':
             subscription = event['data']['object']

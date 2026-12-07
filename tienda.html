@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Papelería Ella Florece · Journals, stickers y planners de Eyre Rojas</title>
+  <title>Papelería Ella Florece · Tienda de papelería digital de Eyre Rojas</title>
   <meta name="description" content="La papelería de Ella Florece: journal digital 2027, stickers digitales, journal para imprimir y planners de Eyre Rojas. Para mujeres que quieren darse tiempo para ellas.">
   <meta property="og:title" content="Papelería Ella Florece">
   <meta property="og:description" content="Journal digital 2027, stickers, journal para imprimir y planners de Eyre Rojas.">
@@ -78,6 +78,30 @@
     .lista input:focus { border-color: var(--vino); }
     .msj { margin-top: .9rem; color: var(--vino); font-style: italic; min-height: 1.5em; }
 
+    .rejilla-tienda { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .chips { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin: -0.6rem 0 1.6rem; }
+    .chips button { border: 1.5px solid #E8CFDB; background: #fff; color: var(--vino); font: 500 .85rem 'Pop', sans-serif; padding: .5rem 1.1rem; border-radius: 999px; cursor: pointer; }
+    .chips button.activo { background: var(--vino); border-color: var(--vino); color: #fff; }
+    .cargando, .vacio { grid-column: 1 / -1; text-align: center; color: var(--suave); font-style: italic; padding: 2rem 0; }
+    .prod.clic { cursor: pointer; transition: transform .15s; } .prod.clic:hover { transform: translateY(-3px); }
+    .precio { font: 600 1.25rem 'Lora', serif; color: var(--vino); }
+    .formato { font: 500 .7rem 'Pop', sans-serif; letter-spacing: .1em; background: #F3EAD7; color: var(--oroT); padding: .3rem .7rem; border-radius: 999px; }
+    .pie-prod { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+    .modal { position: fixed; inset: 0; background: rgba(60, 30, 50, .45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal[hidden] { display: none; }
+    .ficha { background: #fff; border-radius: 24px; max-width: 900px; width: 100%; max-height: 92vh; overflow: auto; display: grid; grid-template-columns: 1.1fr 1fr; position: relative; }
+    @media (max-width: 760px) { .ficha { grid-template-columns: 1fr; } }
+    .galeria { background: #F7ECF1; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+    .galeria .grande { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 14px; background: #fff; }
+    .minis { display: flex; gap: .5rem; overflow-x: auto; }
+    .minis img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; flex: none; }
+    .minis img.activo { border-color: var(--vino); }
+    .ficha .info { padding: 1.8rem 1.6rem; display: flex; flex-direction: column; gap: .7rem; }
+    .ficha h3 { font-size: 1.6rem; color: var(--ciruela); line-height: 1.25; }
+    .ficha .desc { color: var(--txt); white-space: pre-line; font-size: .98rem; }
+    .ficha .nota { font-size: .85rem; color: var(--suave); font-style: italic; }
+    .cerrar { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 22px; color: var(--vino); cursor: pointer; z-index: 2; }
+    .error-compra { color: #B03A5B; font-size: .9rem; min-height: 1.2em; }
     footer { text-align: center; padding: 2.4rem 1rem calc(2.4rem + env(safe-area-inset-bottom)); color: var(--suave); font-size: .9rem; }
     footer .gv { font-size: 2.2rem; color: var(--ciruela); display: block; }
     footer a { margin: 0 .4rem; }
@@ -85,49 +109,33 @@
 </head>
 <body>
   <header class="hero">
-    <nav><a href="/">Inicio</a><a href="/app">Entrar a la app</a></nav>
+    <nav><a href="#tienda">Tienda</a><a href="/app">Entrar a la app</a></nav>
     <div class="sup">Papelería de amor propio</div>
     <h1 class="gv">Ella Florece</h1>
     <p>Journals, stickers y planners para la mujer que está aprendiendo a darse tiempo para ella.</p>
   </header>
 
-  <section>
+  <section id="tienda">
     <div class="env">
-      <div class="titulo"><div class="sup">Digital</div><h2>Para tu tablet o teléfono</h2>
-        <p>Sin descargar apps extra: se abren en el navegador, se escribe normal y se guardan solitas.</p></div>
-      <div class="productos">
-        <article class="prod">
-          <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-semana.webp" alt="Journal digital 2027 con espiral dorada y la semana en dos páginas" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
-          <div class="cuerpo"><div class="tipo">Journal digital</div><h3>Mi Journal 2027</h3>
-            <p>Tu journal de amor propio en una mini app: pasas las hojas como en un cuaderno de espiral, escribes, pegas stickers y tus fotos.</p>
-            <ul><li>Las 53 semanas, cartas y experiencias de cada mes</li><li>85 stickers incluidos y espacio para tus fotos</li><li>Funciona sin internet y se pone en tu pantalla de inicio</li></ul>
-            <div class="botones"><a class="btn" href="/journal/">Ver el journal</a><span class="btn pronto">Muy pronto a la venta</span></div></div>
-        </article>
-        <article class="prod">
-          <div class="foto contener"><img src="/static/images/papeleria/stickers.webp" alt="Libro de stickers digitales Ella Florece" loading="lazy"></div>
-          <div class="cuerpo"><div class="tipo">Stickers digitales</div><h3>Stickers Ella Florece</h3>
-            <p>85 stickers con rosas de acuarela, frases para quererte, washi, ánimos y meses. Para GoodNotes, Notability o tu journal digital.</p>
-            <ul><li>Archivos PNG con fondo transparente</li><li>Libro de stickers listo para copiar y pegar</li></ul>
-            <div class="botones"><span class="btn pronto">Muy pronto a la venta</span></div></div>
-        </article>
-      </div>
+      <div class="titulo"><div class="sup">Tienda</div><h2>Papelería digital</h2>
+        <p>Stickers, tarjetas, planners e imprimibles. Pagas, descargas al instante y te llega el enlace a tu correo.</p></div>
+      <div class="chips" id="chips"></div>
+      <div class="productos rejilla-tienda" id="productos"><p class="cargando">Cargando la tienda…</p></div>
     </div>
   </section>
 
   <section style="padding-top:0">
     <div class="env">
-      <div class="titulo"><div class="sup">Para imprimir y en papel</div><h2>Para tenerlo en tus manos</h2>
-        <p>Si prefieres escribir con tu bolígrafo favorito, también hay versiones en papel.</p></div>
+      <div class="titulo"><div class="sup">También</div><h2>Más de Ella Florece</h2></div>
       <div class="productos">
         <article class="prod">
-          <div class="foto contener" style="background:#F3E3E8"><img src="/static/images/papeleria/portada-journal.webp" alt="Portada vintage del journal Ella Florece 2027" loading="lazy"></div>
-          <div class="cuerpo"><div class="tipo">Journal para imprimir</div><h3>Ella Florece Journal 2027</h3>
-            <p>El mismo journal en PDF, a color o en blanco y negro, listo para imprimir en casa o mandarlo a hacer.</p>
-            <ul><li>228 páginas fechadas, tamaño carta</li><li>Un color y un significado para cada mes</li></ul>
-            <div class="botones"><span class="btn pronto">Muy pronto a la venta</span></div></div>
+          <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-semana.webp" alt="Journal digital 2027 con espiral dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
+          <div class="cuerpo"><div class="tipo">Journal digital</div><h3>Mi Journal 2027</h3>
+            <p>Tu journal de amor propio en una mini app: pasas las hojas como en un cuaderno de espiral, escribes, pegas stickers y tus fotos.</p>
+            <div class="botones"><a class="btn" href="/journal/">Ver el journal</a></div></div>
         </article>
         <article class="prod">
-          <div class="foto contener" style="background:#FBF3E8"><img src="/static/images/papeleria/journal-imprimible.webp" alt="Páginas interiores del journal" loading="lazy"></div>
+          <div class="foto contener" style="background:#F3E3E8"><img src="/static/images/papeleria/portada-journal.webp" alt="Portada vintage del journal" loading="lazy"></div>
           <div class="cuerpo"><div class="tipo">Planners y libros</div><h3>Planners de Eyre en Amazon</h3>
             <p>Mis planners y libros impresos, con envío de Amazon a tu casa.</p>
             <div class="botones"><a class="btn" href="https://www.amazon.com/author/eyrejournals" target="_blank" rel="noopener">Verlos en Amazon</a></div></div>
@@ -168,7 +176,58 @@
     <a href="/">Ella Florece</a> · <a href="https://www.amazon.com/author/eyrejournals" target="_blank" rel="noopener">Amazon</a> · <a href="/privacidad.html">Privacidad</a>
   </footer>
 
+  <div class="modal" id="modal" hidden>
+    <div class="ficha" id="ficha"></div>
+  </div>
+
   <script>
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const dinero = c => '$' + (c / 100).toFixed(2).replace('.00', '');
+    let CAT = { categorias: [], productos: [], cobros: false }, filtro = 0;
+    async function cargar() {
+      try { CAT = await (await fetch('/api/tienda/catalogo')).json(); } catch (e) { $('productos').innerHTML = '<p class="vacio">No se pudo cargar la tienda. Revisa tu conexión.</p>'; return; }
+      pintar();
+      const p = new URLSearchParams(location.search).get('p'); if (p) { const x = CAT.productos.find(y => y.slug === p); if (x) abrir(x.id); }
+    }
+    function pintar() {
+      $('chips').innerHTML = CAT.categorias.length > 1 ? [{ id: 0, nombre: 'Todo' }, ...CAT.categorias].map(c => `<button class="${c.id === filtro ? 'activo' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('') : '';
+      const lista = CAT.productos.filter(p => !filtro || p.categoria_id === filtro);
+      $('productos').innerHTML = lista.map(p => `<article class="prod clic" data-id="${p.id}">
+        <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}</div>
+        <div class="cuerpo"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion.split('\n')[0].slice(0, 140))}</p>
+        <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${esc(p.formato)}</span></div></div></article>`).join('')
+        || '<p class="vacio">Muy pronto vas a encontrar aquí stickers, tarjetas, planners e imprimibles 🌸</p>';
+    }
+    function abrir(id) {
+      const p = CAT.productos.find(x => x.id === id); if (!p) return;
+      const fotos = p.fotos.length ? p.fotos : [];
+      $('ficha').innerHTML = `<button class="cerrar" onclick="cerrarModal()" aria-label="Cerrar">×</button>
+        <div class="galeria">${fotos.length ? `<img class="grande" id="grande" src="/api/tienda/foto/${fotos[0]}" alt="">` : ''}
+          <div class="minis">${fotos.length > 1 ? fotos.map((f, i) => `<img src="/api/tienda/foto/${f}" class="${i ? '' : 'activo'}" data-f="${f}" alt="">`).join('') : ''}</div></div>
+        <div class="info"><span class="formato" style="align-self:flex-start">Archivo ${esc(p.formato)}</span><h3>${esc(p.nombre)}</h3>
+          <div class="precio" style="font-size:1.6rem">${dinero(p.precio_cents)}</div><div class="desc">${esc(p.descripcion)}</div>
+          <p class="nota">Producto digital: no se envía nada por correo postal. Al pagar lo descargas al instante y te llega el enlace a tu correo (dura ${3} días y hasta 5 descargas).</p>
+          <button class="btn" id="b-comprar" style="align-self:flex-start">${CAT.cobros ? 'Comprar y descargar' : 'Muy pronto a la venta'}</button><div class="error-compra" id="err"></div></div>`;
+      $('modal').hidden = false; history.replaceState(null, '', '?p=' + p.slug);
+      $('ficha').querySelectorAll('.minis img').forEach(m => m.onclick = () => { $('grande').src = m.src; $('ficha').querySelectorAll('.minis img').forEach(x => x.classList.toggle('activo', x === m)); });
+      $('b-comprar').onclick = async () => {
+        if (!CAT.cobros) return;
+        const b = $('b-comprar'); b.disabled = true; b.textContent = 'Abriendo el pago seguro…'; $('err').textContent = '';
+        try {
+          const r = await fetch('/api/tienda/comprar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ producto_id: p.id }) });
+          const j = await r.json(); if (j.url) { location.href = j.url; return; } $('err').textContent = j.error || 'No se pudo abrir el pago';
+        } catch (e) { $('err').textContent = 'Revisa tu conexión e inténtalo otra vez.'; }
+        b.disabled = false; b.textContent = 'Comprar y descargar';
+      };
+    }
+    function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', location.pathname); }
+    $('modal').onclick = e => { if (e.target.id === 'modal') cerrarModal(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+    $('productos').onclick = e => { const a = e.target.closest('[data-id]'); if (a) abrir(+a.dataset.id); };
+    $('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { filtro = +b.dataset.c; pintar(); } };
+    cargar();
+
     document.getElementById('form-lista').addEventListener('submit', async e => {
       e.preventDefault();
       const msj = document.getElementById('l-msj'); const b = e.target.querySelector('button');

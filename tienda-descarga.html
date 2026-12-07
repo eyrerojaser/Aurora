@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8E5466">
+<link rel="icon" href="/static/images/cartas-aurora/loto.svg">
+<style>
+  @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Lora'; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pop'; font-weight: 500; src: url('/journal/Poppins-Medium.ttf') format('truetype'); font-display: swap; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lora', Georgia, serif; color: #4E3B49; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.2rem;
+    background: radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(40, 15, 30, .3) 100%), repeating-linear-gradient(90deg, #8E5466 0 18px, #9A6072 18px 36px); }
+  .caja { background: #FFF9F2; border-radius: 24px; max-width: 480px; width: 100%; padding: 2.2rem 1.8rem; text-align: center; box-shadow: 0 0 0 3px #D9B86A, 0 0 0 9px #8E5466, 0 0 0 10.5px #D9B86A, 0 20px 40px rgba(40, 15, 30, .35); }
+  .gv { font-family: 'GV', cursive; color: #7A3E7E; font-size: 3rem; line-height: 1.1; }
+  .sup { font: 500 .72rem 'Pop', sans-serif; letter-spacing: .24em; color: #9C7424; text-transform: uppercase; }
+  p { margin: .7rem 0; line-height: 1.6; }
+  .suave { color: #7A6372; font-size: .92rem; }
+  .btn { display: inline-block; margin-top: 1rem; padding: .95rem 1.7rem; border-radius: 999px; background: #8E5466; color: #fff; text-decoration: none; font: 500 1rem 'Pop', sans-serif; border: 0; cursor: pointer; box-shadow: 0 8px 18px rgba(142, 84, 102, .3); }
+  .btn.sec { background: #F7ECF1; color: #8E5466; box-shadow: none; }
+  .giro { width: 38px; height: 38px; border: 3px solid #F1DCE6; border-top-color: #8E5466; border-radius: 50%; margin: 1.2rem auto; animation: g 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .prod { font-weight: 600; color: #7A3E7E; font-size: 1.15rem; }
+</style>
+<title>Tu descarga · Ella Florece</title>
+</head>
+<body>
+<div class="caja" id="caja"><div class="giro"></div></div>
+<script>
+const token = location.pathname.split('/')[2] || '';
+const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+(async () => {
+  const caja = document.getElementById('caja');
+  try {
+    const r = await fetch('/api/tienda/descarga/' + encodeURIComponent(token)); const j = await r.json();
+    if (j.ok) {
+      const dias = Math.max(0, Math.ceil((new Date(j.expira) - new Date()) / 86400000));
+      caja.innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">Tu descarga</div><p class="prod"></p><p class="suave" id="arch"></p>
+        <a class="btn" href="/descarga/${encodeURIComponent(token)}/archivo">⬇ Descargar mi archivo</a>
+        <p class="suave">Te quedan <b>${j.quedan}</b> ${j.quedan === 1 ? 'descarga' : 'descargas'} y el enlace dura ${dias} ${dias === 1 ? 'día' : 'días'} más. Guarda el archivo en tu teléfono o computadora.</p>`;
+      caja.querySelector('.prod').textContent = j.producto; caja.querySelector('#arch').textContent = j.archivo + ' · ' + peso(j.tamano);
+    } else {
+      caja.innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">Este enlace ya no funciona</div>
+        <p class="suave">${j.motivo === 'vencido' ? 'Se cumplieron los días o las descargas de este enlace.' : 'No encontramos esta descarga.'}</p>
+        <p class="suave">Si tienes cuenta en Ella Florece, entra a <b>Yo → Mis compras</b> y pide un enlace nuevo. Si no, escríbenos y te ayudamos.</p>
+        <a class="btn" href="/app">Entrar a Ella Florece</a>`;
+    }
+  } catch (e) { caja.innerHTML = '<p>Revisa tu conexión y vuelve a abrir el enlace.</p>'; }
+})();
+</script>
+</body>
+</html>

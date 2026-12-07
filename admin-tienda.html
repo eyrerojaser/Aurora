@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mi tienda · Panel Ella Florece</title>
+<link rel="icon" href="/static/images/cartas-aurora/loto.svg">
+<style>
+  @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #FBF4F7; color: #4E3B49; }
+  header { background: repeating-linear-gradient(90deg, #8E5466 0 18px, #9A6072 18px 36px); color: #FFF3E4; padding: 18px 20px; border-bottom: 3px solid #D9B86A; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-family: 'GV', cursive; font-weight: normal; font-size: 38px; margin: 0; }
+  header a { color: #FFF3E4; font-size: 13px; margin-left: auto; }
+  main { max-width: 1050px; margin: 0 auto; padding: 18px; }
+  .tarjeta { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 16px rgba(122, 62, 126, .07); margin-bottom: 16px; }
+  .pestanas { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .pestanas button { border: 0; background: #fff; color: #8E5466; padding: 10px 18px; border-radius: 999px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(122, 62, 126, .08); }
+  .pestanas button.activo { background: #8E5466; color: #fff; }
+  button, .boton { border: 0; background: #8E5466; color: #fff; padding: 9px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  button.sec { background: #F7ECF1; color: #8E5466; }
+  button.peligro { background: #FBE3E8; color: #B03A5B; }
+  button:disabled { opacity: .5; cursor: default; }
+  input, textarea, select { width: 100%; padding: 10px 12px; border: 1.5px solid #EBD3DE; border-radius: 12px; font: inherit; color: inherit; background: #fff; }
+  textarea { min-height: 130px; resize: vertical; }
+  label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #9C7424; text-transform: uppercase; display: block; margin: 12px 0 4px; }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 640px) { .rejilla { grid-template-columns: 1fr; } }
+  .lista-prod { display: grid; gap: 10px; }
+  .fila-prod { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; border: 1px solid #F3E1EA; }
+  .fila-prod img, .fila-prod .sinfoto { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #F7ECF1; flex: none; }
+  .fila-prod .info { flex: 1; min-width: 0; }
+  .fila-prod b { display: block; color: #7A3E7E; }
+  .fila-prod small { color: #8E7A87; }
+  .estado { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .estado.si { background: #E3F4EA; color: #2F7A4F; } .estado.no { background: #F3EEF1; color: #8E7A87; }
+  .fotos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .foto { position: relative; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; background: #F7ECF1; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto .x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.95); color: #B03A5B; font-size: 16px; }
+  .foto .portada { position: absolute; bottom: 4px; left: 4px; font-size: 10px; padding: 3px 7px; background: rgba(255,255,255,.95); color: #8E5466; }
+  .foto.primera { outline: 3px solid #D9B86A; }
+  .subir { width: 96px; height: 96px; border: 2px dashed #E3A9C1; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #8E5466; font-size: 13px; text-align: center; cursor: pointer; }
+  .barra { height: 10px; background: #F3E1EA; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .barra i { display: block; height: 100%; width: 0; background: #8E5466; transition: width .2s; }
+  .ayuda { font-size: 13px; color: #8E7A87; }
+  .ok { color: #2F7A4F; font-size: 13px; } .err { color: #B03A5B; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: #8E7A87; font-weight: 600; padding: 8px 6px; }
+  td { border-top: 1px solid #F3E1EA; padding: 9px 6px; }
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .resumen div { background: #FBF4F7; border-radius: 14px; padding: 14px; text-align: center; }
+  .resumen b { display: block; font-size: 24px; color: #8E5466; }
+  .botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header><h1>Mi tienda</h1><span>Papelería Ella Florece</span><a href="/tienda" target="_blank">Ver la tienda ↗</a></header>
+<main>
+  <div class="tarjeta" id="login" hidden>
+    <p>Entra con tu contraseña de administradora.</p>
+    <input type="password" id="clave" placeholder="Contraseña" onkeydown="if(event.key==='Enter')entrar()">
+    <div class="botones"><button onclick="entrar()">Entrar</button><span id="loginErr" class="err"></span></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="pestanas">
+      <button data-t="productos" class="activo">Productos</button><button data-t="categorias">Categorías</button><button data-t="ventas">Ventas</button>
+    </div>
+
+    <section id="t-productos">
+      <div class="tarjeta">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1">Tus productos</b><button onclick="nuevo()">+ Producto nuevo</button></div>
+        <p class="ayuda">Un producto aparece en la tienda cuando tiene archivo, precio y está <b>activo</b>.</p>
+        <div class="lista-prod" id="lista"></div>
+      </div>
+      <div class="tarjeta" id="editor" hidden></div>
+    </section>
+
+    <section id="t-categorias" hidden>
+      <div class="tarjeta">
+        <b>Categorías</b>
+        <div style="display:flex;gap:8px;margin:12px 0"><input id="nuevaCat" placeholder="Ej.: Stickers, Tarjetas, Planners, Imprimibles"><button onclick="crearCat()">Agregar</button></div>
+        <div id="cats"></div>
+      </div>
+    </section>
+
+    <section id="t-ventas" hidden>
+      <div class="tarjeta"><div class="resumen" id="resumen"></div><div style="overflow-x:auto"><table id="ventas"></table></div></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dinero = c => '$' + (Number(c || 0) / 100).toFixed(2);
+const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const api = async (url, op = {}) => {
+  const r = await fetch(url, Object.assign({ credentials: 'include' }, op, op.json ? { method: op.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(op.json) } : {}));
+  if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; throw new Error('401'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No se pudo'); return j;
+};
+let PRODS = [], CATS = [], abierto = null;
+
+async function inicio() {
+  try { CATS = await api('/api/admin/tienda/categorias'); } catch (e) { if (e.message === '401') return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  await cargarProductos(); pintarCats();
+}
+async function entrar() {
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.success) inicio(); else $('loginErr').textContent = j.message || 'Contraseña incorrecta';
+}
+document.querySelector('.pestanas').onclick = e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  document.querySelectorAll('.pestanas button').forEach(x => x.classList.toggle('activo', x === b));
+  ['productos', 'categorias', 'ventas'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+  if (b.dataset.t === 'ventas') cargarVentas();
+};
+
+/* ---------- productos ---------- */
+async function cargarProductos() { PRODS = await api('/api/admin/tienda/productos'); pintarLista(); if (abierto) abrir(abierto); }
+function pintarLista() {
+  $('lista').innerHTML = PRODS.map(p => `<div class="fila-prod">
+      ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
+      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${esc(p.formato)} · ${p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : '⚠️ sin archivo'} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
+      <span class="estado ${p.activo ? 'si' : 'no'}">${p.activo ? 'ACTIVO' : 'OCULTO'}</span>
+      <button class="sec" onclick="abrir(${p.id})">Editar</button>
+      <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar' : 'Activar'}</button></div>`).join('')
+    || '<p class="ayuda">Todavía no tienes productos. Toca «+ Producto nuevo».</p>';
+}
+async function nuevo() { const p = await api('/api/admin/tienda/productos', { json: { nombre: 'Producto nuevo' } }); await cargarProductos(); abrir(p.id); }
+async function activar(id, v) { try { await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { activo: v } }); await cargarProductos(); } catch (e) { alert(e.message); } }
+
+function abrir(id) {
+  abierto = id; const p = PRODS.find(x => x.id === id); if (!p) return;
+  const ed = $('editor'); ed.hidden = false;
+  ed.innerHTML = `<b style="font-size:18px;color:#7A3E7E">Editar producto</b>
+    <div class="rejilla">
+      <div><label>Nombre</label><input id="e-nombre" value="${esc(p.nombre)}"></div>
+      <div><label>Categoría</label><select id="e-cat"><option value="">Sin categoría</option>${CATS.map(c => `<option value="${c.id}" ${c.id === p.categoria_id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+      <div><label>Precio (USD)</label><input id="e-precio" type="number" min="0" step="0.01" value="${(p.precio_cents / 100).toFixed(2)}"></div>
+      <div><label>Formato del archivo</label><input id="e-formato" list="formatos" value="${esc(p.formato)}"><datalist id="formatos"><option>PDF</option><option>PNG</option><option>ZIP</option><option>PDF + PNG</option><option>GoodNotes (PDF)</option></datalist></div>
+    </div>
+    <label>Descripción</label><textarea id="e-desc" placeholder="Qué incluye, tamaño, cómo se usa…">${esc(p.descripcion)}</textarea>
+    <label>Fotos <span style="text-transform:none;font-weight:400;color:#8E7A87">(la del borde dorado es la portada)</span></label>
+    <div class="fotos">${p.fotos.map((f, i) => `<div class="foto ${i ? '' : 'primera'}"><img src="/api/tienda/foto/${f}"><button class="x" onclick="borrarFoto(${f})">×</button>${i ? `<button class="portada" onclick="portada(${f})">Portada</button>` : ''}</div>`).join('')}
+      <label class="subir">+ Fotos<input type="file" accept="image/*" multiple hidden onchange="subirFotos(this.files)"></label></div>
+    <div id="fotoMsg" class="ayuda"></div>
+    <label>Archivo descargable (PDF, PNG o ZIP)</label>
+    <div class="ayuda">${p.archivo_nombre ? `Archivo actual: <b>${esc(p.archivo_nombre)}</b> · ${peso(p.archivo_tamano)}` : 'Todavía no hay archivo.'}</div>
+    <input type="file" id="e-archivo" accept=".pdf,.png,.zip,application/pdf,image/png,application/zip" style="margin-top:8px" onchange="subirArchivo(this.files[0])">
+    <div class="barra" id="barra" hidden><i></i></div><div id="archMsg" class="ayuda"></div>
+    <div class="botones"><button onclick="guardar(${p.id})">Guardar cambios</button>
+      <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar de la tienda' : 'Activar en la tienda'}</button>
+      <button class="peligro" onclick="borrar(${p.id})">Borrar</button><span id="guardMsg"></span></div>`;
+  ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function guardar(id) {
+  try {
+    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, descripcion: $('e-desc').value } });
+    await cargarProductos(); $('guardMsg').innerHTML = '<span class="ok">✓ Guardado</span>';
+  } catch (e) { $('guardMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+async function borrar(id) {
+  if (!confirm('¿Borrar este producto para siempre?')) return;
+  try { await api('/api/admin/tienda/productos/' + id, { method: 'DELETE' }); abierto = null; $('editor').hidden = true; await cargarProductos(); } catch (e) { alert(e.message); }
+}
+async function achicar(file) {
+  const bmp = await createImageBitmap(file); const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  let b = await new Promise(ok => cv.toBlob(ok, 'image/webp', 0.86));
+  if (!b || b.type !== 'image/webp') b = await new Promise(ok => cv.toBlob(ok, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88));
+  return b;
+}
+async function subirFotos(files) {
+  const id = abierto; let n = 0;
+  for (const f of files) {
+    $('fotoMsg').textContent = `Subiendo foto ${++n} de ${files.length}…`;
+    try { const b = await achicar(f); const fd = new FormData(); fd.append('foto', b, 'foto'); await api(`/api/admin/tienda/productos/${id}/fotos`, { method: 'POST', body: fd }); }
+    catch (e) { $('fotoMsg').textContent = 'No se pudo subir una foto: ' + e.message; }
+  }
+  await cargarProductos();
+}
+async function borrarFoto(f) { if (!confirm('¿Quitar esta foto?')) return; await api('/api/admin/tienda/fotos/' + f, { method: 'DELETE' }); cargarProductos(); }
+async function portada(f) { await api('/api/admin/tienda/fotos/' + f, { method: 'PATCH', json: {} }); cargarProductos(); }
+async function subirArchivo(file) {
+  if (!file) return; const id = abierto; const barra = $('barra'), msg = $('archMsg'); barra.hidden = false; barra.firstElementChild.style.width = '0';
+  try {
+    const ini = await api(`/api/admin/tienda/productos/${id}/archivo`, { json: { nombre: file.name, mime: file.type || 'application/octet-stream', tamano: file.size } });
+    for (let n = 0; n < ini.partes; n++) {
+      msg.textContent = `Subiendo ${Math.round(n / ini.partes * 100)} %…`;
+      const trozo = file.slice(n * ini.tam_parte, (n + 1) * ini.tam_parte);
+      let ok = false;
+      for (let intento = 0; intento < 3 && !ok; intento++) {
+        try { await api(`/api/admin/tienda/archivos/${ini.id}/parte/${n}`, { method: 'POST', body: trozo, headers: { 'Content-Type': 'application/octet-stream' } }); ok = true; } catch (e) { if (intento === 2) throw e; }
+      }
+      barra.firstElementChild.style.width = ((n + 1) / ini.partes * 100) + '%';
+    }
+    await api(`/api/admin/tienda/archivos/${ini.id}/listo`, { json: {} });
+    msg.innerHTML = '<span class="ok">✓ Archivo listo</span>'; await cargarProductos();
+  } catch (e) { msg.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+
+/* ---------- categorías ---------- */
+function pintarCats() {
+  $('cats').innerHTML = CATS.map(c => `<div class="fila-prod"><div class="info"><input value="${esc(c.nombre)}" onchange="cambiarCat(${c.id}, { nombre: this.value })"><small>${c.productos} ${c.productos == 1 ? 'producto' : 'productos'}</small></div>
+      <span class="estado ${c.activa ? 'si' : 'no'}">${c.activa ? 'VISIBLE' : 'OCULTA'}</span>
+      <button class="sec" onclick="cambiarCat(${c.id}, { activa: ${!c.activa} })">${c.activa ? 'Ocultar' : 'Mostrar'}</button>
+      <button class="peligro" onclick="borrarCat(${c.id})">Borrar</button></div>`).join('') || '<p class="ayuda">Crea tu primera categoría.</p>';
+}
+async function crearCat() { const n = $('nuevaCat').value.trim(); if (!n) return; CATS = await api('/api/admin/tienda/categorias', { json: { nombre: n } }); $('nuevaCat').value = ''; pintarCats(); }
+async function cambiarCat(id, d) { await api('/api/admin/tienda/categorias/' + id, { method: 'PATCH', json: d }); CATS = await api('/api/admin/tienda/categorias'); pintarCats(); }
+async function borrarCat(id) { if (!confirm('¿Borrar esta categoría? Sus productos quedan sin categoría.')) return; await api('/api/admin/tienda/categorias/' + id, { method: 'DELETE' }); CATS = await api('/api/admin/tienda/categorias'); pintarCats(); }
+
+/* ---------- ventas ---------- */
+async function cargarVentas() {
+  const j = await api('/api/admin/tienda/ventas');
+  $('resumen').innerHTML = `<div><b>${j.resumen.ventas}</b>ventas</div><div><b>${dinero(j.resumen.total)}</b>en total</div><div><b>${dinero(j.resumen.mes)}</b>este mes</div>`;
+  $('ventas').innerHTML = '<tr><th>Fecha</th><th>Producto</th><th>Clienta</th><th>Monto</th><th>Descargas</th><th>Estado</th></tr>' +
+    (j.ventas.map(v => `<tr><td>${v.pagado_en ? new Date(v.pagado_en + 'Z').toLocaleDateString('es') : ''}</td><td>${esc(v.producto_nombre)}</td><td>${esc(v.email || '')}</td><td>${dinero(v.monto_cents)}</td><td>${v.descargas}</td><td>${v.estado === 'pagado' ? '✓ Pagado' : 'Reembolsado'}</td></tr>`).join('')
+      || '<tr><td colspan="6" class="ayuda">Todavía no hay ventas. ¡Ya vendrán! 🌸</td></tr>');
+}
+inicio();
+</script>
+</body>
+</html>

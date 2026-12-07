@@ -1,0 +1,559 @@
+# ===== TIENDA DE PAPELERÍA DIGITAL =====
+# Productos con fotos y archivo descargable guardados en Neon (Postgres), pago con Stripe Checkout,
+# enlace de descarga que caduca (3 días o 5 descargas) y que solo se crea cuando el webhook de Stripe confirma el pago.
+import re, secrets, unicodedata
+from datetime import datetime, timedelta
+from flask import request, jsonify, session, Response, send_from_directory, stream_with_context, redirect
+from psycopg2.extras import RealDictCursor
+import psycopg2
+
+DIAS_DESCARGA = 3
+MAX_DESCARGAS = 5
+MAX_ARCHIVO = 150 * 1024 * 1024     # 150 MB por archivo
+MAX_FOTO = 6 * 1024 * 1024          # las fotos llegan ya achicadas desde el panel
+TAM_PARTE = 4 * 1024 * 1024         # el archivo se sube y se guarda en partes de 4 MB
+
+ESQUEMA_TIENDA = '''
+CREATE TABLE IF NOT EXISTS tienda_categorias (
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    orden INTEGER NOT NULL DEFAULT 0,
+    activa BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE IF NOT EXISTS tienda_productos (
+    id SERIAL PRIMARY KEY,
+    categoria_id INTEGER REFERENCES tienda_categorias(id) ON DELETE SET NULL,
+    nombre VARCHAR(140) NOT NULL,
+    slug VARCHAR(170) UNIQUE,
+    descripcion TEXT NOT NULL DEFAULT '',
+    precio_cents INTEGER NOT NULL DEFAULT 0,
+    formato VARCHAR(40) NOT NULL DEFAULT 'PDF',
+    activo BOOLEAN NOT NULL DEFAULT FALSE,
+    orden INTEGER NOT NULL DEFAULT 0,
+    archivo_id INTEGER,
+    creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS tienda_fotos (
+    id SERIAL PRIMARY KEY,
+    producto_id INTEGER NOT NULL REFERENCES tienda_productos(id) ON DELETE CASCADE,
+    orden INTEGER NOT NULL DEFAULT 0,
+    mime VARCHAR(40) NOT NULL,
+    datos BYTEA NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tienda_archivos (
+    id SERIAL PRIMARY KEY,
+    producto_id INTEGER NOT NULL REFERENCES tienda_productos(id) ON DELETE CASCADE,
+    nombre VARCHAR(200) NOT NULL,
+    mime VARCHAR(100) NOT NULL DEFAULT 'application/octet-stream',
+    tamano BIGINT NOT NULL DEFAULT 0,
+    partes INTEGER NOT NULL DEFAULT 0,
+    listo BOOLEAN NOT NULL DEFAULT FALSE,
+    creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS tienda_archivo_partes (
+    archivo_id INTEGER NOT NULL REFERENCES tienda_archivos(id) ON DELETE CASCADE,
+    n INTEGER NOT NULL,
+    datos BYTEA NOT NULL,
+    PRIMARY KEY (archivo_id, n)
+);
+CREATE TABLE IF NOT EXISTS tienda_pedidos (
+    id SERIAL PRIMARY KEY,
+    producto_id INTEGER REFERENCES tienda_productos(id) ON DELETE SET NULL,
+    producto_nombre VARCHAR(140) NOT NULL DEFAULT '',
+    archivo_id INTEGER,
+    usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    email VARCHAR(255),
+    monto_cents INTEGER NOT NULL DEFAULT 0,
+    estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
+    stripe_session_id VARCHAR(255) UNIQUE,
+    payment_intent VARCHAR(255),
+    creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    pagado_en TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS tienda_descargas (
+    token VARCHAR(80) PRIMARY KEY,
+    pedido_id INTEGER NOT NULL REFERENCES tienda_pedidos(id) ON DELETE CASCADE,
+    expira TIMESTAMP NOT NULL,
+    max_descargas INTEGER NOT NULL DEFAULT 5,
+    usadas INTEGER NOT NULL DEFAULT 0,
+    creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_usuario ON tienda_pedidos (usuario_id);
+CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_email ON tienda_pedidos (lower(email));
+CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_pi ON tienda_pedidos (payment_intent);
+'''
+
+
+def _slug(texto):
+    t = unicodedata.normalize('NFKD', texto or '').encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:120] or 'producto'
+
+
+def _nombre_archivo_seguro(nombre):
+    base = unicodedata.normalize('NFKD', nombre or 'archivo').encode('ascii', 'ignore').decode()
+    base = re.sub(r'[^A-Za-z0-9._ -]+', '', base).strip() or 'archivo'
+    return base[:150]
+
+
+def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, html_correo):
+    """Registra todas las rutas de la tienda en la app."""
+
+    def admin_o_401():
+        return None if es_admin() else (jsonify({'error': 'No autorizado'}), 401)
+
+    def pagina(nombre):
+        r = send_from_directory('.', nombre)
+        r.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return r
+
+    # ---------- páginas ----------
+    @app.route('/tienda')
+    @app.route('/papeleria')
+    @limiter.exempt
+    def tienda_pagina():
+        return pagina('tienda.html')
+
+    @app.route('/tienda/gracias')
+    @limiter.exempt
+    def tienda_gracias_pagina():
+        return pagina('tienda-gracias.html')
+
+    @app.route('/admin/tienda')
+    @limiter.exempt
+    def tienda_admin_pagina():
+        return pagina('admin-tienda.html')
+
+    # ---------- catálogo público ----------
+    @app.route('/api/tienda/catalogo')
+    @limiter.exempt
+    def tienda_catalogo():
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('SELECT id, nombre FROM tienda_categorias WHERE activa ORDER BY orden, id')
+        cats = cur.fetchall()
+        cur.execute('''SELECT p.id, p.slug, p.nombre, p.descripcion, p.precio_cents, p.formato, p.categoria_id,
+                              COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos
+                       FROM tienda_productos p LEFT JOIN tienda_fotos f ON f.producto_id = p.id
+                       LEFT JOIN tienda_categorias c ON c.id = p.categoria_id
+                       WHERE p.activo AND p.archivo_id IS NOT NULL AND (c.id IS NULL OR c.activa)
+                       GROUP BY p.id ORDER BY p.orden, p.id DESC''')
+        prods = cur.fetchall(); cur.close(); conn.close()
+        usadas = {p['categoria_id'] for p in prods}
+        return jsonify({'categorias': [c for c in cats if c['id'] in usadas], 'productos': prods,
+                        'cobros': bool(stripe.api_key)})
+
+    @app.route('/api/tienda/foto/<int:fid>')
+    @limiter.exempt
+    def tienda_foto(fid):
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT mime, datos FROM tienda_fotos WHERE id = %s', (fid,))
+        f = cur.fetchone(); cur.close(); conn.close()
+        if not f:
+            return 'No encontrada', 404
+        r = Response(bytes(f[1]), mimetype=f[0])
+        r.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return r
+
+    # ---------- comprar ----------
+    @app.route('/api/tienda/comprar', methods=['POST'])
+    @limiter.limit('40 per hour')
+    def tienda_comprar():
+        if not stripe.api_key:
+            return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
+        d = request.get_json(silent=True) or {}
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id,
+                              (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
+                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND p.archivo_id IS NOT NULL''', (d.get('producto_id'),))
+        p = cur.fetchone()
+        if not p or p['precio_cents'] < 50:
+            cur.close(); conn.close()
+            return jsonify({'error': 'Este producto no está disponible'}), 404
+        usuario_id = session.get('usuario_id'); email = None
+        if usuario_id:
+            cur.execute('SELECT email FROM usuarios WHERE id = %s', (usuario_id,))
+            u = cur.fetchone(); email = u['email'] if u else None
+        cur.execute('''INSERT INTO tienda_pedidos (producto_id, producto_nombre, archivo_id, usuario_id, email, monto_cents)
+                       VALUES (%s, %s, %s, %s, %s, %s) RETURNING id''',
+                    (p['id'], p['nombre'], p['archivo_id'], usuario_id, email, p['precio_cents']))
+        pedido_id = cur.fetchone()['id']; conn.commit()
+        base = base_url()
+        try:
+            datos_prod = {'name': p['nombre'], 'description': f"Producto digital · {p['formato']}"}
+            if p['foto'] and base.startswith('https://'):
+                datos_prod['images'] = [f"{base}/api/tienda/foto/{p['foto']}"]
+            extra = {'customer_email': email} if email else {}
+            ses = stripe.checkout.Session.create(
+                mode='payment',
+                line_items=[{'price_data': {'currency': 'usd', 'product_data': datos_prod, 'unit_amount': p['precio_cents']}, 'quantity': 1}],
+                success_url=f'{base}/tienda/gracias?s={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f"{base}/tienda?p={p['slug']}",
+                metadata={'tienda_pedido': str(pedido_id)},
+                payment_intent_data={'metadata': {'tienda_pedido': str(pedido_id)}},
+                **extra)
+        except Exception as e:
+            print(f'❌ Tienda: Stripe no creó el pago: {e}')
+            cur.execute("UPDATE tienda_pedidos SET estado = 'error' WHERE id = %s", (pedido_id,)); conn.commit()
+            cur.close(); conn.close()
+            return jsonify({'error': 'No se pudo abrir el pago. Inténtalo otra vez en un momentito.'}), 500
+        cur.execute('UPDATE tienda_pedidos SET stripe_session_id = %s WHERE id = %s', (ses.id, pedido_id))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'url': ses.url})
+
+    # ---------- después de pagar ----------
+    @app.route('/api/tienda/pedido')
+    @limiter.limit('300 per hour')
+    def tienda_pedido_estado():
+        sid = (request.args.get('s') or '').strip()
+        if not sid.startswith('cs_'):
+            return jsonify({'estado': 'desconocido'}), 404
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT p.id, p.estado, p.email, p.producto_nombre,
+                              (SELECT token FROM tienda_descargas d WHERE d.pedido_id = p.id ORDER BY creado LIMIT 1) AS token
+                       FROM tienda_pedidos p WHERE p.stripe_session_id = %s''', (sid,))
+        p = cur.fetchone(); cur.close(); conn.close()
+        if not p:
+            return jsonify({'estado': 'desconocido'}), 404
+        if p['estado'] != 'pagado' or not p['token']:
+            return jsonify({'estado': p['estado'], 'producto': p['producto_nombre']})   # todavía esperando al webhook
+        return jsonify({'estado': 'pagado', 'producto': p['producto_nombre'], 'email': p['email'],
+                        'descarga': f"/descarga/{p['token']}", 'dias': DIAS_DESCARGA, 'max': MAX_DESCARGAS})
+
+    def crear_enlace(cur, pedido_id):
+        token = secrets.token_urlsafe(32)
+        cur.execute('INSERT INTO tienda_descargas (token, pedido_id, expira, max_descargas) VALUES (%s, %s, %s, %s)',
+                    (token, pedido_id, datetime.utcnow() + timedelta(days=DIAS_DESCARGA), MAX_DESCARGAS))
+        return token
+
+    def info_enlace(cur, token):
+        cur.execute('''SELECT d.token, d.expira, d.max_descargas, d.usadas, p.estado, p.producto_nombre, p.archivo_id,
+                              a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo
+                       FROM tienda_descargas d JOIN tienda_pedidos p ON p.id = d.pedido_id
+                       LEFT JOIN tienda_archivos a ON a.id = p.archivo_id WHERE d.token = %s''', (token,))
+        return cur.fetchone()
+
+    @app.route('/descarga/<token>')
+    @limiter.limit('120 per hour')
+    def tienda_descarga_pagina(token):
+        # Página con botón (los revisores de enlaces de los correos no gastan descargas)
+        return pagina('tienda-descarga.html')
+
+    @app.route('/api/tienda/descarga/<token>')
+    @limiter.limit('200 per hour')
+    def tienda_descarga_info(token):
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        e = info_enlace(cur, token); cur.close(); conn.close()
+        if not e or e['estado'] != 'pagado':
+            return jsonify({'ok': False, 'motivo': 'invalido'}), 404
+        quedan = max(0, e['max_descargas'] - e['usadas'])
+        vencido = e['expira'] < datetime.utcnow() or quedan == 0
+        return jsonify({'ok': not vencido and bool(e['listo']), 'motivo': 'vencido' if vencido else ('' if e['listo'] else 'archivo'),
+                        'producto': e['producto_nombre'], 'archivo': e['archivo'], 'tamano': e['tamano'],
+                        'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
+
+    @app.route('/descarga/<token>/archivo')
+    @limiter.limit('60 per hour')
+    def tienda_descarga_archivo(token):
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        # suma una descarga solo si el enlace sigue vigente (en una sola operación, sin carreras)
+        cur.execute('''UPDATE tienda_descargas d SET usadas = usadas + 1
+                       FROM tienda_pedidos p WHERE p.id = d.pedido_id AND d.token = %s AND p.estado = 'pagado'
+                         AND d.expira > %s AND d.usadas < d.max_descargas
+                       RETURNING d.pedido_id''', (token, datetime.utcnow()))
+        ok = cur.fetchone()
+        if not ok:
+            conn.rollback(); cur.close(); conn.close()
+            return redirect(f'/descarga/{token}')
+        e = info_enlace(cur, token)
+        if not e or not e['listo']:
+            conn.rollback(); cur.close(); conn.close()
+            return redirect(f'/descarga/{token}')
+        conn.commit(); cur.close(); conn.close()
+        archivo_id, partes = e['archivo_id'], e['partes']
+
+        def generar():
+            c2 = get_db(); k = c2.cursor()
+            try:
+                for n in range(partes):
+                    k.execute('SELECT datos FROM tienda_archivo_partes WHERE archivo_id = %s AND n = %s', (archivo_id, n))
+                    fila = k.fetchone()
+                    if fila:
+                        yield bytes(fila[0])
+            finally:
+                k.close(); c2.close()
+
+        nombre = _nombre_archivo_seguro(e['archivo'])
+        r = Response(stream_with_context(generar()), mimetype=e['mime'] or 'application/octet-stream')
+        r.headers['Content-Disposition'] = f'attachment; filename="{nombre}"'
+        r.headers['Content-Length'] = str(e['tamano'])
+        r.headers['Cache-Control'] = 'no-store'
+        return r
+
+    # ---------- mis compras ----------
+    @app.route('/api/tienda/mis-compras')
+    def tienda_mis_compras():
+        uid = session.get('usuario_id')
+        if not uid:
+            return jsonify({'error': 'No autenticado'}), 401
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT p.id, p.producto_nombre, p.monto_cents, p.pagado_en, pr.formato,
+                              (SELECT id FROM tienda_fotos WHERE producto_id = p.producto_id ORDER BY orden, id LIMIT 1) AS foto
+                       FROM tienda_pedidos p LEFT JOIN tienda_productos pr ON pr.id = p.producto_id
+                       WHERE p.estado = 'pagado' AND (p.usuario_id = %s OR lower(p.email) = (SELECT lower(email) FROM usuarios WHERE id = %s))
+                       ORDER BY p.pagado_en DESC''', (uid, uid))
+        filas = cur.fetchall(); cur.close(); conn.close()
+        for f in filas:
+            f['pagado_en'] = f['pagado_en'].isoformat() if f['pagado_en'] else None
+        return jsonify(filas)
+
+    @app.route('/api/tienda/mis-compras/<int:pid>/enlace', methods=['POST'])
+    @limiter.limit('30 per hour')
+    def tienda_mis_compras_enlace(pid):
+        uid = session.get('usuario_id')
+        if not uid:
+            return jsonify({'error': 'No autenticado'}), 401
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT id FROM tienda_pedidos WHERE id = %s AND estado = 'pagado'
+                       AND (usuario_id = %s OR lower(email) = (SELECT lower(email) FROM usuarios WHERE id = %s))''', (pid, uid, uid))
+        if not cur.fetchone():
+            cur.close(); conn.close()
+            return jsonify({'error': 'No encontrada'}), 404
+        token = crear_enlace(cur, pid); conn.commit(); cur.close(); conn.close()
+        return jsonify({'url': f'/descarga/{token}'})
+
+    # ---------- webhook (lo llama el webhook general de Stripe) ----------
+    def confirmar_pago(cur, ses):
+        pedido_id = (ses.get('metadata') or {}).get('tienda_pedido')
+        if not pedido_id or ses.get('payment_status') != 'paid':
+            return False
+        email = ((ses.get('customer_details') or {}).get('email') or ses.get('customer_email') or '').strip().lower() or None
+        cur.execute('''UPDATE tienda_pedidos SET estado = 'pagado', pagado_en = CURRENT_TIMESTAMP,
+                              email = COALESCE(email, %s), payment_intent = %s
+                       WHERE id = %s AND estado IN ('pendiente', 'error') RETURNING id, email, producto_nombre, usuario_id''',
+                    (email, ses.get('payment_intent'), int(pedido_id)))
+        p = cur.fetchone()
+        if not p:
+            return False   # ya estaba confirmado (Stripe puede avisar dos veces)
+        pid, correo, producto, uid = p
+        if not uid and correo:
+            cur.execute('UPDATE tienda_pedidos SET usuario_id = (SELECT id FROM usuarios WHERE lower(email) = %s LIMIT 1) WHERE id = %s', (correo, pid))
+        token = crear_enlace(cur, pid)
+        print(f'🛍️ Tienda: pago confirmado del pedido {pid} ({producto})')
+        if correo:
+            enlace = f'{base_url()}/descarga/{token}'
+            cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
+              <p>Aquí está tu <b>{producto}</b>. Toca el botón para descargarlo:</p>
+              <p style="text-align:center;margin:28px 0"><a href="{enlace}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Descargar mi archivo</a></p>
+              <p style="color:#7A6372;font-size:14px">El enlace funciona por {DIAS_DESCARGA} días y hasta {MAX_DESCARGAS} descargas. Guarda tu archivo en tu teléfono o computadora.</p>
+              <p style="color:#7A6372;font-size:14px">Si tienes cuenta en Ella Florece con este correo, tu compra también queda guardada en <b>Yo → Mis compras</b>, y desde ahí puedes pedir un enlace nuevo cuando lo necesites.</p>'''
+            try:
+                enviar_correo(correo, f'Tu descarga: {producto} 🌸', html_correo('Tu compra está lista', cuerpo))
+            except Exception as e:
+                print(f'⚠️ Tienda: no salió el correo del pedido {pid}: {e}')
+        return True
+
+    def anular_por_reembolso(cur, cargo):
+        pi = cargo.get('payment_intent')
+        if not pi:
+            return
+        cur.execute("UPDATE tienda_pedidos SET estado = 'reembolsado' WHERE payment_intent = %s RETURNING id", (pi,))
+        for (pid,) in cur.fetchall():
+            cur.execute('DELETE FROM tienda_descargas WHERE pedido_id = %s', (pid,))
+
+    # ---------- panel de administración ----------
+    @app.route('/api/admin/tienda/categorias', methods=['GET', 'POST'])
+    def tienda_admin_categorias():
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        if request.method == 'POST':
+            nombre = str((request.get_json(silent=True) or {}).get('nombre', '')).strip()[:80]
+            if not nombre:
+                cur.close(); conn.close(); return jsonify({'error': 'Escribe el nombre'}), 400
+            cur.execute('INSERT INTO tienda_categorias (nombre, orden) VALUES (%s, (SELECT COALESCE(MAX(orden), 0) + 1 FROM tienda_categorias)) RETURNING id', (nombre,))
+            conn.commit()
+        cur.execute('''SELECT c.id, c.nombre, c.orden, c.activa, COUNT(p.id) AS productos
+                       FROM tienda_categorias c LEFT JOIN tienda_productos p ON p.categoria_id = c.id GROUP BY c.id ORDER BY c.orden, c.id''')
+        filas = cur.fetchall(); cur.close(); conn.close()
+        return jsonify(filas)
+
+    @app.route('/api/admin/tienda/categorias/<int:cid>', methods=['PATCH', 'DELETE'])
+    def tienda_admin_categoria(cid):
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor()
+        if request.method == 'DELETE':
+            cur.execute('DELETE FROM tienda_categorias WHERE id = %s', (cid,))
+        else:
+            d = request.get_json(silent=True) or {}
+            if 'nombre' in d: cur.execute('UPDATE tienda_categorias SET nombre = %s WHERE id = %s', (str(d['nombre']).strip()[:80] or 'Sin nombre', cid))
+            if 'activa' in d: cur.execute('UPDATE tienda_categorias SET activa = %s WHERE id = %s', (bool(d['activa']), cid))
+            if 'orden' in d: cur.execute('UPDATE tienda_categorias SET orden = %s WHERE id = %s', (int(d['orden']), cid))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+
+    def producto_admin(cur, pid=None):
+        cur.execute(f'''SELECT p.*, a.nombre AS archivo_nombre, a.tamano AS archivo_tamano,
+                               COALESCE((SELECT array_agg(id ORDER BY orden, id) FROM tienda_fotos WHERE producto_id = p.id), '{{}}') AS fotos,
+                               (SELECT COUNT(*) FROM tienda_pedidos WHERE producto_id = p.id AND estado = 'pagado') AS ventas,
+                               (SELECT COALESCE(SUM(monto_cents), 0) FROM tienda_pedidos WHERE producto_id = p.id AND estado = 'pagado') AS total
+                        FROM tienda_productos p LEFT JOIN tienda_archivos a ON a.id = p.archivo_id AND a.listo
+                        {'WHERE p.id = %s' if pid else ''} ORDER BY p.orden, p.id DESC''', (pid,) if pid else None)
+        filas = cur.fetchall()
+        for f in filas:
+            f['creado'] = f['creado'].isoformat() if f.get('creado') else None
+        return filas
+
+    @app.route('/api/admin/tienda/productos', methods=['GET', 'POST'])
+    def tienda_admin_productos():
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        if request.method == 'POST':
+            d = request.get_json(silent=True) or {}
+            nombre = str(d.get('nombre', '')).strip()[:140] or 'Producto nuevo'
+            cur.execute('INSERT INTO tienda_productos (nombre, activo) VALUES (%s, FALSE) RETURNING id', (nombre,))
+            pid = cur.fetchone()['id']
+            cur.execute('UPDATE tienda_productos SET slug = %s WHERE id = %s', (f'{_slug(nombre)}-{pid}', pid))
+            conn.commit()
+            fila = producto_admin(cur, pid)[0]; cur.close(); conn.close()
+            return jsonify(fila)
+        filas = producto_admin(cur); cur.close(); conn.close()
+        return jsonify(filas)
+
+    @app.route('/api/admin/tienda/productos/<int:pid>', methods=['PATCH', 'DELETE'])
+    def tienda_admin_producto(pid):
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        if request.method == 'DELETE':
+            cur.execute("SELECT COUNT(*) AS n FROM tienda_pedidos WHERE producto_id = %s AND estado = 'pagado'", (pid,))
+            if cur.fetchone()['n']:
+                cur.close(); conn.close()
+                return jsonify({'error': 'Este producto ya tiene ventas: mejor ocúltalo para que las clientas sigan pudiendo descargarlo.'}), 400
+            cur.execute('DELETE FROM tienda_productos WHERE id = %s', (pid,)); conn.commit(); cur.close(); conn.close()
+            return jsonify({'ok': True})
+        d = request.get_json(silent=True) or {}
+        campos = []
+        if 'nombre' in d:
+            n = str(d['nombre']).strip()[:140] or 'Producto'
+            campos += [('nombre', n), ('slug', f'{_slug(n)}-{pid}')]
+        if 'descripcion' in d: campos.append(('descripcion', str(d['descripcion'])[:6000]))
+        if 'precio' in d:
+            try: campos.append(('precio_cents', max(0, int(round(float(str(d['precio']).replace(',', '.')) * 100)))))
+            except ValueError: pass
+        if 'formato' in d: campos.append(('formato', str(d['formato']).strip()[:40] or 'PDF'))
+        if 'categoria_id' in d: campos.append(('categoria_id', int(d['categoria_id']) if d['categoria_id'] else None))
+        if 'orden' in d: campos.append(('orden', int(d['orden'])))
+        if 'activo' in d:
+            if d['activo']:
+                cur.execute('SELECT archivo_id, precio_cents FROM tienda_productos WHERE id = %s', (pid,))
+                p = cur.fetchone()
+                if not p or not p['archivo_id']:
+                    cur.close(); conn.close(); return jsonify({'error': 'Primero sube el archivo descargable.'}), 400
+                if p['precio_cents'] < 50 and not any(k == 'precio_cents' and v >= 50 for k, v in campos):
+                    cur.close(); conn.close(); return jsonify({'error': 'Ponle un precio de al menos $0.50.'}), 400
+            campos.append(('activo', bool(d['activo'])))
+        for k, v in campos:
+            cur.execute(f'UPDATE tienda_productos SET {k} = %s WHERE id = %s', (v, pid))
+        conn.commit()
+        fila = producto_admin(cur, pid); cur.close(); conn.close()
+        return jsonify(fila[0] if fila else {})
+
+    @app.route('/api/admin/tienda/productos/<int:pid>/fotos', methods=['POST'])
+    def tienda_admin_foto_subir(pid):
+        no = admin_o_401()
+        if no: return no
+        f = request.files.get('foto')
+        if not f:
+            return jsonify({'error': 'Falta la foto'}), 400
+        datos = f.read(MAX_FOTO + 1)
+        if len(datos) > MAX_FOTO:
+            return jsonify({'error': 'La foto es muy pesada'}), 400
+        mime = f.mimetype if f.mimetype in ('image/jpeg', 'image/png', 'image/webp') else 'image/jpeg'
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('INSERT INTO tienda_fotos (producto_id, orden, mime, datos) VALUES (%s, (SELECT COALESCE(MAX(orden), 0) + 1 FROM tienda_fotos WHERE producto_id = %s), %s, %s) RETURNING id',
+                    (pid, pid, mime, psycopg2.Binary(datos)))
+        fid = cur.fetchone()[0]; conn.commit(); cur.close(); conn.close()
+        return jsonify({'id': fid})
+
+    @app.route('/api/admin/tienda/fotos/<int:fid>', methods=['DELETE', 'PATCH'])
+    def tienda_admin_foto(fid):
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor()
+        if request.method == 'DELETE':
+            cur.execute('DELETE FROM tienda_fotos WHERE id = %s', (fid,))
+        else:   # pasarla a primera (portada)
+            cur.execute('UPDATE tienda_fotos SET orden = (SELECT COALESCE(MIN(orden), 0) - 1 FROM tienda_fotos t WHERE t.producto_id = tienda_fotos.producto_id) WHERE id = %s', (fid,))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+
+    @app.route('/api/admin/tienda/productos/<int:pid>/archivo', methods=['POST'])
+    def tienda_admin_archivo_inicio(pid):
+        no = admin_o_401()
+        if no: return no
+        d = request.get_json(silent=True) or {}
+        tamano = int(d.get('tamano') or 0)
+        if tamano <= 0 or tamano > MAX_ARCHIVO:
+            return jsonify({'error': f'El archivo debe pesar menos de {MAX_ARCHIVO // (1024 * 1024)} MB'}), 400
+        partes = -(-tamano // TAM_PARTE)
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('INSERT INTO tienda_archivos (producto_id, nombre, mime, tamano, partes) VALUES (%s, %s, %s, %s, %s) RETURNING id',
+                    (pid, _nombre_archivo_seguro(d.get('nombre')), str(d.get('mime') or 'application/octet-stream')[:100], tamano, partes))
+        aid = cur.fetchone()[0]; conn.commit(); cur.close(); conn.close()
+        return jsonify({'id': aid, 'tam_parte': TAM_PARTE, 'partes': partes})
+
+    @app.route('/api/admin/tienda/archivos/<int:aid>/parte/<int:n>', methods=['POST'])
+    def tienda_admin_archivo_parte(aid, n):
+        no = admin_o_401()
+        if no: return no
+        datos = request.get_data(cache=False)
+        if not datos or len(datos) > TAM_PARTE:
+            return jsonify({'error': 'Parte inválida'}), 400
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT partes FROM tienda_archivos WHERE id = %s AND NOT listo', (aid,))
+        a = cur.fetchone()
+        if not a or n >= a[0]:
+            cur.close(); conn.close(); return jsonify({'error': 'Archivo no encontrado'}), 404
+        cur.execute('INSERT INTO tienda_archivo_partes (archivo_id, n, datos) VALUES (%s, %s, %s) ON CONFLICT (archivo_id, n) DO UPDATE SET datos = EXCLUDED.datos',
+                    (aid, n, psycopg2.Binary(datos)))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+
+    @app.route('/api/admin/tienda/archivos/<int:aid>/listo', methods=['POST'])
+    def tienda_admin_archivo_listo(aid):
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('''SELECT a.producto_id, a.partes, a.tamano, COUNT(p.n), COALESCE(SUM(length(p.datos)), 0)
+                       FROM tienda_archivos a LEFT JOIN tienda_archivo_partes p ON p.archivo_id = a.id WHERE a.id = %s GROUP BY a.id''', (aid,))
+        a = cur.fetchone()
+        if not a or a[3] != a[1] or a[4] != a[2]:
+            cur.close(); conn.close(); return jsonify({'error': 'El archivo no llegó completo. Súbelo otra vez.'}), 400
+        pid = a[0]
+        cur.execute('UPDATE tienda_archivos SET listo = TRUE WHERE id = %s', (aid,))
+        cur.execute('UPDATE tienda_productos SET archivo_id = %s WHERE id = %s', (aid, pid))
+        # los archivos viejos se borran solo si ningún pedido los usa (así las compras anteriores siguen funcionando)
+        cur.execute('''DELETE FROM tienda_archivos WHERE producto_id = %s AND id <> %s
+                       AND id NOT IN (SELECT archivo_id FROM tienda_pedidos WHERE archivo_id IS NOT NULL)''', (pid, aid))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+
+    @app.route('/api/admin/tienda/ventas')
+    def tienda_admin_ventas():
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT p.id, p.producto_nombre, p.email, p.monto_cents, p.estado, p.pagado_en,
+                              (SELECT COALESCE(SUM(usadas), 0) FROM tienda_descargas d WHERE d.pedido_id = p.id) AS descargas
+                       FROM tienda_pedidos p WHERE p.estado IN ('pagado', 'reembolsado') ORDER BY p.pagado_en DESC NULLS LAST LIMIT 500''')
+        filas = cur.fetchall()
+        cur.execute('''SELECT COUNT(*) AS ventas, COALESCE(SUM(monto_cents), 0) AS total,
+                              COALESCE(SUM(monto_cents) FILTER (WHERE pagado_en >= date_trunc('month', CURRENT_TIMESTAMP)), 0) AS mes
+                       FROM tienda_pedidos WHERE estado = 'pagado' ''')
+        res = cur.fetchone(); cur.close(); conn.close()
+        for f in filas:
+            f['pagado_en'] = f['pagado_en'].isoformat() if f['pagado_en'] else None
+        return jsonify({'resumen': res, 'ventas': filas})
+
+    return confirmar_pago, anular_por_reembolso
