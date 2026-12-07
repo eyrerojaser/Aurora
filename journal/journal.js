@@ -83,7 +83,7 @@ const SEMANAS = [];
 }
 const P = [];
 const add = (tipo, o = {}) => { const p = Object.assign({ tipo }, o); p.id = [tipo, o.m, o.s && o.s.n, o.n].filter(v => v !== undefined).join('-'); P.push(p); return p; };
-add('bienvenida'); add('portada');
+add('portada'); add('bienvenida');
 add('pertenece'); add('mianio');
 add('indice'); add('calendario');
 add('vision', { n: 1 }); add('vision', { n: 2 });
