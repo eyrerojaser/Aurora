@@ -1,0 +1,15 @@
+// Mi Journal 2027: funciona sin internet una vez abierto
+const V = 'ella-journal-v1';
+const BASE = ['/journal/', '/journal/journal.css?v=1', '/journal/journal.js?v=1', '/journal/datos.js?v=1', '/journal/stickers.js?v=1',
+  '/journal/Poppins-Regular.ttf', '/journal/Poppins-Medium.ttf', '/static/fonts/GreatVibes-Regular.woff2', '/static/fonts/Lora-Regular.woff2',
+  '/static/fonts/Lora-Italic.woff2', '/static/fonts/Lora-SemiBold.woff2'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ella-journal') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (!(u.pathname.startsWith('/journal/') || u.pathname.startsWith('/static/fonts/'))) return;
+  // primero la red (para ver cambios), y si no hay internet, lo guardado
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); } return r; })
+    .catch(() => caches.match(e.request, { ignoreSearch: false }).then(r => r || caches.match('/journal/'))));
+});

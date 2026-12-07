@@ -527,6 +527,19 @@ def landing():
     response.headers['Expires'] = '0'
     return response
 
+@app.route('/journal')
+@limiter.exempt
+def journal_redir():
+    return redirect('/journal/')
+
+@app.route('/journal/')
+@limiter.exempt
+def journal_app():
+    # Mi Journal 2027: mini app para escribir, decorar y pasar las hojas (todo se guarda en el aparato de ella)
+    response = send_from_directory('journal', 'index.html')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 @app.route('/regalo/regla-1.pdf')
 @limiter.exempt
 def regalo_regla_1():
