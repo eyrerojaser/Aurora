@@ -118,16 +118,21 @@ input.campo { height: var(--lh); }
 .caja { background: var(--rosa3); border-radius: 14px; padding: 12px 16px; }
 .caja-oro { background: #F6EBD3; border-radius: 14px; padding: 12px 16px; }
 
-/* portada */
-.portada { margin: 18px; border-radius: 16px; background: #FFF8F2; display: flex; flex-direction: column; align-items: center; justify-content: center; position: absolute; inset: 0;
-  outline: 1.5px solid var(--oro); outline-offset: -12px; text-align: center; }
-.portada::before { content: ''; position: absolute; inset: 18px; border: 1px solid var(--oro); border-radius: 10px; opacity: .6; }
-.portada img { width: 290px; margin-bottom: -10px; }
-.portada .gv { font-family: 'GV'; font-size: 74px; color: var(--ciruela); line-height: 1; }
-.portada .gold { font: 500 12px 'Pop'; letter-spacing: 3px; color: var(--oro); margin: 10px 0 26px; }
-.portada .anio { font: 600 52px 'Lora'; color: var(--osc); }
-.portada .frase { font-style: italic; color: var(--osc); margin-top: 6px; }
-.portada .firma { font-family: 'GV'; font-size: 28px; color: var(--ciruela); position: absolute; bottom: 56px; }
+/* portada vintage: rayas, flor en óvalo y borde dorado */
+.portada { --base: #8E5466; --base2: #9A6072; --oro2: #D9B86A; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40, 15, 30, .28) 100%), repeating-linear-gradient(90deg, var(--base) 0 18px, var(--base2) 18px 36px); }
+.pt-marco { position: absolute; inset: 20px; border: 2px solid var(--oro2); border-radius: 6px; box-shadow: inset 0 0 0 6px transparent, inset 0 0 0 7px rgba(217, 184, 106, .7); pointer-events: none; }
+.pt-esq { position: absolute; color: var(--oro2); font-size: 18px; line-height: 1; }
+.pt-esq.e1 { top: 13px; left: 13px; } .pt-esq.e2 { top: 13px; right: 13px; } .pt-esq.e3 { bottom: 13px; left: 13px; } .pt-esq.e4 { bottom: 13px; right: 13px; }
+.pt-sup { margin-top: 62px; font: 500 11px 'Pop'; letter-spacing: 4px; color: var(--oro2); }
+.pt-ovalo { position: relative; margin-top: 22px; width: 320px; height: 410px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #FFF9F0, #F6E7D6);
+  box-shadow: 0 0 0 3px var(--oro2), 0 0 0 9px var(--base), 0 0 0 10.5px var(--oro2), 0 10px 26px rgba(40, 15, 30, .35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.pt-ovalo img { width: 300px; margin-top: -10px; }
+.pt-anio { font: 600 30px 'Lora'; color: #8E5466; letter-spacing: 4px; margin-top: -4px; }
+.portada .gv { font-family: 'GV'; font-size: 70px; color: #FFF3E4; line-height: 1; margin-top: 30px; text-shadow: 0 2px 8px rgba(40, 15, 30, .3); }
+.portada .frase { font-style: italic; font-size: 15px; color: #F6E2D3; margin-top: 10px; }
+.portada .firma { font-family: 'GV'; font-size: 28px; color: var(--oro2); position: absolute; bottom: 46px; }
 
 /* lámina del mes */
 .lamina { position: absolute; inset: 28px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
