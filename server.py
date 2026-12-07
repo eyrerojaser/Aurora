@@ -546,6 +546,15 @@ def landing():
     response.headers['Expires'] = '0'
     return response
 
+@app.route('/papeleria')
+@app.route('/tienda')
+@limiter.exempt
+def papeleria():
+    # Tienda pública de papelería (journals, stickers, planners)
+    response = send_from_directory('.', 'papeleria.html')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 @app.route('/journal')
 @limiter.exempt
 def journal_redir():
@@ -1915,7 +1924,7 @@ def registrar_lista_espera():
         nombre = str(data.get('nombre', '')).strip()[:80]
         email = str(data.get('email', '')).strip().lower()[:160]
         telefono = str(data.get('telefono', '')).strip()[:30]
-        intereses = [i for i in (data.get('intereses') or []) if i in ('app', 'libro', 'planners')]
+        intereses = [i for i in (data.get('intereses') or []) if i in ('app', 'libro', 'planners', 'papeleria')]
         intereses_txt = ','.join(intereses) or None
 
         if not nombre or not email:
