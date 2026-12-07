@@ -1,4 +1,4 @@
-/* Ella Florece · Mi Journal 2027 — mini app para escribir, decorar con stickers y fotos, y pasar las hojas */
+/* Ella Florece · Mi Journal de Amor Propio 2027 — mini app para escribir, decorar con stickers y fotos, y pasar las hojas */
 (() => {
 'use strict';
 const D = window.JD, STK = window.JSTK;
