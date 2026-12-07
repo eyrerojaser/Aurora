@@ -298,14 +298,15 @@ function medir() {
   const w = innerWidth, h = innerHeight - 76;
   doble = w >= 820 && w > h * 1.1;
   const tabsW = doble || w >= 700 ? 66 : 0;
-  esc_ = Math.min((h - 28) / PH, (w - 28 - tabsW) / (PW * (doble ? 2 : 1)));
+  const arosW = doble ? 0 : 26;   // en una sola página los aros van a la izquierda
+  esc_ = Math.min((h - 28) / PH, (w - 28 - tabsW) / (PW * (doble ? 2 : 1) + arosW));
   modoTel = esc_ < 0.8 || w < 600;
-  caja.style.width = PW * (doble ? 2 : 1) * esc_ + 'px'; caja.style.height = PH * esc_ + 'px'; caja.style.marginRight = tabsW + 'px';
+  caja.style.width = PW * (doble ? 2 : 1) * esc_ + 'px'; caja.style.height = PH * esc_ + 'px'; caja.style.marginRight = tabsW + 'px'; caja.style.marginLeft = arosW * esc_ + 'px';
   libro.style.transform = `scale(${esc_})`;
   tabs.style.display = tabsW ? '' : 'none';
 }
-function arosSVG() {
-  let s = `<svg id="aros" viewBox="0 0 44 ${PH}" width="44" height="${PH}" style="left:${PW}px">`; const n = 24, paso = PH / n;
+function arosSVG(x = PW) {
+  let s = `<svg id="aros" viewBox="0 0 44 ${PH}" width="44" height="${PH}" style="left:${x}px">`; const n = 24, paso = PH / n;
   for (let k = 0; k < n; k++) {
     const y = paso * (k + .5);
     s += `<circle cx="7" cy="${y + 2}" r="3.6" fill="#B89AA8"/><circle cx="37" cy="${y + 2}" r="3.6" fill="#B89AA8"/>
@@ -321,7 +322,7 @@ function mostrar() {
     cur -= cur % 2;
     libro.appendChild(crearPagina(cur, 'lado-i')); libro.appendChild(crearPagina(cur + 1, 'lado-d'));
     libro.insertAdjacentHTML('beforeend', arosSVG());
-  } else libro.appendChild(crearPagina(cur, 'sola'));
+  } else { libro.appendChild(crearPagina(cur, 'sola')); libro.insertAdjacentHTML('beforeend', arosSVG(0)); }
   activa = null; pintarTabs();
   try { localStorage.setItem('ej-pagina', cur); } catch (e) {}
 }
@@ -336,10 +337,21 @@ function irA(n, animar = true) {
   if (n === cur) return;
   const sig = n > cur;
   if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = n; mostrar(); return; }
-  if (!doble) {
-    const vieja = libro.firstElementChild; vieja.style.animation = `${sig ? 'deslizaIzq' : 'deslizaIzq'} .18s ease forwards`;
-    animando = true;
-    setTimeout(() => { cur = n; mostrar(); const nueva = libro.firstElementChild; nueva.style.animation = `${sig ? 'entraDer' : 'entraIzq'} .25s ease`; animando = false; }, 170);
+  if (!doble) {   // cuaderno de espiral: la hoja gira sobre los aros de la izquierda
+    animando = true; seleccionar(null);
+    const vieja = libro.querySelector(':scope > .pagina');
+    const hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.style.left = '0px'; hoja.style.transformOrigin = 'left center';
+    const cara = document.createElement('div'); cara.className = 'cara'; hoja.appendChild(cara);
+    if (sig) {
+      const c = vieja.cloneNode(true); const a = vieja.querySelectorAll('textarea,input'), b = c.querySelectorAll('textarea,input'); a.forEach((x, i) => { b[i].value = x.value; });
+      cara.appendChild(c); vieja.replaceWith(crearPagina(n, 'sola'));
+      hoja.style.animation = 'voltearSig .6s cubic-bezier(.45,.05,.35,1) forwards';
+    } else {
+      cara.appendChild(crearPagina(n, 'sola', false));
+      hoja.style.animation = 'voltearAnt .6s cubic-bezier(.45,.05,.35,1) forwards';
+    }
+    libro.insertBefore(hoja, libro.querySelector('#aros'));
+    hoja.addEventListener('animationend', () => { cur = n; mostrar(); animando = false; }, { once: true });
     return;
   }
   animando = true; seleccionar(null);
