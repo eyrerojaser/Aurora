@@ -45,3 +45,6 @@
 .mc-info { flex: 1; min-width: 0; }
 .mc-info b { display: block; color: #7A3E7E; font-size: .95rem; }
 .mc-info small { color: #8E7A87; font-size: .8rem; }
+
+.mc-envio { font-size: .78rem; color: #8E5466; text-align: right; flex: none; max-width: 120px; }
+.mc-envio small { color: #8E7A87; word-break: break-all; }

@@ -126,8 +126,8 @@
 
   <section id="tienda">
     <div class="env">
-      <div class="titulo"><div class="sup">Tienda</div><h2>Papelería digital</h2>
-        <p>Stickers, tarjetas, planners e imprimibles. Pagas, descargas al instante y te llega el enlace a tu correo.</p></div>
+      <div class="titulo"><div class="sup">Tienda</div><h2>Mi papelería</h2>
+        <p>Planners impresos, stickers, tarjetas e imprimibles. Lo digital lo descargas al instante; lo impreso te llega a tu casa.</p></div>
       <div class="chips" id="chips"></div>
       <div class="productos rejilla-tienda" id="productos"><p class="cargando">Cargando la tienda…</p></div>
     </div>
@@ -136,18 +136,12 @@
   <section style="padding-top:0">
     <div class="env">
       <div class="titulo"><div class="sup">También</div><h2>Más de Ella Florece</h2></div>
-      <div class="productos">
+      <div class="productos rejilla-tienda">
         <article class="prod">
           <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-semana.webp" alt="Journal digital 2027 con espiral dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
           <div class="cuerpo"><div class="tipo">Journal digital</div><h3>Mi Journal 2027</h3>
             <p>Tu journal de amor propio en una mini app: pasas las hojas como en un cuaderno de espiral, escribes, pegas stickers y tus fotos.</p>
             <div class="botones"><a class="btn" href="/journal/">Ver el journal</a></div></div>
-        </article>
-        <article class="prod">
-          <div class="foto"><img src="/static/images/papeleria/planner-amazon.webp" alt="Ella Florece Planner 2027 en Amazon" loading="lazy"></div>
-          <div class="cuerpo"><div class="tipo">Planners y libros</div><h3>Ella Florece Planner 2027</h3>
-            <p>Mi planner impreso «El año donde florezco»: 12 meses, 53 semanas, hábitos, metas y gratitud. Este y mis otros planners y libros, con envío de Amazon a tu casa.</p>
-            <div class="botones"><a class="btn" href="https://www.amazon.com/author/eyrejournals" target="_blank" rel="noopener">Verlos en Amazon</a></div></div>
         </article>
       </div>
     </div>
@@ -182,7 +176,7 @@
 
   <footer>
     <span class="gv">Eyre Rojas</span>
-    <a href="/">Ella Florece</a> · <a href="https://www.amazon.com/author/eyrejournals" target="_blank" rel="noopener">Amazon</a> · <a href="/privacidad.html">Privacidad</a>
+    <a href="/">Ella Florece</a> · <a href="/privacidad.html">Privacidad</a>
   </footer>
 
   <div class="modal" id="modal" hidden>
@@ -203,9 +197,9 @@
       $('chips').innerHTML = CAT.categorias.length > 1 ? [{ id: 0, nombre: 'Todo' }, ...CAT.categorias].map(c => `<button class="${c.id === filtro ? 'activo' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('') : '';
       const lista = CAT.productos.filter(p => !filtro || p.categoria_id === filtro);
       $('productos').innerHTML = lista.map(p => `<article class="prod clic" data-id="${p.id}">
-        <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}</div>
+        <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${p.tipo === 'fisico' ? '<span class="etq">📦 Te llega a casa</span>' : ''}</div>
         <div class="cuerpo"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion.split('\n')[0].slice(0, 140))}</p>
-        <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${esc(p.formato)}</span></div></div></article>`).join('')
+        <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${p.agotado ? 'AGOTADO' : p.tipo === 'fisico' ? 'IMPRESO' : esc(p.formato)}</span></div></div></article>`).join('')
         || '<p class="vacio">Muy pronto vas a encontrar aquí stickers, tarjetas, planners e imprimibles 🌸</p>';
     }
     function abrir(id) {
@@ -214,20 +208,22 @@
       $('ficha').innerHTML = `<button class="cerrar" onclick="cerrarModal()" aria-label="Cerrar">×</button>
         <div class="galeria">${fotos.length ? `<img class="grande" id="grande" src="/api/tienda/foto/${fotos[0]}" alt="">` : ''}
           <div class="minis">${fotos.length > 1 ? fotos.map((f, i) => `<img src="/api/tienda/foto/${f}" class="${i ? '' : 'activo'}" data-f="${f}" alt="">`).join('') : ''}</div></div>
-        <div class="info"><span class="formato" style="align-self:flex-start">Archivo ${esc(p.formato)}</span><h3>${esc(p.nombre)}</h3>
+        <div class="info"><span class="formato" style="align-self:flex-start">${p.tipo === 'fisico' ? 'Producto impreso' : 'Archivo ' + esc(p.formato)}</span><h3>${esc(p.nombre)}</h3>
           <div class="precio" style="font-size:1.6rem">${dinero(p.precio_cents)}</div><div class="desc">${esc(p.descripcion)}</div>
-          <p class="nota">Producto digital: no se envía nada por correo postal. Al pagar lo descargas al instante y te llega el enlace a tu correo (dura ${3} días y hasta 5 descargas).</p>
-          <button class="btn" id="b-comprar" style="align-self:flex-start">${CAT.cobros ? 'Comprar y descargar' : 'Muy pronto a la venta'}</button><div class="error-compra" id="err"></div></div>`;
+          <p class="nota">${p.tipo === 'fisico'
+            ? `Producto impreso: te lo enviamos a tu casa. Envío: ${p.envio_cents ? dinero(p.envio_cents) : 'gratis'}. Al pagar pones tu dirección y te avisamos por correo cuando salga.`
+            : 'Producto digital: no se envía nada por correo postal. Al pagar lo descargas al instante y te llega el enlace a tu correo (dura 3 días y hasta 5 descargas).'}</p>
+          <button class="btn" id="b-comprar" style="align-self:flex-start" ${p.agotado ? 'disabled' : ''}>${p.agotado ? 'Agotado por ahora' : !CAT.cobros ? 'Muy pronto a la venta' : p.tipo === 'fisico' ? 'Comprar' : 'Comprar y descargar'}</button><div class="error-compra" id="err"></div></div>`;
       $('modal').hidden = false; history.replaceState(null, '', '?p=' + p.slug);
       $('ficha').querySelectorAll('.minis img').forEach(m => m.onclick = () => { $('grande').src = m.src; $('ficha').querySelectorAll('.minis img').forEach(x => x.classList.toggle('activo', x === m)); });
       $('b-comprar').onclick = async () => {
-        if (!CAT.cobros) return;
+        if (!CAT.cobros || p.agotado) return;
         const b = $('b-comprar'); b.disabled = true; b.textContent = 'Abriendo el pago seguro…'; $('err').textContent = '';
         try {
           const r = await fetch('/api/tienda/comprar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ producto_id: p.id }) });
           const j = await r.json(); if (j.url) { location.href = j.url; return; } $('err').textContent = j.error || 'No se pudo abrir el pago';
         } catch (e) { $('err').textContent = 'Revisa tu conexión e inténtalo otra vez.'; }
-        b.disabled = false; b.textContent = 'Comprar y descargar';
+        b.disabled = false; b.textContent = p.tipo === 'fisico' ? 'Comprar' : 'Comprar y descargar';
       };
     }
     function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', location.pathname); }

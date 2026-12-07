@@ -72,7 +72,7 @@
     <section id="t-productos">
       <div class="tarjeta">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1">Tus productos</b><button onclick="nuevo()">+ Producto nuevo</button></div>
-        <p class="ayuda">Un producto aparece en la tienda cuando tiene archivo, precio y está <b>activo</b>.</p>
+        <p class="ayuda">Un producto aparece en la tienda cuando está <b>activo</b> y tiene precio. Los digitales necesitan su archivo; los impresos, sus unidades en inventario (si llegan a 0 sale «Agotado»).</p>
         <div class="lista-prod" id="lista"></div>
       </div>
       <div class="tarjeta" id="editor" hidden></div>
@@ -126,7 +126,7 @@ async function cargarProductos() { PRODS = await api('/api/admin/tienda/producto
 function pintarLista() {
   $('lista').innerHTML = PRODS.map(p => `<div class="fila-prod">
       ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
-      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${esc(p.formato)} · ${p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : '⚠️ sin archivo'} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
+      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : '⚠️ sin archivo')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
       <span class="estado ${p.activo ? 'si' : 'no'}">${p.activo ? 'ACTIVO' : 'OCULTO'}</span>
       <button class="sec" onclick="abrir(${p.id})">Editar</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar' : 'Activar'}</button></div>`).join('')
@@ -140,28 +140,35 @@ function abrir(id) {
   const ed = $('editor'); ed.hidden = false;
   ed.innerHTML = `<b style="font-size:18px;color:#7A3E7E">Editar producto</b>
     <div class="rejilla">
+      <div><label>Tipo de producto</label><select id="e-tipo" onchange="verTipo()"><option value="digital" ${p.tipo !== 'fisico' ? 'selected' : ''}>Digital (se descarga)</option><option value="fisico" ${p.tipo === 'fisico' ? 'selected' : ''}>Impreso (se envía a casa)</option></select></div>
       <div><label>Nombre</label><input id="e-nombre" value="${esc(p.nombre)}"></div>
       <div><label>Categoría</label><select id="e-cat"><option value="">Sin categoría</option>${CATS.map(c => `<option value="${c.id}" ${c.id === p.categoria_id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
       <div><label>Precio (USD)</label><input id="e-precio" type="number" min="0" step="0.01" value="${(p.precio_cents / 100).toFixed(2)}"></div>
-      <div><label>Formato del archivo</label><input id="e-formato" list="formatos" value="${esc(p.formato)}"><datalist id="formatos"><option>PDF</option><option>PNG</option><option>ZIP</option><option>PDF + PNG</option><option>GoodNotes (PDF)</option></datalist></div>
+      <div class="solo-fisico"><label>Unidades en inventario</label><input id="e-stock" type="number" min="0" step="1" value="${p.stock || 0}"></div>
+      <div class="solo-fisico"><label>Costo de envío (USD)</label><input id="e-envio" type="number" min="0" step="0.01" value="${((p.envio_cents || 0) / 100).toFixed(2)}"><div class="ayuda">Pon 0 si el envío es gratis.</div></div>
+      <div class="solo-digital"><label>Formato del archivo</label><input id="e-formato" list="formatos" value="${esc(p.formato)}"><datalist id="formatos"><option>PDF</option><option>PNG</option><option>ZIP</option><option>PDF + PNG</option><option>GoodNotes (PDF)</option></datalist></div>
     </div>
     <label>Descripción</label><textarea id="e-desc" placeholder="Qué incluye, tamaño, cómo se usa…">${esc(p.descripcion)}</textarea>
     <label>Fotos <span style="text-transform:none;font-weight:400;color:#8E7A87">(la del borde dorado es la portada)</span></label>
     <div class="fotos">${p.fotos.map((f, i) => `<div class="foto ${i ? '' : 'primera'}"><img src="/api/tienda/foto/${f}"><button class="x" onclick="borrarFoto(${f})">×</button>${i ? `<button class="portada" onclick="portada(${f})">Portada</button>` : ''}</div>`).join('')}
       <label class="subir">+ Fotos<input type="file" accept="image/*" multiple hidden onchange="subirFotos(this.files)"></label></div>
     <div id="fotoMsg" class="ayuda"></div>
-    <label>Archivo descargable (PDF, PNG o ZIP)</label>
+    <div class="solo-digital"><label>Archivo descargable (PDF, PNG o ZIP)</label>
     <div class="ayuda">${p.archivo_nombre ? `Archivo actual: <b>${esc(p.archivo_nombre)}</b> · ${peso(p.archivo_tamano)}` : 'Todavía no hay archivo.'}</div>
     <input type="file" id="e-archivo" accept=".pdf,.png,.zip,application/pdf,image/png,application/zip" style="margin-top:8px" onchange="subirArchivo(this.files[0])">
-    <div class="barra" id="barra" hidden><i></i></div><div id="archMsg" class="ayuda"></div>
+    <div class="barra" id="barra" hidden><i></i></div><div id="archMsg" class="ayuda"></div></div>
     <div class="botones"><button onclick="guardar(${p.id})">Guardar cambios</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar de la tienda' : 'Activar en la tienda'}</button>
       <button class="peligro" onclick="borrar(${p.id})">Borrar</button><span id="guardMsg"></span></div>`;
-  ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  verTipo(); ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function verTipo() {
+  const f = $('e-tipo').value === 'fisico';
+  document.querySelectorAll('.solo-fisico').forEach(x => x.hidden = !f); document.querySelectorAll('.solo-digital').forEach(x => x.hidden = f);
 }
 async function guardar(id) {
   try {
-    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, descripcion: $('e-desc').value } });
+    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { tipo: $('e-tipo').value, nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, stock: $('e-stock').value, envio: $('e-envio').value, descripcion: $('e-desc').value } });
     await cargarProductos(); $('guardMsg').innerHTML = '<span class="ok">✓ Guardado</span>';
   } catch (e) { $('guardMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
@@ -220,9 +227,18 @@ async function borrarCat(id) { if (!confirm('¿Borrar esta categoría? Sus produ
 async function cargarVentas() {
   const j = await api('/api/admin/tienda/ventas');
   $('resumen').innerHTML = `<div><b>${j.resumen.ventas}</b>ventas</div><div><b>${dinero(j.resumen.total)}</b>en total</div><div><b>${dinero(j.resumen.mes)}</b>este mes</div>`;
-  $('ventas').innerHTML = '<tr><th>Fecha</th><th>Producto</th><th>Clienta</th><th>Monto</th><th>Descargas</th><th>Estado</th></tr>' +
-    (j.ventas.map(v => `<tr><td>${v.pagado_en ? new Date(v.pagado_en + 'Z').toLocaleDateString('es') : ''}</td><td>${esc(v.producto_nombre)}</td><td>${esc(v.email || '')}</td><td>${dinero(v.monto_cents)}</td><td>${v.descargas}</td><td>${v.estado === 'pagado' ? '✓ Pagado' : 'Reembolsado'}</td></tr>`).join('')
+  $('ventas').innerHTML = '<tr><th>Fecha</th><th>Producto</th><th>Clienta</th><th>Monto</th><th>Entrega</th><th>Estado</th></tr>' +
+    (j.ventas.map(v => `<tr><td>${v.pagado_en ? new Date(v.pagado_en + 'Z').toLocaleDateString('es') : ''}</td><td>${esc(v.producto_nombre)}</td><td>${esc(v.email || '')}</td><td>${dinero(v.monto_cents)}</td>
+      <td>${v.tipo === 'fisico'
+        ? `<div style="white-space:pre-line;font-size:12px;color:#5A3A55">${esc(v.direccion || '')}</div>${v.enviado_en ? `<span class="ok">📦 Enviado ${new Date(v.enviado_en + 'Z').toLocaleDateString('es')}${v.rastreo ? ' · ' + esc(v.rastreo) : ''}</span>` : (v.estado === 'pagado' ? `<button style="margin-top:6px" onclick="marcarEnviado(${v.id})">Marcar enviado</button>` : '')}`
+        : `${v.descargas} ${v.descargas == 1 ? 'descarga' : 'descargas'}`}</td>
+      <td>${v.estado === 'pagado' ? '✓ Pagado' : 'Reembolsado'}</td></tr>`).join('')
       || '<tr><td colspan="6" class="ayuda">Todavía no hay ventas. ¡Ya vendrán! 🌸</td></tr>');
+}
+async function marcarEnviado(id) {
+  const rastreo = prompt('Número de rastreo (opcional). La clienta recibe un correo avisándole que su pedido va en camino.', '');
+  if (rastreo === null) return;
+  try { await api(`/api/admin/tienda/pedidos/${id}/enviado`, { json: { rastreo } }); cargarVentas(); } catch (e) { alert(e.message); }
 }
 inicio();
 </script>

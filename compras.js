@@ -14,9 +14,9 @@
         h.innerHTML = `${cerrar}<p class="af-etq">Papelería Ella Florece</p><h2 class="af-titulo">Mis compras</h2>` + (filas.length
             ? filas.map(f => `<div class="mc-fila">${f.foto ? `<img src="/api/tienda/foto/${f.foto}" alt="">` : '<span class="mc-sin">🌸</span>'}
                 <div class="mc-info"><b>${esc(f.producto_nombre)}</b><small>${f.pagado_en ? new Date(f.pagado_en + 'Z').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''} · ${dinero(f.monto_cents)}${f.formato ? ' · ' + esc(f.formato) : ''}</small></div>
-                <button type="button" class="af-btn-sec" onclick="mcDescargar(${f.id}, this)">⬇ Descargar</button></div>`).join('')
-              + '<p class="af-letra">Cada vez que tocas «Descargar» se crea un enlace nuevo que dura 3 días y hasta 5 descargas.</p>'
-            : '<p class="af-intro">Todavía no tienes compras. En la papelería hay stickers, tarjetas, planners e imprimibles para ti.</p>')
+                ${f.tipo === 'fisico' ? `<span class="mc-envio">${f.enviado_en ? '📦 Enviado' + (f.rastreo ? '<br><small>' + esc(f.rastreo) + '</small>' : '') : '💗 Preparando tu envío'}</span>` : `<button type="button" class="af-btn-sec" onclick="mcDescargar(${f.id}, this)">⬇ Descargar</button>`}</div>`).join('')
+              + (filas.some(f => f.tipo !== 'fisico') ? '<p class="af-letra">Cada vez que tocas «Descargar» se crea un enlace nuevo que dura 3 días y hasta 5 descargas.</p>' : '')
+            : '<p class="af-intro">Todavía no tienes compras. En la papelería hay planners impresos, stickers, tarjetas e imprimibles para ti.</p>')
             + '<button type="button" class="af-btn" onclick="window.open(\'/tienda\', \'_blank\')">Ir a la papelería 🛍️</button>';
     };
     window.mcDescargar = async function (id, b) {

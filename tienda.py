@@ -1,7 +1,7 @@
 # ===== TIENDA DE PAPELERÍA DIGITAL =====
 # Productos con fotos y archivo descargable guardados en Neon (Postgres), pago con Stripe Checkout,
 # enlace de descarga que caduca (3 días o 5 descargas) y que solo se crea cuando el webhook de Stripe confirma el pago.
-import re, secrets, unicodedata
+import re, os, json, secrets, unicodedata
 from datetime import datetime, timedelta
 from flask import request, jsonify, session, Response, send_from_directory, stream_with_context, redirect
 from psycopg2.extras import RealDictCursor
@@ -12,6 +12,7 @@ MAX_DESCARGAS = 5
 MAX_ARCHIVO = 150 * 1024 * 1024     # 150 MB por archivo
 MAX_FOTO = 6 * 1024 * 1024          # las fotos llegan ya achicadas desde el panel
 TAM_PARTE = 4 * 1024 * 1024         # el archivo se sube y se guarda en partes de 4 MB
+PAISES_ENVIO = [p.strip().upper() for p in os.environ.get('TIENDA_PAISES_ENVIO', 'US').split(',') if p.strip()]
 
 ESQUEMA_TIENDA = '''
 CREATE TABLE IF NOT EXISTS tienda_categorias (
@@ -81,6 +82,15 @@ CREATE TABLE IF NOT EXISTS tienda_descargas (
 CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_usuario ON tienda_pedidos (usuario_id);
 CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_email ON tienda_pedidos (lower(email));
 CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_pi ON tienda_pedidos (payment_intent);
+-- productos físicos (planners impresos de inventario, con envío)
+ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
+ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS stock INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS envio_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS envio_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS direccion TEXT;
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS enviado_en TIMESTAMP;
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS rastreo VARCHAR(200);
 '''
 
 
@@ -131,10 +141,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cur.execute('SELECT id, nombre FROM tienda_categorias WHERE activa ORDER BY orden, id')
         cats = cur.fetchall()
         cur.execute('''SELECT p.id, p.slug, p.nombre, p.descripcion, p.precio_cents, p.formato, p.categoria_id,
+                              p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado,
                               COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos
                        FROM tienda_productos p LEFT JOIN tienda_fotos f ON f.producto_id = p.id
                        LEFT JOIN tienda_categorias c ON c.id = p.categoria_id
-                       WHERE p.activo AND p.archivo_id IS NOT NULL AND (c.id IS NULL OR c.activa)
+                       WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico') AND (c.id IS NULL OR c.activa)
                        GROUP BY p.id ORDER BY p.orden, p.id DESC''')
         prods = cur.fetchall(); cur.close(); conn.close()
         usadas = {p['categoria_id'] for p in prods}
@@ -161,27 +172,36 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         d = request.get_json(silent=True) or {}
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id,
+        cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id, p.tipo, p.stock, p.envio_cents,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
-                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND p.archivo_id IS NOT NULL''', (d.get('producto_id'),))
+                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico')''', (d.get('producto_id'),))
         p = cur.fetchone()
         if not p or p['precio_cents'] < 50:
             cur.close(); conn.close()
             return jsonify({'error': 'Este producto no está disponible'}), 404
+        fisico = p['tipo'] == 'fisico'
+        if fisico and p['stock'] <= 0:
+            cur.close(); conn.close()
+            return jsonify({'error': 'Se agotó por ahora 💗 Vuelve pronto.'}), 409
         usuario_id = session.get('usuario_id'); email = None
         if usuario_id:
             cur.execute('SELECT email FROM usuarios WHERE id = %s', (usuario_id,))
             u = cur.fetchone(); email = u['email'] if u else None
-        cur.execute('''INSERT INTO tienda_pedidos (producto_id, producto_nombre, archivo_id, usuario_id, email, monto_cents)
-                       VALUES (%s, %s, %s, %s, %s, %s) RETURNING id''',
-                    (p['id'], p['nombre'], p['archivo_id'], usuario_id, email, p['precio_cents']))
+        cur.execute('''INSERT INTO tienda_pedidos (producto_id, producto_nombre, archivo_id, usuario_id, email, monto_cents, tipo, envio_cents)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id''',
+                    (p['id'], p['nombre'], None if fisico else p['archivo_id'], usuario_id, email, p['precio_cents'], p['tipo'], p['envio_cents'] if fisico else 0))
         pedido_id = cur.fetchone()['id']; conn.commit()
         base = base_url()
         try:
-            datos_prod = {'name': p['nombre'], 'description': f"Producto digital · {p['formato']}"}
+            datos_prod = {'name': p['nombre'], 'description': 'Producto impreso, con envío a tu casa' if fisico else f"Producto digital · {p['formato']}"}
             if p['foto'] and base.startswith('https://'):
                 datos_prod['images'] = [f"{base}/api/tienda/foto/{p['foto']}"]
             extra = {'customer_email': email} if email else {}
+            if fisico:   # se pide la dirección de envío y se cobra el envío
+                extra['shipping_address_collection'] = {'allowed_countries': PAISES_ENVIO or ['US']}
+                extra['phone_number_collection'] = {'enabled': True}
+                extra['shipping_options'] = [{'shipping_rate_data': {'type': 'fixed_amount', 'display_name': 'Envío' if p['envio_cents'] else 'Envío gratis',
+                                                                     'fixed_amount': {'amount': p['envio_cents'], 'currency': 'usd'}}}]
             ses = stripe.checkout.Session.create(
                 mode='payment',
                 line_items=[{'price_data': {'currency': 'usd', 'product_data': datos_prod, 'unit_amount': p['precio_cents']}, 'quantity': 1}],
@@ -207,12 +227,14 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if not sid.startswith('cs_'):
             return jsonify({'estado': 'desconocido'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT p.id, p.estado, p.email, p.producto_nombre,
+        cur.execute('''SELECT p.id, p.estado, p.email, p.producto_nombre, p.tipo,
                               (SELECT token FROM tienda_descargas d WHERE d.pedido_id = p.id ORDER BY creado LIMIT 1) AS token
                        FROM tienda_pedidos p WHERE p.stripe_session_id = %s''', (sid,))
         p = cur.fetchone(); cur.close(); conn.close()
         if not p:
             return jsonify({'estado': 'desconocido'}), 404
+        if p['estado'] == 'pagado' and p['tipo'] == 'fisico':
+            return jsonify({'estado': 'pagado', 'tipo': 'fisico', 'producto': p['producto_nombre'], 'email': p['email']})
         if p['estado'] != 'pagado' or not p['token']:
             return jsonify({'estado': p['estado'], 'producto': p['producto_nombre']})   # todavía esperando al webhook
         return jsonify({'estado': 'pagado', 'producto': p['producto_nombre'], 'email': p['email'],
@@ -295,7 +317,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if not uid:
             return jsonify({'error': 'No autenticado'}), 401
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT p.id, p.producto_nombre, p.monto_cents, p.pagado_en, pr.formato,
+        cur.execute('''SELECT p.id, p.producto_nombre, p.monto_cents, p.pagado_en, pr.formato, p.tipo, p.enviado_en, p.rastreo,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.producto_id ORDER BY orden, id LIMIT 1) AS foto
                        FROM tienda_pedidos p LEFT JOIN tienda_productos pr ON pr.id = p.producto_id
                        WHERE p.estado = 'pagado' AND (p.usuario_id = %s OR lower(p.email) = (SELECT lower(email) FROM usuarios WHERE id = %s))
@@ -303,6 +325,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         filas = cur.fetchall(); cur.close(); conn.close()
         for f in filas:
             f['pagado_en'] = f['pagado_en'].isoformat() if f['pagado_en'] else None
+            f['enviado_en'] = f['enviado_en'].isoformat() if f['enviado_en'] else None
         return jsonify(filas)
 
     @app.route('/api/tienda/mis-compras/<int:pid>/enlace', methods=['POST'])
@@ -312,7 +335,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if not uid:
             return jsonify({'error': 'No autenticado'}), 401
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT id FROM tienda_pedidos WHERE id = %s AND estado = 'pagado'
+        cur.execute('''SELECT id FROM tienda_pedidos WHERE id = %s AND estado = 'pagado' AND tipo = 'digital'
                        AND (usuario_id = %s OR lower(email) = (SELECT lower(email) FROM usuarios WHERE id = %s))''', (pid, uid, uid))
         if not cur.fetchone():
             cur.close(); conn.close()
@@ -328,14 +351,18 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         email = ((ses.get('customer_details') or {}).get('email') or ses.get('customer_email') or '').strip().lower() or None
         cur.execute('''UPDATE tienda_pedidos SET estado = 'pagado', pagado_en = CURRENT_TIMESTAMP,
                               email = COALESCE(email, %s), payment_intent = %s
-                       WHERE id = %s AND estado IN ('pendiente', 'error') RETURNING id, email, producto_nombre, usuario_id''',
+                       WHERE id = %s AND estado IN ('pendiente', 'error') RETURNING id, email, producto_nombre, usuario_id, tipo, producto_id''',
                     (email, ses.get('payment_intent'), int(pedido_id)))
         p = cur.fetchone()
         if not p:
             return False   # ya estaba confirmado (Stripe puede avisar dos veces)
-        pid, correo, producto, uid = p
+        pid, correo, producto, uid, tipo, prod_id = p
+        if ses.get('amount_total'):
+            cur.execute('UPDATE tienda_pedidos SET monto_cents = %s WHERE id = %s', (int(ses['amount_total']), pid))
         if not uid and correo:
             cur.execute('UPDATE tienda_pedidos SET usuario_id = (SELECT id FROM usuarios WHERE lower(email) = %s LIMIT 1) WHERE id = %s', (correo, pid))
+        if tipo == 'fisico':
+            return confirmar_fisico(cur, ses, pid, correo, producto, prod_id)
         token = crear_enlace(cur, pid)
         print(f'🛍️ Tienda: pago confirmado del pedido {pid} ({producto})')
         if correo:
@@ -349,6 +376,39 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
                 enviar_correo(correo, f'Tu descarga: {producto} 🌸', html_correo('Tu compra está lista', cuerpo))
             except Exception as e:
                 print(f'⚠️ Tienda: no salió el correo del pedido {pid}: {e}')
+        return True
+
+    def direccion_de(ses):
+        envio = ses.get('shipping_details') or (ses.get('collected_information') or {}).get('shipping_details') or {}
+        cd = ses.get('customer_details') or {}
+        dire = envio.get('address') or cd.get('address') or {}
+        partes = [envio.get('name') or cd.get('name') or '', dire.get('line1') or '', dire.get('line2') or '',
+                  ' '.join(x for x in [dire.get('city') or '', dire.get('state') or '', dire.get('postal_code') or ''] if x),
+                  dire.get('country') or '', ('Tel. ' + cd['phone']) if cd.get('phone') else '']
+        return '\n'.join(x for x in partes if x.strip())
+
+    def confirmar_fisico(cur, ses, pid, correo, producto, prod_id):
+        dire = direccion_de(ses)
+        cur.execute('UPDATE tienda_pedidos SET direccion = %s WHERE id = %s', (dire, pid))
+        cur.execute('UPDATE tienda_productos SET stock = GREATEST(stock - 1, 0) WHERE id = %s', (prod_id,))
+        print(f'📦 Tienda: pedido físico {pid} pagado ({producto})')
+        dire_html = dire.replace('&', '&amp;').replace('<', '&lt;').replace('\n', '<br>')
+        if correo:
+            cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
+              <p>Recibimos tu pedido de <b>{producto}</b>. Lo preparamos con mucho cariño y te avisamos por correo cuando salga hacia tu casa.</p>
+              <p style="background:#FBF4F7;border-radius:12px;padding:12px 16px;color:#5A3A55"><b>Se envía a:</b><br>{dire_html}</p>
+              <p style="color:#7A6372;font-size:14px">Si algo de la dirección no está bien, responde a este correo lo antes posible.</p>'''
+            try:
+                enviar_correo(correo, f'Recibimos tu pedido: {producto} 📦', html_correo('Tu pedido está confirmado', cuerpo))
+            except Exception as e:
+                print(f'⚠️ Tienda: no salió el correo del pedido {pid}: {e}')
+        aviso = os.environ.get('TIENDA_AVISOS_EMAIL', '').strip()
+        if aviso:   # aviso para Eyre: hay un paquete por enviar
+            try:
+                enviar_correo(aviso, f'📦 Nuevo pedido para enviar: {producto}', html_correo('Tienes un paquete por enviar',
+                              f'<p><b>{producto}</b></p><p>{dire_html}</p><p>Correo de la clienta: {correo or "—"}</p><p>Márcalo como enviado en tu panel de la tienda.</p>'))
+            except Exception as e:
+                print(f'⚠️ Tienda: no salió el aviso del pedido {pid}: {e}')
         return True
 
     def anular_por_reembolso(cur, cargo):
@@ -444,13 +504,24 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if 'formato' in d: campos.append(('formato', str(d['formato']).strip()[:40] or 'PDF'))
         if 'categoria_id' in d: campos.append(('categoria_id', int(d['categoria_id']) if d['categoria_id'] else None))
         if 'orden' in d: campos.append(('orden', int(d['orden'])))
+        if 'tipo' in d: campos.append(('tipo', 'fisico' if d['tipo'] == 'fisico' else 'digital'))
+        if 'stock' in d:
+            try: campos.append(('stock', max(0, int(d['stock'] or 0))))
+            except ValueError: pass
+        if 'envio' in d:
+            try: campos.append(('envio_cents', max(0, int(round(float(str(d['envio'] or 0).replace(',', '.')) * 100)))))
+            except ValueError: pass
+        if campos:
+            for k, v in campos:
+                cur.execute(f'UPDATE tienda_productos SET {k} = %s WHERE id = %s', (v, pid))
+            campos = []
         if 'activo' in d:
             if d['activo']:
-                cur.execute('SELECT archivo_id, precio_cents FROM tienda_productos WHERE id = %s', (pid,))
+                cur.execute('SELECT archivo_id, precio_cents, tipo FROM tienda_productos WHERE id = %s', (pid,))
                 p = cur.fetchone()
-                if not p or not p['archivo_id']:
+                if not p or (p['tipo'] != 'fisico' and not p['archivo_id']):
                     cur.close(); conn.close(); return jsonify({'error': 'Primero sube el archivo descargable.'}), 400
-                if p['precio_cents'] < 50 and not any(k == 'precio_cents' and v >= 50 for k, v in campos):
+                if p['precio_cents'] < 50:
                     cur.close(); conn.close(); return jsonify({'error': 'Ponle un precio de al menos $0.50.'}), 400
             campos.append(('activo', bool(d['activo'])))
         for k, v in campos:
@@ -544,7 +615,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         no = admin_o_401()
         if no: return no
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT p.id, p.producto_nombre, p.email, p.monto_cents, p.estado, p.pagado_en,
+        cur.execute('''SELECT p.id, p.producto_nombre, p.email, p.monto_cents, p.estado, p.pagado_en, p.tipo, p.direccion, p.enviado_en, p.rastreo,
                               (SELECT COALESCE(SUM(usadas), 0) FROM tienda_descargas d WHERE d.pedido_id = p.id) AS descargas
                        FROM tienda_pedidos p WHERE p.estado IN ('pagado', 'reembolsado') ORDER BY p.pagado_en DESC NULLS LAST LIMIT 500''')
         filas = cur.fetchall()
@@ -554,6 +625,27 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         res = cur.fetchone(); cur.close(); conn.close()
         for f in filas:
             f['pagado_en'] = f['pagado_en'].isoformat() if f['pagado_en'] else None
+            f['enviado_en'] = f['enviado_en'].isoformat() if f['enviado_en'] else None
         return jsonify({'resumen': res, 'ventas': filas})
+
+    @app.route('/api/admin/tienda/pedidos/<int:pid>/enviado', methods=['POST'])
+    def tienda_admin_enviado(pid):
+        no = admin_o_401()
+        if no: return no
+        rastreo = str((request.get_json(silent=True) or {}).get('rastreo') or '').strip()[:200]
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''UPDATE tienda_pedidos SET enviado_en = CURRENT_TIMESTAMP, rastreo = %s
+                       WHERE id = %s AND tipo = 'fisico' AND estado = 'pagado' AND enviado_en IS NULL RETURNING email, producto_nombre''', (rastreo or None, pid))
+        p = cur.fetchone(); conn.commit(); cur.close(); conn.close()
+        if not p:
+            return jsonify({'error': 'Ese pedido ya estaba marcado o no existe'}), 400
+        if p['email']:
+            seg = f'<p>Tu número de rastreo es: <b>{rastreo}</b></p>' if rastreo else ''
+            try:
+                enviar_correo(p['email'], f"¡Tu {p['producto_nombre']} va en camino! 📦", html_correo('Tu pedido va en camino',
+                              f"<p>¡Buenas noticias! 💗 Tu <b>{p['producto_nombre']}</b> ya salió hacia tu casa.</p>{seg}<p>Gracias por apoyar a Ella Florece. ¡Que lo disfrutes mucho!</p>"))
+            except Exception as e:
+                print(f'⚠️ Tienda: no salió el correo de envío del pedido {pid}: {e}')
+        return jsonify({'ok': True})
 
     return confirmar_pago, anular_por_reembolso

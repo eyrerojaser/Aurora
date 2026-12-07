@@ -43,6 +43,13 @@ async function revisar() {
   try {
     const r = await fetch('/api/tienda/pedido?s=' + encodeURIComponent(sid));
     const j = await r.json();
+    if (j.estado === 'pagado' && j.tipo === 'fisico') {
+      document.getElementById('caja').innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">¡Gracias!</div>
+        <p class="prod"></p><p>Tu pedido está confirmado. Lo preparamos con mucho cariño y te avisamos por correo cuando salga hacia tu casa 📦</p>
+        <p class="suave">Te mandamos la confirmación a <b id="mail"></b>.</p><a class="btn sec" href="/tienda">Volver a la tienda</a>`;
+      document.querySelector('.prod').textContent = j.producto; document.getElementById('mail').textContent = j.email || 'tu correo';
+      return;
+    }
     if (j.estado === 'pagado') {
       document.getElementById('caja').innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">¡Ya es tuyo!</div>
         <p class="prod"></p><a class="btn" id="desc">Ir a mi descarga</a>
