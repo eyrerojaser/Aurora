@@ -97,13 +97,19 @@ def get_user_email_from_session():
             print(f'Error obteniendo email: {e}')
     return None
 
-# Lista negra de IPs (en memoria para velocidad)
-ip_blacklist = set()
+# Lista negra de IPs de bots (en memoria). Se usa la IP REAL de la persona y el bloqueo dura 1 hora:
+# antes se bloqueaba la IP del proxy (Cloudflare/Render), que comparten muchas usuarias, y la app dejaba entrar a nadie.
+ip_blacklist = {}
+BLOQUEO_SEG = 3600
 
 @app.before_request
 def check_blacklist():
-    if request.remote_addr in ip_blacklist:
-        return "Acceso denegado por actividad sospechosa.", 403
+    ip = ip_real()
+    hasta = ip_blacklist.get(ip)
+    if hasta:
+        if hasta > time.time():
+            return "Acceso denegado por actividad sospechosa.", 403
+        ip_blacklist.pop(ip, None)
 
 # Rutas "Trampa" (Honeypots) para bots
 @app.route('/admin.php')
@@ -111,9 +117,10 @@ def check_blacklist():
 @app.route('/file.php')
 @app.route('/wp-login.php')
 def honeypot():
-    ip = request.remote_addr
-    ip_blacklist.add(ip)
-    print(f"🚫 BOT BLOQUEADO: IP {ip} intentó acceder a {request.path}")
+    ip = ip_real()
+    if request.headers.get('CF-Connecting-IP') or request.headers.get('X-Forwarded-For'):
+        ip_blacklist[ip] = time.time() + BLOQUEO_SEG
+    print(f"🚫 BOT BLOQUEADO 1h: IP {ip} intentó acceder a {request.path}")
     return "Not Found", 404
 
 # Excluir archivos estáticos de la limitación para evitar errores de carga de interfaz
