@@ -57,10 +57,22 @@ if APP_URL:
     CORS(app, supports_credentials=True, origins=[APP_URL])
 
 # Rate Limiting - Protección contra bots y abuso
+def ip_real():
+    # La IP de la persona (detrás de Cloudflare/Render), para que no compartan límite usuarias distintas
+    cf = request.headers.get('CF-Connecting-IP')
+    if cf:
+        return cf.strip()
+    xff = request.headers.get('X-Forwarded-For', '')
+    if xff:
+        return xff.split(',')[0].strip()
+    return get_remote_address()
+
+# El límite general es alto: la app hace muchas llamadas normales al usarla.
+# Los límites estrictos quedan solo en lo sensible (códigos, contraseña, registros).
 limiter = Limiter(
     app=app,
-    key_func=get_remote_address,
-    default_limits=["1000 per day", "200 per hour"],
+    key_func=ip_real,
+    default_limits=["20000 per day", "3000 per hour"],
     storage_uri="memory://",
     strategy="fixed-window"
 )
