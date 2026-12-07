@@ -306,6 +306,80 @@ function medir() {
   caja.style.width = PW * (doble ? 2 : 1) * esc_ + 'px'; caja.style.height = PH * esc_ + 'px'; caja.style.marginRight = tabsW + 'px'; caja.style.marginLeft = arosW * esc_ + 'px';
   libro.style.transform = `scale(${esc_})`;
   tabs.style.display = tabsW ? '' : 'none';
+  document.body.classList.toggle('tel', modoTel);
+  $('#b-lupa').classList.toggle('oculto', !modoTel);
+  zoomReset();
+}
+
+/* ---------- lupa: agrandar la página para leer cómodo (doble toque, pellizco o el botón 🔍) ---------- */
+let zoom = 1, panX = 0, panY = 0, ox = 0, oy = 0;
+function zoomAplicar(anim) {
+  caja.style.transition = anim ? 'transform .25s ease' : '';
+  caja.style.transformOrigin = `${ox}px ${oy}px`;
+  caja.style.transform = zoom > 1.01 ? `translate(${panX}px, ${panY}px) scale(${zoom})` : '';
+  $('#b-lupa').innerHTML = zoom > 1.01 ? '<span>🔍</span>Achicar' : '<span>🔍</span>Agrandar';
+  document.body.classList.toggle('con-zoom', zoom > 1.01);
+}
+function zoomLimitar() {   // que la página no se salga de la pantalla al moverla
+  const w = caja.offsetWidth, h = caja.offsetHeight, extraX = (zoom - 1) * w, extraY = (zoom - 1) * h;
+  const minX = -(extraX - (zoom - 1) * ox) - 20, maxX = (zoom - 1) * ox + 20, minY = -(extraY - (zoom - 1) * oy) - 20, maxY = (zoom - 1) * oy + 20;
+  panX = Math.max(minX, Math.min(maxX, panX)); panY = Math.max(minY, Math.min(maxY, panY));
+}
+function zoomEn(clientX, clientY, z) {
+  const r = caja.getBoundingClientRect();
+  if (zoom <= 1.01) { ox = (clientX - r.left); oy = (clientY - r.top); panX = 0; panY = 0; }
+  zoom = z; zoomLimitar(); zoomAplicar(true);
+}
+function zoomReset() { zoom = 1; panX = 0; panY = 0; zoomAplicar(false); }
+$('#b-lupa').onclick = () => {
+  if (zoom > 1.01) return zoomReset();
+  const r = caja.getBoundingClientRect(); zoomEn(r.left + r.width / 2, r.top + 30, 1.9);
+};
+{
+  const ptrs = new Map(); let pinch = null, arrastre = null, ultimoToque = 0, ultX = 0, ultY = 0;
+  const esc = $('#escena');
+  esc.addEventListener('pointerdown', e => {
+    if (e.target.closest('#pestanas,.item,#b-lupa')) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()]; const r = caja.getBoundingClientRect();
+      if (zoom <= 1.01) { ox = (a.x + b.x) / 2 - r.left; oy = (a.y + b.y) / 2 - r.top; panX = 0; panY = 0; }
+      pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoom }; arrastre = null;
+    } else if (zoom > 1.01 && !decorando) {
+      arrastre = { x0: e.clientX, y0: e.clientY, px: panX, py: panY, movio: false };
+    }
+  }, true);
+  esc.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      zoom = Math.max(1, Math.min(3, pinch.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0)); zoomLimitar(); zoomAplicar(false);
+      e.preventDefault();
+    } else if (arrastre) {
+      const dx = e.clientX - arrastre.x0, dy = e.clientY - arrastre.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) arrastre.movio = true;
+      if (arrastre.movio) { panX = arrastre.px + dx; panY = arrastre.py + dy; zoomLimitar(); zoomAplicar(false); e.preventDefault(); }
+    }
+  }, { capture: true, passive: false });
+  const fin = e => {
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2 && pinch) { pinch = null; if (zoom < 1.08) zoomReset(); }
+    if (arrastre && arrastre.movio) { const qx = e.clientX; esc.dataset.arrastro = '1'; setTimeout(() => delete esc.dataset.arrastro, 50); }
+    arrastre = null;
+  };
+  esc.addEventListener('pointerup', e => {
+    // doble toque para agrandar o achicar
+    const ahora = Date.now();
+    if (!decorando && !e.target.closest('button,#pestanas,.item') && ahora - ultimoToque < 320 && Math.hypot(e.clientX - ultX, e.clientY - ultY) < 30) {
+      if (zoom > 1.01) zoomReset(); else zoomEn(e.clientX, e.clientY, 1.9);
+      ultimoToque = 0; esc.dataset.arrastro = '1'; setTimeout(() => delete esc.dataset.arrastro, 350);
+    } else { ultimoToque = ahora; ultX = e.clientX; ultY = e.clientY; }
+    fin(e);
+  }, true);
+  esc.addEventListener('pointercancel', fin, true);
+  // si se estaba moviendo la página, ese toque no cuenta como tocar un campo o un botón
+  esc.addEventListener('click', e => { if (esc.dataset.arrastro) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function arosSVG(x = PW) {
   let s = `<svg id="aros" viewBox="0 0 44 ${PH}" width="44" height="${PH}" style="left:${x}px">`; const n = 24, paso = PH / n;
@@ -334,7 +408,7 @@ function paginaActiva() {
   return ps[ps.length > 1 && !P[cur] ? 1 : 0] || null;
 }
 function irA(n, animar = true) {
-  if (animando) return; vaciar();
+  if (animando) return; vaciar(); if (zoom > 1.01) zoomReset();
   n = Math.max(0, Math.min(P.length - 1, n)); if (doble) n -= n % 2;
   if (n === cur) return;
   const sig = n > cur;
@@ -448,11 +522,12 @@ libro.addEventListener('pointerdown', e => {
 /* deslizar para pasar la hoja */
 let sx = null, sy = 0;
 $('#escena').addEventListener('pointerdown', e => {
+  if (zoom > 1.01) { sx = null; return; }
   if (decorando || e.target.closest('textarea,input,button,.marco,[data-chk],.item,#pestanas')) { sx = null; return; }
   sx = e.clientX; sy = e.clientY;
 });
 $('#escena').addEventListener('pointerup', e => {
-  if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (sx === null || zoom > 1.01) { sx = null; return; } const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
   if (Math.abs(dx) > 50 && Math.abs(dy) < 70) (dx < 0 ? siguiente : anterior)();
 });
 document.addEventListener('keydown', e => {

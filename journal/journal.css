@@ -16,7 +16,7 @@ button { font-family: 'Pop', sans-serif; cursor: pointer; }
 .oculto { display: none !important; }
 
 /* ---------- escena y libro ---------- */
-#escena { position: fixed; inset: 0 0 76px 0; display: flex; align-items: center; justify-content: center;
+#escena { position: fixed; inset: 0 0 76px 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at 50% 40%, #FDF3F7 0%, var(--fondo) 70%); }
 #libro-caja { position: relative; }
 #libro { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; perspective: 2600px; }
@@ -137,7 +137,7 @@ input.campo { height: var(--lh); }
 /* lámina del mes */
 .lamina { position: absolute; inset: 28px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
 .lamina::before { content: ''; position: absolute; inset: 9px; border: 1.3px solid var(--oro); border-radius: 16px; pointer-events: none; }
-.lamina img { width: 100%; margin-top: 30px; }
+.lamina img { width: 100%; height: 400px; object-fit: contain; margin-top: 30px; }
 .lamina .mes { font-family: 'GV'; font-size: 80px; color: var(--ciruela); line-height: 1; margin-top: auto; }
 .lamina .an { font: 500 13px 'Pop'; letter-spacing: 6px; color: var(--oroT); margin: 8px 0 14px; }
 .lamina .fr { font-style: italic; font-size: 16px; color: var(--osc); padding: 0 30px; }
@@ -250,3 +250,29 @@ input.campo { height: var(--lh); }
 
 .flor-b { width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed var(--rosa); background: #fff; color: var(--rosa2); font-size: 24px; padding: 0; }
 .flor-b.si { background: var(--rosa); color: #fff; border-style: solid; }
+
+/* lupa y letras más grandes en el teléfono */
+#b-lupa { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px; z-index: 80; border: 0; background: rgba(255, 255, 255, .95); color: var(--ciruela);
+  border-radius: 999px; padding: 8px 14px 8px 10px; font: 500 12px 'Pop'; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 12px rgba(122, 62, 126, .2); }
+#b-lupa span { font-size: 16px; }
+#libro-caja { will-change: transform; }
+.tel { --suave: #5F4A58; --oroT: #8A6418; }
+.tel .sup { font-size: 12.5px; letter-spacing: 2px; }
+.tel .eti { font-size: 11.5px; letter-spacing: 1.2px; }
+.tel .sub { font-size: 15.5px; }
+.tel .preg { font-size: 14px; }
+.tel .dia-cab .dn { font-size: 11.5px; } .tel .dia-cab .df { font-size: 14px; }
+.tel .carta-txt { font-size: 15.5px; }
+.tel textarea.campo, .tel input.campo { font-size: 15.5px; }
+.tel .dia textarea.campo { font-size: 14.5px; }
+.tel .campo::placeholder { color: #8E7084; }
+.tel .marco { color: #84607A; font-size: 14px; }
+.tel .lienzo { color: #8E6E84; font-size: 15px; }
+.tel .chip { font-size: 13.5px; } .tel .paso { font-size: 15px; }
+.tel .afirm { font-size: 14px; } .tel .tiempos { font-size: 13.5px; }
+.tel .animo { font-size: 12.5px; } .tel .dm { font-size: 12.5px; }
+.tel .mini-cal { font-size: 10px; } .tel .cal-g { font-size: 10.5px; }
+.tel .libro-fila input.campo { font-size: 13.5px; } .tel .libro-fila .ms { font-size: 11px; }
+.tel .momento { font-size: 9.5px; }
+.tel .num { font-size: 12px; }
+.tel #escena { touch-action: none; }

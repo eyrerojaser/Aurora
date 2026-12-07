@@ -1,6 +1,6 @@
 // Mi Journal 2027: funciona sin internet una vez abierto
-const V = 'ella-journal-v5';
-const BASE = ['/journal/', '/journal/journal.css?v=4', '/journal/journal.js?v=5', '/journal/datos.js?v=1', '/journal/stickers.js?v=1',
+const V = 'ella-journal-v7';
+const BASE = ['/journal/', '/journal/journal.css?v=7', '/journal/journal.js?v=6', '/journal/datos.js?v=1', '/journal/stickers.js?v=1',
   '/journal/Poppins-Regular.ttf', '/journal/Poppins-Medium.ttf', '/static/fonts/GreatVibes-Regular.woff2', '/static/fonts/Lora-Regular.woff2',
   '/static/fonts/Lora-Italic.woff2', '/static/fonts/Lora-SemiBold.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
