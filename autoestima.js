@@ -189,6 +189,9 @@
     const nombreCorto = () => { let n = ''; try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; n = (u.nombre || '').trim().split(' ')[0]; } catch (e) { } return n; };
     let espExtra = 0;
     const esp = { sonando: false, linea: -1, sesion: 0, audio: null, musica: null, verTodo: false };
+    // opciones que se recuerdan: con voz o solo música, y repetir al terminar
+    const op = (() => { try { return Object.assign({ voz: true, repetir: false }, JSON.parse(localStorage.getItem('ae-esp-op') || '{}')); } catch (e) { return { voz: true, repetir: false }; } })();
+    const guardarOp = () => { try { localStorage.setItem('ae-esp-op', JSON.stringify(op)); } catch (e) { } };
     const diaNum = f => Math.floor(new Date(f + 'T12:00').getTime() / 864e5);
     function espIdx() {
         if (!d.espIni) { d.espIni = hoy(); guardar(); }
@@ -209,10 +212,19 @@
               <button type="button" class="ae-btn-pri" onclick="aeEspejoPlay()">${esp.sonando ? '■ Detener' : esp.linea >= ls.length ? '↺ Escuchar otra vez' : '▶ Arréglate conmigo'}</button>
               <button type="button" class="ae-btn-sec" onclick="aeOtraEspejo()">🔄 Otro diálogo</button>
             </div>
+            <div class="ae-esp-op">
+              <button type="button" class="${op.voz ? 'sel' : ''}" onclick="aeEspOp('voz')">${op.voz ? '🗣️ Con voz' : '🎵 Solo música'}</button>
+              <button type="button" class="${op.repetir ? 'sel' : ''}" onclick="aeEspOp('repetir')">🔁 Repetir ${op.repetir ? 'sí' : 'no'}</button>
+            </div>
             <button type="button" class="ae-link" onclick="aeEspTodo()">${esp.verTodo ? 'Ocultar el texto' : 'Leer el texto completo'}</button>
             ${esp.verTodo ? `<div class="ae-esp-todo">${ls.map((l, i) => `<p class="${i === esp.linea ? 'ahora' : ''}">${esc(conNombre(l, n))}</p>`).join('')}</div>` : ''}`;
     }
     window.addEventListener('ella-voz-lista', () => { if (cargado && $('aeEspejo')) pintarEspejo(); });
+    window.aeEspOp = k => {
+        op[k] = !op[k]; guardarOp();
+        if (k === 'voz' && !op.voz && esp.audio) { esp.audio.pause(); }
+        pintarEspejo();
+    };
     window.aeEspTodo = () => { esp.verTodo = !esp.verTodo; pintarEspejo(); };
     function espCallar() { esp.sesion++; esp.sonando = false; if (esp.audio) { esp.audio.pause(); esp.audio = null; } musicaFin(); }
     window.addEventListener('ella-callar', () => { if (esp.audio && !esp.audio.paused) { espCallar(); esp.linea = -1; if ($('aeEspejo')) pintarEspejo(); } });
@@ -238,6 +250,7 @@
     let loc = null;
     async function decirLinea(k, i, s) {
         const l = DIALOGOS_ESPEJO[k][2][i], n = nombreCorto();
+        if (!op.voz) return void await espera(1800 + conNombre(l, n).length * 55, s);
         if (!loc) { try { const r = await fetch('/api/locutora'); loc = r.ok ? await r.json() : {}; } catch (e) { loc = {}; } }
         // con su nombre: se pide al servidor (se hace una sola vez por nombre y se guarda)
         if (l.includes('{n}') && n && Object.keys(loc).length && await sonar(`/api/locutora/saludo/esp${k}/${i}.mp3`, s)) return;
@@ -245,9 +258,10 @@
         if (loc[clave] && loc[clave] === huella(t) && await sonar(`/api/locutora/${clave}.mp3?h=${loc[clave]}`, s)) return;
         await espera(1800 + conNombre(l, n).length * 55, s);   // sin audio: el tiempo de leerla
     }
-    window.aeEspejoPlay = async function () {
+    window.aeEspejoPlay = async function (otraVuelta) {
         if (esp.sonando) { espCallar(); esp.linea = -1; pintarEspejo(); return; }
-        if (window.ellaCallar) ellaCallar();
+        if (window.ellaCallar && !otraVuelta) ellaCallar();
+        if (!otraVuelta) loc = null;   // vuelve a mirar qué audios hay (por si se hicieron hace poco)
         const k = espIdx(), ls = DIALOGOS_ESPEJO[k][2], s = ++esp.sesion;
         esp.sonando = true; esp.linea = 0; musicaInicio(); pintarEspejo();
         await espera(1500, s);
@@ -259,6 +273,10 @@
             if (!await espera(voz ? 3500 : (ls[i].includes('{n}') ? 400 : 1700), s)) return;   // pausitas para hacer lo que dice
         }
         if (s !== esp.sesion) return;
+        if (op.repetir) {   // vuelve a empezar, con la música sonando
+            await espera(3000, s); if (s !== esp.sesion) return;
+            esp.sonando = false; return aeEspejoPlay(true);
+        }
         esp.sonando = false; esp.linea = ls.length; pintarEspejo();
         setTimeout(() => { if (s === esp.sesion) musicaFin(); }, 2500);
         if (typeof window.jardinRegar === 'function') window.jardinRegar('espejo');

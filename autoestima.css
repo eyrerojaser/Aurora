@@ -114,3 +114,6 @@
 .ae-esp-todo { margin-top: .6rem; text-align: left; background: #FFFBFD; border: 1px solid #F3E1EA; border-radius: 16px; padding: .8rem 1rem; }
 .ae-esp-todo p { margin: 0 0 .5rem; color: #8A7480; font-size: .92rem; line-height: 1.5; }
 .ae-esp-todo p.ahora { color: #6E3A6C; font-weight: 600; }
+.ae-esp-op { display: flex; gap: .5rem; justify-content: center; margin-top: .7rem; }
+.ae-esp-op button { border: 1.5px solid #EBC9DA; background: #fff; color: #8B4789; border-radius: 999px; padding: .45rem .9rem; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.ae-esp-op button.sel { background: #FBEAF1; border-color: #D9A3C1; }
