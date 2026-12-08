@@ -2665,14 +2665,50 @@ def locutora_guardar(clave):
 
 # Saludo del ritual de la mañana con el nombre de la usuaria («Buenos días, Vanesa.»).
 # Se hace con la voz de locutora la primera vez y se guarda: cada nombre se paga una sola vez.
-SALUDOS_RITUAL = {'rtcalm': '{n}, respira.', 'rtenfo': 'Hola, {n}.', 'rtvali': '{n}, arriba.',
-                  'rtaleg': 'Buenos días, {n}.', 'rtamor': 'Buen día, {n}.', 'rtcrea': '¡{n}!'}
+SALUDOS_RITUAL = {
+    "rtcalm": [
+        "{n}, respira.",
+        "Buenos días, {n}.",
+        "{n}, hoy hazlo todo un poquito más lento.",
+        "Hola, {n}."
+    ],
+    "rtenfo": [
+        "Hola, {n}.",
+        "Buenos días, {n}.",
+        "{n}, ¿te acuerdas de ese sueño que tienes?",
+        "Arriba, {n}."
+    ],
+    "rtvali": [
+        "{n}, arriba.",
+        "Buenos días, {n}.",
+        "{n}, mírate al espejo y sostente la mirada.",
+        "Hola, {n}."
+    ],
+    "rtaleg": [
+        "Buenos días, {n}.",
+        "¡Buenos días, {n}!",
+        "{n}, hoy busca las cosas bonitas.",
+        "Hola, {n}."
+    ],
+    "rtamor": [
+        "Buen día, {n}.",
+        "Buenos días, {n}.",
+        "{n}, hoy piensa en alguien que quieres y mándale un mensaje bonito.",
+        "Hola, {n}."
+    ],
+    "rtcrea": [
+        "¡{n}!",
+        "Buenos días, {n}.",
+        "{n}, hoy cambia algo de tu rutina.",
+        "Hola, {n}."
+    ]
+}
 
-@app.route('/api/locutora/saludo/<e>.mp3', methods=['GET'])
-@limiter.limit("40 per hour")
-def locutora_saludo(e):
+@app.route('/api/locutora/saludo/<e>/<int:v>.mp3', methods=['GET'])
+@limiter.limit("60 per hour")
+def locutora_saludo(e, v):
     uid = session.get('usuario_id')
-    if not uid or e not in SALUDOS_RITUAL: return jsonify({'error': 'No disponible'}), 404
+    if not uid or e not in SALUDOS_RITUAL or not 0 <= v < len(SALUDOS_RITUAL[e]): return jsonify({'error': 'No disponible'}), 404
     conn = get_db(); cur = conn.cursor()
     try:
         cur.execute('SELECT nombre FROM usuarios WHERE id = %s', (uid,))
@@ -2682,12 +2718,13 @@ def locutora_saludo(e):
         v = cur.fetchone(); voz = (v[0] if v else '') or ''
         if not nombre or not voz or not ELEVEN_KEY(): return jsonify({'error': 'No disponible'}), 404
         nombre = nombre[0].upper() + nombre[1:].lower()
-        clave = f'{e}|{nombre.lower()}|{voz}'
+        texto = SALUDOS_RITUAL[e][v].replace('{n}', nombre)
+        clave = f'{texto.lower()}|{voz}'[:160]   # el mismo saludo se reusa entre energías
         cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
         a = cur.fetchone()
         if a: datos = bytes(a[0])
         else:
-            st, datos = _eleven_hablar(voz, SALUDOS_RITUAL[e].replace('{n}', nombre))
+            st, datos = _eleven_hablar(voz, texto)
             if st != 200: return jsonify({'error': 'No disponible'}), 404
             cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
             conn.commit()

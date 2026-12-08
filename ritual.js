@@ -10,33 +10,51 @@
         noche: ['🌙', 'Noche', 'Cierra tu día con gratitud'],
     };
     const SENTIR_MANANA = ['🌸 Tranquila', '🎯 Enfocada', '🔥 Valiente', '😊 Alegre', '💗 Amorosa', '✨ Creativa'];
-    // Ritual de la mañana con voz: [emoji, energía, [saludo, mensaje, decreto 1, decreto 2, decreto 3, cierre], pregunta de la intención]
+    // Ritual de la mañana con voz: [emoji, energía, [mensajes que se turnan: [saludo, mensaje, decreto 1, decreto 2, decreto 3, cierre]], pregunta de la intención]
     // {n} es el nombre de la usuaria. El panel /admin/voz lee este bloque para hacer los audios.
     const RITUAL_VOZ = {
-        rtcalm: ['🌸', 'Tranquila', ['{n}, respira.',
+        rtcalm: ['🌸', 'Tranquila', [['{n}, respira.',
             'Despacio… una vez más. Hoy no hay prisa. Siente tu cuerpo, suelta los hombros, afloja la cara. Repite conmigo:',
             'Yo tengo el control de mi energía.', 'Mi paz es mía.', 'Hoy fluyo con calma y seguridad.',
-            'Llévate esta calma contigo: lo que hoy venga, lo vas a manejar con gracia.'], '¿Cómo vas a cuidar tu paz hoy?'],
-        rtenfo: ['🎯', 'Enfocada', ['Hola, {n}.',
+            'Llévate esta calma contigo: lo que hoy venga, lo vas a manejar con gracia.'],
+            ['Buenos días, {n}.', 'Antes de levantarte, quédate un momentito más. Escucha los sonidos de tu casa, siente la cama, siente tu respiración. Todo está bien. Repite conmigo:', 'Empiezo mi día en paz.', 'Voy a mi ritmo.', 'Lo que no depende de mí, lo suelto.', 'Levántate despacio. Hoy nada te apura.'],
+            ['{n}, hoy hazlo todo un poquito más lento.', 'Prepárate un té o un café, y tómatelo sentada, mirando por la ventana. Repite conmigo:', 'Merezco momentos de calma.', 'Mi tranquilidad es mi fuerza.', 'Hoy elijo la paz antes que la prisa.', 'Disfruta ese primer sorbo. Así empieza un buen día.'],
+            ['Hola, {n}.', 'Pon una mano en el pecho y otra en la barriga. Respira y siente cómo suben y bajan. Repite conmigo:', 'Mi cuerpo está tranquilo.', 'Mi mente está clara.', 'Hoy respondo con calma, no con prisa.', 'Cuando el día se ponga movido, vuelve a esta respiración. Aquí estás segura.']], '¿Cómo vas a cuidar tu paz hoy?'],
+        rtenfo: ['🎯', 'Enfocada', [['Hola, {n}.',
             'Antes de mirar el teléfono, antes de los mensajes y de las prisas, piensa: ¿qué es lo más importante para ti hoy? Tenlo claro. Repite conmigo:',
             'Yo sé lo que quiero.', 'Hoy voy por mi propósito, paso a paso.', 'Mi energía define mi progreso.',
-            'Anótalo, ponte en marcha, y que nada te saque de tu camino.'], '¿Qué es lo más importante que vas a lograr hoy?'],
-        rtvali: ['🔥', 'Valiente', ['{n}, arriba.',
+            'Anótalo, ponte en marcha, y que nada te saque de tu camino.'],
+            ['Buenos días, {n}.', 'Hoy no tienes que hacerlo todo, solo lo importante. Piensa en tres cosas que, si las haces, vas a sentir que ganaste el día. Repite conmigo:', 'Hoy hago lo que más importa.', 'Termino lo que empiezo.', 'Cada paso me acerca a mi meta.', 'Escribe esas tres cosas y empieza por la primera.'],
+            ['{n}, ¿te acuerdas de ese sueño que tienes?', 'Hoy le vas a dar un pasito, aunque sea chiquito. Repite conmigo:', 'Mis sueños son mis metas.', 'Soy constante y disciplinada.', 'Hoy avanzo, aunque sea un poquito.', 'Un pasito cada día es lo que hace los grandes logros.'],
+            ['Arriba, {n}.', 'Organiza tu espacio, ponte cómoda y prepárate para un día productivo. Repite conmigo:', 'Mi mente está clara y despierta.', 'Pongo mi atención donde quiero resultados.', 'Hoy soy imparable.', 'Silencia lo que te distrae y dale con todo.']], '¿Qué es lo más importante que vas a lograr hoy?'],
+        rtvali: ['🔥', 'Valiente', [['{n}, arriba.',
             'Ponte de pie, pies firmes, espalda derecha, barbilla en alto. Así se para una mujer que sabe lo que vale. Repite conmigo:',
             'Mi voz vale y hoy la uso.', 'Ocupo mi lugar con orgullo.', 'Pido lo que merezco, sin disculparme.',
-            'Sal con la frente en alto. Eres una reina, no lo olvides.'], '¿Qué vas a conquistar hoy?'],
-        rtaleg: ['😊', 'Alegre', ['Buenos días, {n}.',
+            'Sal con la frente en alto. Eres una reina, no lo olvides.'],
+            ['Buenos días, {n}.', 'Hoy es un buen día para hacer eso que llevas tiempo pensando. Esa llamada, ese mensaje, esa decisión. Repite conmigo:', 'Hoy me atrevo.', 'Confío en mis decisiones.', 'Soy más fuerte de lo que creo.', 'Hazlo hoy, y verás qué bien se siente.'],
+            ['{n}, mírate al espejo y sostente la mirada.', 'Esa mujer que ves es capaz de mucho. Repite conmigo:', 'Creo en mí.', 'Puedo con lo que venga.', 'Mi seguridad viene de adentro.', 'Sal hoy sabiendo exactamente quién eres.'],
+            ['Hola, {n}.', 'Hoy vas a decir que sí a lo que te hace crecer, y no a lo que no te suma. Repite conmigo:', 'Pongo límites con amor.', 'Mi tiempo y mi energía son valiosos.', 'Elijo lo que es bueno para mí.', 'Decir que no también es un acto de valentía. Hoy te pones primero.']], '¿Qué vas a conquistar hoy?'],
+        rtaleg: ['😊', 'Alegre', [['Buenos días, {n}.',
             'Hoy es un día para que salgas a brillar. Estírate, relájate, sonríe… conéctate un poquito contigo. Mírate al espejo: ¿cómo quieres verte hoy? Píntate, anímate, arréglate. Ponte linda para ti y para el mundo. Repite conmigo:',
             'Hoy elijo la alegría.', 'Me pongo linda para mí.', 'Mi luz se nota por donde paso.',
-            'Ahora sí: camina sin miedo, confía en ti y en el poder que llevas dentro.'], '¿Qué vas a disfrutar hoy?'],
-        rtamor: ['💗', 'Amorosa', ['Buen día, {n}.',
+            'Ahora sí: camina sin miedo, confía en ti y en el poder que llevas dentro.'],
+            ['¡Buenos días, {n}!', 'Pon tu canción favorita y muévete un poquito, aunque sea en pijama. Baila, canta, despierta ese cuerpo. Repite conmigo:', 'Hoy me divierto.', 'La vida es para disfrutarla.', 'Mi energía es alegre y contagiosa.', '¡Así se empieza un día bonito!'],
+            ['{n}, hoy busca las cosas bonitas.', 'Una flor, una sonrisa, un mensaje de alguien que quieres. Están por todas partes. Repite conmigo:', 'Veo lo bueno de mi día.', 'Agradezco lo que tengo.', 'Hoy sonrío más.', 'Y cuando encuentres algo bonito, detente a disfrutarlo.'],
+            ['Hola, {n}.', 'Hoy date un gustito. Algo que te ponga feliz: tu postre favorito, una llamada a tu amiga, un paseo. Repite conmigo:', 'Merezco disfrutar.', 'Me regalo momentos felices.', 'Mi alegría es mi prioridad.', 'Haz hoy algo solo porque te hace feliz.']], '¿Qué vas a disfrutar hoy?'],
+        rtamor: ['💗', 'Amorosa', [['Buen día, {n}.',
             'Hoy empiezas con un abrazo, el tuyo. Rodéate con tus brazos y quédate así un momento… te lo mereces. Repite conmigo:',
             'Me amo primero a mí.', 'Me hablo con cariño.', 'Desde mi amor, doy amor.',
-            'Prepárate un desayuno rico, ponte algo que te guste, y trátate hoy como tratas a quien más quieres.'], '¿Cómo te vas a consentir hoy?'],
-        rtcrea: ['✨', 'Creativa', ['¡{n}!',
+            'Prepárate un desayuno rico, ponte algo que te guste, y trátate hoy como tratas a quien más quieres.'],
+            ['Buenos días, {n}.', 'Pon tus manos en tu cara con cariño, como acaricias a alguien que quieres mucho. Repite conmigo:', 'Me quiero tal como soy.', 'Cuido mi cuerpo con amor.', 'Soy suficiente.', 'Hoy háblate bonito, como le hablarías a tu mejor amiga.'],
+            ['{n}, hoy piensa en alguien que quieres y mándale un mensaje bonito.', 'El amor que das, regresa. Repite conmigo:', 'Mi corazón está abierto.', 'Doy y recibo amor con facilidad.', 'Estoy rodeada de amor.', 'Y no te olvides de incluirte a ti en ese amor.'],
+            ['Hola, {n}.', 'Hoy hazte un ratito de cuidado: tu crema favorita, tu perfume, un baño rico. Repite conmigo:', 'Me consiento porque me lo merezco.', 'Cuidarme es amarme.', 'Hoy me trato como una princesa.', 'Ponte linda, huele rico, y siente lo bien que se siente quererte.']], '¿Cómo te vas a consentir hoy?'],
+        rtcrea: ['✨', 'Creativa', [['¡{n}!',
             'Hoy tu mente está llena de ideas, déjalas salir. Pon música, abre la ventana, deja que entre la luz. Enciende una vela y conecta contigo misma. Repite conmigo:',
             'Mis ideas tienen magia.', 'Creo en mí y en mi talento.', 'Hoy brillo a mi manera.',
-            'Haz algo con tus manos, escribe, dibuja, inventa. Lo que hagas hoy lleva tu sello.'], '¿Qué vas a crear hoy?'],
+            'Haz algo con tus manos, escribe, dibuja, inventa. Lo que hagas hoy lleva tu sello.'],
+            ['Buenos días, {n}.', 'Hoy mira todo con ojos nuevos, como si fuera la primera vez. Hay inspiración en todas partes. Repite conmigo:', 'Estoy llena de ideas.', 'La inspiración me encuentra.', 'Hoy veo posibilidades en todo.', 'Ten a mano una libreta: hoy van a llegar ideas buenas.'],
+            ['{n}, hoy cambia algo de tu rutina.', 'Otro camino, otra música, otro look. Lo nuevo despierta tu creatividad. Repite conmigo:', 'Me atrevo a probar cosas nuevas.', 'Mi creatividad no tiene límites.', 'Hoy hago las cosas a mi estilo.', 'Sorpréndete a ti misma.'],
+            ['Hola, {n}.', 'Esa idea que tienes guardada, hoy es el día de empezarla. No tiene que salir perfecta, solo tiene que empezar. Repite conmigo:', 'Mis ideas merecen existir.', 'Empiezo sin esperar el momento perfecto.', 'Lo que creo tiene valor.', 'Dale vida a tu idea hoy.']], '¿Qué vas a crear hoy?'],
     };
     const SENTIR_PAUSA = ['😌 En paz', '😊 Bien', '😐 Normal', '😩 Cansada', '😟 Preocupada', '😤 Estresada'];
     const AFIRMACIONES = ['Hoy elijo empezar con calma y confianza', 'Soy capaz de todo lo que me proponga hoy', 'Merezco un día bonito y lo voy a crear', 'Hoy me trato con amor y paciencia', 'Confío en mí y en mi camino', 'Hoy doy lo mejor de mí, y eso es suficiente', 'Mi energía es valiosa y la cuido', 'Estoy abierta a todo lo bueno que llega hoy'];
@@ -172,13 +190,16 @@
     };
 
     // ================= RITUAL DE LA MAÑANA (respira · elige · escucha y repite · intención) =================
-    const rm = { paso: 'inicio', e: null, sesion: 0, audio: null, musica: null, respT: null, linea: -1, editar: false };
+    const rm = { paso: 'inicio', e: null, v: 0, sesion: 0, audio: null, musica: null, respT: null, linea: -1, editar: false };
     const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
     let locutora = null;
     const cargarLocutora = async () => { if (locutora) return locutora; try { const r = await fetch('/api/locutora'); locutora = r.ok ? await r.json() : {}; } catch (e) { locutora = {}; } return locutora; };
     const nombreCorto = () => { let n = ''; try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; n = (u.nombre || '').trim().split(' ')[0]; } catch (e) { } return n; };
     const mayus = t => { const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return i < 0 ? t : t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
-    const saludoTxt = (k, nombre) => mayus(RITUAL_VOZ[k][2][0].replace('{n}', nombre || 'hermosa'));
+    const msj = () => RITUAL_VOZ[rm.e][2][rm.v % RITUAL_VOZ[rm.e][2].length];
+    const saludoTxt = (k, nombre, v = rm.v) => mayus(RITUAL_VOZ[k][2][v % RITUAL_VOZ[k][2].length][0].replace('{n}', nombre || 'hermosa'));
+    // cada vez que elige la misma energía, escucha el siguiente mensaje
+    const turno = k => Object.keys(d.dias).filter(f => f !== hoy() && (d.dias[f].manana || {}).energia === k).length;
     function pasoManana() {
         if (rm.paso === 'inicio') return `<div class="rm-paso rm-inicio">
             <p class="rm-grande">Tu ritual de la mañana</p>
@@ -194,7 +215,7 @@
             <div class="rm-energias">${Object.entries(RITUAL_VOZ).map(([k, v]) => `<button type="button" onclick="rmElegir('${k}')"><span>${v[0]}</span>${v[1]}</button>`).join('')}</div></div>`;
         const v = RITUAL_VOZ[rm.e];
         if (rm.paso === 'escucha') {
-            const lineas = [saludoTxt(rm.e, nombreCorto()), ...v[2].slice(1)];
+            const lineas = [saludoTxt(rm.e, nombreCorto()), ...msj().slice(1)];
             return `<div class="rm-paso rm-escucha">
               <p class="rm-energia">${v[0]} ${v[1]}</p>
               <div class="rm-texto" id="rmTexto">${lineas.map((l, i) => i >= 2 && i <= 4
@@ -245,16 +266,16 @@
     }
     const espera = (ms, sesion) => new Promise(ok => setTimeout(() => ok(sesion === rm.sesion), ms));
     async function decir(i, texto, sesion) {
-        const k = rm.e, L = await cargarLocutora(), clave = `l-${k}-${i}`;
+        const k = rm.e, L = await cargarLocutora(), clave = `l-${k}-${(rm.v % RITUAL_VOZ[k][2].length) * 10 + i}`;
         if (i === 0) {   // saludo con su nombre (si hay voz de locutora), si no el saludo general
-            if (nombreCorto() && L[`l-${k}-1`] && await sonar(`/api/locutora/saludo/${k}.mp3`, sesion)) return;
+            if (nombreCorto() && L[`l-${k}-1`] && await sonar(`/api/locutora/saludo/${k}/${rm.v % RITUAL_VOZ[k][2].length}.mp3`, sesion)) return;
             texto = saludoTxt(k, '');
         }
         if (L[clave] && L[clave] === huella(texto) && await sonar(`/api/locutora/${clave}.mp3?h=${L[clave]}`, sesion)) return;
         if (sesion === rm.sesion) await robot(i === 0 ? saludoTxt(k, nombreCorto()) : texto, sesion);
     }
     async function escuchar() {
-        const sesion = ++rm.sesion, v = RITUAL_VOZ[rm.e][2];
+        const sesion = ++rm.sesion, v = msj();
         for (let i = 0; i < v.length; i++) {
             if (sesion !== rm.sesion) return;
             rm.linea = i; repintarTexto();
@@ -278,12 +299,12 @@
         };
         ciclo(); rm.respT = setInterval(ciclo, 3500);
     };
-    window.rmElegir = function (k) { rm.e = k; rm.linea = -1; musicaInicio(); rmIr('escucha'); escuchar(); };
+    window.rmElegir = function (k) { rm.e = k; rm.v = turno(k); rm.linea = -1; musicaInicio(); rmIr('escucha'); escuchar(); };
     window.rmParar = () => rmIr('intencion');
     window.rmGuardar = function () {
         const v = RITUAL_VOZ[rm.e], intencion = ($('rtIntencion').value || '').trim();
         const nuevo = !(d.dias[hoy()] || {}).manana;
-        dia().manana = { energia: rm.e, sentir: `${v[0]} ${v[1]}`, intencion };
+        dia().manana = { energia: rm.e, v: rm.v, sentir: `${v[0]} ${v[1]}`, intencion };
         rm.editar = false; rm.paso = 'inicio'; musicaFin();
         if (nuevo && typeof window.jardinRegar === 'function') window.jardinRegar('ritual');
         guardar(); chispas($('rtTarjeta'), ['☀️', '🌸', '✨']);
@@ -291,6 +312,6 @@
         pintar();
     };
     window.rmEditar = () => { rm.editar = true; rm.paso = 'inicio'; pintarTarjeta(); };
-    window.rmOtraVez = function () { const h = (d.dias[hoy()] || {}).manana; if (!h || !RITUAL_VOZ[h.energia]) return; rm.editar = true; rm.e = h.energia; rm.linea = -1; rmIr('escucha'); escuchar(); };
+    window.rmOtraVez = function () { const h = (d.dias[hoy()] || {}).manana; if (!h || !RITUAL_VOZ[h.energia]) return; rm.editar = true; rm.e = h.energia; rm.v = h.v || 0; rm.linea = -1; rmIr('escucha'); escuchar(); };
     window.rtCargar = function () { mom = momentoAhora(); if (!cargado) cargar(); else pintar(); };
 })();
