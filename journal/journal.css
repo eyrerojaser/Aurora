@@ -135,13 +135,18 @@ input.campo { height: var(--lh); }
 .portada .firma { font-family: 'GV'; font-size: 28px; color: var(--oro2); position: absolute; bottom: 46px; }
 
 /* lámina del mes */
-.lamina { position: absolute; inset: 28px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
-.lamina::before { content: ''; position: absolute; inset: 9px; border: 1.3px solid var(--oro); border-radius: 16px; pointer-events: none; }
-.lamina img { width: 100%; height: 400px; object-fit: contain; margin-top: 30px; }
-.lamina .mes { font-family: 'GV'; font-size: 80px; color: var(--ciruela); line-height: 1; margin-top: auto; }
-.lamina .an { font: 500 13px 'Pop'; letter-spacing: 6px; color: var(--oroT); margin: 8px 0 14px; }
-.lamina .fr { font-style: italic; font-size: 16px; color: var(--osc); padding: 0 30px; }
-.lamina .cm { font: 500 9.5px 'Pop'; letter-spacing: 1.6px; color: var(--ciruela); margin: 14px 0 46px; }
+.lamina { position: absolute; inset: 28px; border-radius: 22px; overflow: hidden; background: var(--c, #FBE0EA); }
+.lamina::after { content: ''; position: absolute; inset: 0; background: url(/journal/img/acuarela.webp) center / 100% 100% no-repeat; pointer-events: none; }
+.lamina::before { content: ''; position: absolute; inset: 9px; border: 1.3px solid var(--oro); border-radius: 16px; pointer-events: none; z-index: 3; }
+.lamina > * { position: absolute; z-index: 2; }
+.lamina img.lm-ramo { left: -50px; bottom: -48px; width: 370px; height: 350px; object-fit: contain; object-position: left bottom; margin: 0; }
+.lamina .lm-mari { right: 26px; top: 46px; width: 220px; }
+.lamina .lm-txt { left: 110px; right: 18px; top: 175px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.lamina .mes { font-family: 'GV'; font-size: 104px; color: var(--ciruela); line-height: 1; }
+.lamina .lm-orn { width: 210px; margin-top: 4px; }
+.lamina .an { font: 500 13px 'Pop'; letter-spacing: 6px; color: var(--oroT); margin: 8px 0 12px; }
+.lamina .fr { font-style: italic; font-size: 16px; color: var(--osc); padding: 0 16px; line-height: 1.4; }
+.lamina .cm { font: 500 9.5px 'Pop'; letter-spacing: 1.6px; color: var(--ciruela); margin-top: 14px; line-height: 1.7; }
 
 /* carta */
 .carta-txt { font-size: 14px; line-height: 1.75; margin: 14px 0 6px; }

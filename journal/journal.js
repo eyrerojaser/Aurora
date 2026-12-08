@@ -163,9 +163,17 @@ const R = {
     ${MESES.map((n, m) => `<div class="libro-fila"><span class="ms">${n.slice(0, 3).toUpperCase()}</span>${linea(p.id + ':l' + m, 'Libro', 'Libro de ' + n)}
       <span class="corazones" data-nota="${p.id}:n${m}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}">♥</button>`).join('')}</span>
       <span></span>${linea(p.id + ':d' + m, 'Lo que me dejó', 'Lo que me dejó', 'grid-column:span 2')}</div>`).join('')}</div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=3" alt="">
-    <div class="mes">${Cap(MESES[p.m])}</div><div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
-    <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()} · ${cm[1].toUpperCase()}</div></div>`; },
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="--c:${claro(cm[2], .15)}"><img class="lm-ramo" src="/journal/img/ramo-${p.m}.webp?v=3" alt="">
+    <svg class="lm-mari" viewBox="0 0 150 90" aria-hidden="true"><defs><linearGradient id="mg${p.m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE3EE"/><stop offset=".55" stop-color="#F2A6C6"/><stop offset="1" stop-color="#D2508E"/></linearGradient></defs>
+      <path d="M8 62 C 20 76, 38 74, 44 64 C 50 54, 38 46, 32 54 C 28 46, 16 50, 22 60 C 28 70, 44 72, 60 64 S 86 50, 98 46" fill="none" stroke="#E07AA8" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
+      <g transform="translate(96 4)"><path d="M22 38 C 14 18, 18 4, 28 6 C 36 8, 36 26, 24 40 Z" fill="url(#mg${p.m})" opacity=".75"/>
+      <path d="M24 38 C 30 10, 46 0, 52 10 C 58 22, 44 36, 26 41 Z" fill="url(#mg${p.m})" stroke="#C94A86" stroke-width=".8"/>
+      <path d="M25 41 C 40 42, 50 52, 44 60 C 38 66, 28 56, 24 44 Z" fill="url(#mg${p.m})" stroke="#C94A86" stroke-width=".8"/>
+      <path d="M24 34 L 23 52" stroke="#8E3A64" stroke-width="2.2" stroke-linecap="round"/><path d="M24 34 C 20 26, 16 22, 12 21 M24 34 C 22 26, 22 22, 18 18" fill="none" stroke="#8E3A64" stroke-width=".9"/></g></svg>
+    <div class="lm-txt"><div class="mes">${Cap(MESES[p.m])}</div>
+      <svg class="lm-orn" viewBox="0 0 240 30" aria-hidden="true"><path d="M4 18 C 50 8, 90 26, 112 18 C 104 10, 110 2, 120 9 C 130 2, 136 10, 128 18 C 150 26, 190 8, 236 18" fill="none" stroke="#C9A24A" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
+      <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()}<br>${cm[1].toUpperCase()}</div></div></div>`; },
   carta: p => `<div class="pg"><div class="sup">${MESES[p.m]} 2027</div><div class="tit">Querida amiga,</div><div class="mini-cal">${miniCal(p.m)}</div>
     <p class="carta-txt" style="margin-top:34px">${esc(D.CARTAS_EYRE[p.m])}</p><div class="sub" style="color:var(--txt)">Con amor,</div><div class="firma-eyre">Eyre ✿</div>
     <div class="caja-oro" style="margin-top:auto"><div class="fila"><span class="lbl" style="font:500 10px Pop;letter-spacing:1.4px;color:var(--oroT)">MI PALABRA DEL MES</span>${linea(p.id + ':palabra', '', 'Mi palabra del mes')}</div>
