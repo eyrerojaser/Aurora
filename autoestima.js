@@ -216,6 +216,7 @@
               <button type="button" class="${op.voz ? 'sel' : ''}" onclick="aeEspOp('voz')">${op.voz ? '🗣️ Con voz' : '🎵 Solo música'}</button>
               <button type="button" class="${op.repetir ? 'sel' : ''}" onclick="aeEspOp('repetir')">🔁 Repetir ${op.repetir ? 'sí' : 'no'}</button>
             </div>
+            ${window.ellaFondo ? `<label class="vol-musica">🎵 Música <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"><span>🔊</span></label>` : ''}
             <button type="button" class="ae-link" onclick="aeEspTodo()">${esp.verTodo ? 'Ocultar el texto' : 'Leer el texto completo'}</button>
             ${esp.verTodo ? `<div class="ae-esp-todo">${ls.map((l, i) => `<p class="${i === esp.linea ? 'ahora' : ''}">${esc(conNombre(l, n))}</p>`).join('')}</div>` : ''}`;
     }
@@ -230,17 +231,15 @@
     window.addEventListener('ella-callar', () => { if (esp.audio && esp.sonando && !esp.propio) { espCallar(); esp.linea = -1; if ($('aeEspejo')) pintarEspejo(); } });
     window.aeOtraEspejo = function () { espCallar(); esp.linea = -1; espExtra++; pintarEspejo(); };
     async function musicaInicio() {
-        if (esp.musica || document.getElementById('muBarra')) return;
+        if (!window.ellaFondo || ellaFondo.activo() || document.getElementById('muBarra')) return;
+        ellaFondo.despertar();   // dentro del toque, para que el iPhone deje sonar la música
         try {
             const l = await (await fetch('/api/musica')).json();
             const p = l.find(x => x.categoria === 'amor') || l.find(x => x.categoria === 'calma') || l.find(x => x.categoria === 'energia') || l[0]; if (!p) return;
-            esp.musica = new Audio(`/api/musica/${p.id}.mp3`); esp.musica.loop = true; esp.musica.volume = 0.2; esp.musica.play().catch(() => { });
+            ellaFondo.iniciar(`/api/musica/${p.id}.mp3`);
         } catch (e) { }
     }
-    function musicaFin() {
-        const m = esp.musica; esp.musica = null; if (!m) return;
-        let v = m.volume; const t = setInterval(() => { v -= 0.025; if (v <= 0) { clearInterval(t); m.pause(); } else m.volume = v; }, 120);
-    }
+    function musicaFin() { if (window.ellaFondo) ellaFondo.parar(); }
     const sonar = (url, s) => new Promise(ok => {
         if (s !== esp.sesion) return ok(false);
         esp.audio = true; window.ellaSonar(url).then(b => { esp.audio = null; ok(b); });

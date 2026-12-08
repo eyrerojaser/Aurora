@@ -56,6 +56,35 @@
             VOZ.play().catch(() => { if (mio === turno) ok(false); });
         });
     };
+    // ---- Música de fondo (espejo, ritual) con volumen que sí funciona en el iPhone ----
+    // El iPhone no deja cambiar el volumen de un audio directamente; se hace pasando el sonido por Web Audio.
+    let AC = null;
+    const ctx = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { } return AC; };
+    ['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if (AC && AC.state === 'suspended') AC.resume(); }, { capture: true, passive: true }));
+    const volGuardado = () => { const v = parseFloat(localStorage.getItem('ella-vol-musica')); return isNaN(v) ? 0.3 : Math.min(1, Math.max(0, v)); };
+    const fondo = { el: null, g: null };
+    window.ellaFondo = {
+        iniciar(url) {
+            if (fondo.el) return;
+            const el = new Audio(url); el.loop = true; fondo.el = el;
+            const c = ctx();
+            if (c) { try { const g = c.createGain(); g.gain.value = volGuardado(); c.createMediaElementSource(el).connect(g); g.connect(c.destination); fondo.g = g; } catch (e) { el.volume = volGuardado(); } }
+            else el.volume = volGuardado();
+            el.play().catch(() => { });
+        },
+        parar() {
+            const { el, g } = fondo; fondo.el = null; fondo.g = null; if (!el) return;
+            if (g && AC) { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => el.pause(), 1600); }
+            else { let v = el.volume; const i = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(i); el.pause(); } else el.volume = v; }, 100); }
+        },
+        vol(v) {
+            v = Math.min(1, Math.max(0, v)); try { localStorage.setItem('ella-vol-musica', v); } catch (e) { }
+            if (fondo.g) fondo.g.gain.value = v; else if (fondo.el) fondo.el.volume = v;
+        },
+        volumen: volGuardado,
+        activo: () => !!fondo.el,
+        despertar: ctx,
+    };
     window.ellaPausar = () => { turno++; try { VOZ.pause(); } catch (e) { } };
     window.ellaSonando = () => !VOZ.paused && !VOZ.ended && VOZ.src.indexOf('data:') !== 0;
     let porHuella = {}, audioLoc = null, listoLoc = false;

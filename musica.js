@@ -3,6 +3,16 @@
 (() => {
     const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const audio = new Audio(); audio.loop = true; audio.preload = 'none';
+    // volumen que funciona también en el iPhone (pasando el sonido por Web Audio)
+    let ac = null, gan = null;
+    const volG = () => { const v = parseFloat(localStorage.getItem('ella-vol-player')); return isNaN(v) ? 0.8 : v; };
+    function conectar() {
+        if (gan) { if (ac.state === 'suspended') ac.resume(); return; }
+        try { ac = new (window.AudioContext || window.webkitAudioContext)(); gan = ac.createGain(); gan.gain.value = volG(); ac.createMediaElementSource(audio).connect(gan); gan.connect(ac.destination); }
+        catch (e) { audio.volume = volG(); }
+    }
+    window.muVol = v => { v = Math.min(1, Math.max(0, v)); try { localStorage.setItem('ella-vol-player', v); } catch (e) { } if (gan) gan.gain.value = v; else audio.volume = v; };
+    const deslizador = () => `<label class="vol-musica">🎵 <input type="range" min="0" max="100" value="${Math.round(volG() * 100)}" oninput="muVol(this.value / 100)" aria-label="Volumen de la música"><span>🔊</span></label>`;
     let pistas = [], actual = null, filtro = '';
     const cerrar = '<button type="button" class="af-x" onclick="muCerrar()" aria-label="Cerrar">×</button>';
 
@@ -23,6 +33,7 @@
               + lista.map(p => { const sonando = actual && actual.id === p.id && !audio.paused;
                   return `<button type="button" class="mu-fila${actual && actual.id === p.id ? ' on' : ''}" onclick="muTocar(${p.id})">
                     <span class="mu-ico">${sonando ? '❚❚' : '▶'}</span><span class="mu-info"><b>${esc(p.titulo)}</b><small>${esc(p.cat_nombre)}</small></span></button>`; }).join('')
+              + deslizador()
               + '<p class="af-letra">La música se repite sola y sigue sonando mientras usas la app. Puedes pausarla con la barrita de abajo.</p>'
             : '<p class="af-intro">Muy pronto vas a encontrar aquí música suave para relajarte, meditar, orar y dormir 💗</p>');
     }
@@ -37,11 +48,11 @@
     window.muTocar = function (id) {
         const p = pistas.find(x => x.id === id); if (!p) return;
         if (actual && actual.id === id) { audio.paused ? audio.play() : audio.pause(); }
-        else { actual = p; audio.src = `/api/musica/${id}.mp3`; audio.play().catch(() => {}); }
+        else { conectar(); actual = p; audio.src = `/api/musica/${id}.mp3`; audio.play().catch(() => {}); }
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: 'Ella Florece', album: 'Música para el alma' });
         barra(); pintar();
     };
-    window.muPausa = () => { if (!actual) return; audio.paused ? audio.play() : audio.pause(); };
+    window.muPausa = () => { if (!actual) return; conectar(); audio.paused ? audio.play() : audio.pause(); };
     window.muParar = () => { audio.pause(); audio.removeAttribute('src'); audio.load(); actual = null; barra(); pintar(); };
     audio.addEventListener('play', () => { barra(); pintar(); });
     audio.addEventListener('pause', () => { barra(); pintar(); });

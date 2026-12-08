@@ -209,6 +209,7 @@
         if (rm.paso === 'respira') return `<div class="rm-paso">
             <p class="rm-sub">Primero, llega a este momento.</p>
             <div class="rt-resp"><div class="rt-circulo" id="rtCirculo"><span id="rtRespTxt">Inhala…</span></div></div>
+            ${barraVol()}
             <button type="button" class="rm-link" onclick="rmIr('sentir')">Seguir ›</button></div>`;
         if (rm.paso === 'sentir') return `<div class="rm-paso">
             <p class="rm-grande">¿Cómo te quieres sentir hoy?</p>
@@ -221,6 +222,7 @@
               <div class="rm-texto" id="rmTexto">${lineas.map((l, i) => i >= 2 && i <= 4
                 ? `<p class="rm-decreto${i === rm.linea ? ' ahora' : ''}${i < rm.linea ? ' dicho' : ''}" data-i="${i}">«${esc(l)}»<small>Repítelo en voz alta 💬</small></p>`
                 : `<p class="${i === rm.linea ? 'ahora' : ''}${i < rm.linea ? ' dicho' : ''}" data-i="${i}">${esc(l)}</p>`).join('')}</div>
+              ${barraVol()}
               <div class="rm-btns"><button type="button" class="rm-link" onclick="rmParar(true)">Saltar ›</button></div></div>`;
         }
         // intención
@@ -237,18 +239,16 @@
     }
     // música suave de fondo (de las pistas de «Música para el alma»), si la usuaria no tiene otra sonando
     async function musicaInicio() {
-        if (rm.musica || document.getElementById('muBarra')) return;
+        if (!window.ellaFondo || ellaFondo.activo() || document.getElementById('muBarra')) return;
+        ellaFondo.despertar();
         try {
             const l = await (await fetch('/api/musica')).json();
             const p = l.find(x => x.categoria === 'meditar') || l.find(x => x.categoria === 'calma'); if (!p) return;
-            rm.musica = new Audio(`/api/musica/${p.id}.mp3`); rm.musica.loop = true; rm.musica.volume = 0.22; rm.musica.play().catch(() => { });
+            ellaFondo.iniciar(`/api/musica/${p.id}.mp3`);
         } catch (e) { }
     }
-    function musicaFin() {
-        const m = rm.musica; rm.musica = null; if (!m) return;
-        let v = m.volume; const t = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(t); m.pause(); } else m.volume = v; }, 120);
-    }
-    window.addEventListener('ella-callar', () => { if (rm.audio && !rm.propio) { window.ellaPausar(); rm.audio = null; rm.sesion++; } });
+    function musicaFin() { if (window.ellaFondo) ellaFondo.parar(); }
+    const barraVol = () => window.ellaFondo ? `<label class="vol-musica">🎵 Música <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"><span>🔊</span></label>` : '';
     function sonar(url, sesion) {
         return new Promise(ok => {
             if (sesion !== rm.sesion) return ok(false);

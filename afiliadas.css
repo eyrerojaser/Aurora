@@ -61,3 +61,6 @@
 .mu-b-play { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #8B4789; color: #fff; font-size: .8rem; cursor: pointer; flex: none; }
 .mu-b-tit { color: #7A3E7E; font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; cursor: pointer; }
 .mu-b-x { border: 0; background: none; color: #A98AA0; font-size: 1.3rem; cursor: pointer; padding: 0 6px; flex: none; }
+.vol-musica { display: flex; align-items: center; justify-content: center; gap: .55rem; margin: .8rem auto .2rem; color: #8B4789; font-weight: 600; font-size: .88rem; max-width: 300px; }
+.vol-musica input[type=range] { flex: 1; accent-color: #8B4789; height: 28px; }
+.vol-musica span { font-size: .9rem; }
