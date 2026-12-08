@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ella Florece · Música</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(180deg, #FFFBFC, #FBE9F0); color: #4A3740; min-height: 100vh; }
+  .caja { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 400 2.6rem 'Great Vibes', cursive; color: #8B4789; margin: 0; text-align: center; }
+  .sub { text-align: center; font: italic 1rem Lora, serif; color: #8E6B7E; margin: 4px 0 22px; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(139,71,137,.10); margin-bottom: 16px; }
+  h2 { font: 600 1.1rem Lora, serif; color: #5E3A57; margin: 0 0 10px; }
+  p.ayuda { font-size: .88rem; color: #7A5A6C; margin: 0 0 12px; line-height: 1.45; }
+  input, select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #EED3E0; border-radius: 12px; font-size: 1rem; background: #FFFCFD; }
+  button { border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: .95rem; cursor: pointer; background: #8B4789; color: #fff; }
+  button.sec { background: #fff; color: #8B4789; border: 1.5px solid #E2B6CB; }
+  button:disabled { opacity: .5; cursor: default; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .voces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding: 2px; }
+  .voz { border: 1.5px solid #F1DFE8; border-radius: 14px; padding: 9px 10px; cursor: pointer; background: #FFFAFC; }
+  .voz.sel { border-color: #8B4789; background: #FBE3EE; }
+  .voz b { display: block; color: #5E3A57; } .voz small { color: #8E6B7E; font-size: .75rem; }
+  .voz button { margin-top: 6px; padding: 5px 10px; font-size: .78rem; }
+  .barra { height: 10px; background: #F6E2EB; border-radius: 6px; overflow: hidden; margin-top: 12px; } .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E58BAE, #8B4789); transition: width .3s; }
+  .log { font-size: .82rem; color: #7A5A6C; margin-top: 8px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  .error { color: #B0284A; font-weight: 600; }
+  .ok { color: #2F7A5A; font-weight: 600; }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; color: #6E4A60; } label.chk input { width: auto; }
+  .pista { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1.5px solid #F1DFE8; border-radius: 14px; background: #FFFAFC; margin-top: 8px; flex-wrap: wrap; }
+  .pista .info { flex: 1; min-width: 160px; } .pista b { color: #5E3A57; } .pista small { display: block; color: #8E6B7E; font-size: .78rem; }
+  .pista audio { width: 100%; max-width: 260px; height: 36px; }
+  .pista.off { opacity: .55; }
+  .ideas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; } .ideas button { padding: 6px 12px; font-size: .8rem; }
+  textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #EED3E0; border-radius: 12px; font: inherit; min-height: 90px; background: #FFFCFD; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <h1>Música para el alma</h1>
+  <p class="sub">Pistas instrumentales hechas con Eleven Music para la app</p>
+
+  <div class="tarjeta" id="login" hidden>
+    <h2>Entra como administradora</h2>
+    <input type="password" id="clave" placeholder="Contraseña de administradora">
+    <div class="fila"><button onclick="entrar()">Entrar</button><span id="loginErr" class="error"></span></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="tarjeta" id="sinClave" hidden>
+      <h2>Falta la clave de ElevenLabs</h2>
+      <p class="ayuda">Ponla en <b>Render → Environment</b> con el nombre <code>ELEVENLABS_API_KEY</code>, con permiso de <b>Music Generation</b>.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Crear una pista nueva</h2>
+      <p class="ayuda">Toca una idea para llenar la descripción, o escribe la tuya (sale mejor en inglés). Siempre sale instrumental, sin voz. No pongas nombres de artistas ni de canciones. Cada pista gasta créditos de ElevenLabs y tarda hasta 1 o 2 minutos.</p>
+      <div class="ideas" id="ideas"></div>
+      <input id="titulo" placeholder="Título (lo que ven las usuarias), ej.: Piano en calma">
+      <div class="dos">
+        <select id="categoria"></select>
+        <select id="segundos"><option value="60">1 minuto</option><option value="120" selected>2 minutos</option><option value="180">3 minutos</option></select>
+      </div>
+      <textarea id="prompt" style="margin-top:8px" placeholder="Descripción de la música"></textarea>
+      <div class="fila"><button onclick="generar()" id="btnGen">🎵 Crear pista</button><span id="genEstado"></span></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Tus pistas</h2>
+      <p class="ayuda">Las que están visibles salen en la app (Yo → Música para el alma). En la app se repiten solas en bucle.</p>
+      <div id="lista"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const IDEAS = [
+  ['calma', 'Piano en calma', 'Soft warm solo piano with gentle strings, slow tempo, peaceful and feminine, for relaxation and self-care, no drums'],
+  ['meditar', 'Cuencos y respiración', 'Meditative ambient pads with soft singing bowls and gentle harp, very slow and spacious, deeply calming, no drums'],
+  ['dormir', 'Para dormir', 'Very soft dreamy ambient music with warm pads and distant music box, slow and gentle like a lullaby, for falling asleep'],
+  ['energia', 'Mañana feliz', 'Uplifting joyful acoustic pop instrumental with ukulele, light claps and soft percussion, positive bright morning energy'],
+  ['amor', 'Eres una reina', 'Elegant romantic instrumental with piano and cello, tender and empowering, softly cinematic, feminine and hopeful'],
+  ['orar', 'Momento con Dios', 'Gentle worship instrumental with soft piano and warm pads, reverent, peaceful and hopeful, slow tempo'],
+];
+let CATS = {};
+async function inicio() {
+  const r = await fetch('/api/admin/musica', { credentials: 'include' });
+  if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  const j = await r.json(); CATS = j.categorias;
+  $('sinClave').hidden = j.clave;
+  if (!$('categoria').options.length) $('categoria').innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('ideas').innerHTML = IDEAS.map((x, i) => `<button class="sec" onclick="idea(${i})">${esc(x[1])}</button>`).join('');
+  $('lista').innerHTML = j.pistas.map(p => `<div class="pista${p.activo ? '' : ' off'}">
+    <div class="info"><b>${esc(p.titulo)}</b><small>${esc(CATS[p.categoria] || p.categoria)} · ${Math.round(p.duracion / 60 * 10) / 10} min · ${(p.bytes / 1048576).toFixed(1)} MB</small></div>
+    <audio controls preload="none" src="/api/musica/${p.id}.mp3"></audio>
+    <button class="sec" onclick="editar(${p.id}, {activo: ${!p.activo}})">${p.activo ? 'Ocultar' : 'Mostrar'}</button>
+    <button class="sec" onclick="renombrar(${p.id}, '${esc(p.titulo).replace(/'/g, '&#39;')}')">✏️</button>
+    <button class="sec" onclick="borrar(${p.id})">🗑️</button></div>`).join('') || '<p class="ayuda">Todavía no hay pistas. Crea la primera arriba 💗</p>';
+}
+function idea(i) { const [c, t, p] = IDEAS[i]; $('categoria').value = c; $('titulo').value = t; $('prompt').value = p; }
+async function entrar() {
+  $('loginErr').textContent = '';
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.success) inicio(); else $('loginErr').textContent = r.status === 429 ? 'Demasiados intentos, espera un rato.' : (j.message || 'Contraseña incorrecta');
+}
+async function generar() {
+  const d = { titulo: $('titulo').value, categoria: $('categoria').value, segundos: +$('segundos').value, prompt: $('prompt').value };
+  if (!d.titulo.trim() || !d.prompt.trim()) return alert('Ponle título y descripción.');
+  $('btnGen').disabled = true; $('genEstado').textContent = 'Creando la música… puede tardar 1 o 2 minutos, no cierres la página.';
+  try {
+    const r = await fetch('/api/admin/musica/generar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { $('genEstado').innerHTML = '<span class="ok">¡Lista! Escúchala abajo 💗</span>'; $('titulo').value = ''; $('prompt').value = ''; inicio(); }
+    else $('genEstado').innerHTML = `<span class="error">${esc(j.error || 'No se pudo')} ${esc(j.detalle || '')}</span>`;
+  } catch (e) { $('genEstado').innerHTML = '<span class="error">Se cortó la conexión. Recarga en un minuto: a veces la pista sí se guardó.</span>'; }
+  $('btnGen').disabled = false;
+}
+async function editar(id, d) { await fetch('/api/admin/musica/' + id, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); inicio(); }
+function renombrar(id, t) { const n = prompt('Nuevo título', t); if (n && n.trim()) editar(id, { titulo: n.trim() }); }
+async function borrar(id) { if (!confirm('¿Borrar esta pista para siempre?')) return; await fetch('/api/admin/musica/' + id, { method: 'DELETE', credentials: 'include' }); inicio(); }
+inicio();
+</script>
+</body>
+</html>

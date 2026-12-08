@@ -401,6 +401,17 @@ CREATE TABLE IF NOT EXISTS afiliado_comisiones (
     pagada_en TIMESTAMP,
     creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS musica_pistas (
+    id SERIAL PRIMARY KEY,
+    titulo VARCHAR(80) NOT NULL,
+    categoria VARCHAR(30) NOT NULL DEFAULT 'calma',
+    prompt TEXT,
+    duracion INTEGER DEFAULT 0,
+    audio BYTEA NOT NULL,
+    activo BOOLEAN DEFAULT TRUE,
+    orden INTEGER DEFAULT 0,
+    creado TIMESTAMP DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS locutora_audios (
     clave VARCHAR(40) PRIMARY KEY,
     huella VARCHAR(40) NOT NULL,
@@ -2642,6 +2653,96 @@ def locutora_guardar(clave):
 @limiter.exempt
 def admin_voz():
     r = send_from_directory('.', 'admin-voz.html')
+    r.headers['Cache-Control'] = 'no-store'
+    return r
+
+
+# ============ MÚSICA (Eleven Music, sin problemas de derechos) ============
+# Eyre genera las pistas desde /admin/musica; se guardan en Neon y la app las reproduce.
+MUSICA_CATS = {'calma': 'Calma', 'meditar': 'Meditar', 'dormir': 'Dormir', 'energia': 'Energía', 'amor': 'Amor propio', 'orar': 'Orar'}
+
+@app.route('/api/musica', methods=['GET'])
+def musica_lista():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT id, titulo, categoria, duracion FROM musica_pistas WHERE activo ORDER BY orden, id')
+        filas = cur.fetchall(); cur.close(); conn.close()
+        return jsonify([{'id': i, 'titulo': t, 'categoria': c, 'cat_nombre': MUSICA_CATS.get(c, c), 'duracion': d} for i, t, c, d in filas])
+    except Exception as e:
+        print(f'musica lista: {e}'); return jsonify([])
+
+@app.route('/api/musica/<int:pid>.mp3', methods=['GET'])
+@limiter.exempt
+def musica_audio(pid):
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT audio FROM musica_pistas WHERE id = %s', (pid,))
+    fila = cur.fetchone(); cur.close(); conn.close()
+    if not fila: return jsonify({'error': 'No encontrado'}), 404
+    datos = bytes(fila[0]); total = len(datos)
+    cab = {'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=2592000'}
+    m = re.match(r'bytes=(\d*)-(\d*)$', request.headers.get('Range', ''))
+    if m and (m.group(1) or m.group(2)):
+        if m.group(1):
+            ini = int(m.group(1)); fin = min(int(m.group(2)) if m.group(2) else total - 1, total - 1)
+        else:
+            ini = max(0, total - int(m.group(2))); fin = total - 1
+        if ini >= total or ini > fin:
+            return Response(status=416, headers={'Content-Range': f'bytes */{total}'})
+        cab['Content-Range'] = f'bytes {ini}-{fin}/{total}'
+        return Response(datos[ini:fin + 1], 206, mimetype='audio/mpeg', headers=cab)
+    return Response(datos, mimetype='audio/mpeg', headers=cab)
+
+@app.route('/api/admin/musica', methods=['GET'])
+def musica_admin_lista():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT id, titulo, categoria, prompt, duracion, activo, orden, octet_length(audio) FROM musica_pistas ORDER BY orden, id')
+    filas = cur.fetchall(); cur.close(); conn.close()
+    return jsonify({'clave': bool(ELEVEN_KEY()), 'categorias': MUSICA_CATS, 'pistas': [
+        {'id': f[0], 'titulo': f[1], 'categoria': f[2], 'prompt': f[3], 'duracion': f[4], 'activo': f[5], 'orden': f[6], 'bytes': f[7]} for f in filas]})
+
+@app.route('/api/admin/musica/generar', methods=['POST'])
+@limiter.limit("30 per hour")
+def musica_generar():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    if not ELEVEN_KEY(): return jsonify({'error': 'Falta ELEVENLABS_API_KEY en Render'}), 400
+    d = request.get_json(silent=True) or {}
+    titulo = str(d.get('titulo') or '').strip()[:80]
+    prompt = str(d.get('prompt') or '').strip()[:2000]
+    cat = d.get('categoria') if d.get('categoria') in MUSICA_CATS else 'calma'
+    seg = max(30, min(180, int(d.get('segundos') or 120)))
+    if not titulo or not prompt: return jsonify({'error': 'Ponle título y descripción'}), 400
+    st, cuerpo = _eleven('/music?output_format=mp3_44100_128',
+                         {'prompt': prompt, 'music_length_ms': seg * 1000, 'force_instrumental': True}, 'audio/mpeg', 110)
+    if st != 200 or len(cuerpo) < 1000:
+        return jsonify({'error': f'ElevenLabs respondió {st}', 'detalle': cuerpo[:400].decode('utf-8', 'ignore')}), 502
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('INSERT INTO musica_pistas (titulo, categoria, prompt, duracion, audio, orden) VALUES (%s,%s,%s,%s,%s,(SELECT COALESCE(MAX(orden),0)+1 FROM musica_pistas)) RETURNING id',
+                (titulo, cat, prompt, seg, psycopg2.Binary(cuerpo)))
+    pid = cur.fetchone()[0]; conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True, 'id': pid, 'bytes': len(cuerpo)})
+
+@app.route('/api/admin/musica/<int:pid>', methods=['PATCH', 'DELETE'])
+def musica_editar(pid):
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    if request.method == 'DELETE':
+        cur.execute('DELETE FROM musica_pistas WHERE id = %s', (pid,))
+    else:
+        d = request.get_json(silent=True) or {}
+        if 'titulo' in d and str(d['titulo']).strip():
+            cur.execute('UPDATE musica_pistas SET titulo = %s WHERE id = %s', (str(d['titulo']).strip()[:80], pid))
+        if d.get('categoria') in MUSICA_CATS:
+            cur.execute('UPDATE musica_pistas SET categoria = %s WHERE id = %s', (d['categoria'], pid))
+        if 'activo' in d:
+            cur.execute('UPDATE musica_pistas SET activo = %s WHERE id = %s', (bool(d['activo']), pid))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True})
+
+@app.route('/admin/musica')
+@limiter.exempt
+def admin_musica():
+    r = send_from_directory('.', 'admin-musica.html')
     r.headers['Cache-Control'] = 'no-store'
     return r
 
