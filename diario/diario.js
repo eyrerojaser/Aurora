@@ -163,7 +163,7 @@ const R = {
     <div class="eti">Lo que quiero vivir este mes</div>${campo(p.id + ':vivir', '', 'Lo que quiero vivir este mes')}</div>`; },
   vision: p => `<div class="pg"><div class="sup">Mis sueños</div><div class="tit">Mi vision board${p.n === 2 ? ' · 2' : ''}</div>
     <div class="sub">Pega aquí fotos, frases y stickers de todo lo que sueñas para este año.</div><div class="lienzo">Toca «Stickers» o «Foto» para empezar a llenarla</div></div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="--c:${claro(cm[2], .15)}"><img class="lm-ramo" src="/journal/img/esquina-${p.m}.webp?v=1" alt="">
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="--c:${claro(cm[2], .15)}"><img class="lm-ramo" src="/journal/img/esquina-${p.m}.webp?v=2" alt="">
     <svg class="lm-mari" viewBox="0 0 150 90" aria-hidden="true"><defs><linearGradient id="mg${p.m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE3EE"/><stop offset=".55" stop-color="#F2A6C6"/><stop offset="1" stop-color="#D2508E"/></linearGradient></defs>
       <path d="M8 62 C 20 76, 38 74, 44 64 C 50 54, 38 46, 32 54 C 28 46, 16 50, 22 60 C 28 70, 44 72, 60 64 S 86 50, 98 46" fill="none" stroke="#E07AA8" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
       <g transform="translate(96 4)"><path d="M22 38 C 14 18, 18 4, 28 6 C 36 8, 36 26, 24 40 Z" fill="url(#mg${p.m})" opacity=".75"/>
