@@ -560,6 +560,19 @@ def landing():
     response.headers['Expires'] = '0'
     return response
 
+@app.route('/diario')
+@limiter.exempt
+def diario_redir():
+    return redirect('/diario/')
+
+@app.route('/diario/')
+@limiter.exempt
+def diario_app():
+    # Mi Diario 2027: diario libre fechado (una página por día, láminas, collage, fotos y stickers)
+    response = send_from_directory('diario', 'index.html')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 @app.route('/journal')
 @limiter.exempt
 def journal_redir():

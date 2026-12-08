@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mi Diario 2027 · Ella Florece</title>
+<meta name="theme-color" content="#F9ECEE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Diario">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/diario/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/diario/img/icono-180.png?v=1">
+<link rel="icon" href="/diario/img/icono-192.png?v=1">
+<link rel="stylesheet" href="/journal/journal.css?v=7">
+<link rel="stylesheet" href="/diario/diario.css?v=1">
+</head>
+<body>
+<div id="escena">
+  <div id="libro-caja"><div id="libro"></div></div>
+  <button id="b-lupa" class="oculto"><span>🔍</span>Agrandar</button>
+  <nav id="pestanas"></nav>
+</div>
+
+<div id="barra">
+  <button class="b-nav" id="b-ant" aria-label="Página anterior">‹</button>
+  <button class="b-modo activo" id="b-escribir"><span>✏️</span>Escribir</button>
+  <button class="b-modo" id="b-decorar"><span>✨</span>Decorar</button>
+  <button id="b-stickers"><span>🌸</span>Stickers</button>
+  <button id="b-foto"><span>📷</span>Foto</button>
+  <button id="b-indice"><span>📖</span>Índice</button>
+  <button id="b-mas"><span>⋯</span>Más</button>
+  <button class="b-nav" id="b-sig" aria-label="Página siguiente">›</button>
+</div>
+
+<div id="bandeja" class="oculto">
+  <div class="band-cab"><div id="band-grupos"></div><button id="band-cerrar" aria-label="Cerrar">×</button></div>
+  <div id="band-lista"></div>
+</div>
+
+<div id="editor" class="oculto">
+  <div class="ed-cab"><div id="ed-titulo"></div><button id="ed-listo">Listo</button></div>
+  <textarea id="ed-texto"></textarea>
+</div>
+
+<div id="menu-mas" class="oculto">
+  <div class="mm-caja">
+    <h3>Tu journal</h3>
+    <p class="mm-nota">Todo lo que escribes se guarda solito en este aparato. Haz una copia de vez en cuando para no perder nada si cambias de teléfono o tablet.</p>
+    <button id="mm-copia">💾 Guardar una copia</button>
+    <button id="mm-recuperar">📂 Recuperar una copia</button>
+    <button id="mm-instalar">📲 Ponerlo en mi pantalla de inicio</button>
+    <button id="mm-cerrar" class="mm-sec">Cerrar</button>
+  </div>
+</div>
+
+<div id="aviso" class="oculto"></div>
+<input type="file" id="in-foto" accept="image/*" hidden>
+<input type="file" id="in-copia" accept=".json,application/json" hidden>
+
+<script src="/journal/datos.js?v=1"></script>
+<script src="/journal/stickers.js?v=1"></script>
+<script src="/diario/diario.js?v=1"></script>
+</body>
+</html>

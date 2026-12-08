@@ -1,0 +1,15 @@
+// Mi Diario 2027: funciona sin internet una vez abierto
+const V = 'ella-diario-v1';
+const BASE = ['/diario/', '/journal/journal.css?v=7', '/diario/diario.css?v=1', '/diario/diario.js?v=1', '/journal/datos.js?v=1', '/journal/stickers.js?v=1',
+  '/journal/Poppins-Regular.ttf', '/journal/Poppins-Medium.ttf', '/static/fonts/GreatVibes-Regular.woff2', '/static/fonts/Lora-Regular.woff2',
+  '/static/fonts/Lora-Italic.woff2', '/static/fonts/Lora-SemiBold.woff2'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ella-diario') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (!(u.pathname.startsWith('/diario/') || u.pathname.startsWith('/journal/') || u.pathname.startsWith('/static/fonts/') || u.pathname.startsWith('/static/images/papeleria/'))) return;
+  // primero la red (para ver cambios), y si no hay internet, lo guardado
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); } return r; })
+    .catch(() => caches.match(e.request, { ignoreSearch: false }).then(r => r || caches.match('/diario/'))));
+});

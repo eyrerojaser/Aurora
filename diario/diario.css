@@ -1,0 +1,29 @@
+/* Mi Diario 2027: portada clarita con letras doradas y la página de cada día */
+.portada.pd { --base: #F6E3E7; --base2: #FBEFF1; --oro2: #C9A24A;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 252, 248, .9) 25%, transparent 75%), repeating-linear-gradient(90deg, var(--base) 0 18px, var(--base2) 18px 36px); }
+.portada.pd .pt-sup { color: #A87F2E; }
+.portada.pd .pt-ovalo { box-shadow: 0 0 0 3px var(--oro2), 0 0 0 9px #F9ECEE, 0 0 0 10.5px var(--oro2), 0 10px 26px rgba(142, 84, 102, .18); }
+.portada.pd .pt-ovalo img { width: auto; height: 330px; margin-top: 0; }
+.portada.pd .pt-anio { color: #A87F2E; margin-top: 2px; }
+.portada.pd .gv { background: linear-gradient(180deg, #E2BE6A 0%, #B98A2C 55%, #9C7424 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; padding: 0 .15em; }
+.portada.pd .frase { color: #7A4E66; }
+.portada.pd .firma { color: #B98A2C; }
+
+.pg-dia { padding-top: 40px; }
+.dia-top { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1.5px solid var(--rosa2); padding-bottom: 8px; margin-bottom: 10px; }
+.dia-fecha { font: 600 20px 'Lora'; color: var(--osc); margin-top: 2px; }
+.dia-fecha .gvn { font-family: 'GV'; font-weight: 400; font-size: 46px; color: var(--ciruela); line-height: .9; margin-right: 4px; }
+.pg-dia textarea.campo { --lh: 27px; font-size: 14.5px; }
+.tel .pg-dia textarea.campo { font-size: 16px; }
+.fila.meta { margin-top: 4px; align-items: center; }
+.fila.meta .chk { margin-top: 0; }
+
+.fechas-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; flex: 1; }
+.fecha-m { display: flex; flex-direction: column; background: #FDF7F9; border-radius: 12px; padding: 6px 10px; min-height: 0; }
+.fecha-m .ms { font: 500 9.5px 'Pop'; letter-spacing: 1.5px; color: var(--oroT); }
+.fecha-m textarea.campo { --lh: 22px; font-size: 12.5px; }
+.habito { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.habito input.campo { --lh: 22px; font-size: 12.5px; }
+.puntos { display: flex; gap: 2px; flex-wrap: nowrap; }
+.puntos button { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #E3A9C1; background: #fff; padding: 0; flex: none; }
+.puntos button.si { background: var(--rosa); border-color: var(--rosa); }

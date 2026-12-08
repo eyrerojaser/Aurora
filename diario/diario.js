@@ -1,0 +1,562 @@
+/* Ella Florece · Mi Diario 2027 — diario libre fechado: una página por día, láminas de flores, collage, fotos y stickers */
+(() => {
+'use strict';
+const D = window.JD, STK = window.JSTK;
+const MESES = D.MESES, Cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const DIAS = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
+const COLMES = D.COLOR_MES;
+const TABCOL = ['#E9DDCB', '#F2A9A9', '#F5D77E', '#C9B6EA', '#F4B3CB', '#F7C2A0', '#F5A98F', '#A9D8BE', '#E2C27A', '#EE8FB6', '#D7B5C7', '#C98898'];
+const ANIMOS = [['Radiante', '#F7C948'], ['Bien', '#F49AC1'], ['Normal', '#CDB8EC'], ['Bajita', '#9EC9E8'], ['Ansiosa', '#A9D8C0']];
+const PW = 612, PH = 792;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= guardado en el aparato ================= */
+let DB = null; const KV = {}; const pend = new Set(); let tGuardar = null;
+function abrirDB() {
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('ella-diario-2027', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('fotos'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  });
+}
+function cargarKV() {
+  return new Promise(ok => {
+    const t = DB.transaction('kv'); const cur = t.objectStore('kv').openCursor();
+    cur.onsuccess = () => { const c = cur.result; if (c) { KV[c.key] = c.value; c.continue(); } else ok(); };
+    cur.onerror = () => ok();
+  });
+}
+const val = (k, d = '') => (k in KV ? KV[k] : d);
+function guardar(k, v) {
+  KV[k] = v; pend.add(k); clearTimeout(tGuardar); tGuardar = setTimeout(vaciar, 350);
+}
+function vaciar() {
+  if (!DB || !pend.size) return;
+  const t = DB.transaction('kv', 'readwrite'); const s = t.objectStore('kv');
+  pend.forEach(k => { if (KV[k] === '' || KV[k] === null || KV[k] === undefined) s.delete(k); else s.put(KV[k], k); }); pend.clear();
+}
+window.addEventListener('pagehide', vaciar);
+document.addEventListener('visibilitychange', () => { if (document.hidden) vaciar(); });
+
+const URLS = {};
+function fotoURL(id) {
+  if (URLS[id]) return Promise.resolve(URLS[id]);
+  return new Promise(ok => {
+    if (!DB) return ok('');
+    const r = DB.transaction('fotos').objectStore('fotos').get(id);
+    r.onsuccess = () => { if (r.result) { URLS[id] = URL.createObjectURL(r.result); ok(URLS[id]); } else ok(''); };
+    r.onerror = () => ok('');
+  });
+}
+async function guardarFoto(file) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  let blob = file;
+  if (bmp) {
+    const s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.86));
+  }
+  const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (DB) await new Promise(ok => { const t = DB.transaction('fotos', 'readwrite'); t.objectStore('fotos').put(blob, id); t.oncomplete = ok; t.onerror = ok; });
+  URLS[id] = URL.createObjectURL(blob);
+  return { id, ar: bmp ? bmp.width / bmp.height : 1 };
+}
+function elegirFoto() {
+  return new Promise(ok => {
+    const inp = $('#in-foto'); inp.value = '';
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return ok(null); aviso('Guardando tu foto…'); ok(await guardarFoto(f)); };
+    inp.click();
+  });
+}
+
+/* ================= las páginas ================= */
+const DIAS_N = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const P = [];
+const add = (tipo, o = {}) => { const p = Object.assign({ tipo }, o); p.id = [tipo, o.m, o.d, o.n].filter(v => v !== undefined).join('-'); P.push(p); return p; };
+const IR = {};
+add('portada'); add('bienvenida');
+add('pertenece'); add('palabra');
+IR.indice = P.length; add('indice'); add('calendario');
+IR.metas = P.length; add('metas'); add('propositos');
+IR.fechas = P.length; add('fechas'); IR.vision = P.length; add('vision', { n: 1 });
+for (let m = 0; m < 12; m++) {
+  IR['mes' + m] = P.length;
+  add('lamina', { m }); add('planmes', { m }); add('collage', { m });
+  const nd = new Date(2027, m + 1, 0).getDate();
+  for (let d = 1; d <= nd; d++) { IR[`d${m}-${d}`] = P.length; add('dia', { m, d }); }
+  if (P.length % 2) add('notasmes', { m });   // así cada mes empieza en la página de la izquierda
+}
+IR.notas = P.length; for (let n = 1; n <= 6; n++) add('notas', { n });
+add('final'); if (P.length % 2) add('notas', { n: 7 });
+
+/* ---------- piezas ---------- */
+const campo = (k, ph = '', lbl = '') => `<textarea class="campo" data-k="${k}" data-lbl="${esc(lbl || ph)}" placeholder="${esc(ph)}"></textarea>`;
+const linea = (k, ph = '', lbl = '', st = '') => `<input class="campo" data-k="${k}" data-lbl="${esc(lbl || ph)}" placeholder="${esc(ph)}" style="${st}">`;
+const chk = k => `<span class="chk" data-chk="${k}" role="checkbox"></span>`;
+const marco = (k, txt, st = '') => `<div class="marco" data-foto="${k}" style="${st}">${esc(txt)}</div>`;
+const fecha = d => `${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear() !== 2027 ? ' ' + d.getFullYear() : ''}`;
+function caraSVG(i, col) {
+  const boca = ['M5.5 11.3 Q10 16.8 14.5 11.3', 'M6.3 12 Q10 15 13.7 12', 'M6.5 13 L13.5 13', 'M6.5 14.2 Q10 10.8 13.5 14.2', 'M6 13.6 Q8 11.4 10 13.6 T14 13.6'][i];
+  const tinta = col ? '#5A3A55' : '#8E6A80';
+  return `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="${col || 'none'}"/><circle cx="7" cy="8" r="1.1" fill="${tinta}"/><circle cx="13" cy="8" r="1.1" fill="${tinta}"/><path d="${boca}" stroke="${tinta}" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+}
+function miniCal(m) {
+  const pri = new Date(2027, m, 1), nd = new Date(2027, m + 1, 0).getDate(); let h = 'LMMJVSD'.split('').map(d => `<b>${d}</b>`).join('');
+  for (let i = 0; i < (pri.getDay() + 6) % 7; i++) h += '<span></span>';
+  for (let d = 1; d <= nd; d++) h += `<span>${d}</span>`;
+  return h;
+}
+
+/* ---------- cada tipo de página ---------- */
+const R = {
+  portada: () => `<div class="portada pd"><div class="pt-marco"></div><span class="pt-esq e1">✦</span><span class="pt-esq e2">✦</span><span class="pt-esq e3">✦</span><span class="pt-esq e4">✦</span>
+    <div class="pt-sup">PARA ESCRIBIR, PEGAR Y SOÑAR</div>
+    <div class="pt-ovalo"><img src="/static/images/papeleria/rosa-1.webp" alt=""><div class="pt-anio">2027</div></div>
+    <div class="gv">Mi Diario</div><div class="frase">Un año para escribir mi historia, a mi manera</div><div class="firma">Ella Florece</div></div>`,
+  bienvenida: () => `<div class="pg"><div class="sup">Bienvenida</div><div class="tit">Querida amiga,</div>
+    <p class="carta-txt">Este diario es tuyo, de principio a fin. Aquí no hay preguntas ni reglas: cada día tiene su página para que escribas lo que viviste, lo que sueñas, tus metas, tus pensamientos y tus momentos bonitos. Pega fotos, haz collages, llénalo de stickers. Que se parezca a ti.</p>
+    <div class="eti" style="margin-top:6px">Cómo usarlo</div>
+    ${[['✏️', 'Escribe', 'Toca las líneas de cualquier día y escribe. Todo se guarda solito.'], ['🌸', 'Decora', 'Con «Stickers» y «Foto» pon lo que quieras. En «Decorar» los mueves, los agrandas y los giras.'],
+       ['📖', 'Pasa las hojas', 'Desliza el dedo o usa las flechas. Las pestañas te llevan a cada mes y el calendario a cada día.'], ['💾', 'Cuídalo', 'En «Más» guarda una copia de vez en cuando.']]
+      .map(([i, t, d]) => `<div class="paso"><span style="font-size:20px">${i}</span><div><b style="font-weight:600;color:var(--osc)">${t}</b><br>${d}</div></div>`).join('')}
+    <div style="margin-top:auto" class="firma-eyre">Con amor, Eyre</div></div>`,
+  pertenece: p => `<div class="pg cen" style="align-items:center"><img src="/static/images/papeleria/rosa-3.webp" style="height:300px;margin-top:6px" alt="">
+    <div class="sup" style="margin-top:14px">Este diario pertenece a</div>${linea(p.id + ':nombre', 'tu nombre', 'Mi nombre', "font-family:GV;font-size:38px;height:58px;--lh:58px;text-align:center;color:var(--ciruela);width:380px")}
+    <div class="eti" style="margin-top:26px">Empecé a escribirlo el</div>${linea(p.id + ':inicio', '', 'Empecé a escribirlo el', 'width:260px;text-align:center')}
+    <div class="sub" style="margin-top:auto;font-size:15px">«Mi historia la escribo yo»</div></div>`,
+  palabra: p => `<div class="pg cen" style="align-items:center;justify-content:center"><div class="sup">Mi palabra del año</div>
+    ${linea(p.id + ':palabra', 'escríbela aquí', 'Mi palabra del año', "font-family:GV;font-size:52px;height:80px;--lh:80px;text-align:center;color:var(--ciruela);width:420px;margin-top:10px")}
+    <div class="eti" style="margin-top:30px">Por qué la elegí</div><div style="width:100%;height:260px;display:flex;flex-direction:column">${campo(p.id + ':porque', '', 'Por qué la elegí')}</div>
+    <img src="/static/images/papeleria/rosa-2.webp" style="height:190px;margin-top:20px" alt=""></div>`,
+  indice: () => `<div class="pg"><div class="tit cen" style="font-size:54px">Mi 2027</div><div class="sup cen">Toca un mes para ir a él</div>
+    <div class="meses-bot">${MESES.map((n, m) => `<button data-ir="${IR['mes' + m]}" style="background:${TABCOL[m]}">${Cap(n)}</button>`).join('')}</div>
+    <div class="sup cen" style="margin-top:22px">También</div>
+    ${[['Mis metas y propósitos', IR.metas], ['Mis fechas especiales', IR.fechas], ['Mi vision board', IR.vision], ['Mis notas', IR.notas]].map(([t, i]) => `<button class="extra-bot" data-ir="${i}">${t}</button>`).join('')}</div>`,
+  calendario: () => `<div class="pg"><div class="sup cen">Toca un día para ir a su página</div>
+    <div class="cal-anio">${MESES.map((n, m) => {
+      const pri = new Date(2027, m, 1), nd = new Date(2027, m + 1, 0).getDate();
+      let g = 'LMMJVSD'.split('').map(d => `<b>${d}</b>`).join(''); for (let i = 0; i < (pri.getDay() + 6) % 7; i++) g += '<i></i>';
+      for (let d = 1; d <= nd; d++) g += `<span data-ir="${IR[`d${m}-${d}`]}">${d}</span>`;
+      return `<div class="cal-m"><h4>${Cap(n)}</h4><div class="cal-g">${g}</div></div>`;
+    }).join('')}</div></div>`,
+  metas: p => `<div class="pg"><div class="sup">Mi año</div><div class="tit">Mis metas 2027</div>
+    <div class="sub" style="margin-bottom:8px">Lo que quiero lograr este año. Márcalas cuando las cumplas 💗</div>
+    ${[...Array(10)].map((_, i) => `<div class="fila meta">${chk(p.id + ':c' + i)}${linea(p.id + ':m' + i, '', 'Meta ' + (i + 1))}</div>`).join('')}
+    <div class="eti">Cómo me voy a sentir cuando las cumpla</div>${campo(p.id + ':sentir', '', 'Cómo me voy a sentir')}</div>`,
+  propositos: p => `<div class="pg"><div class="sup">Mi año</div><div class="tit">Mis propósitos</div>
+    <div class="eti">Lo que quiero vivir</div>${campo(p.id + ':vivir', '', 'Lo que quiero vivir')}
+    <div class="eti">Los hábitos que quiero tener</div>${campo(p.id + ':habitos', '', 'Los hábitos que quiero tener')}
+    <div class="eti">Lo que suelto para empezar ligera</div>${campo(p.id + ':suelto', '', 'Lo que suelto para empezar ligera')}</div>`,
+  fechas: p => `<div class="pg"><div class="sup">Mi año</div><div class="tit">Mis fechas especiales</div>
+    <div class="sub" style="margin-bottom:6px">Cumpleaños, aniversarios, viajes y días que no quiero olvidar.</div>
+    <div class="fechas-g">${MESES.map((n, m) => `<div class="fecha-m"><div class="ms">${n.slice(0, 3).toUpperCase()}</div>${campo(p.id + ':f' + m, '', 'Fechas especiales de ' + n)}</div>`).join('')}</div></div>`,
+  planmes: p => { const nd = new Date(2027, p.m + 1, 0).getDate(); return `<div class="pg"><div class="sup">${MESES[p.m]} 2027</div><div class="tit">Mi plan de ${MESES[p.m]}</div><div class="mini-cal">${miniCal(p.m)}</div>
+    <div class="eti" style="margin-top:30px">Mis metas del mes</div>
+    ${[...Array(4)].map((_, i) => `<div class="fila meta">${chk(p.id + ':c' + i)}${linea(p.id + ':m' + i, '', 'Meta del mes ' + (i + 1))}</div>`).join('')}
+    <div class="eti">Fechas importantes</div><div style="height:96px;display:flex;flex-direction:column">${campo(p.id + ':fechas', '', 'Fechas importantes de ' + MESES[p.m])}</div>
+    <div class="eti">Mis hábitos del mes <span style="text-transform:none;letter-spacing:0;font-family:Lora;font-style:italic;font-size:11px">· toca cada día que lo cumplas</span></div>
+    ${[...Array(4)].map((_, h) => `<div class="habito">${linea(p.id + ':h' + h, 'hábito', 'Hábito ' + (h + 1), 'width:118px;flex:none')}<div class="puntos">${[...Array(nd)].map((_, d) => `<button data-chk="${p.id}:h${h}d${d}" title="${d + 1}"></button>`).join('')}</div></div>`).join('')}
+    <div class="eti">Lo que quiero vivir este mes</div>${campo(p.id + ':vivir', '', 'Lo que quiero vivir este mes')}</div>`; },
+  vision: p => `<div class="pg"><div class="sup">Mis sueños</div><div class="tit">Mi vision board${p.n === 2 ? ' · 2' : ''}</div>
+    <div class="sub">Pega aquí fotos, frases y stickers de todo lo que sueñas para este año.</div><div class="lienzo">Toca «Stickers» o «Foto» para empezar a llenarla</div></div>`,
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${cm[2]}"><img src="/journal/img/ramo-${p.m}.webp" alt="">
+    <div class="mes">${Cap(MESES[p.m])}</div><div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
+    <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()} · ${cm[1].toUpperCase()}</div></div>`; },
+  collage: p => `<div class="pg"><div class="sup">Mi collage de ${MESES[p.m]}</div><div class="tit">Así quiero mi mes</div><div class="lienzo">Llena esta página con fotos, frases y stickers de lo que sueñas para ${MESES[p.m]}</div></div>`,
+  dia: p => { const f = new Date(2027, p.m, p.d); return `<div class="pg pg-dia"><div class="dia-top">
+      <div><div class="sup">${DIAS_N[f.getDay()]}</div><div class="dia-fecha"><span class="gvn">${p.d}</span> de ${MESES[p.m]}</div></div>
+      <span class="caras" data-cara="${p.id}:a">${[0, 1, 2, 3, 4].map(c => `<button class="cara-b" data-v="${c}" aria-label="${ANIMOS[c][0]}">${caraSVG(c)}</button>`).join('')}</span></div>
+      ${campo(p.id + ':t', '', `${DIAS_N[f.getDay()]} ${p.d} de ${MESES[p.m]}`)}</div>`; },
+  notasmes: p => `<div class="pg"><div class="sup">${MESES[p.m]}</div><div class="tit">Notas de ${MESES[p.m]}</div>${campo(p.id + ':t', '', 'Notas de ' + MESES[p.m])}</div>`,
+  notas: p => `<div class="pg"><div class="sup">Notas</div><div class="tit">Mis notas</div>${campo(p.id + ':t', '', 'Mis notas')}</div>`,
+  final: () => `<div class="pg cen" style="align-items:center;justify-content:center"><img src="/static/images/papeleria/rosa-4.webp" style="height:340px" alt="">
+    <div class="tit" style="font-size:46px;margin-top:10px">Qué bonito año escribiste</div>
+    <p class="carta-txt" style="max-width:420px">Cada página guarda un pedacito de ti. Vuelve a leerlas cuando necesites recordar todo lo que has vivido y todo lo que eres.</p>
+    <div class="firma-eyre">Eyre</div><div class="sup" style="margin-top:20px">ellaflorece.com</div></div>`,
+};
+
+/* ---------- construir una página ---------- */
+function crearPagina(idx, clase, viva = true) {
+  const el = document.createElement('div'); el.className = 'pagina ' + clase;
+  const p = P[idx]; if (!p) { el.classList.add('vacia'); return el; }
+  el.dataset.idx = idx;
+  el.innerHTML = R[p.tipo](p) + (['portada', 'lamina', 'final'].includes(p.tipo) ? '' : `<div class="num">${idx + 1}</div>`) + '<div class="capa"></div>';
+  el.querySelectorAll('[data-k]').forEach(c => { c.value = val(c.dataset.k); if (modoTel) c.readOnly = true; });
+  el.querySelectorAll('[data-chk]').forEach(c => { if (val(c.dataset.chk)) { c.classList.add('si'); if (c.classList.contains('chk')) c.textContent = '✓'; } });
+  el.querySelectorAll('[data-sello]').forEach(c => c.classList.toggle('si', !!val(c.dataset.sello)));
+  el.querySelectorAll('[data-cara]').forEach(pintarCaras);
+  el.querySelectorAll('[data-nota]').forEach(pintarNota);
+  el.querySelectorAll('[data-animo]').forEach(pintarAnimo);
+  el.querySelectorAll('[data-foto]').forEach(pintarMarco);
+  pintarCapa(el, p);
+  if (!viva) el.querySelectorAll('textarea,input,button').forEach(c => c.tabIndex = -1);
+  return el;
+}
+function pintarCaras(g) { const v = val(g.dataset.cara, -1); g.querySelectorAll('.cara-b').forEach(b => { const i = +b.dataset.v; b.classList.toggle('si', i === v); b.innerHTML = caraSVG(i, i === v ? ANIMOS[i][1] : null); }); }
+function pintarNota(g) { const v = val(g.dataset.nota, 0); g.querySelectorAll('button').forEach(b => b.classList.toggle('si', +b.dataset.v <= v)); }
+function pintarAnimo(b) { const v = val(b.dataset.animo, -1); b.style.background = v >= 0 ? ANIMOS[v][1] : '#fff'; b.style.color = v >= 0 ? '#5A3A55' : ''; b.style.borderColor = v >= 0 ? 'transparent' : ''; }
+async function pintarMarco(m) {
+  const id = val(m.dataset.foto);
+  if (!m.dataset.txt) m.dataset.txt = m.textContent;
+  if (!id) { m.classList.remove('lleno'); m.textContent = m.dataset.txt; return; }
+  const u = await fotoURL(id); if (!u) return;
+  m.classList.add('lleno'); m.innerHTML = `<img class="foto" src="${u}" alt="">`;
+}
+
+/* ---------- capa de stickers y fotos ---------- */
+const capaDe = p => val(p.id + ':capa', []);
+function pintarCapa(el, p) {
+  const capa = el.querySelector('.capa'); capa.innerHTML = '';
+  const items = capaDe(p);
+  const hint = el.querySelector('.lienzo'); if (hint) hint.style.visibility = items.length ? 'hidden' : '';
+  items.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto' : ''); d.dataset.i = i;
+    d.style.cssText = `left:${it.x - it.w / 2}px;top:${it.y}px;width:${it.w}px;transform:translateY(-50%) rotate(${it.r}deg)`;
+    const img = document.createElement('img'); img.alt = '';
+    if (it.t === 's') img.src = `/journal/stk/${it.n}.webp`; else fotoURL(it.n).then(u => { img.src = u; });
+    d.appendChild(img);
+    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa">⬆</span><span class="h h-giro" data-h="giro">⤡</span>');
+    capa.appendChild(d);
+  });
+}
+function agregarItem(it) {
+  const el = paginaActiva(); if (!el) return;
+  const p = P[+el.dataset.idx]; const items = capaDe(p).slice();
+  it.x = PW / 2 + (Math.random() * 80 - 40); it.y = PH / 2 + (Math.random() * 80 - 40); it.r = Math.round(Math.random() * 10 - 5);
+  items.push(it); guardar(p.id + ':capa', items); pintarCapa(el, p);
+  ponerModo(true); seleccionar(el.querySelector(`.item[data-i="${items.length - 1}"]`));
+}
+let sel = null;
+function seleccionar(d) { if (sel) sel.classList.remove('sel'); sel = d; if (d) d.classList.add('sel'); }
+
+/* ================= el libro en pantalla ================= */
+const libro = $('#libro'), caja = $('#libro-caja'), tabs = $('#pestanas');
+let doble = true, esc_ = 1, cur = 0, modoTel = false, activa = null, animando = false;
+function medir() {
+  const w = innerWidth, h = innerHeight - 76;
+  doble = w >= 820 && w > h * 1.1;
+  const tabsW = doble || w >= 700 ? 66 : 0;
+  const arosW = doble ? 0 : 26;   // en una sola página los aros van a la izquierda
+  esc_ = Math.min((h - 28) / PH, (w - 28 - tabsW) / (PW * (doble ? 2 : 1) + arosW));
+  modoTel = esc_ < 0.8 || w < 600;
+  caja.style.width = PW * (doble ? 2 : 1) * esc_ + 'px'; caja.style.height = PH * esc_ + 'px'; caja.style.marginRight = tabsW + 'px'; caja.style.marginLeft = arosW * esc_ + 'px';
+  libro.style.transform = `scale(${esc_})`;
+  tabs.style.display = tabsW ? '' : 'none';
+  document.body.classList.toggle('tel', modoTel);
+  $('#b-lupa').classList.toggle('oculto', !modoTel);
+  zoomReset();
+}
+
+/* ---------- lupa: agrandar la página para leer cómodo (doble toque, pellizco o el botón 🔍) ---------- */
+let zoom = 1, panX = 0, panY = 0, ox = 0, oy = 0;
+function zoomAplicar(anim) {
+  caja.style.transition = anim ? 'transform .25s ease' : '';
+  caja.style.transformOrigin = `${ox}px ${oy}px`;
+  caja.style.transform = zoom > 1.01 ? `translate(${panX}px, ${panY}px) scale(${zoom})` : '';
+  $('#b-lupa').innerHTML = zoom > 1.01 ? '<span>🔍</span>Achicar' : '<span>🔍</span>Agrandar';
+  document.body.classList.toggle('con-zoom', zoom > 1.01);
+}
+function zoomLimitar() {   // que la página no se salga de la pantalla al moverla
+  const w = caja.offsetWidth, h = caja.offsetHeight, extraX = (zoom - 1) * w, extraY = (zoom - 1) * h;
+  const minX = -(extraX - (zoom - 1) * ox) - 20, maxX = (zoom - 1) * ox + 20, minY = -(extraY - (zoom - 1) * oy) - 20, maxY = (zoom - 1) * oy + 20;
+  panX = Math.max(minX, Math.min(maxX, panX)); panY = Math.max(minY, Math.min(maxY, panY));
+}
+function zoomEn(clientX, clientY, z) {
+  const r = caja.getBoundingClientRect();
+  if (zoom <= 1.01) { ox = (clientX - r.left); oy = (clientY - r.top); panX = 0; panY = 0; }
+  zoom = z; zoomLimitar(); zoomAplicar(true);
+}
+function zoomReset() { zoom = 1; panX = 0; panY = 0; zoomAplicar(false); }
+$('#b-lupa').onclick = () => {
+  if (zoom > 1.01) return zoomReset();
+  const r = caja.getBoundingClientRect(); zoomEn(r.left + r.width / 2, r.top + 30, 1.9);
+};
+{
+  const ptrs = new Map(); let pinch = null, arrastre = null, ultimoToque = 0, ultX = 0, ultY = 0;
+  const esc = $('#escena');
+  esc.addEventListener('pointerdown', e => {
+    if (e.target.closest('#pestanas,.item,#b-lupa')) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()]; const r = caja.getBoundingClientRect();
+      if (zoom <= 1.01) { ox = (a.x + b.x) / 2 - r.left; oy = (a.y + b.y) / 2 - r.top; panX = 0; panY = 0; }
+      pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: zoom }; arrastre = null;
+    } else if (zoom > 1.01 && !decorando) {
+      arrastre = { x0: e.clientX, y0: e.clientY, px: panX, py: panY, movio: false };
+    }
+  }, true);
+  esc.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      zoom = Math.max(1, Math.min(3, pinch.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0)); zoomLimitar(); zoomAplicar(false);
+      e.preventDefault();
+    } else if (arrastre) {
+      const dx = e.clientX - arrastre.x0, dy = e.clientY - arrastre.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) arrastre.movio = true;
+      if (arrastre.movio) { panX = arrastre.px + dx; panY = arrastre.py + dy; zoomLimitar(); zoomAplicar(false); e.preventDefault(); }
+    }
+  }, { capture: true, passive: false });
+  const fin = e => {
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2 && pinch) { pinch = null; if (zoom < 1.08) zoomReset(); }
+    if (arrastre && arrastre.movio) { const qx = e.clientX; esc.dataset.arrastro = '1'; setTimeout(() => delete esc.dataset.arrastro, 50); }
+    arrastre = null;
+  };
+  esc.addEventListener('pointerup', e => {
+    // doble toque para agrandar o achicar
+    const ahora = Date.now();
+    if (!decorando && !e.target.closest('button,#pestanas,.item') && ahora - ultimoToque < 320 && Math.hypot(e.clientX - ultX, e.clientY - ultY) < 30) {
+      if (zoom > 1.01) zoomReset(); else zoomEn(e.clientX, e.clientY, 1.9);
+      ultimoToque = 0; esc.dataset.arrastro = '1'; setTimeout(() => delete esc.dataset.arrastro, 350);
+    } else { ultimoToque = ahora; ultX = e.clientX; ultY = e.clientY; }
+    fin(e);
+  }, true);
+  esc.addEventListener('pointercancel', fin, true);
+  // si se estaba moviendo la página, ese toque no cuenta como tocar un campo o un botón
+  esc.addEventListener('click', e => { if (esc.dataset.arrastro) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function arosSVG(x = PW) {
+  let s = `<svg id="aros" viewBox="0 0 44 ${PH}" width="44" height="${PH}" style="left:${x}px">`; const n = 24, paso = PH / n;
+  for (let k = 0; k < n; k++) {
+    const y = paso * (k + .5);
+    s += `<circle cx="7" cy="${y + 2}" r="3.6" fill="#B89AA8"/><circle cx="37" cy="${y + 2}" r="3.6" fill="#B89AA8"/>
+      <path d="M7 ${y + 4} C9 ${y - 12},35 ${y - 12},37 ${y + 4}" stroke="rgba(90,50,80,.18)" stroke-width="5.5" fill="none" stroke-linecap="round" transform="translate(0,2.5)"/>
+      <path d="M7 ${y + 2} C9 ${y - 14},35 ${y - 14},37 ${y + 2}" stroke="#C9A24A" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M8.5 ${y} C11 ${y - 12},33 ${y - 12},35.5 ${y}" stroke="#FCE8A4" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  }
+  return s + '</svg>';
+}
+function mostrar() {
+  libro.innerHTML = ''; seleccionar(null);
+  if (doble) {
+    cur -= cur % 2;
+    libro.appendChild(crearPagina(cur, 'lado-i')); libro.appendChild(crearPagina(cur + 1, 'lado-d'));
+    libro.insertAdjacentHTML('beforeend', arosSVG());
+  } else { libro.appendChild(crearPagina(cur, 'sola')); libro.insertAdjacentHTML('beforeend', arosSVG(0)); }
+  activa = null; pintarTabs();
+  try { localStorage.setItem('ed-pagina', cur); } catch (e) {}
+}
+function paginaActiva() {
+  if (activa && activa.isConnected) return activa;
+  const ps = libro.querySelectorAll(':scope > .pagina:not(.vacia)');
+  return ps[ps.length > 1 && !P[cur] ? 1 : 0] || null;
+}
+function irA(n, animar = true) {
+  if (animando) return; vaciar(); if (zoom > 1.01) zoomReset();
+  n = Math.max(0, Math.min(P.length - 1, n)); if (doble) n -= n % 2;
+  if (n === cur) return;
+  const sig = n > cur;
+  if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = n; mostrar(); return; }
+  if (!doble) {   // cuaderno de espiral: la hoja gira sobre los aros de la izquierda
+    animando = true; seleccionar(null);
+    const vieja = libro.querySelector(':scope > .pagina');
+    const hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.style.left = '0px'; hoja.style.transformOrigin = 'left center';
+    const cara = document.createElement('div'); cara.className = 'cara'; hoja.appendChild(cara);
+    if (sig) {
+      const c = vieja.cloneNode(true); const a = vieja.querySelectorAll('textarea,input'), b = c.querySelectorAll('textarea,input'); a.forEach((x, i) => { b[i].value = x.value; });
+      cara.appendChild(c); vieja.replaceWith(crearPagina(n, 'sola'));
+      hoja.style.animation = 'voltearSig .6s cubic-bezier(.45,.05,.35,1) forwards';
+    } else {
+      cara.appendChild(crearPagina(n, 'sola', false));
+      hoja.style.animation = 'voltearAnt .6s cubic-bezier(.45,.05,.35,1) forwards';
+    }
+    libro.insertBefore(hoja, libro.querySelector('#aros'));
+    hoja.addEventListener('animationend', () => { cur = n; mostrar(); animando = false; }, { once: true });
+    return;
+  }
+  animando = true; seleccionar(null);
+  const [izq, der] = libro.querySelectorAll(':scope > .pagina');
+  const hoja = document.createElement('div'); hoja.className = 'hoja';
+  const frente = document.createElement('div'); frente.className = 'cara';
+  const atras = document.createElement('div'); atras.className = 'cara atras';
+  const copia = el => { const c = el.cloneNode(true); const a = el.querySelectorAll('textarea,input'), b = c.querySelectorAll('textarea,input'); a.forEach((x, i) => { b[i].value = x.value; }); c.querySelectorAll('.capa .item').forEach(i => i.classList.remove('sel')); return c; };
+  if (sig) {
+    frente.appendChild(copia(der)); atras.appendChild(crearPagina(n, 'lado-i', false));
+    hoja.style.left = PW + 'px'; hoja.style.transformOrigin = 'left center';
+    der.replaceWith(crearPagina(n + 1, 'lado-d'));
+  } else {
+    frente.appendChild(copia(izq)); atras.appendChild(crearPagina(n + 1, 'lado-d', false));
+    hoja.style.left = '0px'; hoja.style.transformOrigin = 'right center';
+    izq.replaceWith(crearPagina(n, 'lado-i'));
+  }
+  hoja.append(frente, atras); libro.appendChild(hoja);
+  hoja.style.animation = `${sig ? 'pasarSig' : 'pasarAnt'} .75s cubic-bezier(.45,.05,.35,1) forwards`;
+  hoja.addEventListener('animationend', () => { cur = n; mostrar(); animando = false; }, { once: true });
+}
+const siguiente = () => irA(cur + (doble ? 2 : 1));
+const anterior = () => irA(cur - (doble ? 2 : 1));
+function mesDe(i) { const p = P[i]; if (!p) return -1; return p.m !== undefined ? p.m : -1; }
+function pintarTabs() {
+  if (tabs.style.display === 'none') return;
+  const h = PH * esc_, th = h / 13 - 3;
+  const r = caja.getBoundingClientRect();
+  tabs.style.left = r.right + 'px'; tabs.style.top = r.top + 'px';
+  const m = Math.max(mesDe(cur), doble ? mesDe(cur + 1) : -1);
+  const enIndice = P[cur] && (P[cur].tipo === 'indice' || P[cur].tipo === 'calendario');
+  tabs.innerHTML = `<button data-ir="${IR.indice}" style="height:${th}px;width:60px" class="${enIndice ? 'activa' : ''}">ÍNDICE</button>` +
+    MESES.map((n, k) => `<button data-ir="${IR['mes' + k]}" style="height:${th}px;width:56px;background:${TABCOL[k]}" class="${k === m ? 'activa' : ''}">${n.slice(0, 3).toUpperCase()}</button>`).join('');
+}
+
+/* ================= tocar, escribir, decorar ================= */
+let decorando = false;
+function ponerModo(d) {
+  decorando = d; document.body.classList.toggle('decorando', d);
+  $('#b-escribir').classList.toggle('activo', !d); $('#b-decorar').classList.toggle('activo', d);
+  if (!d) seleccionar(null);
+}
+libro.addEventListener('input', e => { const c = e.target; if (c.dataset && c.dataset.k) guardar(c.dataset.k, c.value); });
+libro.addEventListener('pointerdown', e => { const pg = e.target.closest('.pagina'); if (pg && !pg.classList.contains('vacia') && pg.parentElement === libro) activa = pg; }, true);
+libro.addEventListener('click', async e => {
+  const t = e.target;
+  const ir = t.closest('[data-ir]'); if (ir && !decorando) return irA(+ir.dataset.ir);
+  if (decorando) return;
+  if (modoTel && t.dataset && t.dataset.k) return abrirEditor(t);
+  const c = t.closest('[data-chk]');
+  if (c) { const v = !val(c.dataset.chk); guardar(c.dataset.chk, v); c.classList.toggle('si', v); if (c.classList.contains('chk')) c.textContent = v ? '✓' : ''; return; }
+  const se = t.closest('[data-sello]');
+  if (se) { const v = !val(se.dataset.sello); guardar(se.dataset.sello, v); se.classList.toggle('si', v);
+    const f = se.parentElement.querySelector('input'); if (v && f && !f.value) { const h = new Date(); f.value = `${h.getDate()}/${h.getMonth() + 1}`; guardar(f.dataset.k, f.value); } return; }
+  const cb = t.closest('.cara-b'); if (cb) { const g = cb.parentElement, v = +cb.dataset.v; guardar(g.dataset.cara, val(g.dataset.cara, -1) === v ? -1 : v); return pintarCaras(g); }
+  const nb = t.closest('[data-nota] button'); if (nb) { const g = nb.parentElement, v = +nb.dataset.v; guardar(g.dataset.nota, val(g.dataset.nota, 0) === v ? 0 : v); return pintarNota(g); }
+  const an = t.closest('[data-animo]'); if (an) { const v = val(an.dataset.animo, -1) + 1; guardar(an.dataset.animo, v >= ANIMOS.length ? -1 : v); return pintarAnimo(an); }
+  const mf = t.closest('[data-foto]');
+  if (mf) {
+    if (val(mf.dataset.foto) && !confirmarCambio()) return;
+    const f = await elegirFoto(); if (!f) return; guardar(mf.dataset.foto, f.id); pintarMarco(mf); aviso('¡Foto guardada!');
+  }
+});
+let ultimoAviso = 0;
+function confirmarCambio() { return window.confirm('¿Quieres cambiar esta foto por otra?'); }
+
+/* arrastrar, agrandar y girar stickers */
+libro.addEventListener('pointerdown', e => {
+  if (!decorando) return;
+  const it = e.target.closest('.item');
+  if (!it) { if (!e.target.closest('.h')) seleccionar(null); return; }
+  e.preventDefault(); e.stopPropagation();
+  const pg = it.closest('.pagina'), p = P[+pg.dataset.idx], items = capaDe(p).slice(), i = +it.dataset.i, o = Object.assign({}, items[i]);
+  const h = e.target.dataset.h;
+  if (h === 'borrar') { items.splice(i, 1); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(null); return; }
+  if (h === 'capa') { items.push(items.splice(i, 1)[0]); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${items.length - 1}"]`)); return; }
+  seleccionar(it); it.setPointerCapture(e.pointerId);
+  const x0 = e.clientX, y0 = e.clientY;
+  const rc = pg.getBoundingClientRect(); const cx = rc.left + o.x * esc_, cy = rc.top + o.y * esc_;
+  const d0 = Math.hypot(x0 - cx, y0 - cy) || 1, a0 = Math.atan2(y0 - cy, x0 - cx);
+  const mover = ev => {
+    if (h === 'giro') {
+      const d = Math.hypot(ev.clientX - cx, ev.clientY - cy), a = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+      items[i].w = Math.max(40, Math.min(PW * 1.2, o.w * d / d0)); items[i].r = Math.round(o.r + (a - a0) * 180 / Math.PI);
+    } else { items[i].x = o.x + (ev.clientX - x0) / esc_; items[i].y = o.y + (ev.clientY - y0) / esc_; }
+    const n = items[i]; it.style.left = (n.x - n.w / 2) + 'px'; it.style.top = n.y + 'px'; it.style.width = n.w + 'px'; it.style.transform = `translateY(-50%) rotate(${n.r}deg)`;
+  };
+  const soltar = () => { it.removeEventListener('pointermove', mover); it.removeEventListener('pointerup', soltar); it.removeEventListener('pointercancel', soltar); guardar(p.id + ':capa', items); };
+  it.addEventListener('pointermove', mover); it.addEventListener('pointerup', soltar); it.addEventListener('pointercancel', soltar);
+}, true);
+
+/* deslizar para pasar la hoja */
+let sx = null, sy = 0;
+$('#escena').addEventListener('pointerdown', e => {
+  if (zoom > 1.01) { sx = null; return; }
+  if (decorando || e.target.closest('textarea,input,button,.marco,[data-chk],.item,#pestanas')) { sx = null; return; }
+  sx = e.clientX; sy = e.clientY;
+});
+$('#escena').addEventListener('pointerup', e => {
+  if (sx === null || zoom > 1.01) { sx = null; return; } const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dy) < 70) (dx < 0 ? siguiente : anterior)();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('textarea,input')) return;
+  if (e.key === 'ArrowRight') siguiente(); if (e.key === 'ArrowLeft') anterior();
+});
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) irA(+b.dataset.ir); });
+
+/* editor grande para el teléfono */
+let edCampo = null;
+function abrirEditor(c) {
+  edCampo = c; $('#ed-titulo').textContent = c.dataset.lbl || 'Escribe aquí';
+  const t = $('#ed-texto'); t.value = c.value; $('#editor').classList.remove('oculto'); t.focus();
+}
+function cerrarEditor() {
+  if (edCampo) { edCampo.value = $('#ed-texto').value; guardar(edCampo.dataset.k, edCampo.value); }
+  edCampo = null; $('#editor').classList.add('oculto'); vaciar();
+}
+$('#ed-listo').onclick = cerrarEditor;
+$('#ed-texto').addEventListener('input', e => { if (edCampo) guardar(edCampo.dataset.k, e.target.value); });
+
+/* barra */
+$('#b-sig').onclick = siguiente; $('#b-ant').onclick = anterior;
+$('#b-escribir').onclick = () => ponerModo(false);
+$('#b-decorar').onclick = () => ponerModo(true);
+$('#b-indice').onclick = () => irA(IR.indice);
+$('#b-foto').onclick = async () => { const f = await elegirFoto(); if (f) agregarItem({ t: 'f', n: f.id, w: f.ar > 1 ? 250 : 190 }); };
+let grupo = 0;
+function pintarBandeja() {
+  $('#band-grupos').innerHTML = STK.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
+  $('#band-lista').innerHTML = STK[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
+}
+$('#b-stickers').onclick = () => { pintarBandeja(); $('#bandeja').classList.toggle('oculto'); };
+$('#band-cerrar').onclick = () => $('#bandeja').classList.add('oculto');
+$('#band-grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { grupo = +b.dataset.g; pintarBandeja(); } };
+$('#band-lista').onclick = e => {
+  const b = e.target.closest('[data-n]'); if (!b) return; const ar = +b.dataset.ar;
+  agregarItem({ t: 's', n: b.dataset.n, w: ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
+  $('#bandeja').classList.add('oculto');
+};
+
+/* más: copia y pantalla de inicio */
+$('#b-mas').onclick = () => $('#menu-mas').classList.remove('oculto');
+$('#mm-cerrar').onclick = () => $('#menu-mas').classList.add('oculto');
+$('#menu-mas').onclick = e => { if (e.target.id === 'menu-mas') $('#menu-mas').classList.add('oculto'); };
+$('#mm-copia').onclick = async () => {
+  vaciar(); aviso('Preparando tu copia…');
+  const fotos = {};
+  if (DB) await new Promise(ok => {
+    const cur = DB.transaction('fotos').objectStore('fotos').openCursor(); const lect = [];
+    cur.onsuccess = () => { const c = cur.result; if (c) { const k = c.key; lect.push(new Promise(r => { const fr = new FileReader(); fr.onload = () => { fotos[k] = fr.result; r(); }; fr.readAsDataURL(c.value); })); c.continue(); } else Promise.all(lect).then(ok); };
+    cur.onerror = ok;
+  });
+  const blob = new Blob([JSON.stringify({ app: 'ella-diario-2027', fecha: new Date().toISOString(), kv: KV, fotos })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); const h = new Date();
+  a.download = `mi-diario-2027-copia-${h.getFullYear()}-${h.getMonth() + 1}-${h.getDate()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  aviso('¡Copia guardada en tus descargas!'); $('#menu-mas').classList.add('oculto');
+};
+$('#mm-recuperar').onclick = () => { const i = $('#in-copia'); i.value = ''; i.click(); };
+$('#in-copia').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== 'ella-diario-2027') throw new Error('archivo');
+    if (!confirm('Esto reemplaza lo que tienes ahora en este aparato por lo que hay en la copia. ¿Seguimos?')) return;
+    const t = DB.transaction(['kv', 'fotos'], 'readwrite'); t.objectStore('kv').clear(); t.objectStore('fotos').clear();
+    for (const k in d.kv) t.objectStore('kv').put(d.kv[k], k);
+    for (const k in d.fotos) { const b = await (await fetch(d.fotos[k])).blob(); t.objectStore('fotos').put(b, k); }
+    await new Promise(ok => { t.oncomplete = ok; });
+    for (const k in KV) delete KV[k]; Object.assign(KV, d.kv); for (const k in URLS) delete URLS[k];
+    mostrar(); aviso('¡Tu journal está de vuelta!'); $('#menu-mas').classList.add('oculto');
+  } catch (err) { aviso('Ese archivo no es una copia de tu journal'); }
+};
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; });
+$('#mm-instalar').onclick = () => {
+  if (promptInstalar) { promptInstalar.prompt(); promptInstalar = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  aviso(ios ? 'En Safari toca Compartir ⬆ y luego «Agregar a inicio»' : 'En el menú del navegador elige «Instalar» o «Agregar a pantalla de inicio»', 6000);
+};
+
+function aviso(t, ms = 2400) { const a = $('#aviso'); a.textContent = t; a.classList.remove('oculto'); clearTimeout(ultimoAviso); ultimoAviso = setTimeout(() => a.classList.add('oculto'), ms); }
+
+/* ================= empezar ================= */
+let tRes = null;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { const antes = doble; medir(); if (antes !== doble || true) mostrar(); }, 150); });
+(async () => {
+  try { DB = await abrirDB(); await cargarKV(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+  catch (e) { aviso('Este navegador no deja guardar. Abre el journal en Safari o Chrome normal.', 6000); }
+  try { cur = +localStorage.getItem('ed-pagina') || 0; } catch (e) { cur = 0; }
+  medir(); mostrar();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/diario/sw.js', { scope: '/diario/' }).catch(() => {});
+})();
+window.EJ = { P, IR, irA, KV };
+})();
