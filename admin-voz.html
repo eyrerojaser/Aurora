@@ -104,6 +104,13 @@ async function cargarMensajes() {
   const M = Function('return ' + lit)();
   mensajes = [];
   Object.entries(M).forEach(([k, v]) => v[2].forEach((t, i) => mensajes.push({ clave: `l-${k}-${i}`, grupo: v[1], texto: t })));
+  // el ritual de la mañana (ritual.js): cada energía tiene su saludo, su mensaje y sus 3 decretos
+  try {
+    const rs = await (await fetch('/ritual.js?x=' + Date.now())).text();
+    const R = Function('return ' + rs.match(/const RITUAL_VOZ = (\{[\s\S]*?\n    \});/)[1])();
+    const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    Object.entries(R).forEach(([k, v]) => v[2].forEach((t, i) => mensajes.push({ clave: `l-${k}-${i}`, grupo: 'Ritual · ' + v[1], texto: i === 0 ? gen(t) : t })));
+  } catch (e) { console.warn('ritual', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {

@@ -412,6 +412,15 @@ CREATE TABLE IF NOT EXISTS musica_pistas (
     orden INTEGER DEFAULT 0,
     creado TIMESTAMP DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS ajustes (
+    clave VARCHAR(60) PRIMARY KEY,
+    valor TEXT
+);
+CREATE TABLE IF NOT EXISTS locutora_saludos (
+    clave VARCHAR(160) PRIMARY KEY,
+    audio BYTEA NOT NULL,
+    creado TIMESTAMP DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS locutora_audios (
     clave VARCHAR(40) PRIMARY KEY,
     huella VARCHAR(40) NOT NULL,
@@ -2647,8 +2656,44 @@ def locutora_guardar(clave):
         return jsonify({'error': f'ElevenLabs respondió {st}', 'detalle': cuerpo[:300].decode('utf-8', 'ignore')}), 502
     conn = get_db(); cur = conn.cursor()
     cur.execute(SQL_LOC, (clave, str(d.get('huella') or '')[:40], psycopg2.Binary(cuerpo)))
+    # la voz elegida queda guardada: el saludo con el nombre de cada usuaria usa la misma
+    cur.execute("INSERT INTO ajustes (clave, valor) VALUES ('locutora_voz', %s) ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor",
+                (re.sub(r'[^A-Za-z0-9]', '', str(d.get('voz') or ''))[:40],))
     conn.commit(); cur.close(); conn.close()
     return jsonify({'ok': True, 'bytes': len(cuerpo)})
+
+
+# Saludo del ritual de la mañana con el nombre de la usuaria («Buenos días, Vanesa.»).
+# Se hace con la voz de locutora la primera vez y se guarda: cada nombre se paga una sola vez.
+SALUDOS_RITUAL = {'rtcalm': '{n}, respira.', 'rtenfo': 'Hola, {n}.', 'rtvali': '{n}, arriba.',
+                  'rtaleg': 'Buenos días, {n}.', 'rtamor': 'Buen día, {n}.', 'rtcrea': '¡{n}!'}
+
+@app.route('/api/locutora/saludo/<e>.mp3', methods=['GET'])
+@limiter.limit("40 per hour")
+def locutora_saludo(e):
+    uid = session.get('usuario_id')
+    if not uid or e not in SALUDOS_RITUAL: return jsonify({'error': 'No disponible'}), 404
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute('SELECT nombre FROM usuarios WHERE id = %s', (uid,))
+        f = cur.fetchone()
+        nombre = re.sub(r'[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', '', ((f[0] if f else '') or '').strip().split(' ')[0])[:20]
+        cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
+        v = cur.fetchone(); voz = (v[0] if v else '') or ''
+        if not nombre or not voz or not ELEVEN_KEY(): return jsonify({'error': 'No disponible'}), 404
+        nombre = nombre[0].upper() + nombre[1:].lower()
+        clave = f'{e}|{nombre.lower()}|{voz}'
+        cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
+        a = cur.fetchone()
+        if a: datos = bytes(a[0])
+        else:
+            st, datos = _eleven_hablar(voz, SALUDOS_RITUAL[e].replace('{n}', nombre))
+            if st != 200: return jsonify({'error': 'No disponible'}), 404
+            cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
+            conn.commit()
+        return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'private, max-age=604800'})
+    finally:
+        cur.close(); conn.close()
 
 @app.route('/admin/voz')
 @limiter.exempt
