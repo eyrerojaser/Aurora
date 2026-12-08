@@ -111,6 +111,13 @@ async function cargarMensajes() {
     const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
     Object.entries(R).forEach(([k, v]) => v[2].forEach((m, j) => m.forEach((t, i) => mensajes.push({ clave: `l-${k}-${j * 10 + i}`, grupo: `Ritual · ${v[1]} ${j + 1}`, texto: i === 0 ? gen(t) : t }))));
   } catch (e) { console.warn('ritual', e); }
+  // las afirmaciones (afirmaciones.js): cada una con su audio
+  try {
+    const as = await (await fetch('/afirmaciones.js?x=' + Date.now())).text();
+    const A = Function('return ' + as.match(/const AF = (\{[\s\S]*?\n    \});/)[1])();
+    const N = { valor: 'Valor', belleza: 'Belleza', cuerpo: 'Cuerpo', mente: 'Mente', amor: 'Amor', abundancia: 'Abundancia', calma: 'Calma', fe: 'Fe' };
+    Object.entries(A).forEach(([c, l]) => l.forEach((t, i) => mensajes.push({ clave: `l-a${c.slice(0, 7)}-${i}`, grupo: 'Afirmaciones · ' + (N[c] || c), texto: t })));
+  } catch (e) { console.warn('afirmaciones', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {

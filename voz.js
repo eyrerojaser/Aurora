@@ -31,11 +31,26 @@
         return String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, '')
             .split(/(?<=[.!?…])\s+/).map(x => x.trim()).filter(Boolean);
     }
-    window.ellaPuedeHablar = () => !!s;
-    window.ellaCallar = function () { sesion++; if (s) s.cancel(); };
+    // Voz de locutora (ElevenLabs): si ese texto ya tiene su audio hecho en /admin/voz, suena ese
+    // en vez de la voz del teléfono. Se busca por la «huella» del texto, así sirve en toda la app.
+    const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
+    let porHuella = {}, audioLoc = null;
+    fetch('/api/locutora').then(r => r.ok ? r.json() : {}).then(j => { Object.entries(j || {}).forEach(([k, h]) => { porHuella[h] = k; }); }).catch(() => { });
+    window.ellaPuedeHablar = () => !!s || 'Audio' in window;
+    window.ellaCallar = function () { sesion++; if (s) s.cancel(); if (audioLoc) { audioLoc.pause(); audioLoc = null; } };
     window.ellaHabla = function (texto, op = {}) {
-        if (!s) { op.alTerminar && op.alTerminar(false); return; }
         window.ellaCallar();
+        const h = huella(String(texto)), k = porHuella[h];
+        if (k) {
+            const mia0 = sesion, a = new Audio(`/api/locutora/${k}.mp3?h=${h}`); audioLoc = a;
+            const lista0 = frases(texto);
+            a.onended = () => { if (mia0 === sesion) { audioLoc = null; op.alTerminar && op.alTerminar(true); } };
+            a.onerror = () => { if (mia0 === sesion) { audioLoc = null; porHuella[h] = null; window.ellaHabla(texto, op); } };
+            op.alFrase && op.alFrase(0, lista0);
+            a.play().catch(() => { if (mia0 === sesion) { audioLoc = null; porHuella[h] = null; window.ellaHabla(texto, op); } });
+            return;
+        }
+        if (!s) { op.alTerminar && op.alTerminar(false); return; }
         const mia = sesion, lista = frases(texto);
         if (!voz) voz = elegirVoz();
         let i = 0;
