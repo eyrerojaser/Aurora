@@ -98,11 +98,12 @@
             <div class="af-carta-pie">
               <button type="button" onclick="afMover(-1)" aria-label="Anterior">‹</button>
               <button type="button" class="af-fav${fav ? ' sel' : ''}" onclick="afFav()" aria-label="Favorita">${fav ? '💗' : '♡'}</button>
-              <button type="button" onclick="afEscuchar()" aria-label="Escuchar" id="afOirBtn">🔊</button>
+              ${conVoz(t) ? `<button type="button" onclick="afEscuchar()" aria-label="Escuchar" id="afOirBtn">🔊</button>` : ''}
               <button type="button" onclick="afCompartir()" aria-label="Compartir">⤴</button>
               <button type="button" onclick="afMover(1)" aria-label="Siguiente">›</button>
             </div>
             <span class="af-desliza">Desliza para ver otra</span>`;
+        const bs = $('afSeguidas'); if (bs) bs.style.display = window.ellaPuedeHablar && ellaPuedeHablar() ? '' : 'none';
         pintarPractica();
     }
     function pintarPractica() {
@@ -140,6 +141,9 @@
         }
         pintarPractica();
     };
+    // la bocinita sale solo si esa afirmación tiene voz natural (o la grabó ella con su voz)
+    const conVoz = t => (window.ellaTieneVoz && ellaTieneVoz(t)) || (window.miVoz && claveMia(t) && miVoz.tiene(claveMia(t)));
+    window.addEventListener('ella-voz-lista', () => { if (cargado && $('afTexto')) pintarCarta(); });
     const claveMia = t => { const m = d.mias.find(x => x.t === t); return m ? 'af-' + m.id.replace(/[^a-z0-9]/g, '').slice(0, 30) : null; };
     window.afEscuchar = async function () {
         const t = baraja()[idx]; if (!t) return;

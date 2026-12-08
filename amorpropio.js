@@ -222,7 +222,7 @@
         const mia = window.miVoz && miVoz.tiene(clave);
         abrir(`<div class="ap-carta-leer"><small>${esc(c.titulo)} · ${bonita(c.f)}</small><p>${esc(c.t).replace(/\n/g, '<br>')}</p></div>
           <div class="ap-carta-btns">
-            ${mia || window.ellaHabla ? `<button type="button" class="ae-btn-pri" id="apOir" onclick="apOirCarta('${id}')">${mia ? '🎙️ Escucharla con mi voz' : '🔊 Léemela'}</button>` : ''}
+            ${mia ? `<button type="button" class="ae-btn-pri" id="apOir" onclick="apOirCarta('${id}')">${mia ? '🎙️ Escucharla con mi voz' : '🔊 Léemela'}</button>` : ''}
             ${window.miVozPuedeGrabar && miVozPuedeGrabar() ? `<button type="button" class="ae-btn-sec" onclick="apGrabarCarta('${id}')">🎙️ ${mia ? 'Volver a grabar' : 'Grabarla con mi voz'}</button>` : ''}
           </div>
           <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec ap-borrar" onclick="apBorrar('cartas','${id}',this)">🗑 Borrar</button><button type="button" class="vb-btn-pri" onclick="apCerrar()">Cerrar</button></div>`);

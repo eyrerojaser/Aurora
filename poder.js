@@ -150,7 +150,7 @@
         const h = retoDeHoy(), c = CATS[h.cat] || CATS.valentia;
         $('pdReto').classList.toggle('hecho', !!h.hecho);
         $('pdReto').innerHTML = `
-            <div class="pd-reto-cab"><span class="pd-reto-etq">Reto de hoy</span><span class="pd-reto-der">${window.speechSynthesis ? `<button type="button" class="pd-oir" onclick="pdOirReto()" aria-label="Escuchar el reto">🔊</button>` : ''}<span class="pd-cat">${c[0]} ${c[1]}</span></span></div>
+            <div class="pd-reto-cab"><span class="pd-reto-etq">Reto de hoy</span><span class="pd-reto-der">${false ? `<button type="button" class="pd-oir" onclick="pdOirReto()" aria-label="Escuchar el reto">🔊</button>` : ''}<span class="pd-cat">${c[0]} ${c[1]}</span></span></div>
             <p class="pd-reto-txt">${esc(h.t)}</p>
             ${h.hecho ? `
               <p class="pd-reto-ok">✓ ¡Lo lograste! ¿Cómo te sentiste?</p>
@@ -438,7 +438,7 @@
               <div class="pd-pose" id="pdPose"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="pd-anillo-fondo"/><circle cx="60" cy="60" r="52" id="pdPoseArco" class="pd-anillo-prog" style="stroke-dasharray:326.7;stroke-dashoffset:326.7"/></svg>
                 <div class="pd-pose-centro"><b id="pdPoseSeg">60</b><small>segundos</small></div></div>
               <p class="pd-pose-frase" id="pdPoseFrase">${AFIRM[0]}</p>
-              ${window.speechSynthesis ? `<button type="button" class="pd-pose-voz" onclick="pdPoseVoz(this)">${poseVoz ? '🔊 Con voz' : '🔇 Sin voz'}</button>` : ''}
+              ${false ? `<button type="button" class="pd-pose-voz" onclick="pdPoseVoz(this)">${poseVoz ? '🔊 Con voz' : '🔇 Sin voz'}</button>` : ''}
               <div class="vb-hoja-botones"><button type="button" class="vb-btn-sec" onclick="pdCerrar()">Cerrar</button><button type="button" class="vb-btn-pri" id="pdPoseBtn" onclick="pdPoseEmpezar()">Empezar</button></div>`);
         } else if (tipo === 'valiente') {
             abrir(`<h2>Hoy fui valiente cuando…</h2><p class="vb-ayuda-h">Lo grande y lo pequeño cuenta. Cada momento cae en tu frasco.</p>

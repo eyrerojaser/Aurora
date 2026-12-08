@@ -125,7 +125,7 @@
             </div></div>
             <div class="ae-espejo-btns">
               <button type="button" class="ae-btn-sec" onclick="aeHoja('cualidades')">✏️ ${c.length ? 'Cambiar' : 'Elegir'} mis cualidades</button>
-              ${c.length && (window.ellaHabla || mia) ? `<button type="button" class="ae-btn-pri" id="aeLeer" onclick="aeLeerEspejo()">${mia ? '🎙️ Escuchar con mi voz' : '🔊 Léemelas'}</button>` : ''}
+              ${c.length && mia ? `<button type="button" class="ae-btn-pri" id="aeLeer" onclick="aeLeerEspejo()">${mia ? '🎙️ Escuchar con mi voz' : '🔊 Léemelas'}</button>` : ''}
             </div>
             ${c.length && window.miVozPuedeGrabar && miVozPuedeGrabar() ? `<button type="button" class="ae-link" onclick="aeGrabarEspejo()">${mia ? 'Volver a grabar con mi voz' : '🎙️ Grabarlas con mi propia voz'}</button>` : ''}`;
     }
@@ -234,7 +234,7 @@
         if (!antes) return $('aeAntes').focus(); if (!ahora) return $('aeAhora').focus();
         d.voz.push({ id: nid(), antes, ahora, f: hoy() }); d.voz = d.voz.slice(-60);
         regar('autoestima'); guardar(); aeCerrar(); aviso('Así se habla una mujer que se quiere 💗');
-        if (window.ellaHabla) ellaHabla(ahora);
+        // (antes lo leía la voz del teléfono)
     };
     window.aeCualidad = function (b) {
         const q = b.textContent; b.classList.toggle('sel');

@@ -65,7 +65,7 @@
             <div class="ef-carta${dicha ? ' dicha' : ''}"><p>${esc(af)}</p></div>
             <p class="ef-texto">${dicha ? '¡Así se habla! Tu flor recibió su primera gota 💧' : 'Dila en voz alta, despacio, como si ya fuera verdad.'}</p>
             ${dicha ? `<button type="button" class="ef-btn" onclick="efSig()">Continuar</button>`
-                : `<button type="button" class="ef-btn" onclick="efDije()">🗣️ La dije</button>${window.ellaHabla ? `<button type="button" class="ef-link" onclick="ellaHabla('${af.replace(/'/g, '')}',{rapidez:.85})">🔊 Escucharla primero</button>` : ''}`}`;
+                : `<button type="button" class="ef-btn" onclick="efDije()">🗣️ La dije</button>${false ? `<button type="button" class="ef-link" onclick="ellaHabla('${af.replace(/'/g, '')}',{rapidez:.85})">🔊 Escucharla primero</button>` : ''}`}`;
         else if (paso === 4) h = `
             <p class="ef-sup">Paso 4 de 4</p>
             <h2 class="ef-titulo ef-chico">¿Te recuerdo cada día?</h2>

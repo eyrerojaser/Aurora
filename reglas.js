@@ -75,7 +75,7 @@
                   <p class="vb-etq">Para reflexionar</p>
                   <p class="rg-pregunta">${esc(r[2])}</p>
                   <textarea id="rgTxt" class="vb-campo" rows="4" maxlength="1500" placeholder="Escribe aquí, con calma…">${esc(d.resp[k] || '')}</textarea>
-                  <div class="rg-afirm"><p>«${esc(r[3])}»</p>${window.ellaHabla ? `<button type="button" onclick="ellaHabla('${r[3].replace(/'/g, '')}',{rapidez:.85})" aria-label="Escuchar">🔊</button>` : ''}</div>
+                  <div class="rg-afirm"><p>«${esc(r[3])}»</p>${false ? `<button type="button" onclick="ellaHabla('${r[3].replace(/'/g, '')}',{rapidez:.85})" aria-label="Escuchar">🔊</button>` : ''}</div>
                   <button type="button" class="ae-btn-sec rg-ir" onclick="rgIr(${k})">${r[4].btn} ›</button>
                   <button type="button" class="ef-btn" onclick="rgGuardar(${k})">${hecha ? 'Guardar cambios' : '🌸 Abrir este pétalo'}</button>
                   <p class="rg-libro-nota">📖 En el capítulo ${k} del libro encontrarás la historia, más preguntas y ejercicios para esta regla.</p>

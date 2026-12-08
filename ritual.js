@@ -185,7 +185,7 @@
         guardar();
         chispas($('rtTarjeta'), mom === 'noche' ? ['🌙', '✨', '⭐'] : mom === 'pausa' ? ['🤍', '🌿', '✨'] : ['☀️', '🌸', '✨']);
         aviso(nuevo ? (mom === 'noche' ? 'Buenas noches, hermosa 🌙' : mom === 'pausa' ? 'Gracias por darte esta pausa 🤍' : '¡Que tengas un día precioso! ☀️') : 'Guardado 💗');
-        if (nuevo && mom === 'noche' && window.ellaHabla) setTimeout(() => ellaHabla(NOCHE_VOZ, { rapidez: 0.85 }), 600);
+
         pintar();
     };
 
@@ -260,6 +260,8 @@
     function robot(texto, sesion) {
         return new Promise(ok => {
             if (sesion !== rm.sesion || !window.ellaHabla) return ok(false);
+            // sin voz natural para esta frase: se deja el tiempo de leerla
+            if (!(window.ellaTieneVoz && ellaTieneVoz(texto))) return setTimeout(() => ok(true), 1800 + texto.length * 55);
             let listo = false; const fin = r => { if (!listo) { listo = true; ok(r); } };
             setTimeout(() => fin(true), 2500 + texto.length * 85);   // por si el teléfono no avisa que terminó
             ellaHabla(texto, { rapidez: 0.88, alTerminar: () => fin(true) });

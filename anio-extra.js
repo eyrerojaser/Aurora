@@ -156,7 +156,7 @@
           <div class="ax-soy-lista">${d.soy.length ? d.soy.map((t, i) => `<p class="ax-soy"><span>Yo soy</span> ${esc(t)}<button type="button" onclick="axQuitarSoy(${i})" aria-label="Quitar">×</button></p>`).join('') : '<p class="ax-vacio">Aún no escribes tus “Yo soy”. Empieza con uno.</p>'}</div>
           ${d.soy.length < 8 ? `<div class="ax-mas ax-mas-soy"><span>Yo soy</span><input id="axInSoy" maxlength="70" placeholder="una mujer que…" onkeydown="if(event.key==='Enter')axAgregarSoy()"><button type="button" onclick="axAgregarSoy()" aria-label="Añadir">＋</button></div>
           <div class="ax-ideas">${IDEAS_SOY.filter(t => !d.soy.includes(t)).slice(0, 4).map(t => `<button type="button" onclick="axAgregarSoy(this.textContent)">${t}</button>`).join('')}</div>` : ''}
-          ${d.soy.length ? `<button type="button" class="ax-btn ax-btn-suave" onclick="axLeerSoy()">🔊 Leérmelas con calma</button>` : ''}`;
+          ${false ? `<button type="button" class="ax-btn ax-btn-suave" onclick="axLeerSoy()">🔊 Leérmelas con calma</button>` : ''}`;
     }
     window.axAgregarSoy = function (texto) {
         const d = D(); asegurar(d);

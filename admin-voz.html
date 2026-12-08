@@ -118,6 +118,17 @@ async function cargarMensajes() {
     const N = { valor: 'Valor', belleza: 'Belleza', cuerpo: 'Cuerpo', mente: 'Mente', amor: 'Amor', abundancia: 'Abundancia', calma: 'Calma', fe: 'Fe' };
     Object.entries(A).forEach(([c, l]) => l.forEach((t, i) => mensajes.push({ clave: `l-a${c.slice(0, 7)}-${i}`, grupo: 'Afirmaciones · ' + (N[c] || c), texto: t })));
   } catch (e) { console.warn('afirmaciones', e); }
+  // Calma: la respiración guiada, el 5-4-3-2-1, las frases de paz y los mensajes de apoyo
+  try {
+    const cs = await (await fetch('/calma.js?x=' + Date.now())).text();
+    const lit = re => Function('return ' + cs.match(re)[1])();
+    const SENT = lit(/const SENTIDOS = (\[[\s\S]*?\]);\n/), AFC = lit(/const AF_CALMA = (\[[\s\S]*?\]);\n/), SI = lit(/const SIENTO = (\{[\s\S]*?\n    \});/);
+    ['Inhala', 'Sostén', 'Exhala', 'Pausa'].forEach((t, i) => mensajes.push({ clave: `l-crespi-${i}`, grupo: 'Calma · Respiración', texto: t }));
+    SENT.forEach((x, i) => mensajes.push({ clave: `l-csenti-${i}`, grupo: 'Calma · 5-4-3-2-1', texto: `Nombra ${x[0]} ${x[2]}` }));
+    ['Estás aquí. Estás a salvo. Respira una vez más, despacio.', 'Lo soltaste. Respira. Ya no tienes que cargarlo sola.'].forEach((t, i) => mensajes.push({ clave: `l-cextra-${i}`, grupo: 'Calma', texto: t }));
+    AFC.forEach((t, i) => mensajes.push({ clave: `l-cafcal-${i}`, grupo: 'Calma · Para tu paz', texto: t }));
+    Object.entries(SI).forEach(([k, v]) => v[2].forEach((t, i) => mensajes.push({ clave: `l-cs${k.slice(0, 6)}-${i}`, grupo: 'Mensajes de apoyo · ' + v[1], texto: t })));
+  } catch (e) { console.warn('calma', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {

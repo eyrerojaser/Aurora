@@ -41,7 +41,7 @@
             <div class="clm-circulo-caja"><div class="clm-halo" id="clmHalo"></div><button type="button" class="clm-circulo" id="clmCirculo" onclick="clmRespirar()"><b id="clmFase">Comenzar</b><small id="clmSeg">${ciclos} respiraciones</small></button></div>
             <div class="clm-opciones">
               <div class="clm-ciclos">${[3, 5, 10].map(n => `<button type="button" class="${n === ciclos ? 'sel' : ''}" onclick="clmCiclos(${n})">${n}</button>`).join('')}<span>respiraciones</span></div>
-              ${window.ellaHabla ? `<button type="button" class="clm-voz" onclick="clmVoz(this)">${vozOn ? '🔊 Con voz' : '🔇 Sin voz'}</button>` : ''}
+              ${window.ellaPuedeHablar && ellaPuedeHablar() ? `<button type="button" class="clm-voz" onclick="clmVoz(this)">${vozOn ? '🔊 Con voz' : '🔇 Sin voz'}</button>` : ''}
             </div>
           </div>
 
@@ -61,7 +61,7 @@
             <p class="clm-etq">Para tu paz</p>
             <p class="clm-af-txt" id="clmAf">«${AF_CALMA[afI]}»</p>
             <div class="clm-af-btns">
-              ${window.ellaHabla ? `<button type="button" onclick="ellaHabla(AF_CALMA_ACTUAL(),{rapidez:.82})">🔊 Escuchar</button>` : ''}
+              ${window.ellaTieneVoz && ellaTieneVoz(AF_CALMA[afI]) ? `<button type="button" onclick="ellaHabla(AF_CALMA_ACTUAL(),{rapidez:.82})">🔊 Escuchar</button>` : ''}
               <button type="button" onclick="clmOtraAf()">🔄 Otra</button>
               <button type="button" onclick="mostrarSeccion('afirmaciones');setTimeout(()=>window.afCat&&afCat('calma'),900)">✨ Más</button>
             </div>
@@ -167,7 +167,7 @@
             <small>Para cuando te sientes ${s[1].toLowerCase()}</small>
             <p>${esc(txt)}</p>
             <div class="apy-btns">
-              ${window.ellaHabla ? `<button type="button" onclick="apyEscuchar()">🔊 Escuchar</button>` : ''}
+              ${window.ellaTieneVoz && ellaTieneVoz(txt) ? `<button type="button" onclick="apyEscuchar()">🔊 Escuchar</button>` : ''}
               <button type="button" onclick="apyOtro()">🔄 Otro mensaje</button>
             </div>
           </div>

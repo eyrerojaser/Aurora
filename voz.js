@@ -34,9 +34,13 @@
     // Voz de locutora (ElevenLabs): si ese texto ya tiene su audio hecho en /admin/voz, suena ese
     // en vez de la voz del teléfono. Se busca por la «huella» del texto, así sirve en toda la app.
     const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
-    let porHuella = {}, audioLoc = null;
-    fetch('/api/locutora').then(r => r.ok ? r.json() : {}).then(j => { Object.entries(j || {}).forEach(([k, h]) => { porHuella[h] = k; }); }).catch(() => { });
-    window.ellaPuedeHablar = () => !!s || 'Audio' in window;
+    const SOLO_NATURAL = true;
+    let porHuella = {}, audioLoc = null, listoLoc = false;
+    // ¿esta frase tiene voz natural? (para mostrar el botón de escuchar solo si la tiene)
+    window.ellaTieneVoz = t => !!porHuella[huella(String(t))];
+    window.ellaVozLista = () => listoLoc;
+    fetch('/api/locutora').then(r => r.ok ? r.json() : {}).then(j => { Object.entries(j || {}).forEach(([k, h]) => { porHuella[h] = k; }); listoLoc = true; window.dispatchEvent(new Event('ella-voz-lista')); }).catch(() => { });
+    window.ellaPuedeHablar = () => Object.keys(porHuella).length > 0;
     window.ellaCallar = function () {
         sesion++; if (s) s.cancel(); if (audioLoc) { audioLoc.pause(); audioLoc = null; }
         // que se callen también los audios de las otras partes (Escúchate, ritual): nunca dos voces a la vez
@@ -54,7 +58,8 @@
             a.play().catch(() => { if (mia0 === sesion) { audioLoc = null; porHuella[h] = null; window.ellaHabla(texto, op); } });
             return;
         }
-        if (!s) { op.alTerminar && op.alTerminar(false); return; }
+        // la voz robótica del teléfono ya no se usa: si no hay audio natural, no suena nada
+        if (SOLO_NATURAL || !s) { op.alTerminar && op.alTerminar(false); return; }
         const mia = sesion, lista = frases(texto);
         if (!voz) voz = elegirVoz();
         let i = 0;
