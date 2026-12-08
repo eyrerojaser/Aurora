@@ -139,7 +139,7 @@ input.campo { height: var(--lh); }
 .lamina::after { content: ''; position: absolute; inset: 0; background: url(/journal/img/acuarela.webp) center / 100% 100% no-repeat; pointer-events: none; }
 .lamina::before { content: ''; position: absolute; inset: 9px; border: 1.3px solid var(--oro); border-radius: 16px; pointer-events: none; z-index: 3; }
 .lamina > * { position: absolute; z-index: 2; }
-.lamina img.lm-ramo { left: -50px; bottom: -48px; width: 370px; height: 350px; object-fit: contain; object-position: left bottom; margin: 0; }
+.lamina img.lm-ramo { left: 4px; bottom: 4px; width: 360px; height: 360px; object-fit: contain; object-position: left bottom; margin: 0; }
 .lamina .lm-mari { right: 26px; top: 46px; width: 220px; }
 .lamina .lm-txt { left: 110px; right: 18px; top: 175px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .lamina .mes { font-family: 'GV'; font-size: 104px; color: var(--ciruela); line-height: 1; }
