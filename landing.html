@@ -115,7 +115,8 @@
     // La app instalada en el teléfono siempre abre la app, no esta portada
     if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/app');
   </script>
-  <a href="/app" class="entrar-app">Entrar</a>
+  <a href="/app" class="entrar-app" id="entrarApp" style="display:none">Entrar</a>
+  <script>fetch('/api/estado-publico').then(r => r.json()).then(j => { if (j.registro_abierto) document.getElementById("entrarApp").style.display = ""; }).catch(() => { });</script>
 
   <header class="hero">
     <svg class="loto" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#E58BAE"><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(72)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(144)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(216)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(288)"/></g><circle r="2.6" fill="#D9A441"/></svg>

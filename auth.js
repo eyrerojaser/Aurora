@@ -223,6 +223,16 @@ function mostrarRegistro() {
             });
             
             let data = await res.json();
+
+            // Antes del lanzamiento: las cuentas nuevas quedan en la lista de espera
+            if (data.cerrado) {
+                formulario.querySelector('.a2-login-card').innerHTML = `
+                    <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-loto">
+                    <h2 class="a2-login-titulo">¡Ya casi, ${nombre.replace(/[<>&"]/g, '')}!</h2>
+                    <p class="a2-login-texto">${data.error}</p>
+                    <a class="a2-btn" href="/lista-espera" style="display:block;text-decoration:none;text-align:center">🌸 Ver la lista de espera</a>`;
+                return;
+            }
             
             if (data.requiere_codigo) {
                 btnRegistrar.textContent = 'Revisa tu email...';

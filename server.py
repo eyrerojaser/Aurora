@@ -68,6 +68,36 @@ def ip_real():
         return xff.split(',')[0].strip()
     return get_remote_address()
 
+# ---- Visitas: un contador sencillo por día y página (sin cookies ni datos personales) ----
+_BOTS = re.compile(r'bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|uptime|curl|wget|python|headless', re.I)
+def contar_visita(pagina):
+    try:
+        ua = request.headers.get('User-Agent', '')
+        if not ua or _BOTS.search(ua) or request.args.get('ping'): return
+        hoy_d = datetime.utcnow().date()
+        h = hashlib.sha256(f'{ip_real()}|{ua}|{hoy_d}|{os.environ.get("SESSION_SECRET", "")}'.encode()).hexdigest()[:16]
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('INSERT INTO visitas_vistos (dia, pagina, h) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING', (hoy_d, pagina, h))
+        nueva = cur.rowcount == 1
+        cur.execute("""INSERT INTO visitas (dia, pagina, vistas, unicas) VALUES (%s,%s,1,%s)
+                       ON CONFLICT (dia, pagina) DO UPDATE SET vistas = visitas.vistas + 1, unicas = visitas.unicas + EXCLUDED.unicas""",
+                    (hoy_d, pagina, 1 if nueva else 0))
+        if nueva and secrets.randbelow(50) == 0:
+            cur.execute("DELETE FROM visitas_vistos WHERE dia < CURRENT_DATE - 2")
+        conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print(f'visita: {e}')
+
+# ---- ¿Se pueden crear cuentas nuevas? (cerrado hasta el lanzamiento; se cambia en /admin) ----
+def registro_abierto():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT valor FROM ajustes WHERE clave = 'registro_abierto'")
+        f = cur.fetchone(); cur.close(); conn.close()
+        return bool(f and f[0] == '1')
+    except Exception:
+        return False
+
 # El límite general es alto: la app hace muchas llamadas normales al usarla.
 # Los límites estrictos quedan solo en lo sensible (códigos, contraseña, registros).
 limiter = Limiter(
@@ -412,6 +442,19 @@ CREATE TABLE IF NOT EXISTS musica_pistas (
     orden INTEGER DEFAULT 0,
     creado TIMESTAMP DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS visitas (
+    dia DATE NOT NULL,
+    pagina VARCHAR(30) NOT NULL,
+    vistas INTEGER NOT NULL DEFAULT 0,
+    unicas INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (dia, pagina)
+);
+CREATE TABLE IF NOT EXISTS visitas_vistos (
+    dia DATE NOT NULL,
+    pagina VARCHAR(30) NOT NULL,
+    h VARCHAR(20) NOT NULL,
+    PRIMARY KEY (dia, pagina, h)
+);
 CREATE TABLE IF NOT EXISTS ajustes (
     clave VARCHAR(60) PRIMARY KEY,
     valor TEXT
@@ -557,6 +600,7 @@ def portada():
     # La app instalada abre directo en /app, así que nadie pierde el atajo.
     if request.args.get('ir'):
         return redirect('/app?' + request.query_string.decode())
+    contar_visita('portada')
     response = send_from_directory('.', 'landing.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
@@ -564,6 +608,7 @@ def portada():
 @app.route('/app')
 @limiter.exempt
 def app_index():
+    contar_visita('app')
     response = send_from_directory('.', 'index.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
@@ -575,6 +620,7 @@ def app_index():
 @app.route('/landing')
 @limiter.exempt
 def landing():
+    contar_visita('portada')
     response = send_from_directory('.', 'landing.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
@@ -617,7 +663,7 @@ def regalo_regla_1():
 @app.route('/admin')
 @limiter.exempt
 def admin_panel():
-    response = send_from_directory('.', 'admin-lista-espera.html')
+    response = send_from_directory('.', 'admin-panel.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
@@ -725,6 +771,19 @@ def registro():
         if not re.match(EMAIL_PATTERN, email):
             return jsonify({'error': 'Email inválido'}), 400
         
+        # Hasta el lanzamiento solo entran las cuentas que ya existen (y la dueña / correos de prueba).
+        # A una persona nueva se la anota en la lista de espera.
+        if not registro_abierto() and email not in _emails_premium_gratis():
+            c0 = get_db(); k0 = c0.cursor()
+            k0.execute('SELECT 1 FROM usuarios WHERE LOWER(email) = %s', (email,))
+            existe = k0.fetchone() is not None
+            if not existe:
+                k0.execute('INSERT INTO lista_espera (nombre, email, intereses) VALUES (%s, %s, %s) ON CONFLICT (email) DO NOTHING', (nombre[:255], email, 'app'))
+                c0.commit()
+            k0.close(); c0.close()
+            if not existe:
+                return jsonify({'cerrado': True, 'error': 'Ella Florece abre muy pronto 🌸 Ya te anotamos en la lista de espera: te avisaremos a tu correo para que seas de las primeras.'}), 403
+
         # Si este navegador ya tiene sesión con ese mismo email, no hace falta código
         if session.get('usuario_id') and session.get('email') == email:
             return jsonify({
@@ -2035,11 +2094,6 @@ def admin_lista_espera():
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
 
-@app.route('/admin')
-def admin_portal():
-    response = send_from_directory('.', 'admin.html')
-    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-    return response
 
 # ============ CALENDARIO DE HÁBITOS ============
 @app.route('/api/habitos-calendario', methods=['GET'])
@@ -2734,6 +2788,69 @@ def locutora_saludo(e, v):
         return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'private, max-age=604800'})
     finally:
         cur.close(); conn.close()
+
+@app.before_request
+def _contar_tienda():
+    if request.method == 'GET' and request.path in ('/tienda', '/papeleria'):
+        contar_visita('tienda')
+
+@app.route('/api/estado-publico', methods=['GET'])
+@limiter.exempt
+def estado_publico():
+    return jsonify({'registro_abierto': registro_abierto()})
+
+@app.route('/api/admin/panel', methods=['GET'])
+def admin_panel_datos():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    def uno(sql, a=()):
+        try: cur.execute(sql, a); f = cur.fetchone(); return (f[0] if f else 0) or 0
+        except Exception: conn.rollback(); return 0
+    def filas(sql, a=()):
+        try: cur.execute(sql, a); return cur.fetchall()
+        except Exception: conn.rollback(); return []
+    d = {
+        'registro_abierto': registro_abierto(),
+        'premium_activo': not TODO_ABIERTO,
+        'usuarias': {'total': uno('SELECT COUNT(*) FROM usuarios'),
+                     'hoy': uno("SELECT COUNT(*) FROM usuarios WHERE fecha_registro >= CURRENT_DATE"),
+                     'semana': uno("SELECT COUNT(*) FROM usuarios WHERE fecha_registro >= NOW() - INTERVAL '7 days'"),
+                     'mes': uno("SELECT COUNT(*) FROM usuarios WHERE fecha_registro >= NOW() - INTERVAL '30 days'"),
+                     'recientes': [{'nombre': n, 'email': e, 'fecha': f.isoformat() if f else None} for n, e, f in
+                                   filas('SELECT nombre, email, fecha_registro FROM usuarios ORDER BY fecha_registro DESC NULLS LAST LIMIT 12')]},
+        'lista': {'total': uno('SELECT COUNT(*) FROM lista_espera'),
+                  'semana': uno("SELECT COUNT(*) FROM lista_espera WHERE fecha_registro >= NOW() - INTERVAL '7 days'"),
+                  'recientes': [{'nombre': n, 'email': e, 'fecha': f.isoformat() if f else None} for n, e, f in
+                                filas('SELECT nombre, email, fecha_registro FROM lista_espera ORDER BY fecha_registro DESC LIMIT 12')]},
+        'premium': uno("SELECT COUNT(*) FROM premium_usuarios WHERE estado = 'activo'"),
+        'tienda': {'ventas': uno("SELECT COUNT(*) FROM tienda_pedidos WHERE estado IN ('pagado','enviado')"),
+                   'total_cents': uno("SELECT COALESCE(SUM(monto_cents),0) FROM tienda_pedidos WHERE estado IN ('pagado','enviado')")},
+        'visitas': {},
+        'dias': [],
+    }
+    for pag in ('portada', 'app', 'tienda'):
+        d['visitas'][pag] = {
+            'hoy': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia = CURRENT_DATE", (pag,)),
+            'semana': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 7", (pag,)),
+            'mes': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 30", (pag,)),
+            'vistas_mes': uno("SELECT COALESCE(SUM(vistas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 30", (pag,)),
+        }
+    por_dia = {(str(dd), p): u for dd, p, u in filas("SELECT dia, pagina, unicas FROM visitas WHERE dia > CURRENT_DATE - 14")}
+    regs = {str(dd): n for dd, n in filas("SELECT fecha_registro::date, COUNT(*) FROM lista_espera WHERE fecha_registro > CURRENT_DATE - 14 GROUP BY 1")}
+    for k in range(13, -1, -1):
+        dd = str(date.today() - timedelta(days=k))
+        d['dias'].append({'dia': dd, 'portada': por_dia.get((dd, 'portada'), 0), 'app': por_dia.get((dd, 'app'), 0), 'lista': regs.get(dd, 0)})
+    cur.close(); conn.close()
+    return jsonify(d)
+
+@app.route('/api/admin/registro', methods=['POST'])
+def admin_registro():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    abierto = bool((request.get_json(silent=True) or {}).get('abierto'))
+    conn = get_db(); cur = conn.cursor()
+    cur.execute("INSERT INTO ajustes (clave, valor) VALUES ('registro_abierto', %s) ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor", ('1' if abierto else '0',))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True, 'registro_abierto': abierto})
 
 @app.route('/admin/voz')
 @limiter.exempt

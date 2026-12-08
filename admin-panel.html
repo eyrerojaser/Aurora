@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ella Florece · Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: linear-gradient(180deg, #FFFBFC, #FBE9F0); color: #4A3740; min-height: 100vh; }
+  .caja { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 400 2.6rem 'Great Vibes', cursive; color: #8B4789; margin: 0; text-align: center; }
+  .sub { text-align: center; font: italic 1rem Lora, serif; color: #8E6B7E; margin: 4px 0 22px; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 24px rgba(139,71,137,.10); margin-bottom: 16px; }
+  h2 { font: 600 1.1rem Lora, serif; color: #5E3A57; margin: 0 0 10px; }
+  p.ayuda { font-size: .88rem; color: #7A5A6C; margin: 0 0 12px; line-height: 1.45; }
+  input, select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #EED3E0; border-radius: 12px; font-size: 1rem; background: #FFFCFD; }
+  button { border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: .95rem; cursor: pointer; background: #8B4789; color: #fff; }
+  button.sec { background: #fff; color: #8B4789; border: 1.5px solid #E2B6CB; }
+  button:disabled { opacity: .5; cursor: default; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .voces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding: 2px; }
+  .voz { border: 1.5px solid #F1DFE8; border-radius: 14px; padding: 9px 10px; cursor: pointer; background: #FFFAFC; }
+  .voz.sel { border-color: #8B4789; background: #FBE3EE; }
+  .voz b { display: block; color: #5E3A57; } .voz small { color: #8E6B7E; font-size: .75rem; }
+  .voz button { margin-top: 6px; padding: 5px 10px; font-size: .78rem; }
+  .barra { height: 10px; background: #F6E2EB; border-radius: 6px; overflow: hidden; margin-top: 12px; } .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #E58BAE, #8B4789); transition: width .3s; }
+  .log { font-size: .82rem; color: #7A5A6C; margin-top: 8px; max-height: 160px; overflow-y: auto; white-space: pre-line; }
+  .error { color: #B0284A; font-weight: 600; }
+  .ok { color: #2F7A5A; font-weight: 600; }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem; color: #6E4A60; } label.chk input { width: auto; }
+  .caja { max-width: 860px; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .num { background: #FFFAFC; border: 1.5px solid #F1DFE8; border-radius: 16px; padding: 12px 14px; }
+  .num b { display: block; font-size: 1.9rem; color: #7A3E7E; line-height: 1.1; font-family: 'Playfair Display', Georgia, serif; }
+  .num span { color: #8E6B7E; font-size: .82rem; }
+  .num small { display: block; color: #A98AA0; font-size: .75rem; margin-top: 3px; }
+  .graf { display: flex; align-items: flex-end; gap: 5px; height: 130px; padding: 8px 0 0; border-bottom: 1px solid #F1DFE8; }
+  .graf div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; height: 100%; }
+  .graf i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(#E9A9C4, #8B4789); min-height: 2px; }
+  .graf i.l { background: linear-gradient(#F3D28A, #C9A24A); }
+  .graf em { font-style: normal; font-size: .65rem; color: #8E6B7E; }
+  .dias { display: flex; gap: 5px; } .dias span { flex: 1; text-align: center; font-size: .62rem; color: #A98AA0; padding-top: 3px; }
+  .leyenda { display: flex; gap: 14px; font-size: .78rem; color: #8E6B7E; margin-top: 6px; } .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; } td { padding: 7px 4px; border-bottom: 1px solid #F6E9EF; color: #5E3A57; } td small { color: #A98AA0; }
+  .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .estado { font-weight: 700; padding: 6px 12px; border-radius: 999px; font-size: .85rem; }
+  .estado.cerrado { background: #FBEAF1; color: #A4386F; } .estado.abierto { background: #E7F6EC; color: #2E7D4F; }
+  .enlaces { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .enlaces a { display: block; text-align: center; padding: 12px; border-radius: 14px; background: #FFFAFC; border: 1.5px solid #F1DFE8; color: #7A3E7E; font-weight: 600; text-decoration: none; }
+  .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 640px) { .dos-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="caja">
+  <h1>Mi panel</h1>
+  <p class="sub">Cómo va Ella Florece</p>
+
+  <div class="tarjeta" id="login" hidden>
+    <h2>Entra como administradora</h2>
+    <input type="password" id="clave" placeholder="Contraseña de administradora">
+    <div class="fila"><button onclick="entrar()">Entrar</button><span id="loginErr" class="error"></span></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="tarjeta">
+      <div class="interruptor">
+        <div><h2 style="margin:0">Acceso a la app</h2><p class="ayuda" id="txtReg" style="margin:.3rem 0 0"></p></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="estado" id="estReg"></span><button id="btnReg" onclick="cambiarRegistro()"></button></div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Resumen</h2>
+      <div class="numeros" id="numeros"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Últimos 14 días</h2>
+      <div class="graf" id="graf"></div>
+      <div class="dias" id="dias"></div>
+      <div class="leyenda"><span><i style="background:#B66FA6"></i>Visitas a la página principal</span><span><i style="background:#D8B25A"></i>Nuevas en la lista de espera</span></div>
+    </div>
+
+    <div class="dos-col">
+      <div class="tarjeta"><h2>Lista de espera</h2><table id="tLista"></table><p class="ayuda"><a href="/admin/lista-espera">Ver la lista completa ›</a></p></div>
+      <div class="tarjeta"><h2>Cuentas de la app</h2><table id="tUsu"></table></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Mis paneles</h2>
+      <div class="enlaces">
+        <a href="/admin/lista-espera">📋 Lista de espera</a>
+        <a href="/admin/tienda">🛍️ Tienda</a>
+        <a href="/admin/voz">🎙️ Voz</a>
+        <a href="/admin/musica">🎵 Música</a>
+        <a href="/admin/afiliadas">🤝 Afiliadas</a>
+      </div>
+    </div>
+    <p class="ayuda" style="text-align:center">Las visitas cuentan personas distintas por día (sin cookies). No cuentan robots ni buscadores.</p>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fecha = f => f ? new Date(f).toLocaleDateString('es', { day: 'numeric', month: 'short' }) : '';
+let D = null;
+async function inicio() {
+  const r = await fetch('/api/admin/panel', { credentials: 'include' });
+  if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  D = await r.json();
+  const ab = D.registro_abierto;
+  $('estReg').className = 'estado ' + (ab ? 'abierto' : 'cerrado');
+  $('estReg').textContent = ab ? 'Abierta' : 'Cerrada';
+  $('btnReg').textContent = ab ? 'Cerrar' : 'Abrir';
+  $('btnReg').className = ab ? 'sec' : '';
+  $('txtReg').textContent = ab
+    ? 'Cualquiera puede crear su cuenta y usar la app. El botón «Entrar» se ve en la página principal.'
+    : 'Solo entran las cuentas que ya existen (y tú). Las personas nuevas quedan anotadas en la lista de espera.';
+  const v = D.visitas, n = (b, s, x) => `<div class="num"><b>${b}</b><span>${s}</span>${x ? `<small>${x}</small>` : ''}</div>`;
+  $('numeros').innerHTML =
+    n(v.portada.hoy, 'Visitas hoy', `${v.portada.semana} esta semana · ${v.portada.mes} este mes`) +
+    n(D.lista.total, 'En la lista de espera', `${D.lista.semana} nuevas esta semana`) +
+    n(D.usuarias.total, 'Cuentas en la app', `${D.usuarias.semana} nuevas esta semana`) +
+    n(v.app.semana, 'Abrieron la app', 'esta semana') +
+    n(v.tienda.semana, 'Visitas a la tienda', 'esta semana') +
+    n(D.tienda.ventas, 'Ventas en la tienda', '$' + (D.tienda.total_cents / 100).toFixed(2) + ' en total') +
+    n(D.premium, 'Suscripciones Premium', D.premium_activo ? 'pagos activos' : 'los pagos todavía están apagados');
+  const max = Math.max(1, ...D.dias.map(x => Math.max(x.portada, x.lista)));
+  $('graf').innerHTML = D.dias.map(x => `<div title="${x.dia}"><em>${x.portada || ''}</em><i style="height:${x.portada / max * 100}%"></i><i class="l" style="height:${x.lista / max * 100}%"></i></div>`).join('');
+  $('dias').innerHTML = D.dias.map(x => `<span>${new Date(x.dia + 'T12:00').getDate()}</span>`).join('');
+  const tabla = l => l.length ? l.map(u => `<tr><td>${esc(u.nombre)}<br><small>${esc(u.email || '')}</small></td><td style="text-align:right"><small>${fecha(u.fecha)}</small></td></tr>`).join('') : '<tr><td><small>Todavía nadie</small></td></tr>';
+  $('tLista').innerHTML = tabla(D.lista.recientes);
+  $('tUsu').innerHTML = tabla(D.usuarias.recientes);
+}
+async function cambiarRegistro() {
+  const abrir = !D.registro_abierto;
+  if (abrir && !confirm('¿Abrir la app para todas? Cualquiera podrá crear su cuenta.')) return;
+  await fetch('/api/admin/registro', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ abierto: abrir }) });
+  inicio();
+}
+async function entrar() {
+  $('loginErr').textContent = '';
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.success) inicio(); else $('loginErr').textContent = r.status === 429 ? 'Demasiados intentos, espera un rato.' : (j.message || 'Contraseña incorrecta');
+}
+$('clave')?.addEventListener('keypress', e => { if (e.key === 'Enter') entrar(); });
+inicio();
+</script>
+</body>
+</html>
