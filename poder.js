@@ -333,6 +333,7 @@
                 : `<button type="button" class="pd-esc-otro pd-esc-grabar" onclick="pdGrabarMsj()">🎙️ Grabarlo con mi voz</button>`) : ''}
             </div>`;
     }
+    window.addEventListener('ella-callar', () => { if (audioLoc) { audioLoc.pause(); audioLoc = null; if (hablando) { hablando = false; pintarEscuchar(); } } });
     function callarTodo() { if (audioLoc) { audioLoc.pause(); audioLoc = null; } if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
     window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 10); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
     window.pdOtroMensaje = () => { callarTodo(); msjIdx++; pintarEscuchar(); pdEscuchar(); };

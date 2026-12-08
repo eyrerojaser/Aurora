@@ -248,6 +248,7 @@
         const m = rm.musica; rm.musica = null; if (!m) return;
         let v = m.volume; const t = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(t); m.pause(); } else m.volume = v; }, 120);
     }
+    window.addEventListener('ella-callar', () => { if (rm.audio && !rm.audio.paused) { rm.audio.pause(); rm.sesion++; } });
     function sonar(url, sesion) {
         return new Promise(ok => {
             if (sesion !== rm.sesion) return ok(false);

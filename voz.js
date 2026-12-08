@@ -37,7 +37,11 @@
     let porHuella = {}, audioLoc = null;
     fetch('/api/locutora').then(r => r.ok ? r.json() : {}).then(j => { Object.entries(j || {}).forEach(([k, h]) => { porHuella[h] = k; }); }).catch(() => { });
     window.ellaPuedeHablar = () => !!s || 'Audio' in window;
-    window.ellaCallar = function () { sesion++; if (s) s.cancel(); if (audioLoc) { audioLoc.pause(); audioLoc = null; } };
+    window.ellaCallar = function () {
+        sesion++; if (s) s.cancel(); if (audioLoc) { audioLoc.pause(); audioLoc = null; }
+        // que se callen también los audios de las otras partes (Escúchate, ritual): nunca dos voces a la vez
+        try { window.dispatchEvent(new Event('ella-callar')); } catch (e) { }
+    };
     window.ellaHabla = function (texto, op = {}) {
         window.ellaCallar();
         const h = huella(String(texto)), k = porHuella[h];
