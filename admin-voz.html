@@ -129,10 +129,12 @@ async function cargarMensajes() {
     AFC.forEach((t, i) => mensajes.push({ clave: `l-cafcal-${i}`, grupo: 'Calma · Para tu paz', texto: t }));
     Object.entries(SI).forEach(([k, v]) => v[2].forEach((t, i) => mensajes.push({ clave: `l-cs${k.slice(0, 6)}-${i}`, grupo: 'Mensajes de apoyo · ' + v[1], texto: t })));
   } catch (e) { console.warn('calma', e); }
-  // El espejo del alma (autoestima.js)
+  // El espejo del alma (autoestima.js): los diálogos de «Arréglate conmigo»
   try {
     const es = await (await fetch('/autoestima.js?x=' + Date.now())).text();
-    Function('return ' + es.match(/const FRASES_ESPEJO = (\[[\s\S]*?\]);\n/)[1])().forEach((t, i) => mensajes.push({ clave: `l-espejo-${i}`, grupo: 'El espejo del alma', texto: t }));
+    const DE = Function('return ' + es.match(/const DIALOGOS_ESPEJO = (\[[\s\S]*?\n    \]);\n/)[1])();
+    const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    DE.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-espejo-${k * 20 + i}`, grupo: 'Espejo · ' + x[0], texto: gen(t) })));
   } catch (e) { console.warn('espejo', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }

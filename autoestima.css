@@ -108,3 +108,9 @@
 /* espejo del alma */
 .ae-esp-intro { text-align: center; color: #8B6F7C; font-size: .92rem; margin: 0 0 .4rem; }
 .ae-esp-frase { margin: 0; font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.45; color: #6E3A6C; padding: 0 .3rem; }
+.ae-esp-tit { text-align: center; font-family: 'Playfair Display', Georgia, serif; color: #7A3E7E; font-size: 1.1rem; margin: .2rem 0 .3rem; }
+.ae-esp-play { width: 76px; height: 76px; border-radius: 50%; border: 0; background: linear-gradient(135deg, #E9A9C4, #8B4789); color: #fff; font-size: 1.7rem; padding-left: 6px; box-shadow: 0 8px 20px rgba(139,71,137,.3); cursor: pointer; flex-basis: auto; }
+.ae-esp-mini { flex-basis: 100%; margin: .6rem 0 0; color: #A07F95; font-size: .8rem; }
+.ae-esp-todo { margin-top: .6rem; text-align: left; background: #FFFBFD; border: 1px solid #F3E1EA; border-radius: 16px; padding: .8rem 1rem; }
+.ae-esp-todo p { margin: 0 0 .5rem; color: #8A7480; font-size: .92rem; line-height: 1.5; }
+.ae-esp-todo p.ahora { color: #6E3A6C; font-weight: 600; }

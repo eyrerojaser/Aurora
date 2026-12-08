@@ -2704,11 +2704,14 @@ SALUDOS_RITUAL = {
     ]
 }
 
+# El espejo del alma: las líneas del diálogo que llevan el nombre (las demás van en null)
+SALUDOS_RITUAL.update({"esp0": ["Buenos días, {n}.", None, None, None, None, None, None, None, None, None, None, None], "esp1": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, "Ve y brilla, {n}.", None], "esp2": ["Buen día, {n}.", None, None, None, None, None, None, None, None, None, "Disfruta esta calma, {n}.", None], "esp3": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, None, "Llévate este amor todo el día, {n}."], "esp4": ["¡Arriba, {n}!", None, None, None, None, None, None, None, None, None, None, "Sal y conquista tu día, {n}.", None]})
+
 @app.route('/api/locutora/saludo/<e>/<int:v>.mp3', methods=['GET'])
-@limiter.limit("60 per hour")
+@limiter.limit("90 per hour")
 def locutora_saludo(e, v):
     uid = session.get('usuario_id')
-    if not uid or e not in SALUDOS_RITUAL or not 0 <= v < len(SALUDOS_RITUAL[e]): return jsonify({'error': 'No disponible'}), 404
+    if not uid or e not in SALUDOS_RITUAL or not 0 <= v < len(SALUDOS_RITUAL[e]) or not SALUDOS_RITUAL[e][v]: return jsonify({'error': 'No disponible'}), 404
     conn = get_db(); cur = conn.cursor()
     try:
         cur.execute('SELECT nombre FROM usuarios WHERE id = %s', (uid,))

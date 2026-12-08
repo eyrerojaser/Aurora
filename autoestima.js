@@ -114,57 +114,155 @@
             <div class="ae-voces">${ult.map(v => `<div class="ae-voz"><s>${esc(v.antes)}</s><p>${esc(v.ahora)}</p></div>`).join('')}</div>
             ${d.voz.length > 4 ? `<button type="button" class="ae-link" onclick="aeHoja('voces')">Ver todos</button>` : ''}`;
     }
-    // ---------- el espejo del alma ----------
-    // Una frase al día, como si el espejo te hablara. La primera siempre es la de la casa.
-    const FRASES_ESPEJO = [
-        'Eres una reina, no lo olvides.',
-        'Mírate bien: esa mujer que ves tiene todo lo que necesita para brillar hoy.',
-        'Tu sonrisa ilumina más de lo que imaginas. Regálatela primero a ti.',
-        'Eres la mujer que un día soñaste ser. Siéntete orgullosa de ti.',
-        'Tus ojos tienen luz propia. Mírate con el amor que mereces.',
-        'No te compares: nadie más puede ser tú, y ese es tu poder.',
-        'Eres hermosa por dentro y por fuera. Créetelo, porque es verdad.',
-        'Hoy te ves preciosa, y no es por la ropa: es por la mujer que eres.',
-        'Lo que te propongas, lo logras. Ya lo has hecho antes.',
-        'Eres suficiente tal como eres, hoy y siempre.',
-        'Ámate tanto que se te note al caminar.',
-        'Tu valor no se negocia. Camina con la frente en alto.',
-        'Eres luz, eres fuerza y eres amor. No lo dudes nunca.',
-        'La mujer del espejo merece tu mejor trato. Háblale bonito.',
-        'Hoy elige verte con los ojos del amor. Eres un regalo.',
+    // ---------- el espejo del alma: «Arréglate conmigo» ----------
+    // Un diálogo de unos 3 minutos que te acompaña mientras te arreglas frente al espejo.
+    // Cada día toca uno distinto. {n} es el nombre de la usuaria. El panel /admin/voz lee este bloque.
+    const DIALOGOS_ESPEJO = [
+        ['Hoy te arreglas para ti', '🌸', [
+            'Buenos días, {n}.',
+            'Ponte frente al espejo… así. Mírate un momento antes de empezar.',
+            'Mira esos ojos. Tienen una luz que es solo tuya.',
+            'Mientras te lavas la cara, siente el agua, siente cómo despiertas. Esta mañana es tuya.',
+            'Ahora ponte tu crema, despacito. Tu piel merece ese cariño. Tú mereces ese cariño.',
+            'Peina tu cabello como a ti te gusta. Hoy no te arreglas para nadie más: te arreglas para ti.',
+            'Si te vas a maquillar, disfrútalo. Resalta lo que más te gusta de tu cara. ¿Ves? Ahí está.',
+            'Escoge algo que te haga sentir bonita. Esa ropa con la que caminas diferente.',
+            'Ahora mírate completa. De arriba abajo. Esa mujer se ve segura, se ve linda, se ve lista.',
+            'Sonríe… así. Esa sonrisa es tu mejor accesorio.',
+            'Hoy vas a caminar con la frente en alto, porque sabes lo que vales.',
+            'Ya estás lista. Sal y disfruta tu día. Eres una reina, no lo olvides.']],
+        ['Día de brillar', '✨', [
+            'Hola, {n}.',
+            'Hoy es un día importante, ¿verdad? Lo sé. Y vas a estar increíble.',
+            'Respira profundo frente al espejo. Suelta los hombros. Tú ya te preparaste para esto.',
+            'Mientras te arreglas, piensa en todo lo que sabes, en todo lo que has logrado hasta aquí. Nada de eso fue suerte.',
+            'Escoge el look que te haga sentir poderosa. Ese que cuando te lo pones, te paras distinto.',
+            'Arregla tu cabello con calma. Cada detalle que cuidas hoy es un mensaje para ti misma: yo me tomo en serio.',
+            'Ahora mírate a los ojos y dite en voz alta: Yo puedo con esto. Otra vez, más fuerte: Yo puedo con esto.',
+            'Imagínate llegando, entrando con seguridad, hablando claro, sonriendo. Así va a ser.',
+            'Ponte tu perfume favorito. Que se queden recordando que pasaste por ahí.',
+            'Una última mirada. Estás lista, estás preparada y estás preciosa.',
+            'Ve y brilla, {n}.',
+            'Hoy es tu día.']],
+        ['Mañana suave', '☁️', [
+            'Buen día, {n}.',
+            'Hoy no hay prisa. Hoy vamos despacito.',
+            'Mírate al espejo con cariño, como miras a alguien que quieres mucho.',
+            'Lávate la cara con agua tibia… siente lo rico que es empezar así, sin correr.',
+            'Ponte tu crema con masajitos suaves, en las mejillas, en la frente, en el cuello. Esto también es amor.',
+            'Hoy puedes peinarte sencillo, ponerte algo cómodo, lo que tu cuerpo te pida.',
+            'Prepárate algo rico para tomar. Un café, un té. Disfrútalo calientito.',
+            'Pon música suave mientras terminas de arreglarte. Que tu casa se llene de paz.',
+            'Mírate otra vez. Así, natural, tranquila… también eres hermosa. Siempre lo eres.',
+            'Hoy el día va a tu ritmo. Lo que no se haga hoy, se hace mañana.',
+            'Disfruta esta calma, {n}.',
+            'Te la mereces.']],
+        ['Me amo así', '💗', [
+            'Hola, {n}.',
+            'Hoy vamos a hacer algo especial: mirarte de verdad.',
+            'Párate frente al espejo y mira tu cara. Esos ojos, esa nariz, esos labios. Son tuyos, y son únicos.',
+            'Mira tu cabello. Como sea que esté hoy, es parte de ti. Acarícialo.',
+            'Mira tus manos. Esas manos trabajan, crean, abrazan, cuidan. Dales las gracias.',
+            'Mira tu cuerpo completo. Ese cuerpo te lleva a todas partes, te sostiene cada día. Es tu casa.',
+            'No busques lo que te falta. Busca lo que te gusta. Hay mucho… sigue mirando.',
+            'Ahora pon tu mano en el pecho y dite: Me amo así, tal como soy.',
+            'Mientras te arreglas, hazlo con orgullo. No para cambiarte, sino para celebrarte.',
+            'Escoge algo que te guste mucho, algo que diga quién eres.',
+            'Mírate una vez más y sonríe. Esa mujer es suficiente, es valiosa y es hermosa.',
+            'Llévate este amor todo el día, {n}.']],
+        ['Lista para conquistar', '👑', [
+            '¡Arriba, {n}!',
+            'Hoy sales a ganar.',
+            'Ponte frente al espejo, espalda derecha, barbilla en alto. Así se para una mujer que va por lo suyo.',
+            'Mientras te lavas la cara, piensa en tu meta, en eso que quieres lograr. Tenla clara.',
+            'Arréglate con intención. Cada paso de tu rutina es una preparación para conquistar tu día.',
+            'Escoge tu ropa de poder. Esa que te hace sentir que nadie te para.',
+            'Peina tu cabello y mírate fijo a los ojos. ¿Ves esa mirada? Es de una mujer decidida.',
+            'Dite en voz alta: Hoy voy por lo mío. Otra vez: Hoy voy por lo mío.',
+            'Hoy vas a hablar con seguridad, vas a tomar decisiones y vas a avanzar.',
+            'Ponte tu toque final: tu perfume, tus aretes, tu labial. Lo que te haga sentir completa.',
+            'Mírate completa. Esa mujer está lista para lo que venga.',
+            'Sal y conquista tu día, {n}.',
+            'Nadie lo hace como tú.']],
     ];
-    let espExtra = 0, leyendo = false;
+    const conNombre = (t, n) => { t = t.replace('{n}', n || 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    const nombreCorto = () => { let n = ''; try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; n = (u.nombre || '').trim().split(' ')[0]; } catch (e) { } return n; };
+    let espExtra = 0;
+    const esp = { sonando: false, linea: -1, sesion: 0, audio: null, musica: null, verTodo: false };
     const diaNum = f => Math.floor(new Date(f + 'T12:00').getTime() / 864e5);
     function espIdx() {
         if (!d.espIni) { d.espIni = hoy(); guardar(); }
-        return (diaNum(hoy()) - diaNum(d.espIni) + espExtra) % FRASES_ESPEJO.length;
+        return (diaNum(hoy()) - diaNum(d.espIni) + espExtra) % DIALOGOS_ESPEJO.length;
     }
-    const claveEsp = i => 'ae-esp-' + i;
     function pintarEspejo() {
-        const i = espIdx(), f = FRASES_ESPEJO[i];
-        const mia = window.miVoz && miVoz.tiene(claveEsp(i)), natural = window.ellaTieneVoz && ellaTieneVoz(f);
+        const k = espIdx(), [tit, emo, ls] = DIALOGOS_ESPEJO[k], n = nombreCorto();
+        const actual = esp.linea >= 0 && esp.linea < ls.length ? conNombre(ls[esp.linea], n) : '';
         $('aeEspejo').innerHTML = `
-            <p class="ae-esp-intro">Mírate un momento a los ojos y escucha lo que tu alma te dice hoy.</p>
+            <p class="ae-esp-intro">Pon tu teléfono frente al espejo, dale play y arréglate conmigo.</p>
+            <p class="ae-esp-tit">${emo} ${esc(tit)}</p>
             <div class="ae-espejo-marco"><div class="ae-espejo-vidrio">
-              <p class="ae-esp-frase pd-aparece">${esc(f)}</p>
+              ${esp.sonando || esp.linea >= ls.length
+                ? `<p class="ae-esp-frase pd-aparece" id="aeEspLinea">${esc(esp.linea >= ls.length ? '💗 Ya estás lista' : actual)}</p>`
+                : `<button type="button" class="ae-esp-play" onclick="aeEspejoPlay()" aria-label="Empezar">▶</button><p class="ae-esp-mini">Unos 3 minutos</p>`}
             </div></div>
             <div class="ae-espejo-btns">
-              ${mia || natural ? `<button type="button" class="ae-btn-pri" id="aeLeer" onclick="aeLeerEspejo()">${leyendo ? '■ Detener' : mia ? '🎙️ Escucharla con mi voz' : '🔊 Escúchala'}</button>` : ''}
-              <button type="button" class="ae-btn-sec" onclick="aeOtraEspejo()">🔄 Otra frase</button>
+              <button type="button" class="ae-btn-pri" onclick="aeEspejoPlay()">${esp.sonando ? '■ Detener' : esp.linea >= ls.length ? '↺ Escuchar otra vez' : '▶ Arréglate conmigo'}</button>
+              <button type="button" class="ae-btn-sec" onclick="aeOtraEspejo()">🔄 Otro diálogo</button>
             </div>
-            ${window.miVozPuedeGrabar && miVozPuedeGrabar() ? `<button type="button" class="ae-link" onclick="aeGrabarEspejo()">${mia ? 'Volver a grabarla con mi voz' : '🎙️ Grabarla con mi propia voz'}</button>` : ''}`;
+            <button type="button" class="ae-link" onclick="aeEspTodo()">${esp.verTodo ? 'Ocultar el texto' : 'Leer el texto completo'}</button>
+            ${esp.verTodo ? `<div class="ae-esp-todo">${ls.map((l, i) => `<p class="${i === esp.linea ? 'ahora' : ''}">${esc(conNombre(l, n))}</p>`).join('')}</div>` : ''}`;
     }
     window.addEventListener('ella-voz-lista', () => { if (cargado && $('aeEspejo')) pintarEspejo(); });
-    window.aeOtraEspejo = function () { if (leyendo) aeLeerEspejo(); espExtra++; pintarEspejo(); };
-    window.aeLeerEspejo = async function () {
-        const i = espIdx(), f = FRASES_ESPEJO[i];
-        if (leyendo) { leyendo = false; window.ellaCallar && ellaCallar(); window.miVoz && miVoz.detener(); pintarEspejo(); return; }
-        leyendo = true; pintarEspejo();
-        const fin = () => { leyendo = false; pintarEspejo(); };
-        if (window.miVoz && miVoz.tiene(claveEsp(i)) && await miVoz.reproducir(claveEsp(i), { alTerminar: fin })) return;
-        window.ellaHabla ? ellaHabla(f, { alTerminar: fin }) : fin();
+    window.aeEspTodo = () => { esp.verTodo = !esp.verTodo; pintarEspejo(); };
+    function espCallar() { esp.sesion++; esp.sonando = false; if (esp.audio) { esp.audio.pause(); esp.audio = null; } musicaFin(); }
+    window.addEventListener('ella-callar', () => { if (esp.audio && !esp.audio.paused) { espCallar(); esp.linea = -1; if ($('aeEspejo')) pintarEspejo(); } });
+    window.aeOtraEspejo = function () { espCallar(); esp.linea = -1; espExtra++; pintarEspejo(); };
+    async function musicaInicio() {
+        if (esp.musica || document.getElementById('muBarra')) return;
+        try {
+            const l = await (await fetch('/api/musica')).json();
+            const p = l.find(x => x.categoria === 'amor') || l.find(x => x.categoria === 'calma') || l.find(x => x.categoria === 'energia') || l[0]; if (!p) return;
+            esp.musica = new Audio(`/api/musica/${p.id}.mp3`); esp.musica.loop = true; esp.musica.volume = 0.2; esp.musica.play().catch(() => { });
+        } catch (e) { }
+    }
+    function musicaFin() {
+        const m = esp.musica; esp.musica = null; if (!m) return;
+        let v = m.volume; const t = setInterval(() => { v -= 0.025; if (v <= 0) { clearInterval(t); m.pause(); } else m.volume = v; }, 120);
+    }
+    const sonar = (url, s) => new Promise(ok => {
+        if (s !== esp.sesion) return ok(false);
+        const a = new Audio(url); esp.audio = a; a.onended = () => ok(true); a.onerror = () => ok(false); a.play().catch(() => ok(false));
+    });
+    const espera = (ms, s) => new Promise(ok => setTimeout(() => ok(s === esp.sesion), ms));
+    const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
+    let loc = null;
+    async function decirLinea(k, i, s) {
+        const l = DIALOGOS_ESPEJO[k][2][i], n = nombreCorto();
+        if (!loc) { try { const r = await fetch('/api/locutora'); loc = r.ok ? await r.json() : {}; } catch (e) { loc = {}; } }
+        // con su nombre: se pide al servidor (se hace una sola vez por nombre y se guarda)
+        if (l.includes('{n}') && n && Object.keys(loc).length && await sonar(`/api/locutora/saludo/esp${k}/${i}.mp3`, s)) return;
+        const t = conNombre(l, ''), clave = `l-espejo-${k * 20 + i}`;
+        if (loc[clave] && loc[clave] === huella(t) && await sonar(`/api/locutora/${clave}.mp3?h=${loc[clave]}`, s)) return;
+        await espera(1800 + conNombre(l, n).length * 55, s);   // sin audio: el tiempo de leerla
+    }
+    window.aeEspejoPlay = async function () {
+        if (esp.sonando) { espCallar(); esp.linea = -1; pintarEspejo(); return; }
+        if (window.ellaCallar) ellaCallar();
+        const k = espIdx(), ls = DIALOGOS_ESPEJO[k][2], s = ++esp.sesion;
+        esp.sonando = true; esp.linea = 0; musicaInicio(); pintarEspejo();
+        await espera(1500, s);
+        for (let i = 0; i < ls.length; i++) {
+            if (s !== esp.sesion) return;
+            esp.linea = i; pintarEspejo();
+            await decirLinea(k, i, s);
+            const voz = /en voz alta|dite:/i.test(ls[i]);
+            if (!await espera(voz ? 3500 : (ls[i].includes('{n}') ? 400 : 1700), s)) return;   // pausitas para hacer lo que dice
+        }
+        if (s !== esp.sesion) return;
+        esp.sonando = false; esp.linea = ls.length; pintarEspejo();
+        setTimeout(() => { if (s === esp.sesion) musicaFin(); }, 2500);
+        if (typeof window.jardinRegar === 'function') window.jardinRegar('espejo');
     };
-    window.aeGrabarEspejo = () => { const i = espIdx(); miVoz.grabar({ clave: claveEsp(i), titulo: '🪞 El espejo del alma', texto: FRASES_ESPEJO[i], alGuardar: () => { pintarEspejo(); aviso('¡Guardada con tu voz! 🎙️'); } }); };
 
     // ---------- ejercicio del día ----------
     function ejercicioDeHoy() {
