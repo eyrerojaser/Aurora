@@ -533,9 +533,10 @@ def health():
 @app.route('/')
 @limiter.exempt
 def portada():
-    # La portada pública es la lista de espera; quien ya tiene sesión entra directo a la app
-    if session.get('usuario_id'):
-        return redirect('/app' + ('?' + request.query_string.decode() if request.query_string else ''))
+    # La portada pública (lista de espera) se muestra siempre, también con sesión abierta.
+    # La app instalada abre directo en /app, así que nadie pierde el atajo.
+    if request.args.get('ir'):
+        return redirect('/app?' + request.query_string.decode())
     response = send_from_directory('.', 'landing.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
