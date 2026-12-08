@@ -172,7 +172,7 @@ const R = {
       <path d="M24 34 L 23 52" stroke="#8E3A64" stroke-width="2.2" stroke-linecap="round"/><path d="M24 34 C 20 26, 16 22, 12 21 M24 34 C 22 26, 22 22, 18 18" fill="none" stroke="#8E3A64" stroke-width=".9"/></g></svg>
     <div class="lm-txt"><div class="mes">${Cap(MESES[p.m])}</div>
       <svg class="lm-orn" viewBox="0 0 240 30" aria-hidden="true"><path d="M4 18 C 50 8, 90 26, 112 18 C 104 10, 110 2, 120 9 C 130 2, 136 10, 128 18 C 150 26, 190 8, 236 18" fill="none" stroke="#C9A24A" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
+      <div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
       <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()}<br>${cm[1].toUpperCase()}</div></div></div>`; },
   collage: p => `<div class="pg"><div class="sup">Mi collage de ${MESES[p.m]}</div><div class="tit">Así quiero mi mes</div><div class="lienzo">Llena esta página con fotos, frases y stickers de lo que sueñas para ${MESES[p.m]}</div></div>`,
   dia: p => { const f = new Date(2027, p.m, p.d); return `<div class="pg pg-dia"><div class="dia-top">

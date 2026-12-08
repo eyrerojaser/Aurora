@@ -145,7 +145,7 @@ input.campo { height: var(--lh); }
 .lamina .mes { font-family: 'GV'; font-size: 104px; color: var(--ciruela); line-height: 1; }
 .lamina .lm-orn { width: 210px; margin-top: 4px; }
 .lamina .an { font: 500 13px 'Pop'; letter-spacing: 6px; color: var(--oroT); margin: 8px 0 12px; }
-.lamina .fr { font-style: italic; font-size: 16px; color: var(--osc); padding: 0 16px; line-height: 1.4; }
+.lamina .fr { margin-top: 12px; font-style: italic; font-size: 16px; color: var(--osc); padding: 0 16px; line-height: 1.4; }
 .lamina .cm { font: 500 9.5px 'Pop'; letter-spacing: 1.6px; color: var(--ciruela); margin-top: 14px; line-height: 1.7; }
 
 /* carta */
