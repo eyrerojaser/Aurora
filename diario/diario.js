@@ -163,7 +163,7 @@ const R = {
     <div class="eti">Lo que quiero vivir este mes</div>${campo(p.id + ':vivir', '', 'Lo que quiero vivir este mes')}</div>`; },
   vision: p => `<div class="pg"><div class="sup">Mis sueños</div><div class="tit">Mi vision board${p.n === 2 ? ' · 2' : ''}</div>
     <div class="sub">Pega aquí fotos, frases y stickers de todo lo que sueñas para este año.</div><div class="lienzo">Toca «Stickers» o «Foto» para empezar a llenarla</div></div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=2" alt="">
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=3" alt="">
     <div class="mes">${Cap(MESES[p.m])}</div><div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
     <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()} · ${cm[1].toUpperCase()}</div></div>`; },
   collage: p => `<div class="pg"><div class="sup">Mi collage de ${MESES[p.m]}</div><div class="tit">Así quiero mi mes</div><div class="lienzo">Llena esta página con fotos, frases y stickers de lo que sueñas para ${MESES[p.m]}</div></div>`,

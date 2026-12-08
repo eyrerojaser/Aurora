@@ -163,7 +163,7 @@ const R = {
     ${MESES.map((n, m) => `<div class="libro-fila"><span class="ms">${n.slice(0, 3).toUpperCase()}</span>${linea(p.id + ':l' + m, 'Libro', 'Libro de ' + n)}
       <span class="corazones" data-nota="${p.id}:n${m}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}">♥</button>`).join('')}</span>
       <span></span>${linea(p.id + ':d' + m, 'Lo que me dejó', 'Lo que me dejó', 'grid-column:span 2')}</div>`).join('')}</div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=2" alt="">
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=3" alt="">
     <div class="mes">${Cap(MESES[p.m])}</div><div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
     <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()} · ${cm[1].toUpperCase()}</div></div>`; },
   carta: p => `<div class="pg"><div class="sup">${MESES[p.m]} 2027</div><div class="tit">Querida amiga,</div><div class="mini-cal">${miniCal(p.m)}</div>
