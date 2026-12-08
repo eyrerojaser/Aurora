@@ -105,3 +105,6 @@
 .ae-diab i { font-style: normal; font-size: .62rem; color: #9A7A8C; }
 .ae-diab.si { border-style: solid; border-color: #F2C3D7; background: #FFF6FA; }
 .ae-diab.hoy { border-color: #C46A9C; } .ae-diab.hoy i { color: #8B4789; font-weight: 700; }
+/* espejo del alma */
+.ae-esp-intro { text-align: center; color: #8B6F7C; font-size: .92rem; margin: 0 0 .4rem; }
+.ae-esp-frase { margin: 0; font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.45; color: #6E3A6C; padding: 0 .3rem; }

@@ -114,32 +114,57 @@
             <div class="ae-voces">${ult.map(v => `<div class="ae-voz"><s>${esc(v.antes)}</s><p>${esc(v.ahora)}</p></div>`).join('')}</div>
             ${d.voz.length > 4 ? `<button type="button" class="ae-link" onclick="aeHoja('voces')">Ver todos</button>` : ''}`;
     }
-    // ---------- mi espejo ----------
+    // ---------- el espejo del alma ----------
+    // Una frase al día, como si el espejo te hablara. La primera siempre es la de la casa.
+    const FRASES_ESPEJO = [
+        'Eres una reina, no lo olvides.',
+        'Mírate bien: esa mujer que ves tiene todo lo que necesita para brillar hoy.',
+        'Tu sonrisa ilumina más de lo que imaginas. Regálatela primero a ti.',
+        'Eres la mujer que un día soñaste ser. Siéntete orgullosa de ti.',
+        'Tus ojos tienen luz propia. Mírate con el amor que mereces.',
+        'No te compares: nadie más puede ser tú, y ese es tu poder.',
+        'Eres hermosa por dentro y por fuera. Créetelo, porque es verdad.',
+        'Hoy te ves preciosa, y no es por la ropa: es por la mujer que eres.',
+        'Lo que te propongas, lo logras. Ya lo has hecho antes.',
+        'Eres suficiente tal como eres, hoy y siempre.',
+        'Ámate tanto que se te note al caminar.',
+        'Tu valor no se negocia. Camina con la frente en alto.',
+        'Eres luz, eres fuerza y eres amor. No lo dudes nunca.',
+        'La mujer del espejo merece tu mejor trato. Háblale bonito.',
+        'Hoy elige verte con los ojos del amor. Eres un regalo.',
+    ];
+    let espExtra = 0, leyendo = false;
+    const diaNum = f => Math.floor(new Date(f + 'T12:00').getTime() / 864e5);
+    function espIdx() {
+        if (!d.espIni) { d.espIni = hoy(); guardar(); }
+        return (diaNum(hoy()) - diaNum(d.espIni) + espExtra) % FRASES_ESPEJO.length;
+    }
+    const claveEsp = i => 'ae-esp-' + i;
     function pintarEspejo() {
-        const c = d.cualidades;
-        const mia = window.miVoz && miVoz.tiene('ae-espejo');
+        const i = espIdx(), f = FRASES_ESPEJO[i];
+        const mia = window.miVoz && miVoz.tiene(claveEsp(i)), natural = window.ellaTieneVoz && ellaTieneVoz(f);
         $('aeEspejo').innerHTML = `
+            <p class="ae-esp-intro">Mírate un momento a los ojos y escucha lo que tu alma te dice hoy.</p>
             <div class="ae-espejo-marco"><div class="ae-espejo-vidrio">
-              ${c.length ? `<p class="ae-espejo-yo">Yo soy</p>${c.slice(0, 9).map((q, i) => `<span class="ae-palabra" style="animation-delay:${i * 0.12}s">${esc(q)}</span>`).join('')}`
-                : '<p class="ae-espejo-vacio">Toca «Elegir mis cualidades» y llena tu espejo de lo bonito que eres.</p>'}
+              <p class="ae-esp-frase pd-aparece">${esc(f)}</p>
             </div></div>
             <div class="ae-espejo-btns">
-              <button type="button" class="ae-btn-sec" onclick="aeHoja('cualidades')">✏️ ${c.length ? 'Cambiar' : 'Elegir'} mis cualidades</button>
-              ${c.length && mia ? `<button type="button" class="ae-btn-pri" id="aeLeer" onclick="aeLeerEspejo()">${mia ? '🎙️ Escuchar con mi voz' : '🔊 Léemelas'}</button>` : ''}
+              ${mia || natural ? `<button type="button" class="ae-btn-pri" id="aeLeer" onclick="aeLeerEspejo()">${leyendo ? '■ Detener' : mia ? '🎙️ Escucharla con mi voz' : '🔊 Escúchala'}</button>` : ''}
+              <button type="button" class="ae-btn-sec" onclick="aeOtraEspejo()">🔄 Otra frase</button>
             </div>
-            ${c.length && window.miVozPuedeGrabar && miVozPuedeGrabar() ? `<button type="button" class="ae-link" onclick="aeGrabarEspejo()">${mia ? 'Volver a grabar con mi voz' : '🎙️ Grabarlas con mi propia voz'}</button>` : ''}`;
+            ${window.miVozPuedeGrabar && miVozPuedeGrabar() ? `<button type="button" class="ae-link" onclick="aeGrabarEspejo()">${mia ? 'Volver a grabarla con mi voz' : '🎙️ Grabarla con mi propia voz'}</button>` : ''}`;
     }
-    const textoEspejo = () => 'Yo soy ' + (d.cualidades.length > 1 ? d.cualidades.slice(0, -1).join('. Yo soy ') + '. Y yo soy ' + d.cualidades[d.cualidades.length - 1] : d.cualidades[0]) + '. Y me quiero tal como soy.';
-    let leyendo = false;
+    window.addEventListener('ella-voz-lista', () => { if (cargado && $('aeEspejo')) pintarEspejo(); });
+    window.aeOtraEspejo = function () { if (leyendo) aeLeerEspejo(); espExtra++; pintarEspejo(); };
     window.aeLeerEspejo = async function () {
-        const b = $('aeLeer');
+        const i = espIdx(), f = FRASES_ESPEJO[i];
         if (leyendo) { leyendo = false; window.ellaCallar && ellaCallar(); window.miVoz && miVoz.detener(); pintarEspejo(); return; }
-        leyendo = true; if (b) b.textContent = '■ Detener';
+        leyendo = true; pintarEspejo();
         const fin = () => { leyendo = false; pintarEspejo(); };
-        if (window.miVoz && miVoz.tiene('ae-espejo') && await miVoz.reproducir('ae-espejo', { alTerminar: fin })) return;
-        window.ellaHabla ? ellaHabla(textoEspejo(), { alTerminar: fin, pausa: 650 }) : fin();
+        if (window.miVoz && miVoz.tiene(claveEsp(i)) && await miVoz.reproducir(claveEsp(i), { alTerminar: fin })) return;
+        window.ellaHabla ? ellaHabla(f, { alTerminar: fin }) : fin();
     };
-    window.aeGrabarEspejo = () => miVoz.grabar({ clave: 'ae-espejo', titulo: '🪞 Mi espejo', texto: textoEspejo(), alGuardar: () => { pintarEspejo(); aviso('¡Guardado con tu voz! 🎙️'); } });
+    window.aeGrabarEspejo = () => { const i = espIdx(); miVoz.grabar({ clave: claveEsp(i), titulo: '🪞 El espejo del alma', texto: FRASES_ESPEJO[i], alGuardar: () => { pintarEspejo(); aviso('¡Guardada con tu voz! 🎙️'); } }); };
 
     // ---------- ejercicio del día ----------
     function ejercicioDeHoy() {
