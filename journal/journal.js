@@ -163,7 +163,7 @@ const R = {
     ${MESES.map((n, m) => `<div class="libro-fila"><span class="ms">${n.slice(0, 3).toUpperCase()}</span>${linea(p.id + ':l' + m, 'Libro', 'Libro de ' + n)}
       <span class="corazones" data-nota="${p.id}:n${m}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}">♥</button>`).join('')}</span>
       <span></span>${linea(p.id + ':d' + m, 'Lo que me dejó', 'Lo que me dejó', 'grid-column:span 2')}</div>`).join('')}</div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="--c:${claro(cm[2], .15)}"><img class="lm-ramo" src="/journal/img/esquina-${p.m}.webp?v=9" alt="">
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="--c:${claro(cm[2], .15)}"><img class="lm-ramo" src="/journal/img/esquina-${p.m}.webp?v=10" alt="">
     <svg class="lm-mari" viewBox="0 0 150 90" aria-hidden="true"><defs><linearGradient id="mg${p.m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE3EE"/><stop offset=".55" stop-color="#F2A6C6"/><stop offset="1" stop-color="#D2508E"/></linearGradient></defs>
       <path d="M8 62 C 20 76, 38 74, 44 64 C 50 54, 38 46, 32 54 C 28 46, 16 50, 22 60 C 28 70, 44 72, 60 64 S 86 50, 98 46" fill="none" stroke="#E07AA8" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>
       <g transform="translate(96 4)"><path d="M22 38 C 14 18, 18 4, 28 6 C 36 8, 36 26, 24 40 Z" fill="url(#mg${p.m})" opacity=".75"/>
