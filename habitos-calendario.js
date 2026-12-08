@@ -852,8 +852,27 @@ function habIrDesdeAviso() {
     if (typeof mostrarSeccion === 'function') mostrarSeccion('habitos-calendario');
 }
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.tipo === 'ir' && ev.data.ir === 'habitos') habIrDesdeAviso(); });
+    navigator.serviceWorker.addEventListener('message', (ev) => { if (ev.data && ev.data.tipo === 'ir' && ev.data.ir === 'habitos') { habBorrarAvisoPendiente(); habIrDesdeAviso(); } });
 }
+// la notificación deja anotado «ir a hábitos»: se revisa al abrir y cada vez que la app vuelve a verse
+function habBorrarAvisoPendiente() { try { caches.open('aurora-aviso').then(c => c.delete('/__ir')); } catch (e) { } }
+async function habRevisarAvisoPendiente() {
+    try {
+        if (!('caches' in window)) return;
+        const c = await caches.open('aurora-aviso'); const r = await c.match('/__ir'); if (!r) return;
+        const j = await r.json().catch(() => ({})); await c.delete('/__ir');
+        if (j.ir !== 'habitos' || Date.now() - (j.t || 0) > 10 * 60 * 1000) return;
+        let intentos = 0;
+        const ir = () => {
+            let u = null; try { u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || localStorage.getItem('usuario'); } catch (e) { }
+            if (document.getElementById('seccion-habitos-calendario') && typeof mostrarSeccion === 'function' && u) habIrDesdeAviso();
+            else if (intentos++ < 25) setTimeout(ir, 300);
+        };
+        ir();
+    } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(habRevisarAvisoPendiente, 250); });
+window.addEventListener('load', () => setTimeout(habRevisarAvisoPendiente, 900));
 (function () {
     try {
         const q = new URLSearchParams(location.search);

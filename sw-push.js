@@ -30,6 +30,9 @@ self.addEventListener('notificationclick', function(event) {
     const destino = new URL(event.notification.data?.url || '/app?ir=habitos', self.location.origin).href;
     const ir = new URL(destino).searchParams.get('ir') || '';
     event.waitUntil((async () => {
+        // se deja anotado a dónde ir: en el iPhone el mensaje a veces se pierde mientras la app despierta,
+        // así que la app también lo busca aquí al volver a estar visible
+        try { const c = await caches.open('aurora-aviso'); await c.put('/__ir', new Response(JSON.stringify({ ir, t: Date.now() }))); } catch (e) { }
         const lista = await clients.matchAll({ type: 'window', includeUncontrolled: true });
         const abierta = lista.find(c => c.url.includes('/app'));
         if (abierta) {

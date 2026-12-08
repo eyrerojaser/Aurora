@@ -2268,7 +2268,8 @@ def _enviar_push(subs, titulo, cuerpo, url='/app'):
     for s in subs:
         try:
             webpush(subscription_info={'endpoint': s['endpoint'], 'keys': {'p256dh': s['p256dh'], 'auth': s['auth']}},
-                    data=mensaje, vapid_private_key=privada, vapid_claims={'sub': email}, ttl=3600)
+                    data=mensaje, vapid_private_key=privada, vapid_claims={'sub': email}, ttl=3600,
+                    headers={'Urgency': 'high'})
             enviadas += 1
         except WebPushException as e:
             codigo = getattr(getattr(e, 'response', None), 'status_code', None)
