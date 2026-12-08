@@ -333,8 +333,8 @@
                 : `<button type="button" class="pd-esc-otro pd-esc-grabar" onclick="pdGrabarMsj()">🎙️ Grabarlo con mi voz</button>`) : ''}
             </div>`;
     }
-    window.addEventListener('ella-callar', () => { if (audioLoc) { audioLoc.pause(); audioLoc = null; if (hablando) { hablando = false; pintarEscuchar(); } } });
-    function callarTodo() { if (audioLoc) { audioLoc.pause(); audioLoc = null; } if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
+    window.addEventListener('ella-callar', () => { if (audioLoc) { window.ellaPausar(); audioLoc = null; if (hablando) { hablando = false; pintarEscuchar(); } } });
+    function callarTodo() { if (audioLoc) { window.ellaPausar(); audioLoc = null; } if (window.ellaCallar) ellaCallar(); if (MV()) MV().detener(); hablando = false; sonandoMio = null; }
     window.pdMomento = k => { callarTodo(); momento = k; msjIdx = Math.floor(Math.random() * 10); pintarEscuchar(); if (k !== 'mio') pdEscuchar(); };
     window.pdOtroMensaje = () => { callarTodo(); msjIdx++; pintarEscuchar(); pdEscuchar(); };
     window.pdEscuchar = async function () {
@@ -350,11 +350,10 @@
         const kl = `l-${momento}-${msjIdx % m[2].length}`;
         if (locutora[kl] && locutora[kl] === huella(txt)) {
             try {
-                audioLoc = new Audio(`/api/locutora/${kl}.mp3?h=${locutora[kl]}`);
+                audioLoc = true;
                 document.querySelectorAll('#pdEscTxt span').forEach(s => s.classList.add('ahora'));
-                audioLoc.onended = () => { audioLoc = null; fin(); };
-                audioLoc.onerror = () => { audioLoc = null; hablarRobot(); };
-                await audioLoc.play(); return;
+                window.ellaSonar(`/api/locutora/${kl}.mp3?h=${locutora[kl]}`).then(bien => { if (!audioLoc) return; audioLoc = null; bien ? fin() : hablarRobot(); });
+                return;
             } catch (e) { audioLoc = null; }
         }
         hablarRobot();

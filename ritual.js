@@ -248,13 +248,11 @@
         const m = rm.musica; rm.musica = null; if (!m) return;
         let v = m.volume; const t = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(t); m.pause(); } else m.volume = v; }, 120);
     }
-    window.addEventListener('ella-callar', () => { if (rm.audio && !rm.audio.paused) { rm.audio.pause(); rm.sesion++; } });
+    window.addEventListener('ella-callar', () => { if (rm.audio && !rm.propio) { window.ellaPausar(); rm.audio = null; rm.sesion++; } });
     function sonar(url, sesion) {
         return new Promise(ok => {
             if (sesion !== rm.sesion) return ok(false);
-            const a = new Audio(url); rm.audio = a;
-            a.onended = () => ok(true); a.onerror = () => ok(false);
-            a.play().catch(() => ok(false));
+            rm.audio = true; window.ellaSonar(url).then(b => { rm.audio = null; ok(b); });
         });
     }
     function robot(texto, sesion) {
@@ -287,7 +285,7 @@
         }
         if (sesion === rm.sesion) { rm.linea = 99; repintarTexto(); await espera(900, sesion); if (sesion === rm.sesion) rmIr('intencion'); }
     }
-    function callar() { rm.sesion++; if (rm.audio) { rm.audio.pause(); rm.audio = null; } if (window.ellaCallar) ellaCallar(); clearInterval(rm.respT); }
+    function callar() { rm.sesion++; if (rm.audio) { window.ellaPausar(); rm.audio = null; } if (window.ellaCallar) ellaCallar(); clearInterval(rm.respT); }
     window.rmIr = function (p) {
         callar(); rm.paso = p; pintarTarjeta();
         if (p === 'intencion') { musicaFin(); setTimeout(() => $('rtIntencion')?.focus(), 200); }

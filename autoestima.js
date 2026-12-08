@@ -222,12 +222,12 @@
     window.addEventListener('ella-voz-lista', () => { if (cargado && $('aeEspejo')) pintarEspejo(); });
     window.aeEspOp = k => {
         op[k] = !op[k]; guardarOp();
-        if (k === 'voz' && !op.voz && esp.audio) { esp.audio.pause(); }
+        if (k === 'voz' && !op.voz && esp.audio) { window.ellaPausar(); }
         pintarEspejo();
     };
     window.aeEspTodo = () => { esp.verTodo = !esp.verTodo; pintarEspejo(); };
-    function espCallar() { esp.sesion++; esp.sonando = false; if (esp.audio) { esp.audio.pause(); esp.audio = null; } musicaFin(); }
-    window.addEventListener('ella-callar', () => { if (esp.audio && !esp.audio.paused) { espCallar(); esp.linea = -1; if ($('aeEspejo')) pintarEspejo(); } });
+    function espCallar() { esp.sesion++; esp.sonando = false; if (esp.audio) { window.ellaPausar(); esp.audio = null; } musicaFin(); }
+    window.addEventListener('ella-callar', () => { if (esp.audio && esp.sonando && !esp.propio) { espCallar(); esp.linea = -1; if ($('aeEspejo')) pintarEspejo(); } });
     window.aeOtraEspejo = function () { espCallar(); esp.linea = -1; espExtra++; pintarEspejo(); };
     async function musicaInicio() {
         if (esp.musica || document.getElementById('muBarra')) return;
@@ -243,7 +243,7 @@
     }
     const sonar = (url, s) => new Promise(ok => {
         if (s !== esp.sesion) return ok(false);
-        const a = new Audio(url); esp.audio = a; a.onended = () => ok(true); a.onerror = () => ok(false); a.play().catch(() => ok(false));
+        esp.audio = true; window.ellaSonar(url).then(b => { esp.audio = null; ok(b); });
     });
     const espera = (ms, s) => new Promise(ok => setTimeout(() => ok(s === esp.sesion), ms));
     const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
@@ -260,7 +260,7 @@
     }
     window.aeEspejoPlay = async function (otraVuelta) {
         if (esp.sonando) { espCallar(); esp.linea = -1; pintarEspejo(); return; }
-        if (window.ellaCallar && !otraVuelta) ellaCallar();
+        if (window.ellaCallar && !otraVuelta) { esp.propio = true; ellaCallar(); esp.propio = false; }
         if (!otraVuelta) loc = null;   // vuelve a mirar qué audios hay (por si se hicieron hace poco)
         const k = espIdx(), ls = DIALOGOS_ESPEJO[k][2], s = ++esp.sesion;
         esp.sonando = true; esp.linea = 0; musicaInicio(); pintarEspejo();
