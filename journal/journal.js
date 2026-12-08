@@ -5,6 +5,8 @@ const D = window.JD, STK = window.JSTK;
 const MESES = D.MESES, Cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const DIAS = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
 const COLMES = D.COLOR_MES;
+// fondo de la lámina del mes, más clarito (mezclado con blanco)
+const claro = (h, k = .55) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
 const TABCOL = ['#E9DDCB', '#F2A9A9', '#F5D77E', '#C9B6EA', '#F4B3CB', '#F7C2A0', '#F5A98F', '#A9D8BE', '#E2C27A', '#EE8FB6', '#D7B5C7', '#C98898'];
 const ANIMOS = [['Radiante', '#F7C948'], ['Bien', '#F49AC1'], ['Normal', '#CDB8EC'], ['Bajita', '#9EC9E8'], ['Ansiosa', '#A9D8C0']];
 const PW = 612, PH = 792;
@@ -121,7 +123,7 @@ const semDe = d => { for (const s of SEMANAS) { const f = new Date(s.lunes); f.s
 const R = {
   portada: () => `<div class="portada"><div class="pt-marco"></div><span class="pt-esq e1">✦</span><span class="pt-esq e2">✦</span><span class="pt-esq e3">✦</span><span class="pt-esq e4">✦</span>
     <div class="pt-sup">MI JOURNAL DE AMOR PROPIO</div>
-    <div class="pt-ovalo"><img src="/journal/img/ramo-4.webp" alt=""><div class="pt-anio">2027</div></div>
+    <div class="pt-ovalo"><img src="/journal/img/portada-ramo.webp" alt=""><div class="pt-anio">2027</div></div>
     <div class="gv">Ella Florece</div><div class="frase">Un año para quererte, cuidarte y florecer</div><div class="firma">Eyre Rojas</div></div>`,
   bienvenida: () => `<div class="pg"><div class="sup">Bienvenida</div><div class="tit">Querida amiga,</div>
     <p class="carta-txt">Este journal es tu rincón. Un lugar para escribir lo que sientes, guardar tus momentos bonitos y recordarte cada semana que tú también importas. No tienes que llenarlo perfecto ni todos los días. Solo vuelve a él cuando necesites encontrarte.</p>
@@ -161,7 +163,7 @@ const R = {
     ${MESES.map((n, m) => `<div class="libro-fila"><span class="ms">${n.slice(0, 3).toUpperCase()}</span>${linea(p.id + ':l' + m, 'Libro', 'Libro de ' + n)}
       <span class="corazones" data-nota="${p.id}:n${m}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}">♥</button>`).join('')}</span>
       <span></span>${linea(p.id + ':d' + m, 'Lo que me dejó', 'Lo que me dejó', 'grid-column:span 2')}</div>`).join('')}</div>`,
-  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${cm[2]}"><img src="/journal/img/ramo-${p.m}.webp" alt="">
+  lamina: p => { const cm = COLMES[p.m]; return `<div class="lamina" style="background:${claro(cm[2])}"><img src="/journal/img/ramo-${p.m}.webp?v=2" alt="">
     <div class="mes">${Cap(MESES[p.m])}</div><div class="an">2027</div><div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
     <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()} · ${cm[1].toUpperCase()}</div></div>`; },
   carta: p => `<div class="pg"><div class="sup">${MESES[p.m]} 2027</div><div class="tit">Querida amiga,</div><div class="mini-cal">${miniCal(p.m)}</div>
