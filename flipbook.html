@@ -171,7 +171,7 @@ async function abrirPDF(fuente, titulo) {
       await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
       const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
       imgs[i - 1].src = URL.createObjectURL(blob);
-      ponerEnlaces(pg, imgs[i - 1].parentNode);
+      ponerEnlaces(pg, imgs[i - 1].parentNode, pdf);
     } catch (e) { console.warn('página', i, e); }
   }
 }
@@ -211,9 +211,23 @@ function embebido(u) {
   if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return { mp4: u, vertical: false };
   return null;
 }
-async function ponerEnlaces(pg, div) {
+async function ponerEnlaces(pg, div, pdf) {
   try {
     const vp = pg.getViewport({ scale: 1 }), an = await pg.getAnnotations();
+    // enlaces a otra página del mismo libro (por ejemplo, un índice de categorías): pasa las hojas hasta allá
+    for (const a of an.filter(a => a.subtype === 'Link' && !a.url && a.dest)) {
+      try {
+        const dest = typeof a.dest === 'string' ? await pdf.getDestination(a.dest) : a.dest;
+        if (!dest) continue;
+        const idx = typeof dest[0] === 'object' ? await pdf.getPageIndex(dest[0]) : dest[0];
+        const [x1, y1, x2, y2] = vp.convertToViewportRectangle(a.rect), el = document.createElement('a');
+        el.className = 'enlace'; el.href = '#p' + (idx + 1);
+        Object.assign(el.style, { left: Math.min(x1, x2) / vp.width * 100 + '%', top: Math.min(y1, y2) / vp.height * 100 + '%',
+          width: Math.abs(x2 - x1) / vp.width * 100 + '%', height: Math.abs(y2 - y1) / vp.height * 100 + '%' });
+        el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); hoja(); libro.flip(idx); });
+        div.appendChild(el);
+      } catch (e) { }
+    }
     an.filter(a => a.subtype === 'Link' && a.url && /^https?:/i.test(a.url)).forEach(a => {
       const [x1, y1, x2, y2] = vp.convertToViewportRectangle(a.rect);
       const el = document.createElement('a'), v = embebido(a.url);
