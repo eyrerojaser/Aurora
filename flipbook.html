@@ -53,6 +53,9 @@
   .modal .marco { width: min(960px, 100%); aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
   .modal.vertical .marco { width: min(420px, 100%); aspect-ratio: 9 / 16; max-height: 86vh; }
   .modal iframe { width: 100%; height: 100%; border: 0; }
+  .qr-caja { background: #fff; border-radius: 22px; padding: 18px; width: min(380px, 100%); text-align: center; }
+  .qr-caja img { width: 100%; border-radius: 14px; display: block; }
+  .qr-caja p { color: #6E5A66; font-size: .85rem; line-height: 1.45; margin: .7rem 0 0; }
   .modal .cerrar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--osc); font-size: 1.4rem; }
   .controles { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .controles button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: var(--malva); font-size: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
@@ -89,6 +92,7 @@
       <div class="fila">
         <button class="btn" id="copiar">📋 Copiar enlace</button>
         <a class="btn sec" id="abrir" target="_blank" rel="noopener">👀 Verlo</a>
+        <button class="btn sec" id="verQR">📱 Código QR</button>
       </div>
       <p style="font-size:.85rem;margin-top:.6rem">Mándalo por WhatsApp, correo o redes. Si cambias el PDF en tu Drive (con «Administrar versiones»), el flipbook se actualiza solo.</p>
     </div>
@@ -107,6 +111,7 @@
   <div class="barra">
     <button id="bAtras" aria-label="Volver" title="Volver">‹</button>
     <div class="tit" id="tit"></div>
+    <button id="bQR" aria-label="Código QR" title="Código QR para compartir">▦</button>
     <button id="bSonido" aria-label="Sonido de las hojas" title="Sonido de las hojas">🔊</button>
     <button id="bPantalla" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
   </div>
@@ -118,11 +123,16 @@
   </div>
   <div class="pie-marca"><a href="/flipbook">Flipbook por Ella Florece</a></div>
 </div>
+<div class="modal" id="modalQR" hidden><button class="cerrar" id="cerrarQR" aria-label="Cerrar">×</button>
+  <div class="qr-caja"><img id="qrImg" alt="Código QR del flipbook">
+    <div class="fila" style="justify-content:center"><a class="btn" id="qrBajar" download="flipbook-qr.png">⬇ Descargar QR</a></div>
+    <p>Imprímelo en tarjetas, en el mostrador o en tus bolsas. Al escanearlo con la cámara del teléfono se abre el libro.</p></div></div>
 <div class="modal" id="modal" hidden><button class="cerrar" id="cerrarModal" aria-label="Cerrar">×</button><div class="marco" id="marcoVideo"></div></div>
 <div class="cargando" id="cargando" hidden><div class="rueda"></div><span id="cargTxt">Abriendo tu libro…</span></div>
 
 <script src="/static/flipbook/pdf.min.js"></script>
 <script src="/static/flipbook/page-flip.browser.js"></script>
+<script src="/static/flipbook/qrcode.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/flipbook/pdf.worker.min.js';
 const $ = id => document.getElementById(id);
@@ -175,6 +185,36 @@ async function abrirPDF(fuente, titulo) {
     } catch (e) { console.warn('página', i, e); }
   }
 }
+// ---- código QR: una tarjetita lista para imprimir (se hace en el teléfono, no se guarda nada) ----
+function tarjetaQR(url, titulo) {
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  const n = q.getModuleCount(), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#FBF6F2'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#C9A24A'; x.lineWidth = 4; x.strokeRect(40, 40, W - 80, H - 80);
+  x.fillStyle = '#C9A24A'; x.font = '500 30px Poppins, sans-serif'; x.textAlign = 'center';
+  x.fillText('E S C A N É A M E', W / 2, 170);
+  x.fillStyle = '#4E3446'; x.font = 'italic 64px Lora, Georgia, serif';
+  let t = titulo || 'Mi catálogo'; while (x.measureText(t).width > W - 200 && t.length > 4) t = t.slice(0, -2);
+  x.fillText(t === (titulo || 'Mi catálogo') ? t : t + '…', W / 2, 260);
+  const lado = 640, cel = Math.floor(lado / (n + 8)), tam = cel * (n + 8), ox = (W - tam) / 2, oy = 330;
+  x.fillStyle = '#fff'; x.fillRect(ox, oy, tam, tam);
+  x.fillStyle = '#3A2234';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(ox + (c + 4) * cel, oy + (r + 4) * cel, cel, cel);
+  x.fillStyle = '#8B4789'; x.font = '500 36px Poppins, sans-serif'; x.fillText('Abre la cámara y apunta aquí', W / 2, oy + tam + 90);
+  x.fillStyle = '#9A8A93'; x.font = '26px Poppins, sans-serif'; x.fillText('Hojéalo como un libro, con videos y productos', W / 2, oy + tam + 140);
+  return cv.toDataURL('image/png');
+}
+function mostrarQR(url, titulo) {
+  const d = tarjetaQR(url, titulo); $('qrImg').src = d; $('qrBajar').href = d;
+  $('qrBajar').download = (titulo || 'flipbook').replace(/[^\wáéíóúñ -]/gi, '').trim().replace(/\s+/g, '-') + '-QR.png';
+  $('modalQR').hidden = false;
+}
+$('cerrarQR').onclick = () => { $('modalQR').hidden = true; };
+$('modalQR').onclick = e => { if (e.target === $('modalQR')) $('modalQR').hidden = true; };
+$('verQR').onclick = () => mostrarQR($('miEnlace').textContent, $('titulo').value.trim());
+$('bQR').onclick = () => mostrarQR(location.href, qs.get('t') || document.title);
+
 // ---- sonidito de hoja de papel (hecho con el navegador, sin archivos) ----
 let ac = null, sonido = (() => { try { return localStorage.getItem('fb-sonido') !== '0'; } catch (e) { return true; } })(), ultimo = 0;
 const pintarSonido = () => { $('bSonido').textContent = sonido ? '🔊' : '🔇'; };
