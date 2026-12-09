@@ -46,7 +46,8 @@
   #libro .pagina { position: relative; }
   #libro .pagina img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
   /* enlaces y videos del PDF: se pueden tocar dentro del libro */
-  #libro .enlace { position: absolute; display: block; z-index: 3; border-radius: 6px; }
+  #libro .enlace { position: absolute; display: block; z-index: 3; border-radius: 6px; cursor: pointer; transition: background .2s; }
+  #libro .enlace:not(.video):hover, #libro .enlace:not(.video):active { background: rgba(139,71,137,.10); outline: 1.5px solid rgba(139,71,137,.35); }
   #libro .enlace.video::after { content: '▶ Ver video'; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
   .modal { position: fixed; inset: 0; background: rgba(20,10,16,.86); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
   .modal .marco { width: min(960px, 100%); aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
