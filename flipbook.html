@@ -206,6 +206,9 @@ function embebido(u) {
   m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); if (m) return { src: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, vertical: false };
   m = u.match(/instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]+)/); if (m) return { src: `https://www.instagram.com/reel/${m[1]}/embed`, vertical: true };
   m = u.match(/tiktok\.com\/.*\/video\/(\d+)/); if (m) return { src: `https://www.tiktok.com/embed/v2/${m[1]}`, vertical: true };
+  // video subido a Google Drive (compartido con «cualquier persona con el enlace»)
+  m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{20,})/); if (m) return { src: `https://drive.google.com/file/d/${m[1]}/preview`, vertical: /[?&]v(ertical)?=1/.test(u) };
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return { mp4: u, vertical: false };
   return null;
 }
 async function ponerEnlaces(pg, div) {
@@ -224,7 +227,8 @@ async function ponerEnlaces(pg, div) {
 }
 function verVideo(v) {
   $('modal').classList.toggle('vertical', v.vertical);
-  $('marcoVideo').innerHTML = `<iframe src="${v.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('marcoVideo').innerHTML = v.mp4 ? `<video src="${v.mp4.replace(/"/g, '')}" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>`
+    : `<iframe src="${v.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('modal').hidden = false;
 }
 $('cerrarModal').onclick = () => { $('modal').hidden = true; $('marcoVideo').innerHTML = ''; };
