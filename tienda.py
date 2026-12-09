@@ -84,6 +84,7 @@ CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_email ON tienda_pedidos (lower(ema
 CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_pi ON tienda_pedidos (payment_intent);
 -- productos físicos (planners impresos de inventario, con envío)
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
+ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS enlace_canva TEXT;
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS stock INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS envio_cents INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
@@ -141,11 +142,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cur.execute('SELECT id, nombre FROM tienda_categorias WHERE activa ORDER BY orden, id')
         cats = cur.fetchall()
         cur.execute('''SELECT p.id, p.slug, p.nombre, p.descripcion, p.precio_cents, p.formato, p.categoria_id,
-                              p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado,
+                              p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado, (p.enlace_canva IS NOT NULL) AS canva,
                               COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos
                        FROM tienda_productos p LEFT JOIN tienda_fotos f ON f.producto_id = p.id
                        LEFT JOIN tienda_categorias c ON c.id = p.categoria_id
-                       WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico') AND (c.id IS NULL OR c.activa)
+                       WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL) AND (c.id IS NULL OR c.activa)
                        GROUP BY p.id ORDER BY p.orden, p.id DESC''')
         prods = cur.fetchall(); cur.close(); conn.close()
         usadas = {p['categoria_id'] for p in prods}
@@ -174,7 +175,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id, p.tipo, p.stock, p.envio_cents,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
-                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico')''', (d.get('producto_id'),))
+                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL)''', (d.get('producto_id'),))
         p = cur.fetchone()
         if not p or p['precio_cents'] < 50:
             cur.close(); conn.close()
@@ -248,9 +249,10 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
 
     def info_enlace(cur, token):
         cur.execute('''SELECT d.token, d.expira, d.max_descargas, d.usadas, p.estado, p.producto_nombre, p.archivo_id,
-                              a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo
+                              a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo, pr.enlace_canva
                        FROM tienda_descargas d JOIN tienda_pedidos p ON p.id = d.pedido_id
-                       LEFT JOIN tienda_archivos a ON a.id = p.archivo_id WHERE d.token = %s''', (token,))
+                       LEFT JOIN tienda_archivos a ON a.id = p.archivo_id
+                       LEFT JOIN tienda_productos pr ON pr.id = p.producto_id WHERE d.token = %s''', (token,))
         return cur.fetchone()
 
     @app.route('/descarga/<token>')
@@ -268,9 +270,13 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             return jsonify({'ok': False, 'motivo': 'invalido'}), 404
         quedan = max(0, e['max_descargas'] - e['usadas'])
         vencido = e['expira'] < datetime.utcnow() or quedan == 0
-        return jsonify({'ok': not vencido and bool(e['listo']), 'motivo': 'vencido' if vencido else ('' if e['listo'] else 'archivo'),
-                        'producto': e['producto_nombre'], 'archivo': e['archivo'], 'tamano': e['tamano'],
-                        'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
+        # la plantilla de Canva no gasta descargas: solo se ve mientras el enlace esté vigente por fecha
+        canva = e['enlace_canva'] if e['expira'] >= datetime.utcnow() else None
+        tiene_archivo = bool(e['listo']) and quedan > 0
+        ok = (tiene_archivo and e['expira'] >= datetime.utcnow()) or bool(canva)
+        return jsonify({'ok': ok, 'motivo': '' if ok else ('vencido' if (e['expira'] < datetime.utcnow() or quedan == 0) else 'archivo'),
+                        'producto': e['producto_nombre'], 'archivo': e['archivo'] if tiene_archivo else None, 'tamano': e['tamano'],
+                        'canva': canva, 'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
 
     @app.route('/descarga/<token>/archivo')
     @limiter.limit('60 per hour')
@@ -365,11 +371,19 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             return confirmar_fisico(cur, ses, pid, correo, producto, prod_id)
         token = crear_enlace(cur, pid)
         print(f'🛍️ Tienda: pago confirmado del pedido {pid} ({producto})')
+        cur.execute('SELECT enlace_canva, archivo_id FROM tienda_productos WHERE id = %s', (prod_id,))
+        pr = cur.fetchone() or (None, None)
+        es_canva = bool(pr[0])
         if correo:
             enlace = f'{base_url()}/descarga/{token}'
+            boton = '🎨 Abrir mi plantilla' if es_canva and not pr[1] else ('Descargar y abrir mi plantilla' if es_canva else 'Descargar mi archivo')
+            extra_canva = ('''<p style="color:#7A6372;font-size:14px">🎨 <b>Tu plantilla de Canva:</b> al abrirla, Canva te crea tu propia copia (sirve la cuenta gratis).
+              Cámbiale fotos, textos y colores, y descárgala en PDF. Si quieres verla como libro que pasa las páginas,
+              sube ese PDF a tu Google Drive y pega el enlace en <a href="''' + base_url() + '''/flipbook">''' + base_url().replace('https://', '') + '''/flipbook</a>.</p>''') if es_canva else ''
             cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
-              <p>Aquí está tu <b>{producto}</b>. Toca el botón para descargarlo:</p>
-              <p style="text-align:center;margin:28px 0"><a href="{enlace}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Descargar mi archivo</a></p>
+              <p>Aquí está tu <b>{producto}</b>. Toca el botón:</p>
+              <p style="text-align:center;margin:28px 0"><a href="{enlace}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">{boton}</a></p>
+              {extra_canva}
               <p style="color:#7A6372;font-size:14px">El enlace funciona por {DIAS_DESCARGA} días y hasta {MAX_DESCARGAS} descargas. Guarda tu archivo en tu teléfono o computadora.</p>
               <p style="color:#7A6372;font-size:14px">Si tienes cuenta en Ella Florece con este correo, tu compra también queda guardada en <b>Yo → Mis compras</b>, y desde ahí puedes pedir un enlace nuevo cuando lo necesites.</p>'''
             try:
@@ -505,6 +519,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if 'categoria_id' in d: campos.append(('categoria_id', int(d['categoria_id']) if d['categoria_id'] else None))
         if 'orden' in d: campos.append(('orden', int(d['orden'])))
         if 'tipo' in d: campos.append(('tipo', 'fisico' if d['tipo'] == 'fisico' else 'digital'))
+        if 'enlace_canva' in d:
+            u = str(d['enlace_canva'] or '').strip()
+            if u and not re.match(r'^https://(www\.)?canva\.com/', u):
+                cur.close(); conn.close(); return jsonify({'error': 'El enlace de Canva debe empezar con https://www.canva.com/'}), 400
+            campos.append(('enlace_canva', u[:600] or None))
         if 'stock' in d:
             try: campos.append(('stock', max(0, int(d['stock'] or 0))))
             except ValueError: pass
@@ -517,10 +536,10 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             campos = []
         if 'activo' in d:
             if d['activo']:
-                cur.execute('SELECT archivo_id, precio_cents, tipo FROM tienda_productos WHERE id = %s', (pid,))
+                cur.execute('SELECT archivo_id, precio_cents, tipo, enlace_canva FROM tienda_productos WHERE id = %s', (pid,))
                 p = cur.fetchone()
-                if not p or (p['tipo'] != 'fisico' and not p['archivo_id']):
-                    cur.close(); conn.close(); return jsonify({'error': 'Primero sube el archivo descargable.'}), 400
+                if not p or (p['tipo'] != 'fisico' and not p['archivo_id'] and not p['enlace_canva']):
+                    cur.close(); conn.close(); return jsonify({'error': 'Primero sube el archivo descargable o pega el enlace de la plantilla de Canva.'}), 400
                 if p['precio_cents'] < 50:
                     cur.close(); conn.close(); return jsonify({'error': 'Ponle un precio de al menos $0.50.'}), 400
             campos.append(('activo', bool(d['activo'])))

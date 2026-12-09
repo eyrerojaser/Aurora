@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flipbook</title>
+<meta name="description" content="Hojea este libro digital como si fuera de papel.">
+<meta name="theme-color" content="#F4EEEB">
+<link rel="icon" href="/static/images/papeleria/rosa-1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --malva: #8B4789; --oro: #C9A24A; --osc: #4E3446; --suave: #8E7A87; --fondo: #F4EEEB; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Poppins', system-ui, sans-serif; color: var(--osc); background: radial-gradient(ellipse at top, #FBF7F5, var(--fondo) 60%, #EBE2DE); }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- página de inicio (crear el flipbook) ---------- */
+  .inicio { max-width: 560px; margin: 0 auto; padding: 34px 18px 60px; }
+  .inicio h1 { font-family: 'Great Vibes', cursive; font-weight: 400; color: var(--malva); font-size: 3.4rem; text-align: center; margin: 0; }
+  .inicio .sub { text-align: center; color: var(--suave); margin: .2rem 0 1.6rem; }
+  .tarjeta { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 10px 30px rgba(78,52,70,.08); margin-bottom: 16px; }
+  .tarjeta h2 { font-family: 'Lora', serif; font-size: 1.15rem; color: var(--malva); margin: 0 0 .4rem; }
+  .tarjeta p { margin: .3rem 0; color: #6E5A66; font-size: .93rem; line-height: 1.5; }
+  .pasos { margin: .6rem 0 .9rem; padding-left: 1.2rem; color: #6E5A66; font-size: .9rem; line-height: 1.6; }
+  .pasos b { color: var(--osc); }
+  input[type=text], input[type=url] { width: 100%; padding: 12px 14px; border: 1.5px solid #EAD6E0; border-radius: 14px; font: inherit; font-size: .95rem; margin: .35rem 0; background: #FFFCFD; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 600; background: linear-gradient(135deg, #B566A8, var(--malva)); color: #fff; box-shadow: 0 6px 16px rgba(139,71,137,.25); text-decoration: none; }
+  .btn.sec { background: #fff; color: var(--malva); border: 1.5px solid #E3C3D5; box-shadow: none; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: .5rem; }
+  .error { color: #B0386A; font-size: .9rem; margin-top: .5rem; }
+  .ok { background: #F7FBF8; border: 1.5px solid #CFE8D8; border-radius: 16px; padding: 12px 14px; margin-top: .8rem; }
+  .ok code { display: block; word-break: break-all; font-size: .85rem; color: var(--osc); background: #fff; border-radius: 10px; padding: 8px 10px; margin: .4rem 0; }
+  .marca { text-align: center; color: #B5A2AE; font-size: .78rem; margin-top: 1.4rem; }
+  .marca a { color: inherit; }
+
+  /* ---------- el libro ---------- */
+  .visor { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .barra { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .barra .tit { flex: 1; font-family: 'Lora', serif; font-weight: 600; color: var(--osc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.8); color: var(--malva); font-size: 1.05rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .escena { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6px 12px; min-height: 0; }
+  #libro { box-shadow: 0 18px 50px rgba(60,30,50,.18); }
+  #libro .pagina { background: #fff; overflow: hidden; }
+  #libro .pagina img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  .controles { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .controles button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: var(--malva); font-size: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .contador { min-width: 70px; text-align: center; color: var(--suave); font-size: .9rem; }
+  .cargando { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--suave); background: var(--fondo); z-index: 5; }
+  .rueda { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #EAD6E0; border-top-color: var(--malva); animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .pie-marca { text-align: center; font-size: .7rem; color: #B5A2AE; padding-bottom: 4px; }
+  .pie-marca a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Inicio: crear o abrir un flipbook -->
+<main class="inicio" id="inicio" hidden>
+  <h1>Tu flipbook</h1>
+  <p class="sub">Convierte tu PDF en un libro que se hojea como de papel</p>
+
+  <section class="tarjeta">
+    <h2>🔗 Crear un enlace para compartir</h2>
+    <ol class="pasos">
+      <li>Sube tu PDF a tu <b>Google Drive</b>.</li>
+      <li>Toca <b>Compartir</b> y en «Acceso general» escoge <b>«Cualquier persona con el enlace»</b>.</li>
+      <li>Copia el enlace y pégalo aquí.</li>
+    </ol>
+    <input type="url" id="enlace" placeholder="https://drive.google.com/file/d/…" autocomplete="off">
+    <input type="text" id="titulo" placeholder="Título de tu libro (opcional)" maxlength="80">
+    <div class="fila"><button class="btn" id="crear">✨ Crear mi flipbook</button></div>
+    <div class="error" id="err"></div>
+    <div class="ok" id="listo" hidden>
+      <b>¡Listo! Este es tu enlace:</b>
+      <code id="miEnlace"></code>
+      <div class="fila">
+        <button class="btn" id="copiar">📋 Copiar enlace</button>
+        <a class="btn sec" id="abrir" target="_blank" rel="noopener">👀 Verlo</a>
+      </div>
+      <p style="font-size:.85rem;margin-top:.6rem">Mándalo por WhatsApp, correo o redes. Si cambias el PDF en tu Drive (con «Administrar versiones»), el flipbook se actualiza solo.</p>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>📱 Solo verlo yo</h2>
+    <p>Abre un PDF de tu teléfono o computadora. No se sube a ningún lado.</p>
+    <div class="fila"><label class="btn sec" for="archivo">Escoger un PDF</label><input type="file" id="archivo" accept="application/pdf" hidden></div>
+  </section>
+  <p class="marca">Flipbook por <a href="/">Ella Florece</a></p>
+</main>
+
+<!-- El libro -->
+<div class="visor" id="visor" hidden>
+  <div class="barra">
+    <button id="bAtras" aria-label="Volver" title="Volver">‹</button>
+    <div class="tit" id="tit"></div>
+    <button id="bPantalla" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+  </div>
+  <div class="escena" id="escena"><div id="libro"></div></div>
+  <div class="controles">
+    <button id="bAnt" aria-label="Página anterior">‹</button>
+    <span class="contador" id="contador"></span>
+    <button id="bSig" aria-label="Página siguiente">›</button>
+  </div>
+  <div class="pie-marca"><a href="/flipbook">Flipbook por Ella Florece</a></div>
+</div>
+<div class="cargando" id="cargando" hidden><div class="rueda"></div><span id="cargTxt">Abriendo tu libro…</span></div>
+
+<script src="/static/flipbook/pdf.min.js"></script>
+<script src="/static/flipbook/page-flip.browser.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/flipbook/pdf.worker.min.js';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const idDrive = t => { const m = String(t).match(/\/d\/([A-Za-z0-9_-]{20,})|[?&]id=([A-Za-z0-9_-]{20,})/); return m ? (m[1] || m[2]) : (/^[A-Za-z0-9_-]{20,80}$/.test(t.trim()) ? t.trim() : null); };
+
+let libro = null;
+async function abrirPDF(fuente, titulo) {
+  $('inicio').hidden = true; $('cargando').hidden = false; $('cargTxt').textContent = 'Abriendo tu libro…';
+  document.title = titulo || 'Flipbook'; $('tit').textContent = titulo || '';
+  let pdf;
+  try { pdf = await pdfjsLib.getDocument(fuente).promise; }
+  catch (e) {
+    $('cargando').hidden = true;
+    if (qs.get('d')) { document.body.innerHTML = '<main class="inicio"><h1>Ups</h1><p class="sub">No pudimos abrir este libro. Pídele a quien te lo mandó que revise que el PDF en Google Drive esté compartido con «Cualquier persona con el enlace».</p></main>'; }
+    else { $('inicio').hidden = false; $('err').textContent = 'No pudimos abrir ese PDF.'; }
+    return;
+  }
+  const n = pdf.numPages, p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 });
+  // páginas vacías primero (el libro se arma enseguida) y luego se van dibujando
+  const cont = $('libro'); cont.innerHTML = '';
+  const imgs = [];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'pagina'; if (i === 0 || i === n - 1) d.dataset.density = 'hard';
+    const im = document.createElement('img'); im.alt = 'Página ' + (i + 1); d.appendChild(im); cont.appendChild(d); imgs.push(im);
+  }
+  const ancho = Math.round(v1.width), alto = Math.round(v1.height);
+  $('visor').hidden = false;
+  const t = medida(ancho / alto);
+  cont.style.width = (t.dos ? t.w * 2 : t.w) + 'px'; cont.style.height = t.h + 'px';
+  libro = new St.PageFlip(cont, {
+    width: t.w, height: t.h, size: 'fixed',
+    showCover: true, maxShadowOpacity: 0.35, mobileScrollSupport: false, usePortrait: true, flippingTime: 800,
+  });
+  libro.loadFromHTML(cont.querySelectorAll('.pagina'));
+  const cuenta = () => { const i = libro.getCurrentPageIndex(); $('contador').textContent = `${i + 1} / ${n}`; };
+  libro.on('flip', cuenta); cuenta();
+  $('cargando').hidden = true;
+  // dibuja cada página en buena calidad (más nítida en pantallas retina)
+  const escala = Math.min(2.6, Math.max(1.3, (window.devicePixelRatio || 1) * t.w / ancho));
+  for (let i = 1; i <= n; i++) {
+    try {
+      const pg = await pdf.getPage(i), vp = pg.getViewport({ scale: escala });
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+      imgs[i - 1].src = URL.createObjectURL(blob);
+    } catch (e) { console.warn('página', i, e); }
+  }
+}
+// el libro cabe en la pantalla: una página en el teléfono, dos abiertas en pantallas anchas
+function medida(r) {
+  const e = $('escena'), W = e.clientWidth - 24, H = e.clientHeight - 12, dos = W > H * 1.1;
+  const h = Math.floor(Math.min(H, (dos ? W / 2 : W) / r)), w = Math.floor(h * r);
+  return { w, h, dos };
+}
+// si giran el teléfono o cambian el tamaño de la ventana, se vuelve a acomodar
+let tamAnterior = innerWidth + 'x' + innerHeight;
+window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { const t = innerWidth + 'x' + innerHeight; if (libro && t !== tamAnterior && !document.fullscreenElement) location.reload(); tamAnterior = t; }, 600); });
+$('bAnt').onclick = () => libro && libro.flipPrev();
+$('bSig').onclick = () => libro && libro.flipNext();
+document.addEventListener('keydown', e => { if (!libro) return; if (e.key === 'ArrowRight') libro.flipNext(); if (e.key === 'ArrowLeft') libro.flipPrev(); });
+$('bPantalla').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d)); };
+$('bAtras').onclick = () => { if (qs.get('d') && history.length < 2) location.href = '/flipbook'; else if (qs.get('d')) history.back(); else location.reload(); };
+
+// crear el enlace
+$('crear').onclick = async () => {
+  $('err').textContent = ''; $('listo').hidden = true;
+  const id = idDrive($('enlace').value);
+  if (!id) { $('err').textContent = 'Pega el enlace de Google Drive de tu PDF.'; return; }
+  $('crear').disabled = true; $('crear').textContent = 'Revisando tu PDF…';
+  try {
+    const r = await fetch(`/api/flipbook/drive/${id}.pdf`, { method: 'GET' });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'No pudimos abrirlo'); }
+    const t = $('titulo').value.trim();
+    const url = `${location.origin}/flipbook?d=${id}${t ? '&t=' + encodeURIComponent(t) : ''}`;
+    $('miEnlace').textContent = url; $('abrir').href = url; $('listo').hidden = false;
+  } catch (e) { $('err').textContent = e.message; }
+  $('crear').disabled = false; $('crear').textContent = '✨ Crear mi flipbook';
+};
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText($('miEnlace').textContent); $('copiar').textContent = '✓ Copiado'; setTimeout(() => $('copiar').textContent = '📋 Copiar enlace', 1800); } catch (e) { } };
+$('archivo').onchange = async e => { const f = e.target.files[0]; if (!f) return; abrirPDF({ data: await f.arrayBuffer() }, f.name.replace(/\.pdf$/i, '')); };
+
+// ¿viene con un libro en el enlace?
+if (qs.get('d') && idDrive(qs.get('d'))) abrirPDF(`/api/flipbook/drive/${idDrive(qs.get('d'))}.pdf`, qs.get('t') || '');
+else $('inicio').hidden = false;
+</script>
+</body>
+</html>

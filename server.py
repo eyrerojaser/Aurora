@@ -2794,6 +2794,51 @@ def _contar_tienda():
     if request.method == 'GET' and request.path in ('/tienda', '/papeleria'):
         contar_visita('tienda')
 
+# ============ FLIPBOOK: el PDF vive en el Google Drive de la clienta, aquí solo se muestra ============
+# No se guarda nada en la base de datos. Solo una copia corta en memoria para no pedirlo a Drive a cada rato.
+FLIPBOOK_MAX = 40 * 1024 * 1024
+_fb_cache = {}   # id -> (hora, bytes)
+def _fb_drive(fid):
+    import urllib.request
+    ahora = time.time()
+    c = _fb_cache.get(fid)
+    if c and ahora - c[0] < 600: return 200, c[1]
+    urls = [f'https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t',
+            f'https://drive.google.com/uc?export=download&id={fid}']
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (EllaFlorece Flipbook)'})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                datos = r.read(FLIPBOOK_MAX + 1)
+            if len(datos) > FLIPBOOK_MAX: return 413, b''
+            if datos[:5] == b'%PDF-':
+                # memoria corta: como mucho ~60 MB entre todos
+                while _fb_cache and sum(len(v[1]) for v in _fb_cache.values()) + len(datos) > 60 * 1024 * 1024:
+                    _fb_cache.pop(min(_fb_cache, key=lambda k: _fb_cache[k][0]))
+                _fb_cache[fid] = (ahora, datos)
+                return 200, datos
+        except Exception as e:
+            print(f'flipbook drive {fid}: {e}')
+    return 404, b''
+
+@app.route('/api/flipbook/drive/<fid>.pdf', methods=['GET'])
+@limiter.limit("120 per hour")
+def flipbook_drive(fid):
+    if not re.fullmatch(r'[A-Za-z0-9_-]{20,80}', fid):
+        return jsonify({'error': 'Enlace no válido'}), 400
+    st, datos = _fb_drive(fid)
+    if st == 413: return jsonify({'error': 'El PDF pesa más de 40 MB'}), 413
+    if st != 200: return jsonify({'error': 'No pudimos abrir el PDF. Revisa que en Drive esté compartido con «Cualquier persona con el enlace».'}), 404
+    return Response(datos, mimetype='application/pdf', headers={'Cache-Control': 'public, max-age=600', 'Content-Disposition': 'inline'})
+
+@app.route('/flipbook')
+@limiter.exempt
+def flipbook_pagina():
+    contar_visita('flipbook')
+    r = send_from_directory('.', 'flipbook.html')
+    r.headers['Cache-Control'] = 'no-cache'
+    return r
+
 @app.route('/api/estado-publico', methods=['GET'])
 @limiter.exempt
 def estado_publico():
