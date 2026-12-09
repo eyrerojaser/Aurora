@@ -106,6 +106,7 @@
   <div class="barra">
     <button id="bAtras" aria-label="Volver" title="Volver">‹</button>
     <div class="tit" id="tit"></div>
+    <button id="bSonido" aria-label="Sonido de las hojas" title="Sonido de las hojas">🔊</button>
     <button id="bPantalla" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
   </div>
   <div class="escena" id="escena"><div id="libro"></div></div>
@@ -158,6 +159,7 @@ async function abrirPDF(fuente, titulo) {
   libro.loadFromHTML(cont.querySelectorAll('.pagina'));
   const cuenta = () => { const i = libro.getCurrentPageIndex(); $('contador').textContent = `${i + 1} / ${n}`; };
   libro.on('flip', cuenta); cuenta();
+  libro.on('changeState', e => { if (e.data === 'flipping' || e.data === 'user_fold') hoja(); });
   $('cargando').hidden = true;
   // dibuja cada página en buena calidad (más nítida en pantallas retina)
   const escala = Math.min(2.6, Math.max(1.3, (window.devicePixelRatio || 1) * t.w / ancho));
@@ -172,6 +174,30 @@ async function abrirPDF(fuente, titulo) {
     } catch (e) { console.warn('página', i, e); }
   }
 }
+// ---- sonidito de hoja de papel (hecho con el navegador, sin archivos) ----
+let ac = null, sonido = (() => { try { return localStorage.getItem('fb-sonido') !== '0'; } catch (e) { return true; } })(), ultimo = 0;
+const pintarSonido = () => { $('bSonido').textContent = sonido ? '🔊' : '🔇'; };
+$('bSonido').onclick = () => { sonido = !sonido; try { localStorage.setItem('fb-sonido', sonido ? '1' : '0'); } catch (e) { } pintarSonido(); if (sonido) hoja(); };
+pintarSonido();
+function hoja() {
+  const ahora = Date.now(); if (!sonido || ahora - ultimo < 350) return; ultimo = ahora;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const dur = 0.42, n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {   // ruido suave que sube y baja, como una hoja que roza
+      const t = i / n, env = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 1.6) * (0.55 + 0.45 * Math.sin(t * 38));
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(1800, ac.currentTime); bp.frequency.linearRampToValueAtTime(3800, ac.currentTime + dur);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+    const g = ac.createGain(); g.gain.value = 0.32;
+    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination); src.start();
+  } catch (e) { }
+}
+$('bAnt').addEventListener('click', hoja); $('bSig').addEventListener('click', hoja);
+
 // ---- enlaces del PDF (botones, redes, videos) ----
 function embebido(u) {
   let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
