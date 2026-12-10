@@ -175,7 +175,7 @@ const R = {
       <div class="fr">«${esc(D.FRASES_MES[p.m])}»</div>
       <div class="cm">COLOR DEL MES · ${cm[0].toUpperCase()}<br>${cm[1].toUpperCase()}</div></div></div>`; },
   carta: p => `<div class="pg"><div class="sup">${MESES[p.m]} 2027</div><div class="tit">Querida amiga,</div><div class="mini-cal">${miniCal(p.m)}</div>
-    <p class="carta-txt" style="margin-top:34px">${esc(D.CARTAS_EYRE[p.m])}</p><div class="sub" style="color:var(--txt)">Con amor,</div><div class="firma-eyre">Eyre ✿</div>
+    <p class="carta-txt" style="margin-top:84px">${esc(D.CARTAS_EYRE[p.m])}</p><div class="sub" style="color:var(--txt)">Con amor,</div><div class="firma-eyre">Eyre ✿</div>
     <div class="caja-oro" style="margin-top:auto"><div class="fila"><span class="lbl" style="font:500 10px Pop;letter-spacing:1.4px;color:var(--oroT)">MI PALABRA DEL MES</span>${linea(p.id + ':palabra', '', 'Mi palabra del mes')}</div>
     <div class="fila" style="margin-top:6px"><span class="lbl">Este mes me regalo tiempo para:</span>${linea(p.id + ':tiempo', '', 'Este mes me regalo tiempo para')}</div></div></div>`,
   experiencia: p => { const [tit, porque, pasos, nec] = D.EXPERIENCIAS[p.m]; return `<div class="pg"><div class="sup">Experiencia de ${MESES[p.m]}</div><div class="tit">${esc(tit)}</div>
