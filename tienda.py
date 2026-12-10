@@ -179,21 +179,40 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
     @app.route('/api/tienda/comprar', methods=['POST'])
     @limiter.limit('40 per hour')
     def tienda_comprar():
-        if not stripe.api_key:
-            return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         d = request.get_json(silent=True) or {}
+        r, st = crear_pago(d.get('producto_id'))
+        return jsonify(r), st
+
+    # botón "Conseguir el mío" del journal / diario: va directo al pago de Stripe
+    @app.route('/tienda/llevar/<app_>')
+    @limiter.limit('40 per hour')
+    def tienda_llevar(app_):
+        if app_ not in ('journal', 'diario'):
+            return redirect('/tienda')
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT id, slug FROM tienda_productos WHERE activo AND acceso IN (%s, 'ambos')
+                       ORDER BY (acceso = %s) DESC, orden, id DESC LIMIT 1''', (app_, app_))
+        p = cur.fetchone(); cur.close(); conn.close()
+        if not p:
+            return redirect('/tienda')
+        r, st = crear_pago(p['id'])
+        return redirect(r['url'], code=303) if r.get('url') else redirect(f"/tienda?p={p['slug']}")
+
+    def crear_pago(producto_id):
+        if not stripe.api_key:
+            return {'error': 'Los pagos se activan muy pronto 💗'}, 400
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id, p.tipo, p.stock, p.envio_cents,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
-                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL OR p.acceso IS NOT NULL)''', (d.get('producto_id'),))
+                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL OR p.acceso IS NOT NULL)''', (producto_id,))
         p = cur.fetchone()
         if not p or p['precio_cents'] < 50:
             cur.close(); conn.close()
-            return jsonify({'error': 'Este producto no está disponible'}), 404
+            return {'error': 'Este producto no está disponible'}, 404
         fisico = p['tipo'] == 'fisico'
         if fisico and p['stock'] <= 0:
             cur.close(); conn.close()
-            return jsonify({'error': 'Se agotó por ahora 💗 Vuelve pronto.'}), 409
+            return {'error': 'Se agotó por ahora 💗 Vuelve pronto.'}, 409
         usuario_id = session.get('usuario_id'); email = None
         if usuario_id:
             cur.execute('SELECT email FROM usuarios WHERE id = %s', (usuario_id,))
@@ -225,10 +244,10 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             print(f'❌ Tienda: Stripe no creó el pago: {e}')
             cur.execute("UPDATE tienda_pedidos SET estado = 'error' WHERE id = %s", (pedido_id,)); conn.commit()
             cur.close(); conn.close()
-            return jsonify({'error': 'No se pudo abrir el pago. Inténtalo otra vez en un momentito.'}), 500
+            return {'error': 'No se pudo abrir el pago. Inténtalo otra vez en un momentito.'}, 500
         cur.execute('UPDATE tienda_pedidos SET stripe_session_id = %s WHERE id = %s', (ses.id, pedido_id))
         conn.commit(); cur.close(); conn.close()
-        return jsonify({'url': ses.url})
+        return {'url': ses.url}, 200
 
     # ---------- después de pagar ----------
     @app.route('/api/tienda/pedido')

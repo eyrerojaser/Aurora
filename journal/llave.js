@@ -44,7 +44,7 @@
       <p class="llave-sup">Te gustó el adelanto</p>
       <h2>${APP === 'diario' ? 'Consigue tu diario completo' : 'Consigue tu journal completo'}</h2>
       <p>Disfrutaste enero completo. Para seguir con los otros 11 meses, consigue el tuyo: es tuyo para siempre y lo usas en tu teléfono, tablet y computadora.</p>
-      <a class="llave-btn" href="/tienda">💗 Conseguir el mío</a>
+      <a class="llave-btn" href="/tienda/llevar/${APP === 'diario' ? 'diario' : 'journal'}">💗 Conseguir el mío</a>
       <details><summary>Ya lo compré</summary>
         <p class="llave-ayuda">Toca el botón del correo de tu compra, o escribe aquí tu llave:</p>
         <div class="llave-fila"><input id="llaveTxt" placeholder="EF-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="llaveOk">Abrir</button></div>

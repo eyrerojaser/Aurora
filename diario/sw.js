@@ -1,5 +1,5 @@
 // Mi Diario 2027: funciona sin internet una vez abierto
-const V = 'ella-diario-v16';
+const V = 'ella-diario-v17';
 const BASE = ['/diario/', '/journal/journal.css?v=10', '/diario/diario.css?v=1', '/diario/diario.js?v=16', '/journal/datos.js?v=1', '/journal/llave.js?v=1', '/journal/stickers.js?v=1',
   '/journal/Poppins-Regular.ttf', '/journal/Poppins-Medium.ttf', '/static/fonts/GreatVibes-Regular.woff2', '/static/fonts/Lora-Regular.woff2',
   '/static/fonts/Lora-Italic.woff2', '/static/fonts/Lora-SemiBold.woff2'];
