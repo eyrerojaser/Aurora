@@ -183,6 +183,7 @@
       </div>
       <div class="caja">
         <form id="forma" novalidate>
+          <input type="text" id="sitio" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="regalo"><span>🎁</span><div><b>Tu regalo al unirte</b><p>La introducción y la primera regla del libro, para que empieces hoy.</p></div></div>
           <label for="nombre">¿Cómo te llamas?</label>
           <input type="text" id="nombre" autocomplete="given-name" maxlength="80" placeholder="Tu nombre" required>
@@ -232,6 +233,7 @@
       document.getElementById('gracias').style.display = 'block';
       document.getElementById('graciasTitulo').textContent = '¡Bienvenida, ' + nombre.split(' ')[0] + '!';
     }
+    const T0 = Date.now();
     forma.addEventListener('submit', async e => {
       e.preventDefault(); error.style.display = 'none';
       const nombre = document.getElementById('nombre').value.trim();
@@ -242,7 +244,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostrarError('Revisa tu correo, parece que le falta algo.');
       boton.disabled = true; boton.textContent = 'Un momento…';
       try {
-        const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, telefono, intereses }) });
+        const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, telefono, intereses, sitio: (document.getElementById('sitio') || {}).value || '', ms: Date.now() - T0 }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok || j.error === 'EMAIL_YA_REGISTRADO') return listo(nombre);
         if (r.status === 429) mostrarError('Muchos intentos seguidos. Espera un ratito y vuelve a intentarlo.');

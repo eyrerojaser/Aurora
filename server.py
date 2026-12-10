@@ -2079,6 +2079,27 @@ def ai_coach():
         }), 200
 
 # ===== LISTA DE ESPERA =====
+def parece_robot(nombre, email, data=None):
+    """Inscripciones de robots: nombre de letras al azar, gmail con muchos puntos, campo trampa lleno o enviado en menos de 3 s."""
+    data = data or {}
+    if str(data.get('sitio') or '').strip():
+        return True
+    if data is not None and 'ms' in data:
+        try:
+            if float(data.get('ms') or 0) < 3000:
+                return True
+        except (TypeError, ValueError):
+            return True
+    elif data is not None and request.path == '/api/lista-espera':
+        return True   # los formularios de verdad siempre mandan cuánto tardó
+    n = (nombre or '').strip()
+    if re.fullmatch(r'[A-Za-z]{10,}', n) and sum(1 for c in n[1:] if c.isupper()) >= 3:
+        return True
+    local, _, dom = (email or '').partition('@')
+    if dom in ('gmail.com', 'googlemail.com') and local.count('.') >= 3:
+        return True
+    return False
+
 @app.route('/api/lista-espera', methods=['POST'])
 @limiter.limit("3 per hour")  # Máximo 3 registros en lista de espera por IP por hora
 def registrar_lista_espera():
@@ -2094,6 +2115,9 @@ def registrar_lista_espera():
             return jsonify({'error': 'Escribe tu nombre y tu correo'}), 400
         if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
             return jsonify({'error': 'Revisa tu correo, parece que le falta algo.'}), 400
+        if parece_robot(nombre, email, data):
+            print(f'🤖 Lista de espera: robot descartado ({email})')
+            return jsonify({'success': True, 'mensaje': 'Registro exitoso'}), 201   # no se guarda ni avisa
 
         conn = get_db()
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -2147,6 +2171,26 @@ def obtener_lista_espera():
     except Exception as e:
         print(f"Error al obtener lista espera: {e}")
         return jsonify({'error': 'Error en el servidor'}), 500
+
+@app.route('/api/admin/lista-espera/<int:rid>', methods=['DELETE'])
+def borrar_lista_espera(rid):
+    if not es_admin():
+        return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('DELETE FROM lista_espera WHERE id = %s', (rid,)); conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True}), 200
+
+@app.route('/api/admin/lista-espera/robots', methods=['DELETE'])
+def borrar_robots_lista():
+    if not es_admin():
+        return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT id, nombre, email FROM lista_espera')
+    ids = [i for i, n, e in cur.fetchall() if parece_robot(n, e, {'ms': 99999})]
+    if ids:
+        cur.execute('DELETE FROM lista_espera WHERE id = ANY(%s)', (ids,)); conn.commit()
+    cur.close(); conn.close()
+    return jsonify({'ok': True, 'borrados': len(ids)}), 200
 
 @app.route('/admin/lista-espera')
 def admin_lista_espera():

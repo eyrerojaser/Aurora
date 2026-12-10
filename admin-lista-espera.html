@@ -185,6 +185,8 @@
         padding: 0.5rem;
       }
     }
+    .le-borrar { border: 0; background: none; cursor: pointer; font-size: 1.05rem; opacity: .65; }
+    .le-borrar:hover { opacity: 1; }
   </style>
 </head>
 <body>
@@ -226,6 +228,7 @@
       <div class="actions">
         <button class="btn-secondary" onclick="cargarLista()">🔄 Actualizar</button>
         <button class="btn-secondary" onclick="exportarCSV()">📥 Descargar CSV</button>
+        <button class="btn-secondary" onclick="borrarRobots()">🧹 Borrar robots</button>
         <button class="btn-secondary" onclick="cerrarSesion()">🚪 Cerrar Sesión</button>
       </div>
 
@@ -240,6 +243,7 @@
               <th>Teléfono</th>
               <th>Le interesa</th>
               <th>Fecha de Registro</th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="listaBody">
@@ -360,14 +364,26 @@
         return `
           <tr>
             <td>${index + 1}</td>
-            <td>${r.nombre}</td>
-            <td>${r.email}</td>
-            <td>${r.telefono || '-'}</td>
-            <td>${(r.intereses || '-').replace(/,/g, ', ')}</td>
+            <td>${esc(r.nombre)}</td>
+            <td>${esc(r.email)}</td>
+            <td>${esc(r.telefono || '-')}</td>
+            <td>${esc((r.intereses || '-').replace(/,/g, ', '))}</td>
             <td>${fechaFormateada}</td>
+            <td><button class="le-borrar" onclick="borrarFila(${r.id})" title="Borrar">🗑</button></td>
           </tr>
         `;
       }).join('');
+    }
+
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    async function borrarFila(id) {
+      if (!confirm('¿Borrar esta inscripción de la lista?')) return;
+      await fetch('/api/admin/lista-espera/' + id, { method: 'DELETE', credentials: 'include' }); location.reload();
+    }
+    async function borrarRobots() {
+      if (!confirm('¿Borrar las inscripciones que parecen de robots (nombres de letras al azar o gmail con muchos puntos)?')) return;
+      const r = await fetch('/api/admin/lista-espera/robots', { method: 'DELETE', credentials: 'include' }); const j = await r.json().catch(() => ({}));
+      alert(j.ok ? `Listo: se borraron ${j.borrados} 🧹` : 'No se pudo.'); location.reload();
     }
 
     function exportarCSV() {

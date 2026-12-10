@@ -178,7 +178,7 @@
       <div class="sup">Entérate primero</div>
       <h2 class="gv" style="font-size:clamp(2.4rem,7vw,3.2rem);color:var(--ciruela);font-weight:400">Novedades de papelería</h2>
       <p style="color:var(--suave)">Te aviso cuando salga cada producto nuevo, con un regalito para las primeras.</p>
-      <form id="form-lista">
+      <form id="form-lista"><input type="text" id="l-sitio" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input id="l-nombre" placeholder="Tu nombre" autocomplete="given-name" required>
         <input id="l-email" type="email" placeholder="Tu correo" autocomplete="email" required>
         <button class="btn" type="submit">Avísame 🌸</button>
@@ -249,13 +249,14 @@
     $('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { filtro = +b.dataset.c; pintar(); } };
     cargar();
 
+    const T0 = Date.now();
     document.getElementById('form-lista').addEventListener('submit', async e => {
       e.preventDefault();
       const msj = document.getElementById('l-msj'); const b = e.target.querySelector('button');
       const nombre = document.getElementById('l-nombre').value.trim(), email = document.getElementById('l-email').value.trim();
       b.disabled = true; msj.textContent = 'Un momentito…';
       try {
-        const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, intereses: ['papeleria'] }) });
+        const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, intereses: ['papeleria'], sitio: (document.getElementById('l-sitio') || {}).value || '', ms: Date.now() - T0 }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok) { msj.textContent = '¡Listo, ' + nombre + '! Te aviso apenas salga algo nuevo 💌'; e.target.reset(); }
         else msj.textContent = j.error || 'No se pudo guardar. Inténtalo otra vez en un ratito.';
