@@ -82,6 +82,12 @@
       <div class="leyenda"><span><i style="background:#B66FA6"></i>Visitas a la página principal</span><span><i style="background:#D8B25A"></i>Nuevas en la lista de espera</span></div>
     </div>
 
+    <div class="tarjeta">
+      <h2>¿De dónde llegan?</h2>
+      <p class="ayuda" style="margin-top:0">Personas distintas en los últimos 30 días, según el enlace por el que llegaron.</p>
+      <div id="fuentes"></div>
+    </div>
+
     <div class="dos-col">
       <div class="tarjeta"><h2>Lista de espera</h2><table id="tLista"></table><p class="ayuda"><a href="/admin/lista-espera">Ver la lista completa ›</a></p></div>
       <div class="tarjeta"><h2>Cuentas de la app</h2><table id="tUsu"></table></div>
@@ -137,11 +143,18 @@ async function inicio() {
     n(v.app.semana, 'Abrieron la app', 'esta semana') +
     n(v.tienda.semana, 'Visitas a la tienda', 'esta semana') +
     n(D.tienda.ventas, 'Ventas en la tienda', '$' + (D.tienda.total_cents / 100).toFixed(2) + ' en total') +
+    n(v.journal.semana, 'Abrieron el Journal', `esta semana · ${v.journal.mes} este mes`) +
+    n(v.diario.semana, 'Abrieron Mi Diario', `esta semana · ${v.diario.mes} este mes`) +
+    n(v.flipbook.semana, 'Usaron el flipbook', 'esta semana') +
+    n(D.llaves.vendidas, 'Journals / Diarios vendidos', `${D.llaves.regaladas} llaves regaladas`) +
     n(D.premium, 'Suscripciones Premium', D.premium_activo ? 'pagos activos' : 'los pagos todavía están apagados');
   const max = Math.max(1, ...D.dias.map(x => Math.max(x.portada, x.lista)));
   $('graf').innerHTML = D.dias.map(x => `<div title="${x.dia}"><em>${x.portada || ''}</em><i style="height:${x.portada / max * 100}%"></i><i class="l" style="height:${x.lista / max * 100}%"></i></div>`).join('');
   $('dias').innerHTML = D.dias.map(x => `<span>${new Date(x.dia + 'T12:00').getDate()}</span>`).join('');
   const tabla = l => l.length ? l.map(u => `<tr><td>${esc(u.nombre)}<br><small>${esc(u.email || '')}</small></td><td style="text-align:right"><small>${fecha(u.fecha)}</small></td></tr>`).join('') : '<tr><td><small>Todavía nadie</small></td></tr>';
+  const ICO = { instagram: '📸 Instagram', facebook: '👍 Facebook', tiktok: '🎵 TikTok', google: '🔎 Google', whatsapp: '💬 WhatsApp', pinterest: '📌 Pinterest', youtube: '▶️ YouTube', etsy: '🛍️ Etsy', linktree: '🌳 Linktree', directo: '🔗 Directo (escribieron la dirección o el enlace no dice)', otro: '🌐 Otras páginas' };
+  const tot = D.fuentes.reduce((a, x) => a + x.n, 0) || 1;
+  $('fuentes').innerHTML = D.fuentes.length ? D.fuentes.map(x => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:44%;font-size:.88rem;color:#5E3A57">${ICO[x.fuente] || x.fuente}</span><div style="flex:1;background:#F6E9EF;border-radius:999px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:${x.n / tot * 100}%;background:linear-gradient(90deg,#E9A9C4,#8B4789)"></i></div><b style="width:36px;text-align:right;color:#7A3E7E">${x.n}</b></div>`).join('') : '<p class="ayuda">Todavía no hay visitas para mostrar.</p>';
   $('tLista').innerHTML = tabla(D.lista.recientes);
   $('tUsu').innerHTML = tabla(D.usuarias.recientes);
 }

@@ -82,6 +82,18 @@ def contar_visita(pagina):
         cur.execute("""INSERT INTO visitas (dia, pagina, vistas, unicas) VALUES (%s,%s,1,%s)
                        ON CONFLICT (dia, pagina) DO UPDATE SET vistas = visitas.vistas + 1, unicas = visitas.unicas + EXCLUDED.unicas""",
                     (hoy_d, pagina, 1 if nueva else 0))
+        if nueva:   # de dónde llegó: Instagram, Facebook, TikTok, Google, WhatsApp… (por el enlace o la página anterior)
+            ref = (request.args.get('utm_source') or request.headers.get('Referer') or '').lower()
+            fuente = 'directo'
+            for k, n in (('instagram', 'instagram'), ('l.instagram', 'instagram'), ('facebook', 'facebook'), ('fb.', 'facebook'), ('tiktok', 'tiktok'),
+                         ('google', 'google'), ('whatsapp', 'whatsapp'), ('wa.me', 'whatsapp'), ('pinterest', 'pinterest'), ('youtube', 'youtube'),
+                         ('etsy', 'etsy'), ('linktr', 'linktree'), ('ellaflorece', 'interno'), ('naciolareina', 'interno')):
+                if k in ref: fuente = n; break
+            else:
+                if ref: fuente = 'otro'
+            if request.args.get('fbclid'): fuente = 'facebook' if fuente in ('directo', 'otro') else fuente
+            cur.execute('''INSERT INTO visitas_fuente (dia, pagina, fuente, unicas) VALUES (%s,%s,%s,1)
+                           ON CONFLICT (dia, pagina, fuente) DO UPDATE SET unicas = visitas_fuente.unicas + 1''', (hoy_d, pagina, fuente))
         if nueva and secrets.randbelow(50) == 0:
             cur.execute("DELETE FROM visitas_vistos WHERE dia < CURRENT_DATE - 2")
         conn.commit(); cur.close(); conn.close()
@@ -449,6 +461,13 @@ CREATE TABLE IF NOT EXISTS visitas (
     unicas INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (dia, pagina)
 );
+CREATE TABLE IF NOT EXISTS visitas_fuente (
+    dia DATE NOT NULL,
+    pagina VARCHAR(30) NOT NULL,
+    fuente VARCHAR(20) NOT NULL,
+    unicas INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (dia, pagina, fuente)
+);
 CREATE TABLE IF NOT EXISTS visitas_vistos (
     dia DATE NOT NULL,
     pagina VARCHAR(30) NOT NULL,
@@ -636,6 +655,7 @@ def diario_redir():
 @limiter.exempt
 def diario_app():
     # Mi Diario 2027: diario libre fechado (una página por día, láminas, collage, fotos y stickers)
+    contar_visita('diario')
     response = send_from_directory('diario', 'index.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
@@ -649,6 +669,7 @@ def journal_redir():
 @limiter.exempt
 def journal_app():
     # Mi Journal 2027: mini app para escribir, decorar y pasar las hojas (todo se guarda en el aparato de ella)
+    contar_visita('journal')
     response = send_from_directory('journal', 'index.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
@@ -2873,7 +2894,9 @@ def admin_panel_datos():
         'visitas': {},
         'dias': [],
     }
-    for pag in ('portada', 'app', 'tienda'):
+    d['fuentes'] = [{'fuente': f_, 'n': n_} for f_, n_ in filas("SELECT fuente, SUM(unicas) FROM visitas_fuente WHERE dia > CURRENT_DATE - 30 AND fuente <> 'interno' GROUP BY fuente ORDER BY 2 DESC")]
+    d['llaves'] = {'vendidas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NOT NULL AND activa"), 'regaladas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NULL")}
+    for pag in ('portada', 'app', 'tienda', 'journal', 'diario', 'flipbook'):
         d['visitas'][pag] = {
             'hoy': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia = CURRENT_DATE", (pag,)),
             'semana': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 7", (pag,)),
