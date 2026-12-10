@@ -305,6 +305,7 @@
     await espera(1000); L.classList.remove('suelta'); clic(0.25, 2400, 0.4);
   }
   window.dcpCerrar = cerrarLibro;
+  window.dcpCampo = (k, v) => { if (v === undefined) return P[k]; P[k] = v; guardar(); };
   document.addEventListener('ef-candado-cerrar', () => cerrarLibro(false));
 
   // cada vez que entra al diario lo encuentra cerrado
@@ -393,7 +394,10 @@
   const ADORNO = `<svg viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" stroke="currentColor" stroke-width=".9"/><path d="M60 1c4 4 4 8 0 12-4-4-4-8 0-12Zm-8 6c2-3 6-3 8 0-2 3-6 3-8 0Zm16 0c-2-3-6-3-8 0 2 3 6 3 8 0Z" fill="currentColor"/></svg>`;
   const hoy = () => new Date();
   const diaDelAnio = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  const esq = m => `/journal/img/esquina-${m}.webp?v=10`;
+  const esqMes = m => `/journal/img/esquina-${m}.webp?v=10`;
+  const elegida = () => { const v = window.dcpCampo ? dcpCampo('esq') : null; return (v === 0 || v) ? +v : null; };
+  const esq = m => esqMes(elegida() ?? m);
+  const NOMBRES_FLOR = ['Tulipanes', 'Rosas', 'Narcisos', 'Lavanda', 'Peonía', 'Hibisco', 'Zinnias', 'Girasoles', 'Lisianthus', 'Lirios', 'Crisantemos', 'Amarilis'];
   const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nombre = () => { try { const p = JSON.parse(localStorage.getItem('ef-portada') || '{}'); if (p.nombre) return p.nombre; } catch (e) { } try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; return (u.nombre || '').trim().split(' ')[0]; } catch (e) { return ''; } };
   const ancho = () => typeof dcAncho === 'function' && dcAncho();
@@ -429,10 +433,32 @@
         <button type="button" class="dcp-bescribir" id="dcpEscribir">✍️ Escribir mi página de hoy</button>
         <button type="button" class="dcp-bleer" id="dcpLeer">📖 Leer lo que he escrito</button>
         <img class="dcp-besq2" src="${esq(m)}" alt="">
-      </div>`;
+      </div>
+      <button type="button" class="dcp-bflor" id="dcpCambiarFlor">🌸 Cambiar flor</button>`;
     $('dcpEscribir').onclick = irEscribir;
+    $('dcpCambiarFlor').onclick = elegirFlor;
     $('dcpLeer').onclick = () => { const a = document.querySelector('#seccion-diario .dc-anteriores'); a && a.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     return b;
+  }
+
+  function elegirFlor() {
+    let v = $('dcpFlores'); if (v) { v.remove(); return; }
+    const actual = elegida(), mes = hoy().getMonth();
+    v = document.createElement('div'); v.id = 'dcpFlores'; v.className = 'dcp-flores-mes';
+    v.innerHTML = `<p>Escoge la flor de tu diario</p><div>
+      <button type="button" data-m="" class="${actual === null ? 'on' : ''}"><img src="${esqMes(mes)}" alt=""><span>La del mes ✨</span></button>
+      ${NOMBRES_FLOR.map((n, i) => `<button type="button" data-m="${i}" class="${actual === i ? 'on' : ''}"><img src="${esqMes(i)}" alt="" loading="lazy"><span>${n}</span></button>`).join('')}</div>
+      <button type="button" class="dcp-flores-cerrar">Cerrar</button>`;
+    $('dcpBien').appendChild(v);
+    v.onclick = ev => {
+      if (ev.target.closest('.dcp-flores-cerrar')) return v.remove();
+      const b = ev.target.closest('[data-m]'); if (!b) return;
+      window.dcpCampo && dcpCampo('esq', b.dataset.m === '' ? null : +b.dataset.m);
+      v.remove(); window.efSonidos?.clic(0, 2600, .3);
+      armarBien(); estadoFlechas();
+      const he = document.querySelector('.dcp-hesq'); if (he) he.src = esq(hoy().getMonth());
+      $('dcpBien')?.style.setProperty('--dcp-esq', `url(${esq(hoy().getMonth())})`);
+    };
   }
 
   function estadoFlechas() {
@@ -504,7 +530,11 @@
       if (dir > 0) {   // en la última hoja: sale otra hoja en blanco y gira
         const total = dcHojas().length, paso = ancho() ? 2 : 1;
         if (dcHoja + paso > total) {
-          if (total - 1 >= DC_MAX_HOJAS_EXTRA) return;
+          if (total - 1 >= DC_MAX_HOJAS_EXTRA) {
+            const t = 'Llegaste a la última hoja de hoy 💗 Guarda tu diario y mañana sigues en hojas nuevas.';
+            if (typeof mostrarNotificacion === 'function') mostrarNotificacion(t); else alert(t);
+            return;
+          }
           dcCrearHojaExtra(''); if (ancho() && dcHoja + 2 > dcHojas().length && dcHojas().length - 1 < DC_MAX_HOJAS_EXTRA) dcCrearHojaExtra('');
           try { dcMostrarHojas(); dcPintarDeco(); } catch (e) { }
         }
@@ -518,7 +548,7 @@
       const r = mostrarOrig.apply(this, arguments);
       try {
         if (enBien) estadoFlechas();
-        else if (dcHojas().length - 1 < DC_MAX_HOJAS_EXTRA) $('dcSiguiente')?.classList.remove('apagada');
+        else $('dcSiguiente')?.classList.remove('apagada');
         if (!enBien && dcHoja <= 1) $('dcAnterior')?.classList.remove('apagada');   // atrás vuelve a la bienvenida
       } catch (e) { }
       return r;

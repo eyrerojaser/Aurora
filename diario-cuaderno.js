@@ -12,7 +12,7 @@ let dcHoja = 1;                // hoja que se ve (en pantalla ancha: la de la iz
 let dcSeleccion = -1;
 const DC_MAX_FOTOS = 3;
 const DC_MAX_STICKERS = 20;
-const DC_MAX_HOJAS_EXTRA = 12;
+const DC_MAX_HOJAS_EXTRA = 29;   // hasta 30 hojas en un mismo día
 const DC_GIROS = [-8, 6, -4, 10, -10, 4, -6, 8];
 
 function dcAncho() { return window.matchMedia('(min-width: 761px)').matches; }

@@ -190,8 +190,8 @@
 .dcp-fecha span { display: flex; flex-direction: column; line-height: 1.05; }
 .dcp-fecha i { font: 400 1.75rem 'Great Vibes', cursive; color: #A35A80; font-style: normal; }
 .dcp-fecha small { font: 600 .66rem system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #B79AA7; }
-.dcp-hesq { position: absolute; right: -10px; top: -14px; width: 86px; transform: scaleX(-1); pointer-events: none; opacity: .95; }
-@media (max-width: 760px) { .dcp-hesq { width: 74px; right: -6px; top: -10px; } .dcp-fecha b { font-size: 2.5rem; } }
+.dcp-hesq { position: absolute; right: -8px; top: -10px; width: 68px; transform: scaleX(-1); pointer-events: none; opacity: .95; }
+@media (max-width: 760px) { .dcp-hesq { width: 60px; right: -4px; top: -8px; } .dcp-fecha b { font-size: 2.5rem; } }
 
 /* esquinita doblada para pasar la hoja */
 .dcp-doblez { position: absolute; right: 0; bottom: 0; z-index: 175; width: 46px; height: 46px; border: 0; padding: 0; cursor: pointer; background: none; border-bottom-right-radius: 6px; }
@@ -206,8 +206,8 @@
 .dcp-bpag.izq { left: 0; border-radius: 6px 0 0 6px; background: radial-gradient(ellipse at 60% 60%, #FFFDF9, #FBF1EE 80%), #FFFCF7; box-shadow: inset -14px 0 18px -14px rgba(139, 71, 137, .25); }
 .dcp-bpag.der { right: 0; border-radius: 0 6px 6px 0; background: #FFFCF7; box-shadow: inset 14px 0 18px -14px rgba(139, 71, 137, .25); }
 .dcp-bien.sin-der .der { visibility: hidden; }
-.dcp-besq { position: absolute; left: -6px; top: -6px; width: 58%; pointer-events: none; }
-.dcp-bdueña { position: relative; margin-top: 30%; color: #A35A80; }
+.dcp-besq { position: absolute; left: -6px; top: -6px; width: 40%; pointer-events: none; }
+.dcp-bdueña { position: relative; margin-top: 16%; color: #A35A80; }
 .dcp-bpert { margin: 0; font: italic 1rem 'Libre Baskerville', Georgia, serif; color: #9C7486; }
 .dcp-bdueña b { display: block; font: 400 4rem/1.15 'Great Vibes', cursive; color: #B5677F; margin: .2rem 0; }
 .dcp-badorno { display: block; width: 130px; margin: .4rem auto; color: #C9A25A; }
@@ -222,7 +222,7 @@
 .dcp-bpre { margin: 0 0 1.3rem; max-width: 300px; font: italic 1.12rem/1.5 'Libre Baskerville', Georgia, serif; color: #6E4B5D; }
 .dcp-bescribir { border: 0; border-radius: 999px; padding: 13px 24px; background: linear-gradient(135deg, #B566A8, #8B4789); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(139, 71, 137, .28); }
 .dcp-bleer { margin-top: .7rem; border: 0; background: none; color: #A06A92; font: .9rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
-.dcp-besq2 { position: absolute; right: -8px; bottom: -8px; width: 30%; transform: scale(-1); pointer-events: none; opacity: .9; }
+.dcp-besq2 { position: absolute; right: -8px; bottom: -8px; width: 22%; transform: scale(-1); pointer-events: none; opacity: .9; }
 
 /* teléfono: una sola página de bienvenida que se voltea */
 @media (max-width: 760px) {
@@ -237,6 +237,19 @@
   .dcp-bmes { font-size: 2.6rem; }
   .dcp-bpre { margin-bottom: 1rem; font-size: 1.05rem; }
   .dcp-bescribir, .dcp-bleer { position: relative; z-index: 1; }
-  .dcp-besq2 { width: 27%; }
-  .dcp-bpag.der::before { content: ''; position: absolute; left: -6px; top: -6px; width: 30%; aspect-ratio: 695/760; background: var(--dcp-esq) 0 0 / contain no-repeat; pointer-events: none; }
+  .dcp-besq2 { width: 22%; }
+  .dcp-bpag.der::before { content: ''; position: absolute; left: -6px; top: -6px; width: 25%; aspect-ratio: 695/760; background: var(--dcp-esq) 0 0 / contain no-repeat; pointer-events: none; }
 }
+
+/* cambiar la flor del diario */
+.dcp-bflor { position: absolute; left: 14px; bottom: 14px; z-index: 4; pointer-events: auto; border: 1px solid #EBD3DD; background: rgba(255,255,255,.85); color: #8B4789; border-radius: 999px; padding: 6px 12px; font: 600 .78rem system-ui, sans-serif; cursor: pointer; }
+.dcp-flores-mes { position: absolute; inset: 10px; z-index: 6; pointer-events: auto; background: rgba(255,252,247,.98); border-radius: 10px; box-shadow: 0 10px 30px rgba(120,60,90,.2); padding: 14px; overflow-y: auto; text-align: center; }
+.dcp-flores-mes > p { margin: 0 0 10px; font: 400 1.7rem 'Great Vibes', cursive; color: #A35A80; }
+.dcp-flores-mes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.dcp-flores-mes [data-m] { border: 2px solid transparent; background: #FBF3F0; border-radius: 12px; padding: 4px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dcp-flores-mes [data-m] img { width: 100%; aspect-ratio: 695 / 760; object-fit: contain; }
+.dcp-flores-mes [data-m] span { font: .72rem system-ui, sans-serif; color: #6E5763; }
+.dcp-flores-mes [data-m].on { border-color: #D9AE52; background: #FFF8EA; }
+.dcp-flores-cerrar { margin-top: 10px; border: 0; background: none; color: #A06A92; text-decoration: underline; font: .9rem system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 760px) { .dcp-bflor { left: auto; right: 12px; top: 12px; bottom: auto; } }
+.dcp-bien.sin-der .dcp-bflor, .dcp-bien.sale .dcp-bflor { visibility: hidden; }
