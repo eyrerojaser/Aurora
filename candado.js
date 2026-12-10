@@ -77,7 +77,7 @@
     const prom = new Promise(r => { resolver = r; });
     const v = teclado('Tu diario es privado', 'Escribe tu código secreto', async (p, v) => {
       if (await huella(c.sal, p) === c.h) abrirCandado(); else error(v, 'Ese no es tu código');
-    }, `${c.bio ? '<button type="button" class="cd-bio" id="cdBio">🙂 Usar Face ID / huella</button>' : ''}
+    }, `${c.bio ? '<button type="button" class="cd-bio" id="cdBio">✨ Usar Face ID / huella</button>' : ''}
         <button type="button" class="cd-link" id="cdOlvide">Olvidé mi código</button>
         <button type="button" class="cd-link" id="cdSalir">Volver</button>`);
     v.querySelector('#cdSalir').onclick = () => { cerrar(); listo(false); };
@@ -94,7 +94,7 @@
     } catch (e) { /* canceló: puede usar el código */ }
   }
   function olvide() {
-    pantalla(`<div class="cd-ico">💌</div><h2>¿Olvidaste tu código?</h2>
+    pantalla(`${CANDADO}<h2>¿Olvidaste tu código?</h2>
       <p class="cd-sub">Para cuidar tu privacidad, quitamos el candado y cerramos tu sesión. Vuelve a entrar con tu correo (te llega un código) y pon un candado nuevo. Lo que escribiste en tu diario no se borra.</p>
       <button type="button" class="cd-btn" id="cdSi">Sí, cerrar sesión</button><button type="button" class="cd-link" id="cdNo">Cancelar</button>`);
     document.getElementById('cdNo').onclick = () => { const r = resolver; resolver = null; pedir().then(ok => r && r(ok)); };
@@ -113,7 +113,7 @@
     if (!c) return crear();
     pantalla(`${CANDADO}<h2>Candado del diario</h2><p class="cd-sub">Tu diario pide tu código cada vez que lo abres.</p>
       <button type="button" class="cd-btn" id="cdCambiar">Cambiar mi código</button>
-      ${!c.bio && window.PublicKeyCredential ? '<button type="button" class="cd-btn sec" id="cdPonBio">🙂 Abrir también con Face ID / huella</button>' : ''}
+      ${!c.bio && window.PublicKeyCredential ? '<button type="button" class="cd-btn sec" id="cdPonBio">✨ Abrir también con Face ID / huella</button>' : ''}
       <button type="button" class="cd-btn sec" id="cdQuitar">Quitar el candado</button>
       <button type="button" class="cd-link" id="cdCerrar">Cerrar</button>`);
     document.getElementById('cdCerrar').onclick = cerrar;
@@ -135,7 +135,7 @@
         guardar({ sal, h: await huella(sal, p1), bio: viejo.bio || null });
         abierto = true; botonAjuste();
         if (!viejo.bio && window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false)) {
-          pantalla(`<div class="cd-ico">🙂</div><h2>¿También con Face ID?</h2><p class="cd-sub">Así abres tu diario con tu cara o tu huella, sin escribir el código.</p>
+          pantalla(`${CANDADO}<h2>¿También con Face ID?</h2><p class="cd-sub">Así abres tu diario con tu cara o tu huella, sin escribir el código.</p>
             <button type="button" class="cd-btn" id="cdBioSi">Sí, activar</button><button type="button" class="cd-link" id="cdBioNo">Ahora no</button>`);
           document.getElementById('cdBioSi').onclick = ponerBio;
           document.getElementById('cdBioNo').onclick = () => { cerrar(); aviso('🔒 Tu diario ya tiene candado'); };
@@ -153,7 +153,7 @@
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
       const c = leer(); if (c) { c.bio = b64(cred.rawId); guardar(c); }
-      cerrar(); aviso('🙂 Listo: tu diario se abre con Face ID / huella');
+      cerrar(); aviso('✨ Listo: tu diario se abre con Face ID / huella');
     } catch (e) { cerrar(); aviso('No se activó Face ID. Puedes usar tu código.'); }
   }
   function aviso(t) {
