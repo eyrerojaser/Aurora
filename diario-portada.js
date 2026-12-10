@@ -290,6 +290,7 @@
     if (si) {
       $('dcpLibro')?.classList.remove('llave', 'suelta', 'abriendo', 'cerrando');
       if (typeof dcMostrarHojas === 'function') try { dcMostrarHojas(); } catch (e) { }
+      document.dispatchEvent(new Event('dcp-abierto'));
     }
   }
   async function cerrarLibro(animar) {
@@ -368,4 +369,183 @@
 
   // si la app ya abrió en el diario
   if (document.getElementById('seccion-diario')?.classList.contains('activa')) { montar(); cerrarLibro(false); cargar(); }
+})();
+
+// =====================================================================
+// 📖 Por dentro: recibimiento, fecha bonita, flor del mes y hojas que giran
+// =====================================================================
+(() => {
+  const $ = id => document.getElementById(id);
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const PREGUNTAS = [
+    '¿Qué te hizo sonreír hoy, aunque fuera un poquito?', '¿De qué te sientes orgullosa esta semana?', 'Escribe tres cosas por las que hoy das gracias.',
+    '¿Qué necesita tu corazón en este momento?', '¿Qué le dirías a la niña que fuiste?', '¿Qué sueño quieres que no se te olvide?',
+    '¿Qué te dio paz hoy?', '¿Qué estás aprendiendo de ti últimamente?', '¿A quién quieres agradecerle algo y por qué?',
+    '¿Qué cosa pequeña te haría feliz mañana?', '¿Qué te gustaría soltar hoy?', 'Describe un momento bonito que quieras guardar para siempre.',
+    '¿Qué palabra quieres que defina este mes?', '¿Qué te hace sentir tú misma?', '¿Qué hiciste hoy por ti?',
+    '¿Qué te preocupa, y qué parte de eso sí está en tus manos?', '¿Cómo se vería tu día perfecto?', '¿Qué cualidad tuya admiras?',
+    '¿Qué te inspiró esta semana?', 'Escríbete una cartita de amor.', '¿Qué límite quieres cuidar más?',
+    '¿Qué te gustaría que pasara este año?', '¿Qué canción describe cómo te sientes hoy?', '¿Qué te enseñó un momento difícil?',
+    '¿Con quién te sientes en casa?', '¿Qué agradeces de tu cuerpo hoy?', '¿Qué pequeño paso te acerca a tu meta?',
+    '¿Qué te hace reír siempre?', '¿Qué quieres celebrar hoy?', '¿Qué te dirías si fueras tu mejor amiga?', '¿Qué cosa nueva quieres intentar?'];
+  const FRASES = ['Lo que sientes merece un lugar bonito.', 'Aquí puedes ser tú, sin filtros.', 'Cada página es un abrazo para ti.', 'Escribir también es cuidarte.', 'Tu historia vale la pena contarla.'];
+  const ADORNO = `<svg viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" stroke="currentColor" stroke-width=".9"/><path d="M60 1c4 4 4 8 0 12-4-4-4-8 0-12Zm-8 6c2-3 6-3 8 0-2 3-6 3-8 0Zm16 0c-2-3-6-3-8 0 2 3 6 3 8 0Z" fill="currentColor"/></svg>`;
+  const hoy = () => new Date();
+  const diaDelAnio = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  const esq = m => `/journal/img/esquina-${m}.webp?v=10`;
+  const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nombre = () => { try { const p = JSON.parse(localStorage.getItem('ef-portada') || '{}'); if (p.nombre) return p.nombre; } catch (e) { } try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; return (u.nombre || '').trim().split(' ')[0]; } catch (e) { return ''; } };
+  const ancho = () => typeof dcAncho === 'function' && dcAncho();
+  const sonar = () => window.efSonidos?.hoja();
+  let enBien = false, girando = false;
+
+  // ---------- la página doble de bienvenida ----------
+  function armarBien() {
+    const libro = $('dcLibro'); if (!libro) return null;
+    let b = $('dcpBien');
+    if (!b) { b = document.createElement('div'); b.id = 'dcpBien'; b.className = 'dcp-bien'; libro.appendChild(b); }
+    const d = hoy(), m = d.getMonth(), n = nombre();
+    let escritas = 0; try { escritas = (typeof dcPaginas === 'function' ? dcPaginas() : []).length; } catch (e) { }
+    b.innerHTML = `
+      <div class="dcp-bpag izq">
+        <img class="dcp-besq" src="${esq(m)}" alt="">
+        <div class="dcp-bdueña">
+          <p class="dcp-bpert">Este diario pertenece a</p>
+          <b>${esc(n) || 'mí'}</b>
+          <span class="dcp-badorno">${ADORNO}</span>
+          <p class="dcp-bcita">${FRASES[diaDelAnio(d) % FRASES.length]}</p>
+          ${escritas ? `<p class="dcp-bcuenta">Llevas ${escritas} ${escritas === 1 ? 'página escrita' : 'páginas escritas'} 💗</p>` : ''}
+        </div>
+      </div>
+      <div class="dcp-bpag der">
+        <p class="dcp-bmini">Diario de ${esc(n) || 'mí'}</p>
+        <p class="dcp-bsem">${DIAS[d.getDay()]}</p>
+        <div class="dcp-bnum">${d.getDate()}</div>
+        <div class="dcp-bmes">${MESES[m]}</div>
+        <span class="dcp-badorno">${ADORNO}</span>
+        <p class="dcp-bpt">Para hoy</p>
+        <p class="dcp-bpre">${PREGUNTAS[diaDelAnio(d) % PREGUNTAS.length]}</p>
+        <button type="button" class="dcp-bescribir" id="dcpEscribir">✍️ Escribir mi página de hoy</button>
+        <button type="button" class="dcp-bleer" id="dcpLeer">📖 Leer lo que he escrito</button>
+        <img class="dcp-besq2" src="${esq(m)}" alt="">
+      </div>`;
+    $('dcpEscribir').onclick = irEscribir;
+    $('dcpLeer').onclick = () => { const a = document.querySelector('#seccion-diario .dc-anteriores'); a && a.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    return b;
+  }
+
+  function estadoFlechas() {
+    if (!enBien) return;
+    const t = $('dcHojaTxt'); if (t) t.textContent = 'Bienvenida';
+    $('dcAnterior')?.classList.add('apagada'); $('dcSiguiente')?.classList.remove('apagada');
+  }
+
+  function mostrarBien() {
+    const b = armarBien(); if (!b) return;
+    enBien = true; b.hidden = false; b.className = 'dcp-bien';
+    b.style.setProperty('--dcp-esq', `url(${esq(hoy().getMonth())})`);
+    if (typeof dcHoja !== 'undefined') { dcHoja = 1; try { dcMostrarHojas(); } catch (e) { } }
+    estadoFlechas();
+  }
+
+  const copia = el => {
+    const c = el.cloneNode(true); const a = el.querySelectorAll('textarea,input'), bb = c.querySelectorAll('textarea,input');
+    a.forEach((x, i) => { if (bb[i]) bb[i].value = x.value; });
+    c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.removeAttribute('id');
+    c.classList.remove('visible', 'pasada'); c.classList.add('dcp-copia'); return c;
+  };
+  function hojaQueGira(clase, origen, frente, atras, caja) {
+    const h = document.createElement('div'); h.className = 'dcp-volteo ' + clase;
+    Object.assign(h.style, caja, { transformOrigin: origen });
+    const f = document.createElement('div'); f.className = 'dcp-cara'; if (frente) f.appendChild(frente);
+    const a = document.createElement('div'); a.className = 'dcp-cara atras'; if (atras) a.appendChild(atras);
+    h.append(f, a); $('dcLibro').appendChild(h); return h;
+  }
+  const medir = el => ({ left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: el.offsetWidth + 'px', height: el.offsetHeight + 'px' });
+
+  function irEscribir() {
+    if (!enBien || girando) return; const b = $('dcpBien'); if (!b) return;
+    girando = true; sonar(); enBien = false;
+    const fin = () => { b.hidden = true; b.className = 'dcp-bien'; girando = false; try { dcMostrarHojas(); } catch (e) { } setTimeout(() => $('diario-texto-entrada')?.focus({ preventScroll: true }), 50); };
+    if (ancho()) {
+      const der = b.querySelector('.der'), h1 = (typeof dcHojas === 'function' ? dcHojas() : [])[0];
+      const lomo = $('dcLibro').querySelector('.dc-lomo'), mitad = (lomo ? lomo.offsetWidth : 34) / 2;
+      const s = hojaQueGira('sig', `${-mitad}px 50%`, copia(der), h1 ? copia(h1) : null, medir(der));
+      b.classList.add('sin-der');
+      s.addEventListener('animationend', () => { s.remove(); fin(); }, { once: true });
+    } else {
+      b.classList.add('sale');
+      setTimeout(fin, 720);
+    }
+  }
+  function volverBien() {
+    if (girando) return; const b = armarBien(); if (!b) return;
+    girando = true; sonar();
+    if (ancho()) {
+      b.hidden = false; b.className = 'dcp-bien sin-der'; enBien = true; estadoFlechas();
+      const izq = b.querySelector('.izq'), der = b.querySelector('.der'), h1 = dcHojas()[0];
+      const lomo = $('dcLibro').querySelector('.dc-lomo'), mitad = (lomo ? lomo.offsetWidth : 34) / 2;
+      const s = hojaQueGira('ant', `calc(100% + ${mitad}px) 50%`, h1 ? copia(h1) : null, copia(der), medir(izq));
+      s.addEventListener('animationend', () => { s.remove(); b.classList.remove('sin-der'); girando = false; }, { once: true });
+    } else {
+      b.hidden = false; b.className = 'dcp-bien sale'; enBien = true; estadoFlechas();
+      void b.offsetWidth; requestAnimationFrame(() => { b.classList.remove('sale'); setTimeout(() => { girando = false; }, 720); });
+    }
+  }
+
+  // ---------- flechas, deslizar y esquinita doblada ----------
+  const pasar = window.dcPasar;
+  if (typeof pasar === 'function') {
+    window.dcPasar = function (dir) {
+      if (girando) return;
+      if (enBien) { if (dir > 0) irEscribir(); return; }
+      if (dir < 0 && dcHoja <= 1) return volverBien();
+      if (dir > 0) {   // en la última hoja: sale otra hoja en blanco y gira
+        const total = dcHojas().length, paso = ancho() ? 2 : 1;
+        if (dcHoja + paso > total) {
+          if (total - 1 >= DC_MAX_HOJAS_EXTRA) return;
+          dcCrearHojaExtra(''); if (ancho() && dcHoja + 2 > dcHojas().length && dcHojas().length - 1 < DC_MAX_HOJAS_EXTRA) dcCrearHojaExtra('');
+          try { dcMostrarHojas(); dcPintarDeco(); } catch (e) { }
+        }
+      }
+      return pasar(dir);
+    };
+  }
+  const mostrarOrig = window.dcMostrarHojas;
+  if (typeof mostrarOrig === 'function') {
+    window.dcMostrarHojas = function () {
+      const r = mostrarOrig.apply(this, arguments);
+      try {
+        if (enBien) estadoFlechas();
+        else if (dcHojas().length - 1 < DC_MAX_HOJAS_EXTRA) $('dcSiguiente')?.classList.remove('apagada');
+        if (!enBien && dcHoja <= 1) $('dcAnterior')?.classList.remove('apagada');   // atrás vuelve a la bienvenida
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  function adornarHojas() {
+    const libro = $('dcLibro'); if (!libro) return;
+    // fecha bonita en la primera hoja
+    const cab = libro.querySelector('.dc-hoja[data-n="1"] .dc-hoja-cab');
+    if (cab && !cab.querySelector('.dcp-fecha')) {
+      const d = hoy();
+      cab.insertAdjacentHTML('afterbegin', `<div class="dcp-fecha"><b>${d.getDate()}</b><span><i>${MESES[d.getMonth()]}</i><small>${DIAS[d.getDay()]}</small></span></div>`);
+      cab.insertAdjacentHTML('beforeend', `<img class="dcp-hesq" src="${esq(d.getMonth())}" alt="">`);
+      const ta = $('diario-texto-entrada'); if (ta && !ta.dataset.dcp) { ta.dataset.dcp = '1'; ta.placeholder = 'Querido diario…'; }
+    }
+    if (!$('dcpDoblez')) {
+      const dz = document.createElement('button'); dz.type = 'button'; dz.id = 'dcpDoblez'; dz.className = 'dcp-doblez'; dz.setAttribute('aria-label', 'Pasar la hoja');
+      dz.onclick = () => window.dcPasar(1); libro.appendChild(dz);
+    }
+  }
+
+  document.addEventListener('dcp-abierto', () => {
+    adornarHojas(); mostrarBien();
+    const libro = $('dcLibro');
+    if (libro) window.scrollTo({ top: libro.getBoundingClientRect().top + scrollY - (ancho() ? 24 : 70), behavior: 'smooth' });
+  });
+  document.addEventListener('DOMContentLoaded', adornarHojas);
+  if (document.readyState !== 'loading') adornarHojas();
 })();
