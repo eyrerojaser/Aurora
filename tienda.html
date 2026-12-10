@@ -92,6 +92,7 @@
     .prod.clic { cursor: pointer; transition: transform .15s; } .prod.clic:hover { transform: translateY(-3px); }
     .precio { font: 600 1.25rem 'Lora', serif; color: var(--vino); }
     .formato { font: 500 .7rem 'Pop', sans-serif; letter-spacing: .1em; background: #F3EAD7; color: var(--oroT); padding: .3rem .7rem; border-radius: 999px; }
+    .btn-prod { display: block; text-align: center; margin-top: .9rem; }
     .pie-prod { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
     .modal { position: fixed; inset: 0; background: rgba(60, 30, 50, .45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .modal[hidden] { display: none; }
@@ -138,16 +139,16 @@
       <div class="titulo"><div class="sup">También</div><h2>Más de Ella Florece</h2></div>
       <div class="productos rejilla-tienda">
         <article class="prod">
-          <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-semana.webp" alt="Journal digital 2027 con espiral dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
+          <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-con-llave.webp" alt="Mi Journal de Amor Propio 2027 con su cerradura dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
           <div class="cuerpo"><div class="tipo">Journal digital</div><h3>Mi Journal de Amor Propio 2027</h3>
             <p>Tu journal de amor propio en una mini app: pasas las hojas como en un cuaderno de espiral, escribes, pegas stickers y tus fotos.</p>
-            <div class="botones"><a class="btn" href="/journal/">Ver el journal</a></div></div>
+            <div class="botones"><a class="btn" href="/tienda/llevar/journal">💗 Comprar</a><a class="btn sec" href="/journal/">Ver un adelanto</a></div></div>
         </article>
         <article class="prod">
-          <div class="foto contener" style="background:#FBF0F2"><img src="/static/images/papeleria/diario-portada.webp" alt="Mi Diario 2027" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
+          <div class="foto contener" style="background:#FBF0F2"><img src="/static/images/papeleria/diario-con-llave.webp" alt="Mi Diario 2027 con su cerradura dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
           <div class="cuerpo"><div class="tipo">Diario digital</div><h3>Mi Diario 2027</h3>
             <p>Un diario libre con fecha: una página para cada día, tu plan de cada mes, metas, vision board, collage, fotos y stickers.</p>
-            <div class="botones"><a class="btn" href="/diario/">Ver el diario</a></div></div>
+            <div class="botones"><a class="btn" href="/tienda/llevar/diario">💗 Comprar</a><a class="btn sec" href="/diario/">Ver un adelanto</a></div></div>
         </article>
         <article class="prod">
           <div class="foto contener" style="background:#F4EEEB"><img src="/static/images/papeleria/flipbook.webp" alt="Flipbook: un PDF que se hojea como libro" loading="lazy"><span class="etq nuevo">GRATIS</span></div>
@@ -211,7 +212,8 @@
       $('productos').innerHTML = lista.map(p => `<article class="prod clic" data-id="${p.id}">
         <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${p.tipo === 'fisico' ? '<span class="etq">📦 Te llega a casa</span>' : ''}</div>
         <div class="cuerpo"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion.split('\n')[0].slice(0, 140))}</p>
-        <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${p.agotado ? 'AGOTADO' : p.tipo === 'fisico' ? 'IMPRESO' : p.acceso ? '📖 APP' : p.canva ? '🎨 CANVA' : esc(p.formato)}</span></div></div></article>`).join('')
+        <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${p.agotado ? 'AGOTADO' : p.tipo === 'fisico' ? 'IMPRESO' : p.acceso ? '📖 APP' : p.canva ? '🎨 CANVA' : esc(p.formato)}</span></div>
+        <span class="btn btn-prod">${p.agotado ? 'Ver detalles' : '💗 Comprar'}</span></div></article>`).join('')
         || '<p class="vacio">Muy pronto vas a encontrar aquí stickers, tarjetas, planners e imprimibles 🌸</p>';
     }
     function abrir(id) {
@@ -222,10 +224,12 @@
           <div class="minis">${fotos.length > 1 ? fotos.map((f, i) => `<img src="/api/tienda/foto/${f}" class="${i ? '' : 'activo'}" data-f="${f}" alt="">`).join('') : ''}</div></div>
         <div class="info"><span class="formato" style="align-self:flex-start">${p.tipo === 'fisico' ? 'Producto impreso' : p.acceso ? '📖 App en tu teléfono, tablet y compu' : p.canva ? '🎨 Plantilla editable en Canva' : 'Archivo ' + esc(p.formato)}</span><h3>${esc(p.nombre)}</h3>
           <div class="precio" style="font-size:1.6rem">${dinero(p.precio_cents)}</div><div class="desc">${esc(p.descripcion)}</div>
-          <p class="nota">${p.tipo === 'fisico'
+          <p class="nota">${p.acceso ? 'Es una app: al pagar te llega tu llave al correo y se abre al instante en tu teléfono, tablet o compu (hasta 3 aparatos).'
+            : p.canva ? 'Plantilla de Canva: al pagar te llega el enlace para copiarla a tu cuenta de Canva y editarla a tu gusto.'
+            : p.tipo === 'fisico'
             ? `Producto impreso: te lo enviamos a tu casa. Envío: ${p.envio_cents ? dinero(p.envio_cents) : 'gratis'}. Al pagar pones tu dirección y te avisamos por correo cuando salga.`
             : 'Producto digital: no se envía nada por correo postal. Al pagar lo descargas al instante y te llega el enlace a tu correo (dura 3 días y hasta 5 descargas).'}</p>
-          <button class="btn" id="b-comprar" style="align-self:flex-start" ${p.agotado ? 'disabled' : ''}>${p.agotado ? 'Agotado por ahora' : !CAT.cobros ? 'Muy pronto a la venta' : p.tipo === 'fisico' ? 'Comprar' : 'Comprar y descargar'}</button><div class="error-compra" id="err"></div></div>`;
+          <button class="btn" id="b-comprar" style="align-self:flex-start" ${p.agotado ? 'disabled' : ''}>${p.agotado ? 'Agotado por ahora' : !CAT.cobros ? 'Muy pronto a la venta' : p.tipo === 'fisico' || p.acceso || p.canva ? '💗 Comprar' : 'Comprar y descargar'}</button><div class="error-compra" id="err"></div></div>`;
       $('modal').hidden = false; history.replaceState(null, '', '?p=' + p.slug);
       $('ficha').querySelectorAll('.minis img').forEach(m => m.onclick = () => { $('grande').src = m.src; $('ficha').querySelectorAll('.minis img').forEach(x => x.classList.toggle('activo', x === m)); });
       $('b-comprar').onclick = async () => {
@@ -235,7 +239,7 @@
           const r = await fetch('/api/tienda/comprar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ producto_id: p.id }) });
           const j = await r.json(); if (j.url) { location.href = j.url; return; } $('err').textContent = j.error || 'No se pudo abrir el pago';
         } catch (e) { $('err').textContent = 'Revisa tu conexión e inténtalo otra vez.'; }
-        b.disabled = false; b.textContent = p.tipo === 'fisico' ? 'Comprar' : 'Comprar y descargar';
+        b.disabled = false; b.textContent = p.tipo === 'fisico' || p.acceso || p.canva ? '💗 Comprar' : 'Comprar y descargar';
       };
     }
     function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', location.pathname); }
