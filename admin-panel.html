@@ -88,6 +88,17 @@
     </div>
 
     <div class="tarjeta">
+      <h2>🎁 Regalar una llave</h2>
+      <p class="ayuda">Para ti, una influencer o un sorteo: crea una llave que abre la app completa (hasta 3 aparatos).</p>
+      <div class="fila" style="gap:8px;flex-wrap:wrap">
+        <select id="llApp" style="flex:1;min-width:160px"><option value="journal">Journal</option><option value="diario">Diario</option><option value="ambos">Journal + Diario</option></select>
+        <input id="llEmail" placeholder="Correo (opcional, para tu control)" style="flex:2;min-width:180px">
+        <button onclick="regalar()">Crear llave</button>
+      </div>
+      <div id="llRes" class="ayuda" style="margin-top:8px"></div>
+    </div>
+
+    <div class="tarjeta">
       <h2>Mis paneles</h2>
       <div class="enlaces">
         <a href="/admin/lista-espera">📋 Lista de espera</a>
@@ -133,6 +144,11 @@ async function inicio() {
   const tabla = l => l.length ? l.map(u => `<tr><td>${esc(u.nombre)}<br><small>${esc(u.email || '')}</small></td><td style="text-align:right"><small>${fecha(u.fecha)}</small></td></tr>`).join('') : '<tr><td><small>Todavía nadie</small></td></tr>';
   $('tLista').innerHTML = tabla(D.lista.recientes);
   $('tUsu').innerHTML = tabla(D.usuarias.recientes);
+}
+async function regalar() {
+  const r = await fetch('/api/admin/llaves', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: $('llApp').value, email: $('llEmail').value }) });
+  const j = await r.json();
+  $('llRes').innerHTML = j.ok ? `Llave: <b style="font-size:1.1rem;letter-spacing:1px">${j.llave}</b><br>${j.enlaces.map(u => `<a href="${u}" target="_blank">${u}</a>`).join('<br>')}<br>Manda ese enlace: con un toque se abre todo.` : 'No se pudo crear.';
 }
 async function cambiarRegistro() {
   const abrir = !D.registro_abierto;

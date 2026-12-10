@@ -126,7 +126,7 @@ async function cargarProductos() { PRODS = await api('/api/admin/tienda/producto
 function pintarLista() {
   $('lista').innerHTML = PRODS.map(p => `<div class="fila-prod">
       ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
-      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : (p.enlace_canva ? '' : '⚠️ sin archivo')) + (p.enlace_canva ? ' 🎨 Canva' : '')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
+      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : (p.enlace_canva || p.acceso ? '' : '⚠️ sin archivo')) + (p.enlace_canva ? ' 🎨 Canva' : '') + (p.acceso ? ' 📖 ' + ({ journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario' })[p.acceso] : '')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
       <span class="estado ${p.activo ? 'si' : 'no'}">${p.activo ? 'ACTIVO' : 'OCULTO'}</span>
       <button class="sec" onclick="abrir(${p.id})">Editar</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar' : 'Activar'}</button></div>`).join('')
@@ -157,6 +157,14 @@ function abrir(id) {
     <div class="ayuda">${p.archivo_nombre ? `Archivo actual: <b>${esc(p.archivo_nombre)}</b> · ${peso(p.archivo_tamano)}` : 'Todavía no hay archivo.'}</div>
     <input type="file" id="e-archivo" accept=".pdf,.png,.zip,application/pdf,image/png,application/zip" style="margin-top:8px" onchange="subirArchivo(this.files[0])">
     <div class="barra" id="barra" hidden><i></i></div><div id="archMsg" class="ayuda"></div>
+    <label style="margin-top:14px">📖 Da acceso a</label>
+    <select id="e-acceso">
+      <option value="" ${!p.acceso ? 'selected' : ''}>Nada (es un archivo o una plantilla)</option>
+      <option value="journal" ${p.acceso === 'journal' ? 'selected' : ''}>Mi Journal de Amor Propio (la app)</option>
+      <option value="diario" ${p.acceso === 'diario' ? 'selected' : ''}>Mi Diario (la app)</option>
+      <option value="ambos" ${p.acceso === 'ambos' ? 'selected' : ''}>Los dos: Journal + Diario</option>
+    </select>
+    <div class="ayuda">Al pagar, a la clienta le llega su llave personal para abrir la app completa (hasta 3 aparatos). No hace falta subir archivo.</div>
     <label style="margin-top:14px">🎨 Enlace de plantilla de Canva <span style="text-transform:none;font-weight:400;color:#8E7A87">(opcional)</span></label>
     <input id="e-canva" type="url" placeholder="https://www.canva.com/design/…/view?utm_content=…&mode=preview" value="${esc(p.enlace_canva || '')}">
     <div class="ayuda">En Canva: <b>Compartir → Más → Enlace de plantilla</b>. La clienta lo recibe al pagar (puede ser con archivo o sin archivo).</div></div>
@@ -171,7 +179,7 @@ function verTipo() {
 }
 async function guardar(id) {
   try {
-    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { tipo: $('e-tipo').value, nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, stock: $('e-stock').value, envio: $('e-envio').value, descripcion: $('e-desc').value, enlace_canva: $('e-tipo').value === 'fisico' ? '' : $('e-canva').value } });
+    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { tipo: $('e-tipo').value, nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, stock: $('e-stock').value, envio: $('e-envio').value, descripcion: $('e-desc').value, enlace_canva: $('e-tipo').value === 'fisico' ? '' : $('e-canva').value, acceso: $('e-tipo').value === 'fisico' ? '' : $('e-acceso').value } });
     await cargarProductos(); $('guardMsg').innerHTML = '<span class="ok">✓ Guardado</span>';
   } catch (e) { $('guardMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }

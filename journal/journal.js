@@ -419,7 +419,8 @@ function paginaActiva() {
 }
 function irA(n, animar = true) {
   if (animando) return; vaciar(); if (zoom > 1.01) zoomReset();
-  n = Math.max(0, Math.min(P.length - 1, n)); if (doble) n -= n % 2;
+  n = Math.max(0, Math.min(P.length - 1, n));
+  if (window.LLAVE && !LLAVE.puede(n)) { LLAVE.bloqueo(); return; }   // adelanto: sin comprar solo enero if (doble) n -= n % 2;
   if (n === cur) return;
   const sig = n > cur;
   if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = n; mostrar(); return; }
@@ -627,6 +628,7 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   try { DB = await abrirDB(); await cargarKV(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
   catch (e) { aviso('Este navegador no deja guardar. Abre el journal en Safari o Chrome normal.', 6000); }
   try { cur = +localStorage.getItem('ej-pagina') || 0; } catch (e) { cur = 0; }
+  if (window.LLAVE && !LLAVE.abierto && cur > LLAVE.limite()) cur = 0;
   medir(); mostrar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/journal/sw.js', { scope: '/journal/' }).catch(() => {});
 })();

@@ -38,9 +38,11 @@ const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, M
     const r = await fetch('/api/tienda/descarga/' + encodeURIComponent(token)); const j = await r.json();
     if (j.ok) {
       const dias = Math.max(0, Math.ceil((new Date(j.expira) - new Date()) / 86400000));
-      caja.innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">${j.archivo ? 'Tu descarga' : 'Tu plantilla'}</div><p class="prod"></p><p class="suave" id="arch"></p>
+      caja.innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">${j.accesos && j.accesos.length ? '¡Ya es tuyo!' : j.archivo ? 'Tu descarga' : 'Tu plantilla'}</div><p class="prod"></p><p class="suave" id="arch"></p>
         ${j.archivo ? `<a class="btn" href="/descarga/${encodeURIComponent(token)}/archivo">⬇ Descargar mi archivo</a>
         <p class="suave">Te quedan <b>${j.quedan}</b> ${j.quedan === 1 ? 'descarga' : 'descargas'} y el enlace dura ${dias} ${dias === 1 ? 'día' : 'días'} más. Guarda el archivo en tu teléfono o computadora.</p>` : ''}
+        ${(j.accesos || []).map(a => `<a class="btn" href="${a.url}">📖 Abrir ${a.app === 'diario' ? 'Mi Diario' : 'mi Journal'}</a>`).join('<div style="height:10px"></div>')}
+        ${j.accesos && j.accesos.length ? `<p class="suave">Tu llave personal: <b style="letter-spacing:1px">${j.llave}</b><br>Ábrelo desde el teléfono, la tablet o la computadora donde lo quieras usar (hasta 3 aparatos). Consejo: en el menú del navegador toca «Agregar a la pantalla de inicio».</p>` : ''}
         ${j.canva ? `<a class="btn" id="btnCanva" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#7D2AE8,#00C4CC)">🎨 Abrir mi plantilla en Canva</a>
         <div class="suave" style="text-align:left;margin-top:14px;background:#FBF4F7;border-radius:14px;padding:12px 16px">
           <b>Cómo usarla</b>

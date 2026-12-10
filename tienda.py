@@ -85,6 +85,16 @@ CREATE INDEX IF NOT EXISTS idx_tienda_pedidos_pi ON tienda_pedidos (payment_inte
 -- productos físicos (planners impresos de inventario, con envío)
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS enlace_canva TEXT;
+ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS acceso VARCHAR(10);
+CREATE TABLE IF NOT EXISTS tienda_llaves (
+    llave VARCHAR(24) PRIMARY KEY,
+    app VARCHAR(10) NOT NULL,
+    pedido_id INTEGER,
+    email VARCHAR(255),
+    dispositivos TEXT NOT NULL DEFAULT '[]',
+    activa BOOLEAN NOT NULL DEFAULT TRUE,
+    creado TIMESTAMP DEFAULT NOW()
+);
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS stock INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE tienda_productos ADD COLUMN IF NOT EXISTS envio_cents INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'digital';
@@ -142,11 +152,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cur.execute('SELECT id, nombre FROM tienda_categorias WHERE activa ORDER BY orden, id')
         cats = cur.fetchall()
         cur.execute('''SELECT p.id, p.slug, p.nombre, p.descripcion, p.precio_cents, p.formato, p.categoria_id,
-                              p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado, (p.enlace_canva IS NOT NULL) AS canva,
+                              p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado, (p.enlace_canva IS NOT NULL) AS canva, p.acceso,
                               COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos
                        FROM tienda_productos p LEFT JOIN tienda_fotos f ON f.producto_id = p.id
                        LEFT JOIN tienda_categorias c ON c.id = p.categoria_id
-                       WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL) AND (c.id IS NULL OR c.activa)
+                       WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL OR p.acceso IS NOT NULL) AND (c.id IS NULL OR c.activa)
                        GROUP BY p.id ORDER BY p.orden, p.id DESC''')
         prods = cur.fetchall(); cur.close(); conn.close()
         usadas = {p['categoria_id'] for p in prods}
@@ -175,7 +185,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('''SELECT p.id, p.nombre, p.slug, p.descripcion, p.precio_cents, p.formato, p.archivo_id, p.tipo, p.stock, p.envio_cents,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
-                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL)''', (d.get('producto_id'),))
+                       FROM tienda_productos p WHERE p.id = %s AND p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL OR p.acceso IS NOT NULL)''', (d.get('producto_id'),))
         p = cur.fetchone()
         if not p or p['precio_cents'] < 50:
             cur.close(); conn.close()
@@ -249,7 +259,8 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
 
     def info_enlace(cur, token):
         cur.execute('''SELECT d.token, d.expira, d.max_descargas, d.usadas, p.estado, p.producto_nombre, p.archivo_id,
-                              a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo, pr.enlace_canva
+                              a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo, pr.enlace_canva, pr.acceso,
+                              (SELECT llave FROM tienda_llaves l WHERE l.pedido_id = p.id AND l.activa LIMIT 1) AS llave
                        FROM tienda_descargas d JOIN tienda_pedidos p ON p.id = d.pedido_id
                        LEFT JOIN tienda_archivos a ON a.id = p.archivo_id
                        LEFT JOIN tienda_productos pr ON pr.id = p.producto_id WHERE d.token = %s''', (token,))
@@ -272,11 +283,15 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         vencido = e['expira'] < datetime.utcnow() or quedan == 0
         # la plantilla de Canva no gasta descargas: solo se ve mientras el enlace esté vigente por fecha
         canva = e['enlace_canva'] if e['expira'] >= datetime.utcnow() else None
+        # Journal / Mi Diario: la llave no caduca (es su compra para siempre)
+        apps = {'journal': ['journal'], 'diario': ['diario'], 'ambos': ['journal', 'diario']}.get(e.get('acceso') or '', [])
+        accesos = [{'app': a, 'url': f'{base_url()}/{a}/?llave={e["llave"]}'} for a in apps] if e.get('llave') else []
         tiene_archivo = bool(e['listo']) and quedan > 0
-        ok = (tiene_archivo and e['expira'] >= datetime.utcnow()) or bool(canva)
+        ok = (tiene_archivo and e['expira'] >= datetime.utcnow()) or bool(canva) or bool(accesos)
         return jsonify({'ok': ok, 'motivo': '' if ok else ('vencido' if (e['expira'] < datetime.utcnow() or quedan == 0) else 'archivo'),
                         'producto': e['producto_nombre'], 'archivo': e['archivo'] if tiene_archivo else None, 'tamano': e['tamano'],
-                        'canva': canva, 'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
+                        'canva': canva, 'accesos': accesos, 'llave': e.get('llave') if accesos else None,
+                        'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
 
     @app.route('/descarga/<token>/archivo')
     @limiter.limit('60 per hour')
@@ -350,6 +365,14 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         return jsonify({'url': f'/descarga/{token}'})
 
     # ---------- webhook (lo llama el webhook general de Stripe) ----------
+    def crear_llave(cur, app_, pid, correo):
+        abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+        for _ in range(8):
+            k = 'EF-' + ''.join(secrets.choice(abc) for _ in range(4)) + '-' + ''.join(secrets.choice(abc) for _ in range(4))
+            cur.execute('INSERT INTO tienda_llaves (llave, app, pedido_id, email) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING llave', (k, app_, pid, correo))
+            if cur.fetchone(): return k
+        raise RuntimeError('no se pudo crear la llave')
+
     def confirmar_pago(cur, ses):
         pedido_id = (ses.get('metadata') or {}).get('tienda_pedido')
         if not pedido_id or ses.get('payment_status') != 'paid':
@@ -371,9 +394,26 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             return confirmar_fisico(cur, ses, pid, correo, producto, prod_id)
         token = crear_enlace(cur, pid)
         print(f'🛍️ Tienda: pago confirmado del pedido {pid} ({producto})')
-        cur.execute('SELECT enlace_canva, archivo_id FROM tienda_productos WHERE id = %s', (prod_id,))
-        pr = cur.fetchone() or (None, None)
+        cur.execute('SELECT enlace_canva, archivo_id, acceso FROM tienda_productos WHERE id = %s', (prod_id,))
+        pr = cur.fetchone() or (None, None, None)
         es_canva = bool(pr[0])
+        if pr[2]:   # da acceso al Journal y/o a Mi Diario: una llave personal
+            llave = crear_llave(cur, pr[2], pid, correo)
+            if correo:
+                apps = {'journal': [('journal', 'Mi Journal de Amor Propio')], 'diario': [('diario', 'Mi Diario')],
+                        'ambos': [('journal', 'Mi Journal de Amor Propio'), ('diario', 'Mi Diario')]}[pr[2]]
+                botones = ''.join(f'''<p style="text-align:center;margin:18px 0"><a href="{base_url()}/{a}/?llave={llave}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir {n}</a></p>''' for a, n in apps)
+                cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
+                  <p>Ya puedes abrir tu <b>{producto}</b>. Toca el botón desde el teléfono, la tablet o la computadora donde lo quieras usar:</p>
+                  {botones}
+                  <p style="color:#7A6372;font-size:14px">Tu llave personal es <b style="font-size:16px;letter-spacing:1px;color:#4E3446">{llave}</b>. Guárdala: sirve en hasta 3 aparatos.
+                  Si algún día cambias de teléfono, abre el mismo botón otra vez.</p>
+                  <p style="color:#7A6372;font-size:14px">Consejo: al abrirlo, en el menú del navegador toca <b>«Agregar a la pantalla de inicio»</b> para tenerlo como una app.</p>'''
+                try:
+                    enviar_correo(correo, f'Tu {producto} está listo 🌸', html_correo('¡Ya es tuyo!', cuerpo))
+                except Exception as e:
+                    print(f'⚠️ Tienda: no salió el correo del pedido {pid}: {e}')
+            return True
         if correo:
             enlace = f'{base_url()}/descarga/{token}'
             boton = '🎨 Abrir mi plantilla' if es_canva and not pr[1] else ('Descargar y abrir mi plantilla' if es_canva else 'Descargar mi archivo')
@@ -432,6 +472,47 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cur.execute("UPDATE tienda_pedidos SET estado = 'reembolsado' WHERE payment_intent = %s RETURNING id", (pi,))
         for (pid,) in cur.fetchall():
             cur.execute('DELETE FROM tienda_descargas WHERE pedido_id = %s', (pid,))
+            cur.execute('UPDATE tienda_llaves SET activa = FALSE WHERE pedido_id = %s', (pid,))
+
+    # ---------- llave del Journal / Mi Diario ----------
+    MAX_APARATOS = 3
+    @app.route('/api/llave', methods=['POST'])
+    @limiter.limit("60 per hour")
+    def llave_verificar():
+        d = request.get_json(silent=True) or {}
+        app_ = d.get('app') if d.get('app') in ('journal', 'diario') else None
+        if not app_: return jsonify({'ok': False}), 400
+        if es_admin(): return jsonify({'ok': True, 'admin': True})
+        llave = re.sub(r'[^A-Z0-9-]', '', str(d.get('llave') or '').upper())[:24]
+        disp = re.sub(r'[^A-Za-z0-9-]', '', str(d.get('disp') or ''))[:40]
+        if not llave or not disp: return jsonify({'ok': False, 'motivo': 'sin_llave'})
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute("SELECT llave, app, dispositivos, activa FROM tienda_llaves WHERE llave = %s FOR UPDATE", (llave,))
+            k = cur.fetchone()
+            if not k or not k['activa'] or (k['app'] != app_ and k['app'] != 'ambos'):
+                return jsonify({'ok': False, 'motivo': 'no_vale'})
+            lista = json.loads(k['dispositivos'] or '[]')
+            if disp not in lista:
+                if len(lista) >= MAX_APARATOS:
+                    return jsonify({'ok': False, 'motivo': 'limite'})
+                lista.append(disp)
+                cur.execute('UPDATE tienda_llaves SET dispositivos = %s WHERE llave = %s', (json.dumps(lista), llave))
+                conn.commit()
+            return jsonify({'ok': True})
+        finally:
+            cur.close(); conn.close()
+
+    @app.route('/api/admin/llaves', methods=['POST'])
+    def llave_regalar():
+        no = admin_o_401()
+        if no: return no
+        d = request.get_json(silent=True) or {}
+        app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'ambos') else 'journal'
+        conn = get_db(); cur = conn.cursor()
+        k = crear_llave(cur, app_, None, (str(d.get('email') or '').strip().lower()[:255] or None))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True, 'llave': k, 'enlaces': [f'{base_url()}/{a}/?llave={k}' for a in (['journal', 'diario'] if app_ == 'ambos' else [app_])]})
 
     # ---------- panel de administración ----------
     @app.route('/api/admin/tienda/categorias', methods=['GET', 'POST'])
@@ -519,6 +600,8 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if 'categoria_id' in d: campos.append(('categoria_id', int(d['categoria_id']) if d['categoria_id'] else None))
         if 'orden' in d: campos.append(('orden', int(d['orden'])))
         if 'tipo' in d: campos.append(('tipo', 'fisico' if d['tipo'] == 'fisico' else 'digital'))
+        if 'acceso' in d:
+            campos.append(('acceso', d['acceso'] if d['acceso'] in ('journal', 'diario', 'ambos') else None))
         if 'enlace_canva' in d:
             u = str(d['enlace_canva'] or '').strip()
             if u and not re.match(r'^https://(www\.)?canva\.com/', u):
@@ -536,9 +619,9 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             campos = []
         if 'activo' in d:
             if d['activo']:
-                cur.execute('SELECT archivo_id, precio_cents, tipo, enlace_canva FROM tienda_productos WHERE id = %s', (pid,))
+                cur.execute('SELECT archivo_id, precio_cents, tipo, enlace_canva, acceso FROM tienda_productos WHERE id = %s', (pid,))
                 p = cur.fetchone()
-                if not p or (p['tipo'] != 'fisico' and not p['archivo_id'] and not p['enlace_canva']):
+                if not p or (p['tipo'] != 'fisico' and not p['archivo_id'] and not p['enlace_canva'] and not p['acceso']):
                     cur.close(); conn.close(); return jsonify({'error': 'Primero sube el archivo descargable o pega el enlace de la plantilla de Canva.'}), 400
                 if p['precio_cents'] < 50:
                     cur.close(); conn.close(); return jsonify({'error': 'Ponle un precio de al menos $0.50.'}), 400
