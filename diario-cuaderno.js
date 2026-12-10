@@ -187,9 +187,11 @@ function dcAgregarFoto(event) {
     }
     dcReducirFoto(archivo, (dataUrl) => {
         const n = dcDeco.filter(d => d.tipo === 'foto').length;
-        dcDeco.push({ tipo: 'foto', src: dataUrl, hoja: dcHojaParaNuevo(), x: 30 + n * 12, y: 40 + n * 8, w: 40, giro: DC_GIROS[n % 8] / 2 });
+        const nueva = { tipo: 'foto', src: dataUrl, marco: 'polaroid', hoja: dcHojaParaNuevo(), x: 30 + n * 12, y: 40 + n * 8, w: 40, giro: DC_GIROS[n % 8] / 2 };
+        dcDeco.push(nueva);
         dcSeleccion = dcDeco.length - 1;
         dcPintarDeco();
+        if (window.efElegirMarco) efElegirMarco(dataUrl, 'polaroid').then(m => { if (m) { nueva.marco = m; dcPintarDeco(); } });   // escoge el marco
     });
 }
 
@@ -249,12 +251,12 @@ function dcPonerSticker(emoji) {
 
 function dcHtmlItem(d, i, editable) {
     const dentro = d.tipo === 'foto'
-        ? `<figure class="dc-polaroid"><img src="${d.src}" alt="Foto" draggable="false"></figure>`
+        ? (window.efMarcoHTML ? efMarcoHTML(d.src, d.marco) : `<figure class="dc-polaroid"><img src="${d.src}" alt="Foto" draggable="false"></figure>`)
         : d.tipo === 'img'
             ? `<img class="dc-img" src="${dcEscapar(d.src)}" alt="Sticker" draggable="false">`
             : `<span class="dc-st">${dcEscapar(d.src)}</span>`;
-    const controles = editable ? `<button type="button" class="dc-x" data-accion="quitar" aria-label="Quitar">×</button><span class="dc-tam" data-accion="tamano" aria-label="Cambiar tamaño" title="Más grande o más pequeño"></span><span class="dc-girar" data-accion="girar" aria-label="Girar o enderezar" title="Toca para enderezar, arrastra para girar">↻</span>` : '';
-    return `<div class="dc-item dc-item-${d.tipo}${editable && i === dcSeleccion ? ' sel' : ''}" data-i="${i}"${!editable ? (d.tl != null ? ` data-tl="${d.tl}"${d.hw ? ` data-px="${(d.w / 100 * d.hw).toFixed(1)}" data-lx="${(d.x / 100 * d.hw).toFixed(1)}"` : ''}` : ` data-y="${d.y}" data-hoja="${d.hoja}"`) : ''} style="left:${d.x}%;top:${d.y}%;width:${d.w}%;--giro:${d.giro || 0}deg">${dentro}${controles}</div>`;
+    const controles = editable ? `<button type="button" class="dc-x" data-accion="quitar" aria-label="Quitar">×</button><span class="dc-tam" data-accion="tamano" aria-label="Cambiar tamaño" title="Más grande o más pequeño"></span><span class="dc-girar" data-accion="girar" aria-label="Girar o enderezar" title="Toca para enderezar, arrastra para girar">↻</span>${d.tipo === 'foto' ? '<button type="button" class="dc-marco" data-accion="marco" aria-label="Cambiar el marco" title="Cambiar el marco">🖼</button>' : ''}` : '';
+    return `<div class="dc-item dc-item-${d.tipo}${d.tipo === 'foto' ? ' mf-caja' : ''}${editable && i === dcSeleccion ? ' sel' : ''}" data-i="${i}"${!editable ? (d.tl != null ? ` data-tl="${d.tl}"${d.hw ? ` data-px="${(d.w / 100 * d.hw).toFixed(1)}" data-lx="${(d.x / 100 * d.hw).toFixed(1)}"` : ''}` : ` data-y="${d.y}" data-hoja="${d.hoja}"`) : ''} style="left:${d.x}%;top:${d.y}%;width:${d.w}%;--giro:${d.giro || 0}deg">${dentro}${controles}</div>`;
 }
 
 // mide dónde quedó cada foto o sticker respecto a la primera línea de texto de su hoja,
@@ -325,6 +327,11 @@ function dcActivarArrastre() {
         if (!d) return;
         if (e.target.dataset.accion === 'quitar') {
             dcDeco.splice(i, 1); dcSeleccion = -1; dcPintarDeco(); e.preventDefault(); return;
+        }
+        if (e.target.dataset.accion === 'marco' && window.efElegirMarco) {
+            e.preventDefault();
+            efElegirMarco(d.src, d.marco).then(m => { if (m) { d.marco = m; dcPintarDeco(); } });
+            return;
         }
         e.preventDefault();
         if (dcSeleccion !== i) {

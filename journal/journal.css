@@ -242,6 +242,7 @@ input.campo { height: var(--lh); }
 .item { position: absolute; transform-origin: 50% 50%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .item img { width: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 .item.foto { background: #fff; padding: 7px 7px 22px; box-shadow: 0 3px 10px rgba(90, 58, 85, .2); }
+.item.foto.mf-caja { background: none; padding: 0; box-shadow: none; }
 .decorando .item { pointer-events: auto; cursor: grab; }
 .item.sel { outline: 1.5px dashed var(--ciruela); outline-offset: 4px; }
 .item .h { display: none; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ciruela); color: var(--ciruela);
@@ -281,3 +282,5 @@ input.campo { height: var(--lh); }
 .tel .momento { font-size: 9.5px; }
 .tel .num { font-size: 12px; }
 .tel #escena { touch-action: none; }
+
+.item .h-marco { bottom: -22px; left: -22px; font-size: 14px; line-height: 27px; cursor: pointer; }

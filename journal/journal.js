@@ -284,12 +284,15 @@ function pintarCapa(el, p) {
   const items = capaDe(p);
   const hint = el.querySelector('.lienzo'); if (hint) hint.style.visibility = items.length ? 'hidden' : '';
   items.forEach((it, i) => {
-    const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto' : ''); d.dataset.i = i;
+    const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto mf-caja' : ''); d.dataset.i = i;
     d.style.cssText = `left:${it.x - it.w / 2}px;top:${it.y}px;width:${it.w}px;transform:translateY(-50%) rotate(${it.r}deg)`;
-    const img = document.createElement('img'); img.alt = '';
-    if (it.t === 's') img.src = `/journal/stk/${it.n}.webp`; else fotoURL(it.n).then(u => { img.src = u; });
-    d.appendChild(img);
-    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa">⬆</span><span class="h h-giro" data-h="giro">⤡</span>');
+    let img;
+    if (it.t === 's') { img = document.createElement('img'); img.alt = ''; img.src = `/journal/stk/${it.n}.webp`; d.appendChild(img); }
+    else {   // foto con su marco (polaroid, vintage, óvalo…)
+      d.insertAdjacentHTML('beforeend', window.efMarcoHTML ? efMarcoHTML('', it.m) : '<img alt="">');
+      img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
+    }
+    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa">⬆</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span>' : ''));
     capa.appendChild(d);
   });
 }
@@ -515,6 +518,10 @@ libro.addEventListener('pointerdown', e => {
   const pg = it.closest('.pagina'), p = P[+pg.dataset.idx], items = capaDe(p).slice(), i = +it.dataset.i, o = Object.assign({}, items[i]);
   const h = e.target.dataset.h;
   if (h === 'borrar') { items.splice(i, 1); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(null); return; }
+  if (h === 'marco' && window.efElegirMarco) {
+    efElegirMarco(it.querySelector('img')?.src, items[i].m).then(m => { if (!m) return; items[i].m = m; guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); });
+    return;
+  }
   if (h === 'capa') { items.push(items.splice(i, 1)[0]); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${items.length - 1}"]`)); return; }
   seleccionar(it); it.setPointerCapture(e.pointerId);
   const x0 = e.clientX, y0 = e.clientY;
@@ -566,7 +573,11 @@ $('#b-sig').onclick = siguiente; $('#b-ant').onclick = anterior;
 $('#b-escribir').onclick = () => ponerModo(false);
 $('#b-decorar').onclick = () => ponerModo(true);
 $('#b-indice').onclick = () => irA(IR.indice);
-$('#b-foto').onclick = async () => { const f = await elegirFoto(); if (f) agregarItem({ t: 'f', n: f.id, w: f.ar > 1 ? 250 : 190 }); };
+$('#b-foto').onclick = async () => {
+  const f = await elegirFoto(); if (!f) return;
+  const m = window.efElegirMarco ? await efElegirMarco(await fotoURL(f.id), 'polaroid') : null;   // escoge el marco de una vez
+  agregarItem({ t: 'f', n: f.id, w: f.ar > 1 ? 250 : 190, m: m || 'polaroid' });
+};
 let grupo = 0;
 function pintarBandeja() {
   $('#band-grupos').innerHTML = STK.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
