@@ -1,0 +1,175 @@
+/* 📔 Portada de Mi diario: librito cerrado, correa y cerradura antigua */
+#seccion-diario { overflow-x: clip; }
+#seccion-diario.dcp-cerrado #diario-form,
+#seccion-diario.dcp-cerrado .dc-anteriores { display: none; }
+#seccion-diario.dcp-abierto .dcp-escena { display: none; }
+#seccion-diario.dcp-abierto #diario-form { animation: dcpAparece .6s ease; }
+@keyframes dcpAparece { from { opacity: 0; transform: scale(.985); } }
+
+.dcp-escena { padding: 1.2rem 0 1.6rem; text-align: center; }
+.dcp-libro {
+  position: relative; width: min(84vw, 370px); aspect-ratio: 0.72; margin: 0 auto 1.4rem;
+  perspective: 1900px; container-type: inline-size;
+  --tapa: #EBC3CD; --tapa2: #C98A9C; --tinta: #A06D2C;
+}
+
+/* las hojas que se asoman por el canto */
+.dcp-papel {
+  position: absolute; inset: 1.2% 1.5% 1.2% 3%; border-radius: 2px 10px 10px 2px;
+  background: repeating-linear-gradient(#FFFDF9 0 7.2cqw, #EADBD3 7.2cqw calc(7.2cqw + 1px)) 0 22cqw / 100% no-repeat, #FFFDF9;
+  box-shadow: 2px 2px 0 #F3EAE2, 4px 4px 0 #EDE1D6, 6px 5px 0 #E6D8CC, 9px 10px 22px rgba(80, 40, 60, .22);
+  text-align: left; padding: 9cqw 8cqw;
+}
+.dcp-papel-fecha { font: italic 4cqw 'Libre Baskerville', Georgia, serif; color: #A35A80; }
+
+/* la tapa gira sobre el lomo */
+.dcp-tapa { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1.15s cubic-bezier(.55,.05,.28,1); z-index: 3; }
+.dcp-libro.abriendo .dcp-tapa { transform: rotateY(-166deg); }
+.dcp-libro.sinTrans .dcp-tapa, .dcp-libro.sinTrans .dcp-correa { transition: none !important; }
+.dcp-frente, .dcp-dorso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px 14px 14px 4px; overflow: hidden; }
+.dcp-frente {
+  container-type: inline-size; color: var(--tinta);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.28), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60,20,40,.22) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px),
+    var(--tapa);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 18px 34px rgba(80, 40, 60, .28), 0 3px 8px rgba(0,0,0,.12);
+}
+.dcp-lomo { position: absolute; left: 0; top: 0; bottom: 0; width: 9%; background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,.06) 60%, rgba(255,255,255,.18) 88%, rgba(0,0,0,.12)); }
+.dcp-lomo::after { content: ''; position: absolute; right: 18%; top: 3%; bottom: 3%; border-right: 1.5px dashed color-mix(in srgb, var(--tinta) 70%, transparent); }
+.dcp-marco { position: absolute; inset: 4.5% 5% 4.5% 13%; border: 1.4px solid var(--tinta); border-radius: 3px; opacity: .9; pointer-events: none; }
+.dcp-marco::before { content: ''; position: absolute; inset: 1.6cqw; border: .6px solid var(--tinta); border-radius: 2px; }
+.dcp-marco i { position: absolute; width: 13cqw; height: 13cqw; color: var(--tinta); }
+.dcp-marco i svg { width: 100%; height: 100%; display: block; }
+.dcp-marco .e1 { left: -1px; top: -1px; }
+.dcp-marco .e2 { right: -1px; top: -1px; transform: scaleX(-1); }
+.dcp-marco .e3 { left: -1px; bottom: -1px; transform: scaleY(-1); }
+.dcp-marco .e4 { right: -1px; bottom: -1px; transform: scale(-1); }
+.dcp-sup { position: absolute; left: 9%; right: 0; top: 7.6%; margin: 0; font: 400 3.5cqw 'Libre Baskerville', Georgia, serif; letter-spacing: .42em; text-transform: uppercase; text-indent: .42em; }
+.dcp-flor { position: absolute; left: 9%; right: 0; top: 12%; height: 31%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.dcp-flor > img { max-width: 70%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,.12)); }
+.dcp-libro.oscura .dcp-flor > img { filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.dcp-foto { width: 36cqw; height: 44cqw; border-radius: 50%; padding: 1.2cqw; background: linear-gradient(135deg, #FCEDB9, #C8963E 50%, #E7C66F); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.dcp-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.dcp-adorno { position: absolute; left: calc(9% + 22cqw); width: 30cqw; top: 46.5%; color: var(--tinta); pointer-events: none; }
+.dcp-adorno svg { width: 100%; display: block; }
+.dcp-flor.vacia ~ .dcp-adorno { top: 34%; }
+.dcp-nombre, .dcp-frase {
+  position: absolute; left: 13%; right: 5%; border: 0; background: transparent; text-align: center; color: var(--tinta);
+  outline: none; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 0;
+}
+.dcp-nombre { top: 59%; height: 16cqw; font-family: 'Great Vibes', 'Brush Script MT', cursive; font-size: 15cqw; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.dcp-libro.oscura .dcp-nombre { text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.dcp-frase { top: 79%; font: italic 3.6cqw 'Libre Baskerville', Georgia, serif; opacity: .92; }
+.dcp-nombre::placeholder, .dcp-frase::placeholder { color: var(--tinta); opacity: .55; }
+.dcp-nombre:focus, .dcp-frase:focus { background: rgba(255,255,255,.22); border-radius: 8px; }
+.dcp-cinta { position: absolute; bottom: -1px; left: 30%; width: 4.4cqw; height: 6%; background: linear-gradient(90deg, #8E2F4E, #B9496D 50%, #8E2F4E); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); opacity: .95; }
+
+/* stickers de la portada */
+.dcp-stk { position: absolute; inset: 0; pointer-events: none; }
+.dcp-stk-item { position: absolute; transform: translate(-50%, -50%) rotate(var(--g)); pointer-events: auto; touch-action: none; cursor: grab; line-height: 1; user-select: none; -webkit-user-select: none; }
+.dcp-stk-item img { width: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); pointer-events: none; }
+.dcp-stk-item span { display: block; text-align: center; }
+.dcp-stk-item.sel { outline: 1.5px dashed #fff; outline-offset: 3px; border-radius: 6px; box-shadow: 0 0 0 3px rgba(139,71,137,.45); }
+
+/* la otra cara de la tapa */
+.dcp-dorso {
+  transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; color: var(--tinta);
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.6), rgba(255,255,255,.2)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 6c3 5 3 9 0 13-3-4-3-8 0-13Zm0 15c3 5 3 9 0 13-3-4-3-8 0-13Z' fill='%23000' fill-opacity='.06'/%3E%3C/svg%3E") 0 0 / 10cqw, var(--tapa);
+  container-type: inline-size;
+}
+.dcp-dorso p { margin: 0; font: italic 3.6cqw 'Libre Baskerville', Georgia, serif; }
+.dcp-dorso b { font: 400 11cqw 'Great Vibes', cursive; }
+.dcp-dorso span { width: 34cqw; }
+.dcp-libro.oscura .dcp-dorso { color: #F1D58F; }
+
+/* correa de cuero y cerradura */
+.dcp-correa {
+  position: absolute; z-index: 5; right: -3.5cqw; top: 50%; width: 27cqw; height: 12cqw; transform: translateY(-50%);
+  border-radius: 6cqw 2cqw 2cqw 6cqw;
+  background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 35%, rgba(0,0,0,.18)), color-mix(in srgb, var(--tapa2) 85%, #3A1A20);
+  box-shadow: 0 3px 8px rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.12);
+  transition: transform .55s cubic-bezier(.4,1.4,.5,1), opacity .5s ease;
+}
+.dcp-correa::before { content: ''; position: absolute; inset: 1.6cqw 0 1.6cqw 3cqw; border-top: 1px dashed rgba(255,240,220,.55); border-bottom: 1px dashed rgba(255,240,220,.55); }
+.dcp-cerradura { position: absolute; left: -7cqw; top: 50%; width: 18cqw; aspect-ratio: 100 / 132; transform: translateY(-50%); cursor: pointer; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); -webkit-tap-highlight-color: transparent; }
+.dcp-cerradura > svg { width: 100%; height: 100%; display: block; }
+.dcp-cerradura:active > svg { transform: scale(.97); }
+.dcp-llave { position: absolute; left: 50%; bottom: 53%; width: 46%; aspect-ratio: 50 / 170; transform-origin: 50% 98%; transform: translateX(-50%); opacity: 0; pointer-events: none; filter: drop-shadow(2px 4px 4px rgba(0,0,0,.35)); }
+.dcp-llave svg { width: 100%; height: 100%; display: block; }
+.dcp-libro.llave .dcp-llave { animation: dcpLlave .95s cubic-bezier(.4,.1,.3,1) forwards; }
+@keyframes dcpLlave {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-55%) scale(1.35) rotate(-10deg); }
+  42% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) rotate(0); }
+  58% { transform: translateX(-50%) translateY(0) scale(1) rotate(0); }
+  88%, 100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) rotate(90deg); }
+}
+.dcp-libro.llave .dcp-cerradura > svg { animation: dcpBrillo .9s ease .55s; }
+@keyframes dcpBrillo { 50% { filter: brightness(1.25) drop-shadow(0 0 8px rgba(255,230,160,.9)); } }
+.dcp-libro.suelta .dcp-correa { transform: translateY(-50%) translateX(55cqw) rotate(14deg); opacity: 0; }
+.dcp-libro:not(.suelta) .dcp-correa { animation: none; }
+.dcp-libro:not(.llave):not(.abriendo) .dcp-cerradura { animation: dcpLlama 3.2s ease-in-out 1.2s infinite; }
+@keyframes dcpLlama { 0%, 86%, 100% { transform: translateY(-50%); } 90% { transform: translateY(-50%) rotate(-5deg); } 95% { transform: translateY(-50%) rotate(4deg); } }
+
+/* botones debajo del librito */
+.dcp-abrir {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 14px 30px; cursor: pointer;
+  background: linear-gradient(135deg, #B566A8, #8B4789); color: #fff; font: 600 1.05rem system-ui, -apple-system, sans-serif;
+  box-shadow: 0 8px 20px rgba(139, 71, 137, .3);
+}
+.dcp-abrir span { font-size: 1.2rem; }
+.dcp-deco-btn { display: block; margin: .8rem auto 0; border: 1.5px solid #EBC9DA; background: #fff; color: #8B4789; border-radius: 999px; padding: 9px 18px; font: 600 .92rem system-ui, sans-serif; cursor: pointer; }
+.dcp-cerrar { display: block; margin: .9rem auto 0; border: 1.5px solid #EBC9DA; background: #fff; color: #8B4789; border-radius: 999px; padding: 9px 18px; font: 600 .9rem system-ui, sans-serif; cursor: pointer; }
+.dcp-sel { display: flex; justify-content: center; gap: 8px; margin: -0.4rem auto 1rem; }
+.dcp-sel[hidden] { display: none; }
+.dcp-sel button { min-width: 42px; height: 42px; border-radius: 999px; border: 1.5px solid #EBC9DA; background: #fff; color: #8B4789; font: 600 1rem system-ui, sans-serif; cursor: pointer; padding: 0 12px; }
+
+.dcp-panel { max-width: 460px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 14px 14px 16px; box-shadow: 0 10px 28px rgba(139, 71, 137, .14); text-align: left; }
+.dcp-tabs { display: flex; gap: 6px; background: #F8EEF3; border-radius: 999px; padding: 4px; margin-bottom: 12px; }
+.dcp-tabs button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 9px 6px; font: 600 .88rem system-ui, sans-serif; color: #8B6F7C; cursor: pointer; }
+.dcp-tabs button.on { background: #fff; color: #8B4789; box-shadow: 0 2px 6px rgba(139, 71, 137, .15); }
+.dcp-colores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.dcp-colores button { border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font: .78rem system-ui, sans-serif; color: #6E5763; }
+.dcp-colores i { width: 46px; height: 58px; border-radius: 3px 9px 9px 3px; background: linear-gradient(90deg, rgba(0,0,0,.18) 0 12%, transparent 12%), linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 3px 8px rgba(0,0,0,.15); border: 2px solid transparent; }
+.dcp-colores button.on i { border-color: #C8963E; box-shadow: 0 0 0 3px #F6E4B8, 0 3px 8px rgba(0,0,0,.15); }
+.dcp-ayuda { margin: 12px 2px 0; font: italic .85rem 'Libre Baskerville', Georgia, serif; color: #8B6F7C; }
+.dcp-flores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dcp-flores button { border: 2px solid transparent; background: #FBF5F7; border-radius: 14px; padding: 6px 4px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 1.5rem; color: #8B4789; }
+.dcp-flores img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.dcp-flores span { font: .7rem system-ui, sans-serif; color: #6E5763; }
+.dcp-flores .dcp-f-foto, .dcp-flores .dcp-f-nada { justify-content: center; }
+.dcp-flores button.on { border-color: #D9AE52; background: #FFF8EA; }
+.dcp-stks { max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.dcp-stks p { margin: 8px 2px 6px; font: 600 .78rem system-ui, sans-serif; color: #8B6F7C; text-transform: uppercase; letter-spacing: .06em; }
+.dcp-emojis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.dcp-emojis button { border: 0; background: #FBF5F7; border-radius: 12px; font-size: 1.5rem; padding: 6px 0; cursor: pointer; }
+.dcp-ilus { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dcp-ilus button { border: 0; background: #FBF5F7; border-radius: 12px; padding: 4px; cursor: pointer; aspect-ratio: 1; }
+.dcp-ilus img { width: 100%; height: 100%; object-fit: contain; }
+.dcp-listo { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 999px; padding: 13px; background: linear-gradient(135deg, #B566A8, #8B4789); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+
+/* hojas que giran sobre el lomo (pantalla ancha) */
+.dcp-volteo, .dcp-quieta { position: absolute; z-index: 160; pointer-events: none; }
+.dcp-volteo { transform-style: preserve-3d; z-index: 170; }
+.dcp-volteo.sig { animation: dcpSig .75s cubic-bezier(.45,.05,.35,1) forwards; }
+.dcp-volteo.ant { animation: dcpAnt .75s cubic-bezier(.45,.05,.35,1) forwards; }
+@keyframes dcpSig { from { transform: perspective(2200px) rotateY(0); } to { transform: perspective(2200px) rotateY(-180deg); } }
+@keyframes dcpAnt { from { transform: perspective(2200px) rotateY(0); } to { transform: perspective(2200px) rotateY(180deg); } }
+.dcp-cara { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; overflow: hidden; }
+.dcp-cara.atras { transform: rotateY(180deg); }
+.dcp-cara::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(90,40,70,.16), transparent 30%); }
+.dcp-cara.atras::after { background: linear-gradient(270deg, rgba(90,40,70,.16), transparent 30%); }
+.dcp-copia { position: absolute !important; inset: 0; height: 100% !important; display: block !important; background: #fff; }
+.dcp-quieta { background: #fff; }
+
+/* teléfono: la hoja que se va lleva sombra */
+@media (max-width: 760px) {
+  .dc-form .dc-libro > .dc-hoja { transition: transform .7s cubic-bezier(.45,.05,.3,1), opacity .7s; }
+  .dc-form .dc-libro > .dc-hoja::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(90,40,70,.22)); opacity: 0; transition: opacity .7s; }
+  .dc-form .dc-libro > .dc-hoja.pasada::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .dcp-tapa, .dcp-correa { transition-duration: .01s; } .dcp-libro.llave .dcp-llave { animation-duration: .01s; } }

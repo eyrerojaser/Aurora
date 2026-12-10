@@ -478,6 +478,11 @@ CREATE TABLE IF NOT EXISTS ajustes (
     clave VARCHAR(60) PRIMARY KEY,
     valor TEXT
 );
+CREATE TABLE IF NOT EXISTS diario_portada (
+    usuario_email VARCHAR(255) PRIMARY KEY,
+    datos TEXT,
+    actualizado TIMESTAMP DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS locutora_saludos (
     clave VARCHAR(160) PRIMARY KEY,
     audio BYTEA NOT NULL,
@@ -968,6 +973,7 @@ def eliminar_todos_datos():
         cur.execute('DELETE FROM habitos_config WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM jardin_usuario WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM metas WHERE usuario_email = %s', (usuario_email,))
+        cur.execute('DELETE FROM diario_portada WHERE usuario_email = %s', (usuario_email,))
         cur.execute('DELETE FROM vision_board WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM collage_elementos WHERE usuario_id = %s', (usuario_id,))
         cur.execute('DELETE FROM poder_datos WHERE usuario_id = %s', (usuario_id,))
@@ -1108,6 +1114,39 @@ def _meta_json(m):
     return m
 
 COLUMNAS_META = 'id, titulo, descripcion, categoria, fecha_limite, completada, fecha_creacion, pasos, fecha_logro'
+
+# ---------- portada de Mi diario (nombre, color, flor, stickers) ----------
+@app.route('/api/diario/portada', methods=['GET', 'PUT'])
+def diario_portada():
+    if 'usuario_id' not in session:
+        return jsonify({'error': 'No autenticado'}), 401
+    email = get_user_email_from_session()
+    if not email:
+        return jsonify({'error': 'No autenticado'}), 401
+    try:
+        conn = get_db(); cur = conn.cursor()
+        if request.method == 'GET':
+            cur.execute('SELECT datos FROM diario_portada WHERE usuario_email=%s', (email,))
+            f = cur.fetchone(); cur.close(); conn.close()
+            try:
+                return jsonify(json.loads(f[0]) if f and f[0] else {}), 200
+            except Exception:
+                return jsonify({}), 200
+        crudo = request.get_data(as_text=True) or '{}'
+        if len(crudo) > 400000:
+            cur.close(); conn.close()
+            return jsonify({'error': 'La portada pesa mucho. Prueba con una foto más pequeña.'}), 413
+        datos = json.loads(crudo)
+        if not isinstance(datos, dict):
+            raise ValueError('formato')
+        cur.execute('''INSERT INTO diario_portada (usuario_email, datos, actualizado) VALUES (%s, %s, NOW())
+                       ON CONFLICT (usuario_email) DO UPDATE SET datos=EXCLUDED.datos, actualizado=NOW()''',
+                    (email, json.dumps(datos)))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True}), 200
+    except Exception as e:
+        print(f'Error portada diario: {e}')
+        return jsonify({'error': 'No se pudo guardar'}), 500
 
 @app.route('/api/metas', methods=['POST'])
 def crear_meta():
