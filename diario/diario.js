@@ -116,7 +116,7 @@ const R = {
   portada: () => `<div class="portada pd"><div class="pt-marco"></div><span class="pt-esq e1">✦</span><span class="pt-esq e2">✦</span><span class="pt-esq e3">✦</span><span class="pt-esq e4">✦</span>
     <div class="pt-sup">PARA ESCRIBIR, PEGAR Y SOÑAR</div>
     <div class="pt-ovalo"><img src="/static/images/papeleria/rosa-1.webp" alt=""><div class="pt-anio">2027</div></div>
-    <div class="gv">Mi Diario</div><div class="frase">Un año para escribir mi historia, a mi manera</div><div class="firma">Ella Florece</div></div>`,
+    <div class="gv">Mi Diario</div><div class="frase">Un año para escribir mi historia, a mi manera</div><div class="firma">Ella Florece</div>${window.CANDADO_LIBRO ? CANDADO_LIBRO.portadaExtra() : ''}</div>`,
   bienvenida: () => `<div class="pg"><div class="sup">Bienvenida</div><div class="tit">Querida amiga,</div>
     <p class="carta-txt">Este diario es tuyo, de principio a fin. Aquí no hay preguntas ni reglas: cada día tiene su página para que escribas lo que viviste, lo que sueñas, tus metas, tus pensamientos y tus momentos bonitos. Pega fotos, haz collages, llénalo de stickers. Que se parezca a ti.</p>
     <div class="eti" style="margin-top:6px">Cómo usarlo</div>
@@ -358,7 +358,8 @@ function paginaActiva() {
 function irA(n, animar = true) {
   if (animando) return; vaciar(); if (zoom > 1.01) zoomReset();
   n = Math.max(0, Math.min(P.length - 1, n));
-  if (window.LLAVE && !LLAVE.puede(n)) { LLAVE.bloqueo(); return; }   // adelanto: sin comprar solo enero if (doble) n -= n % 2;
+  if (window.LLAVE && !LLAVE.puede(n)) { LLAVE.bloqueo(); return; }
+  if (window.CANDADO_LIBRO && !CANDADO_LIBRO.puede(n)) { CANDADO_LIBRO.abrir(n); return; }   // el librito se abre con la llave   // adelanto: sin comprar solo enero if (doble) n -= n % 2;
   if (n === cur) return;
   const sig = n > cur;
   if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = n; mostrar(); return; }
@@ -567,6 +568,7 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   catch (e) { aviso('Este navegador no deja guardar. Abre el journal en Safari o Chrome normal.', 6000); }
   try { cur = +localStorage.getItem('ed-pagina') || 0; } catch (e) { cur = 0; }
   if (window.LLAVE && !LLAVE.abierto && cur > LLAVE.limite()) cur = 0;
+  if (window.CANDADO_LIBRO) cur = CANDADO_LIBRO.inicio(cur);   // siempre empieza cerrado, en la portada
   medir(); mostrar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/diario/sw.js', { scope: '/diario/' }).catch(() => {});
 })();
