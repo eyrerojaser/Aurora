@@ -637,7 +637,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             for l in str(d['enlace_canva'] or '').splitlines():
                 l = l.strip()
                 if not l: continue
-                l = re.sub(r'(?<![/\w])((?:www\.)?canva\.(?:com|link)/)', r'https://\1', l)   # si lo pegó sin https://
+                l = re.sub(r'(?<![/\w.])((?:www\.)?canva\.(?:com|link)/)', r'https://\1', l)   # si lo pegó sin https://
                 if not re.search(r'https?://([\w-]+\.)*canva\.(com|link)/\S+', l):
                     cur.close(); conn.close(); return jsonify({'error': 'No reconozco este enlace de Canva: «' + l[:80] + '». Cópialo en Canva con Compartir → Más → Enlace de plantilla.'}), 400
                 lineas.append(l)
