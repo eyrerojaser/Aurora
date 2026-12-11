@@ -3,7 +3,7 @@
 // o se lee en silencio pasando las hojas. {n} es el nombre de la usuaria. El panel /admin/voz lee este bloque.
 (() => {
     const LECTURAS_NOCHE = [
-        ["Aprender a decir que no", "🌙", [
+        ["Aprender a poner límites sin culpa", "🌙", [
             "Hola, {n}.",
             "Esta noche quiero hablarte de algo que posiblemente te ha robado más tranquilidad de la que imaginas: la costumbre de decir que sí cuando por dentro estás deseando decir que no.",
             "¿Cuántas veces has aceptado hacer algo que no querías, simplemente para evitar que alguien se molestara contigo?",
@@ -52,7 +52,7 @@
             "No necesitas desaparecer de tu propia vida para ocupar un lugar en la vida de los demás.",
             "Buenas noches, {n}.",
             "Eres una reina, no lo olvides."]],
-        ["El qué dirán", "⭐", [
+        ["Dejar de vivir para la aprobación de los demás", "⭐", [
             "Hola, {n}.",
             "Esta noche quiero hacerte una pregunta que quizás nunca te has detenido a responder.",
             "¿Cuántas decisiones de tu vida has tomado pensando en lo que realmente deseabas y cuántas has tomado pensando en lo que los demás iban a decir de ti?",
