@@ -815,7 +815,9 @@ def registro():
             c0 = get_db(); k0 = c0.cursor()
             k0.execute('SELECT 1 FROM usuarios WHERE LOWER(email) = %s', (email,))
             existe = k0.fetchone() is not None
-            if not existe:
+            if not existe and parece_robot(nombre, email, {}):
+                print(f'🤖 Registro: robot descartado ({email})')   # no se anota; recibe la misma respuesta
+            elif not existe:
                 k0.execute('INSERT INTO lista_espera (nombre, email, intereses) VALUES (%s, %s, %s) ON CONFLICT (email) DO NOTHING', (nombre[:255], email, 'app'))
                 c0.commit()
             k0.close(); c0.close()
