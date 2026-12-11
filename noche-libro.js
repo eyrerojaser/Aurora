@@ -1,6 +1,7 @@
 // 📖 NOCHES PARA CRECER · lecturas para antes de dormir, como un librito con narradora.
 // Cada lectura se escucha con la voz de la locutora (un solo audio, sigue sonando con la pantalla apagada)
 // o se lee en silencio pasando las hojas. {n} es el nombre de la usuaria. El panel /admin/voz lee este bloque.
+// Una lectura nueva cada mes: la 4.ª casilla es su fecha de estreno ('2027-01-01'); antes de ese día no aparece.
 (() => {
     const LECTURAS_NOCHE = [
         ["Aprender a poner límites sin culpa", "🌙", [
@@ -177,6 +178,11 @@
     const hoyN = () => Math.floor(new Date().setHours(12, 0, 0, 0) / 864e5);
     const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
 
+    const hoyTxt = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const visible = k => !LECTURAS_NOCHE[k][3] || LECTURAS_NOCHE[k][3] <= hoyTxt();
+    const esNueva = k => { const f = LECTURAS_NOCHE[k][3]; return !!f && f <= hoyTxt() && (new Date(hoyTxt()) - new Date(f)) / 864e5 < 30; };
+    const marca = () => { try { return JSON.parse(localStorage.getItem('nl-marca') || 'null'); } catch (e) { return null; } };
+    const guardarMarca = () => { try { if (L) localStorage.setItem('nl-marca', JSON.stringify({ k: L.k, p: pag, n: paginas.length })); } catch (e) { } };
     let L = null, paginas = [], pag = 0, actual = -1, audio = null, armado = null, sonando = false, temporizador = 0, tFin = 0, conVoz = true;
     try { conVoz = localStorage.getItem('nl-voz') !== '0'; temporizador = +localStorage.getItem('nl-tiempo') || 0; } catch (e) { }
 
@@ -187,30 +193,40 @@
         document.body.appendChild(v); document.body.classList.add('nl-abierto');
         if (k === undefined) portada(); else leer(k);
     };
-    const deEstaNoche = () => hoyN() % LECTURAS_NOCHE.length;
+    const lista = () => LECTURAS_NOCHE.map((x, k) => k).filter(visible);
+    // esta noche: la nueva del mes si salió hace poco; si no, va rotando
+    const deEstaNoche = () => { const v = lista(), n = v.filter(esNueva); return n.length ? n[n.length - 1] : v[hoyN() % v.length]; };
     function portada() {
         pararTodo(); L = null;
-        const k = deEstaNoche(), [tit, emo] = LECTURAS_NOCHE[k];
+        const k = deEstaNoche(), [tit, emo] = LECTURAS_NOCHE[k], m = marca();
+        const seguir = m && visible(m.k) && LECTURAS_NOCHE[m.k] && m.p > 0 && m.p < (m.n || 99) - 1 ? m : null;
         $('nlEscena').innerHTML = `
           <button type="button" class="nl-x" onclick="nlCerrar()" aria-label="Cerrar">×</button>
           <div class="nl-tapa">
             <p class="nl-sup">Lecturas para antes de dormir</p>
             <h2>Noches para crecer</h2>
             <span class="nl-adorno">✦ ☾ ✦</span>
+            ${seguir ? `<div class="nl-hoy nl-seguir">
+              <small>Seguir leyendo</small>
+              <b>${LECTURAS_NOCHE[seguir.k][1]} ${esc(LECTURAS_NOCHE[seguir.k][0])}</b>
+              <button type="button" class="nl-btn" onclick="nlLeer(${seguir.k}, ${seguir.p})">Seguir en la hoja ${seguir.p + 1}</button>
+            </div>` : ''}
             <div class="nl-hoy">
-              <small>Esta noche</small>
+              <small>${esNueva(k) ? '✨ Nueva este mes' : 'Esta noche'}</small>
               <b>${emo} ${esc(tit)}</b>
-              <button type="button" class="nl-btn" onclick="nlLeer(${k})">Abrir mi lectura</button>
+              <button type="button" class="nl-btn${seguir ? ' nl-btn-sec' : ''}" onclick="nlLeer(${k})">Abrir mi lectura</button>
             </div>
             <p class="nl-indice-t">Todas las lecturas</p>
-            <ol class="nl-indice">${LECTURAS_NOCHE.map(([t, e], i) => `<li><button type="button" onclick="nlLeer(${i})"><span>${ROMANO[i] || i + 1}</span>${esc(t)}</button></li>`).join('')}</ol>
+            <ol class="nl-indice">${lista().map(i => `<li><button type="button" onclick="nlLeer(${i})"><span>${ROMANO[i] || i + 1}</span>${esc(LECTURAS_NOCHE[i][0])}${esNueva(i) ? '<em>Nueva</em>' : ''}</button></li>`).join('')}</ol>
+            <p class="nl-pronto">☾ Cada mes llega una lectura nueva</p>
           </div>`;
     }
-    window.nlLeer = k => leer(k);
+    window.nlLeer = (k, p) => leer(k, p);
     window.nlCerrar = () => cerrarTodo();
 
     // ---------- leer: las hojas se arman según el tamaño de la pantalla ----------
-    function leer(k) {
+    function leer(k, desde) {
+        if (!LECTURAS_NOCHE[k] || !visible(k)) return portada();
         pararTodo(); armado = null;
         const [tit, emo, ps] = LECTURAS_NOCHE[k], n = nombre();
         L = { k, tit, emo, ps: ps.map(p => conNombre(p, n)), crudo: ps };
@@ -228,7 +244,7 @@
               ${[[0, 'al terminar'], [15, 'en 15 min'], [30, 'en 30 min'], [45, 'en 45 min']].map(([v, t]) => `<option value="${v}" ${temporizador === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
             ${window.ellaFondo ? `<label class="nl-op nl-vol">🎵 <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"></label>` : ''}
           </div>`;
-        paginar(); pag = 0; actual = -1; pintarHoja(0);
+        paginar(); pag = 0; actual = -1; pintarHoja(Math.min(+desde || 0, paginas.length - 1));
         document.getElementById('nlPlay').textContent = conVoz ? '▶ Escuchar' : '📖 Leer';
     }
     window.nlPortada = () => portada();
@@ -255,7 +271,7 @@
     }
     function pintarHoja(p, dir) {
         const hoja = $('nlHoja'); if (!hoja || !L) return;
-        pag = Math.max(0, Math.min(paginas.length - 1, p));
+        pag = Math.max(0, Math.min(paginas.length - 1, p)); guardarMarca();
         const ids = paginas[pag] || [];
         const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${esc(L.ps[i])}</p>`).join('')}${pag === paginas.length - 1 ? '<p class="nl-fin">☾</p>' : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>`;
         if (!dir) { hoja.innerHTML = html; return; }
@@ -362,7 +378,7 @@
     .nl-escena{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));box-sizing:border-box}
     .nl-x{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(243,223,166,.4);background:rgba(255,255,255,.06);color:#F3DFA6;font-size:1.5rem;line-height:1;cursor:pointer;z-index:3}
     .nl-cab .nl-x{position:static}
-    .nl-tapa{margin:auto 0;width:100%;max-width:420px;text-align:center;padding:2.2rem 1.6rem;border-radius:18px 18px 18px 18px;border:1.5px solid rgba(243,223,166,.55);box-shadow:inset 0 0 0 6px rgba(243,223,166,.08);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));overflow-y:auto;max-height:calc(100% - 40px)}
+    .nl-tapa{margin:auto 0;width:100%;max-width:420px;text-align:center;padding:2.2rem 1.6rem;border-radius:18px 18px 18px 18px;border:1.5px solid rgba(243,223,166,.55);box-shadow:inset 0 0 0 6px rgba(243,223,166,.08);background:linear-gradient(160deg,rgba(52,40,86,.92),rgba(30,22,52,.94));overflow-y:auto;max-height:calc(100% - 40px)}
     .nl-sup{margin:0;font:600 .72rem system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#D9C38C}
     .nl-tapa h2{margin:.4rem 0 .2rem;font:400 3.1rem/1.05 'Great Vibes','GV',cursive;color:#F3DFA6;text-shadow:0 2px 16px rgba(243,223,166,.25)}
     .nl-adorno{display:block;color:#D9C38C;letter-spacing:.4em;margin:.4rem 0 1.4rem}
@@ -374,6 +390,10 @@
     .nl-indice-t{margin:1.6rem 0 .5rem;font:600 .72rem system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#D9C38C}
     .nl-indice{list-style:none;margin:0;padding:0;text-align:left}
     .nl-indice button{display:flex;gap:12px;align-items:baseline;width:100%;border:0;border-bottom:1px solid rgba(243,223,166,.15);background:none;color:#F6EEDC;padding:11px 4px;font:italic 1rem 'Lora','Libre Baskerville',Georgia,serif;text-align:left;cursor:pointer}
+    .nl-indice em{margin-left:auto;align-self:center;font:700 .62rem system-ui,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#2A1E45;background:#F3DFA6;border-radius:999px;padding:3px 8px}
+    .nl-seguir{margin-bottom:12px}
+    .nl-btn-sec{background:transparent;color:#F3DFA6;border:1.5px solid rgba(243,223,166,.6);box-shadow:none}
+    .nl-pronto{margin:1.3rem 0 0;font:italic .85rem 'Lora',Georgia,serif;color:#BFAE8A}
     .nl-indice span{min-width:30px;color:#D9C38C;font:600 .85rem 'Libre Baskerville',Georgia,serif;font-style:normal}
     .nl-cab{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
     .nl-cab span{flex:1;text-align:center;font:italic .95rem 'Lora',Georgia,serif;color:#E8DABC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
