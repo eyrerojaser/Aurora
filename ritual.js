@@ -136,6 +136,7 @@
               <textarea id="rtPositivo" class="vb-campo" rows="2" maxlength="200" placeholder="Ej.: Estoy haciendo lo mejor que puedo">${esc(v.positivo || '')}</textarea>`;
         } else {
             const g = v.gratitud || ['', '', ''];
+            if (window.nlAbrir) h += `<button type="button" class="rt-noches" onclick="nlAbrir()"><span>📖</span><b>Noches para crecer</b><small>Tu lectura para antes de dormir, con narradora</small></button>`;
             h += `<p class="rt-preg">Hoy agradezco…</p>
               ${[0, 1, 2].map(i => `<input id="rtG${i}" class="vb-campo rt-g" maxlength="120" placeholder="${['Una persona…', 'Un momento…', 'Algo de mí…'][i]}" value="${esc(g[i] || '')}">`).join('')}
               <p class="rt-preg">Lo mejor de hoy fue</p>

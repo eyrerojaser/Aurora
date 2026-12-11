@@ -137,6 +137,13 @@ async function cargarMensajes() {
     const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
     DE.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-espejo-${k * 20 + i}`, grupo: 'Espejo · ' + x[0], texto: gen(t) })));
   } catch (e) { console.warn('espejo', e); }
+  // Noches para crecer (noche-libro.js): las lecturas para antes de dormir, párrafo por párrafo
+  try {
+    const ns = await (await fetch('/noche-libro.js?x=' + Date.now())).text();
+    const LN = Function('return ' + ns.match(/const LECTURAS_NOCHE = (\[[\s\S]*?\n    \]);\n/)[1])();
+    const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    LN.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-noc${String.fromCharCode(97 + k)}-${i}`, grupo: 'Noches para crecer · ' + x[0], texto: gen(t) })));
+  } catch (e) { console.warn('noches', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {

@@ -2865,33 +2865,151 @@ SALUDOS_RITUAL = {
 # El espejo del alma: las líneas del diálogo que llevan el nombre (las demás van en null)
 SALUDOS_RITUAL.update({"esp0": ["Buenos días, {n}.", None, None, None, None, None, None, None, None, None, None, None], "esp1": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, "Ve y brilla, {n}.", None], "esp2": ["Buen día, {n}.", None, None, None, None, None, None, None, None, None, "Disfruta esta calma, {n}.", None], "esp3": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, None, "Llévate este amor todo el día, {n}."], "esp4": ["¡Arriba, {n}!", None, None, None, None, None, None, None, None, None, None, "Sal y conquista tu día, {n}.", None]})
 
-@app.route('/api/locutora/saludo/<e>/<int:v>.mp3', methods=['GET'])
-@limiter.limit("90 per hour")
-def locutora_saludo(e, v):
-    uid = session.get('usuario_id')
-    if not uid or e not in SALUDOS_RITUAL or not 0 <= v < len(SALUDOS_RITUAL[e]) or not SALUDOS_RITUAL[e][v]: return jsonify({'error': 'No disponible'}), 404
+SALUDOS_RITUAL['noche'] = ['Hola, {n}.', 'Buenas noches, {n}.']   # lecturas para la noche (noche-libro.js)
+
+def _saludo_audio(uid, e, v):
+    """El saludo con el nombre de la usuaria, hecho una vez con ElevenLabs y guardado."""
+    if not uid or e not in SALUDOS_RITUAL or not 0 <= v < len(SALUDOS_RITUAL[e]) or not SALUDOS_RITUAL[e][v]: return None
     conn = get_db(); cur = conn.cursor()
     try:
         cur.execute('SELECT nombre FROM usuarios WHERE id = %s', (uid,))
         f = cur.fetchone()
         nombre = re.sub(r'[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', '', ((f[0] if f else '') or '').strip().split(' ')[0])[:20]
         cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
-        v = cur.fetchone(); voz = (v[0] if v else '') or ''
-        if not nombre or not voz or not ELEVEN_KEY(): return jsonify({'error': 'No disponible'}), 404
+        fv = cur.fetchone(); voz = (fv[0] if fv else '') or ''
+        if not nombre or not voz: return None
         nombre = nombre[0].upper() + nombre[1:].lower()
         texto = SALUDOS_RITUAL[e][v].replace('{n}', nombre)
-        clave = f'{texto.lower()}|{voz}'[:160]   # el mismo saludo se reusa entre energías
+        clave = f'{texto.lower()}|{voz}'[:160]   # el mismo saludo se reusa entre secciones
         cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
         a = cur.fetchone()
-        if a: datos = bytes(a[0])
-        else:
-            st, datos = _eleven_hablar(voz, texto)
-            if st != 200: return jsonify({'error': 'No disponible'}), 404
-            cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
-            conn.commit()
-        return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'private, max-age=604800'})
+        if a: return bytes(a[0])
+        if not ELEVEN_KEY(): return None
+        st, datos = _eleven_hablar(voz, texto)
+        if st != 200: return None
+        cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
+        conn.commit()
+        return datos
     finally:
         cur.close(); conn.close()
+
+@app.route('/api/locutora/saludo/<e>/<int:v>.mp3', methods=['GET'])
+@limiter.limit("90 per hour")
+def locutora_saludo(e, v):
+    datos = _saludo_audio(session.get('usuario_id'), e, v)
+    if not datos: return jsonify({'error': 'No disponible'}), 404
+    return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'private, max-age=604800'})
+
+# ---------- 📖 Lecturas para la noche: todo el capítulo en un solo audio ----------
+# Un solo archivo sigue sonando con la pantalla apagada (frase por frase, el teléfono lo cortaría).
+_MP3_BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+_MP3_BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
+_MP3_SR = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}
+
+def _mp3_limpio(b):
+    """Quita etiquetas ID3 y el cuadro Xing/Info (si quedara en medio, el teléfono creería que el audio termina antes).
+    Devuelve (bytes, segundos, mono)."""
+    b = bytes(b or b'')
+    if b[:3] == b'ID3' and len(b) > 10:
+        b = b[10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)):]
+    if b[-128:-125] == b'TAG': b = b[:-128]
+    out, i, seg, mono, primero = bytearray(), 0, 0.0, None, True
+    n = len(b)
+    while i + 4 <= n:
+        if b[i] != 0xFF or (b[i + 1] & 0xE0) != 0xE0:
+            i += 1; continue
+        ver, capa = (b[i + 1] >> 3) & 3, (b[i + 1] >> 1) & 3
+        bri, sri, pad = b[i + 2] >> 4, (b[i + 2] >> 2) & 3, (b[i + 2] >> 1) & 1
+        if ver == 1 or capa != 1 or bri in (0, 15) or sri == 3:
+            i += 1; continue
+        sr = _MP3_SR[ver][sri]
+        br = (_MP3_BR1 if ver == 3 else _MP3_BR2)[bri] * 1000
+        largo = (144 if ver == 3 else 72) * br // sr + pad
+        if largo < 24 or i + largo > n + 4:
+            i += 1; continue
+        cuadro = b[i:i + largo]
+        if primero and (b'Xing' in cuadro[:64] or b'Info' in cuadro[:64] or b'VBRI' in cuadro[:64]):
+            primero = False; i += largo; continue
+        primero = False
+        if mono is None: mono = (b[i + 3] >> 6) == 3
+        out += cuadro; seg += (1152 if ver == 3 else 576) / sr; i += largo
+    return bytes(out), seg, bool(mono)
+
+_SILENCIO = {}
+def _silencio(mono, segundos):
+    k = 1 if mono else 2
+    if k not in _SILENCIO:
+        try:
+            with open(os.path.join(app.root_path, 'static', 'audio', f'silencio-{k}.mp3'), 'rb') as f:
+                _SILENCIO[k] = _mp3_limpio(f.read())
+        except Exception:
+            _SILENCIO[k] = (b'', 1.0, mono)
+    datos, dur, _ = _SILENCIO[k]
+    if not datos or segundos <= 0: return b'', 0.0
+    veces = max(1, int(round(segundos / (dur or 1))))
+    return datos * veces, dur * veces
+
+_NOCHE_CACHE = {}   # id -> bytes (los últimos capítulos armados, en memoria)
+
+@app.route('/api/noche/armar', methods=['POST'])
+@limiter.limit("40 per hour")
+def noche_armar():
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'No autenticado'}), 401
+    segs = (request.get_json(silent=True) or {}).get('segs') or []
+    if not isinstance(segs, list) or not segs or len(segs) > 160:
+        return jsonify({'error': 'Datos inválidos'}), 400
+    claves = [str(x.get('c')) for x in segs if isinstance(x, dict) and x.get('c') and _CLAVE_LOC.match(str(x.get('c')))]
+    audios = {}
+    if claves:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute('SELECT clave, huella, audio FROM locutora_audios WHERE clave = ANY(%s)', (claves,))
+        audios = {c: (h, bytes(a)) for c, h, a in cur.fetchall()}
+        cur.close(); conn.close()
+    trozos, tiempos, t, mono, con_voz = [], [], 0.0, None, 0
+    for x in segs:
+        if not isinstance(x, dict): tiempos.append(None); continue
+        crudo = None
+        if 's' in x:
+            try: crudo = _saludo_audio(uid, 'noche', int(x.get('s')))
+            except Exception: crudo = None
+            if not crudo and x.get('c') in audios: crudo = audios[x['c']][1]
+        elif x.get('c') in audios and (not x.get('h') or audios[x['c']][0] == x.get('h')):
+            crudo = audios[x['c']][1]
+        if not crudo: tiempos.append(None); continue
+        datos, dur, m = _mp3_limpio(crudo)
+        if not datos: tiempos.append(None); continue
+        if mono is None: mono = m
+        tiempos.append(round(t, 2)); trozos.append(datos); t += dur; con_voz += 1
+        try: pausa = min(4.0, max(0.0, float(x.get('p', 1))))
+        except (TypeError, ValueError): pausa = 1.0
+        sil, ds = _silencio(mono, pausa)
+        if sil: trozos.append(sil); t += ds
+    if not con_voz: return jsonify({'ok': False, 'tiempos': tiempos}), 200
+    datos = b''.join(trozos)
+    aid = hashlib.sha256(datos[:4096] + datos[-4096:] + str(len(datos)).encode()).hexdigest()[:20]
+    _NOCHE_CACHE[aid] = datos
+    while len(_NOCHE_CACHE) > 6: _NOCHE_CACHE.pop(next(iter(_NOCHE_CACHE)))
+    return jsonify({'ok': True, 'id': aid, 'tiempos': tiempos, 'duracion': round(t, 2)}), 200
+
+@app.route('/api/noche/<aid>.mp3', methods=['GET'])
+def noche_audio(aid):
+    datos = _NOCHE_CACHE.get(aid)
+    if not datos: return jsonify({'error': 'Vuelve a abrir la lectura'}), 404
+    rango, total = request.headers.get('Range'), len(datos)
+    if rango:
+        m = re.match(r'bytes=(\d*)-(\d*)', rango)
+        if m:
+            ini = int(m.group(1)) if m.group(1) else max(0, total - int(m.group(2) or 0))
+            fin = int(m.group(2)) if m.group(1) and m.group(2) else total - 1
+            fin = min(fin, total - 1)
+            if ini <= fin:
+                r = Response(datos[ini:fin + 1], 206, mimetype='audio/mpeg')
+                r.headers['Content-Range'] = f'bytes {ini}-{fin}/{total}'; r.headers['Accept-Ranges'] = 'bytes'
+                r.headers['Cache-Control'] = 'private, max-age=3600'
+                return r
+    r = Response(datos, mimetype='audio/mpeg'); r.headers['Accept-Ranges'] = 'bytes'; r.headers['Cache-Control'] = 'private, max-age=3600'
+    return r
 
 @app.before_request
 def _contar_tienda():

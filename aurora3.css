@@ -529,3 +529,10 @@ body { background: linear-gradient(180deg, #FFFBFC 0%, #FDF1F5 55%, #FBE9F0 100%
 /* marcos de las fotos en Mi diario */
 .dc-marco { display: none; }
 .dc-item.sel .dc-marco { display: flex; align-items: center; justify-content: center; position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: #fff; border: 1.5px solid var(--a2-ciruela); font-size: 13px; cursor: pointer; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+
+/* Noches para crecer: botón en el ritual de la noche */
+.rt-noches { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; width: 100%; text-align: left; margin: .2rem 0 1rem; padding: 14px 16px; border: 1px solid rgba(201,160,74,.55); border-radius: 16px; cursor: pointer;
+  background: radial-gradient(ellipse at 80% 0%, #3B2E5E, #22183D 70%); color: #F6EEDC; box-shadow: 0 8px 20px rgba(34,24,61,.25); }
+.rt-noches span { grid-row: span 2; font-size: 1.8rem; }
+.rt-noches b { font: 400 1.6rem 'Great Vibes', cursive; color: #F3DFA6; line-height: 1.1; }
+.rt-noches small { font: .82rem system-ui, sans-serif; color: #E2D3B5; }

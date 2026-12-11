@@ -1,0 +1,411 @@
+// 📖 NOCHES PARA CRECER · lecturas para antes de dormir, como un librito con narradora.
+// Cada lectura se escucha con la voz de la locutora (un solo audio, sigue sonando con la pantalla apagada)
+// o se lee en silencio pasando las hojas. {n} es el nombre de la usuaria. El panel /admin/voz lee este bloque.
+(() => {
+    const LECTURAS_NOCHE = [
+        ["Aprender a decir que no", "🌙", [
+            "Hola, {n}.",
+            "Esta noche quiero hablarte de algo que posiblemente te ha robado más tranquilidad de la que imaginas: la costumbre de decir que sí cuando por dentro estás deseando decir que no.",
+            "¿Cuántas veces has aceptado hacer algo que no querías, simplemente para evitar que alguien se molestara contigo?",
+            "Quizás cambiaste tus planes para resolver los problemas de otra persona. Quizás contestaste una llamada cuando necesitabas descansar. O permitiste un comentario que te lastimó, pero preferiste quedarte callada para no crear una discusión.",
+            "Y después, cuando finalmente estuviste sola, te quedaste pensando en todo lo que debiste haber dicho.",
+            "¿Sabes qué sucede cuando haces esto constantemente?",
+            "Que las personas se acostumbran a tu disponibilidad, mientras tú te acostumbras a ignorar tus propias necesidades.",
+            "Y poco a poco comienzas a sentir un cansancio que no se resuelve durmiendo. Porque no siempre estás cansada de hacer cosas. A veces estás cansada de hacer cosas que no deseas hacer.",
+            "Poner límites no significa dejar de ser una buena mujer. Significa comprender que tu tiempo, tu energía y tu tranquilidad también tienen valor.",
+            "Puedes amar profundamente a alguien y no estar disponible para esa persona en todo momento.",
+            "Puedes ayudar sin convertirte en la responsable de resolver todos los problemas ajenos.",
+            "Puedes cambiar de opinión, aunque anteriormente hayas aceptado algo.",
+            "Y puedes decir que no sin presentar una larga lista de explicaciones para justificar tu decisión.",
+            "Ahora bien, quiero que comprendas algo importante.",
+            "Cuando comienzas a establecer límites, posiblemente algunas personas se incomoden. Especialmente aquellas que estaban acostumbradas a que siempre cedieras.",
+            "Pero la incomodidad de otra persona no significa necesariamente que estés haciendo algo incorrecto.",
+            "Imagina que mañana alguien te pide un favor y tú ya tienes tus propios compromisos.",
+            "En lugar de reorganizar toda tu vida para complacerle, puedes responder con tranquilidad:",
+            "«Hoy no puedo ayudarte. Tengo otros compromisos».",
+            "Sin inventar una enfermedad. Sin exagerar tus responsabilidades. Sin sentir que necesitas demostrar que estás suficientemente ocupada para merecer decir que no.",
+            "Incluso descansar es un compromiso válido contigo misma.",
+            "Y si después de establecer ese límite aparece la culpa, no corras a cambiar tu decisión solamente para dejar de sentirla.",
+            "La culpa no siempre significa que has cometido un error. A veces aparece porque estás aprendiendo a actuar de una manera diferente a la que te acostumbraste durante años.",
+            "Dale tiempo a esa nueva versión de ti.",
+            "Esta noche quiero que pienses en una situación de tu vida en la que necesitas establecer un límite.",
+            "No tienes que resolverla ahora.",
+            "Simplemente identifica qué estás permitiendo, cómo te hace sentir y qué te gustaría que cambiara.",
+            "Pregúntate:",
+            "¿Qué estoy sacrificando para mantener contenta a esta persona?",
+            "¿Estoy actuando desde el cariño o desde el miedo a decepcionarla?",
+            "¿Qué le aconsejaría a una mujer que amo si estuviera viviendo exactamente esta misma situación?",
+            "Escucha tus propias respuestas.",
+            "Muchas veces tenemos una claridad extraordinaria para aconsejar a los demás, pero nos cuesta aplicar esa misma sabiduría a nuestra propia vida.",
+            "Mañana, antes de aceptar algo, regálate unos segundos para pensar.",
+            "No respondas por compromiso ni por costumbre.",
+            "Pregúntate si realmente puedes, si realmente quieres y si tienes la energía necesaria.",
+            "Puedes empezar con una frase muy sencilla:",
+            "«Déjame pensarlo y te respondo».",
+            "Ese pequeño espacio entre lo que te piden y lo que decides puede ayudarte a recuperar el control de muchas situaciones.",
+            "No necesitas transformar todas tus relaciones de un día para otro.",
+            "Empieza respetando una decisión propia. Un compromiso contigo. Una necesidad que llevas demasiado tiempo ignorando.",
+            "Recuerda que una relación saludable no debería exigir que renuncies constantemente a ti misma para conservarla.",
+            "Esta noche descansa con esta enseñanza:",
+            "Tu bondad no se mide por la cantidad de veces que te sacrificas.",
+            "También puedes ser generosa, amorosa y comprensiva sin dejar de respetarte.",
+            "No necesitas desaparecer de tu propia vida para ocupar un lugar en la vida de los demás.",
+            "Buenas noches, {n}.",
+            "Eres una reina, no lo olvides."]],
+        ["El qué dirán", "⭐", [
+            "Hola, {n}.",
+            "Esta noche quiero hacerte una pregunta que quizás nunca te has detenido a responder.",
+            "¿Cuántas decisiones de tu vida has tomado pensando en lo que realmente deseabas y cuántas has tomado pensando en lo que los demás iban a decir de ti?",
+            "Piénsalo por un momento.",
+            "Quizás alguna vez quisiste cambiar tu manera de vestir, comenzar un negocio, estudiar algo nuevo o tomar una decisión importante. Pero antes de hacerlo, comenzaste a imaginar las opiniones de tu familia, tus amistades o tu pareja.",
+            "Y aquello que inicialmente te llenaba de ilusión terminó convirtiéndose en una preocupación.",
+            "Lo curioso es que, en ocasiones, ni siquiera necesitamos escuchar una crítica para detenernos. Nos basta con imaginarla.",
+            "Nos adelantamos a conversaciones que todavía no han sucedido y renunciamos a oportunidades por opiniones que quizás nadie llegue a expresar.",
+            "Así, sin darnos cuenta, comenzamos a pedir permiso para vivir nuestra propia vida.",
+            "Pero ¿qué sucede cuando construyes tu felicidad alrededor de la aprobación de los demás?",
+            "Que tu satisfacción comienza a depender de algo que no puedes controlar.",
+            "Si alguien reconoce tu esfuerzo, te sientes capaz. Si nadie lo reconoce, comienzas a dudar.",
+            "Si alguien celebra tus decisiones, avanzas con seguridad. Si alguien las cuestiona, empiezas a preguntarte si estás equivocada.",
+            "Y terminas entregándoles a otras personas la autoridad de decidir cuánto vales.",
+            "Quiero que esta noche aprendas a distinguir entre escuchar un consejo y necesitar una aprobación.",
+            "Escuchar un consejo puede ayudarte a tomar mejores decisiones. Necesitar aprobación puede impedirte tomar cualquier decisión por ti misma.",
+            "No todas las personas que te quieren comprenderán tus sueños. Algunas interpretarán tus decisiones desde sus propias experiencias, sus temores y sus limitaciones.",
+            "Quizás alguien te diga que es demasiado tarde para comenzar algo nuevo. Pero esa persona no necesariamente conoce tus capacidades, tu determinación ni las razones que te impulsan.",
+            "Su opinión puede ser sincera y, aun así, no ser la adecuada para tu vida.",
+            "Imagina que llevas meses deseando comenzar un proyecto.",
+            "Finalmente reúnes el valor para compartir tu idea con alguien importante para ti. Esperas entusiasmo, pero recibes indiferencia.",
+            "Esa noche comienzas a cuestionarlo todo.",
+            "¿Será una mala idea? ¿Estaré perdiendo el tiempo? ¿Y si no soy capaz?",
+            "Pero detente a pensar.",
+            "¿Qué cambió realmente en tu proyecto después de aquella conversación?",
+            "Posiblemente nada.",
+            "Lo único que cambió fue la confianza que sentías hacia él.",
+            "Y eso es precisamente lo que necesitas aprender a proteger: tu capacidad de creer en tus decisiones, incluso cuando otras personas todavía no comprenden tu visión.",
+            "No significa que debas ignorar todas las críticas. Significa que debes aprender a evaluarlas sin convertirlas automáticamente en verdades.",
+            "Antes de aceptar una opinión, pregúntate si contiene algo útil, si está basada en hechos o si simplemente refleja la perspectiva de quien la expresa.",
+            "Toma lo que te ayude a crecer. No tienes que cargar con todo lo demás.",
+            "Esta noche quiero que recuerdes algo que hayas dejado de hacer por miedo al qué dirán.",
+            "Quizás una oportunidad que rechazaste, una fotografía que nunca publicaste, una conversación que evitaste o un sueño que guardaste en silencio.",
+            "Ahora pregúntate:",
+            "Si nadie pudiera juzgarme, ¿qué haría diferente?",
+            "No necesitas responder en voz alta. Esa respuesta te pertenece.",
+            "Mañana intenta hacer algo pequeño sin buscar primero la aprobación de otra persona.",
+            "Elige algo porque te gusta. Expresa una opinión con respeto. Avanza en una idea que te ilusiona. Toma una decisión consciente y permítete confiar en ella.",
+            "La confianza en ti misma también se construye cuando descubres que puedes tomar decisiones, equivocarte, corregir y continuar sin necesitar que alguien valide cada paso.",
+            "Habrá personas que aplaudan tu crecimiento y otras que no lo comprendan.",
+            "Pero sería demasiado triste llegar a una etapa de tu vida en la que descubras que cumpliste las expectativas de todos, excepto las tuyas.",
+            "Esta noche, antes de dormir, reconoce que tienes derecho a construir una vida que tenga sentido para ti.",
+            "No necesitas convertirte en una mujer perfecta ante los ojos de los demás.",
+            "Necesitas aprender a ser una mujer cuya propia opinión también cuenta.",
+            "Descansa con la tranquilidad de saber que tu valor no aumenta cuando alguien te aplaude ni disminuye cuando alguien deja de hacerlo.",
+            "Buenas noches, {n}.",
+            "Eres una reina, no lo olvides."]],
+        ["Recuperar la confianza en tus propias decisiones", "🕯️", [
+            "Hola, {n}.",
+            "Esta noche quiero hablarte de una mujer que quizás conozcas muy bien.",
+            "Una mujer que antes se atrevía a tomar decisiones, que tenía ilusiones, que hacía planes y que confiaba en su capacidad para salir adelante.",
+            "Pero en algún momento de su vida, algo cambió.",
+            "Quizás confió en la persona equivocada. Invirtió tiempo y dinero en un proyecto que no funcionó. Permaneció demasiado tiempo en una relación que no le hacía bien. O tomó una decisión cuyas consecuencias fueron mucho más dolorosas de lo que imaginaba.",
+            "Desde entonces, cada vez que tiene que decidir algo importante, una pequeña voz aparece en su interior y le pregunta:",
+            "¿Y si vuelves a equivocarte?",
+            "Quizás esa mujer seas tú.",
+            "Y quizás llevas tanto tiempo intentando evitar otro error que has comenzado a desconfiar incluso de tus propias capacidades.",
+            "Pero quiero que esta noche comprendas algo.",
+            "No puedes juzgar todas tus decisiones del pasado utilizando los conocimientos que tienes en el presente.",
+            "Aquella mujer que tomó esas decisiones tenía otras circunstancias, otras necesidades, otras experiencias y una manera diferente de comprender la vida.",
+            "Hoy puedes ver cosas que antes no veías, precisamente porque has vivido y aprendido.",
+            "Entonces, ¿por qué sigues castigando a aquella versión de ti por no saber lo que sabes ahora?",
+            "Imagina que una amiga te cuenta que dedicó varios años a un proyecto que finalmente no funcionó.",
+            "Seguramente no le dirías que es incapaz, que perdió su oportunidad o que nunca debería volver a intentarlo.",
+            "Probablemente le recordarías todo lo que aprendió, las habilidades que desarrolló y las posibilidades que todavía tiene por delante.",
+            "¿Por qué te cuesta tanto ofrecerte esa misma comprensión?",
+            "A veces confundimos una decisión que tuvo un mal resultado con nuestra incapacidad para decidir.",
+            "Y son dos cosas completamente diferentes.",
+            "Puedes tomar una decisión razonable y obtener un resultado inesperado. Porque no todas las circunstancias dependen de ti.",
+            "También puedes reconocer que cometiste un error sin convertir ese error en una descripción de quién eres.",
+            "Quiero enseñarte una manera diferente de tomar decisiones.",
+            "Cuando tengas que elegir algo importante, en lugar de preguntarte constantemente si saldrá bien, hazte tres preguntas.",
+            "Primero: ¿qué información tengo para tomar esta decisión?",
+            "Segundo: ¿esta decisión está alineada con la vida que quiero construir?",
+            "Y tercero: si las cosas no salen como espero, ¿qué alternativas tendría?",
+            "Estas preguntas te permiten decidir desde la conciencia, en lugar de hacerlo desde el miedo o la impulsividad.",
+            "No necesitas conocer cada detalle del futuro. Necesitas aprender a evaluar tus posibilidades y confiar en tu capacidad para responder ante las circunstancias.",
+            "Porque la verdadera seguridad personal no consiste en controlar todo lo que pueda suceder.",
+            "Consiste en saber que puedes adaptarte, buscar soluciones y cambiar de dirección cuando sea necesario.",
+            "Hay otro hábito que quizás esté debilitando tu confianza sin que te des cuenta.",
+            "Es revisar constantemente una decisión después de haberla tomado.",
+            "Decides algo y, cinco minutos después, comienzas a imaginar todas las razones por las que quizás debiste elegir otra cosa.",
+            "Consultas nuevamente a otras personas. Comparas posibilidades. Repasas conversaciones. Y terminas agotada por una decisión que ya habías tomado.",
+            "Aprender a confiar en ti también significa darle espacio a tus decisiones para que se desarrollen antes de cuestionarlas nuevamente.",
+            "Eso no significa ser inflexible. Si aparece información nueva, puedes reconsiderar tu elección.",
+            "Pero no necesitas cambiar de dirección cada vez que aparece una duda.",
+            "Esta noche quiero proponerte un pequeño ejercicio.",
+            "Recuerda tres situaciones difíciles que hayas logrado superar.",
+            "No tienen que ser grandes acontecimientos.",
+            "Quizás resolviste un problema económico, aprendiste algo que inicialmente parecía imposible, comenzaste de nuevo en un lugar desconocido o encontraste una solución cuando nadie podía ayudarte.",
+            "Recuerda cómo te sentías antes de resolver aquellas situaciones.",
+            "Posiblemente también tenías miedo. Posiblemente tampoco sabías exactamente qué hacer.",
+            "Y, sin embargo, encontraste una manera de continuar.",
+            "Esas experiencias son evidencias de tus capacidades.",
+            "No son promesas ni palabras bonitas. Son acontecimientos reales de tu propia historia.",
+            "Cuando dudes de ti, recuerda también las veces que encontraste soluciones, no solamente aquellas en las que te equivocaste.",
+            "Mañana comienza a practicar la confianza en pequeñas decisiones cotidianas.",
+            "Elige algo sin consultar innecesariamente a otras personas. Organiza tu tiempo según tus prioridades. Cumple un compromiso que hayas establecido contigo misma.",
+            "Y cuando termines el día, reconoce aquellas decisiones que tomaste con conciencia y responsabilidad.",
+            "Así comenzarás a construir una relación diferente contigo.",
+            "Una relación en la que tu palabra tenga valor, tus decisiones merezcan respeto y tus errores puedan convertirse en aprendizajes, en lugar de condenas.",
+            "Esta noche no necesitas resolver tu futuro.",
+            "Tampoco necesitas tener todas las respuestas.",
+            "Solamente quiero que recuerdes que la mujer que eres hoy tiene conocimientos, experiencias y recursos que aquella mujer del pasado todavía no tenía.",
+            "Permítete utilizar todo lo que has aprendido.",
+            "No dejes que una antigua decepción decida por ti durante el resto de tu vida.",
+            "Todavía tienes oportunidades por descubrir, decisiones por tomar y capítulos por escribir.",
+            "Y mereces vivirlos sin pedirle permiso a tus errores del pasado.",
+            "Descansa, hermosa.",
+            "Mañana tendrás otra oportunidad para demostrarte que puedes confiar en ti.",
+            "Buenas noches, {n}.",
+            "Eres una reina, no lo olvides."]]
+    ];
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
+    const conNombre = (t, n) => { t = t.replace('{n}', n || 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú¿¡]/); if (i < 0) return t; const j = t.slice(i).search(/[A-Za-zÁÉÍÓÚáéíóú]/) + i; return t.slice(0, j) + t[j].toUpperCase() + t.slice(j + 1); };
+    const nombre = () => { try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; return (u.nombre || '').trim().split(' ')[0]; } catch (e) { return ''; } };
+    const SALUDOS = ['Hola, {n}.', 'Buenas noches, {n}.'];
+    const clave = (k, i) => `l-noc${String.fromCharCode(97 + k)}-${i}`;
+    const pausa = t => /\?$/.test(t) ? 2.4 : /:$/.test(t) ? 1.2 : /\{n\}/.test(t) ? 0.7 : 1.1;
+    const hoyN = () => Math.floor(new Date().setHours(12, 0, 0, 0) / 864e5);
+    const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+
+    let L = null, paginas = [], pag = 0, actual = -1, audio = null, armado = null, sonando = false, temporizador = 0, tFin = 0, conVoz = true;
+    try { conVoz = localStorage.getItem('nl-voz') !== '0'; temporizador = +localStorage.getItem('nl-tiempo') || 0; } catch (e) { }
+
+    // ---------- abrir el librito ----------
+    window.nlAbrir = function (k) {
+        cerrarTodo(true);
+        const v = document.createElement('div'); v.id = 'nl'; v.innerHTML = '<div class="nl-cielo"></div><div class="nl-luna"></div><div class="nl-escena" id="nlEscena"></div>';
+        document.body.appendChild(v); document.body.classList.add('nl-abierto');
+        if (k === undefined) portada(); else leer(k);
+    };
+    const deEstaNoche = () => hoyN() % LECTURAS_NOCHE.length;
+    function portada() {
+        pararTodo(); L = null;
+        const k = deEstaNoche(), [tit, emo] = LECTURAS_NOCHE[k];
+        $('nlEscena').innerHTML = `
+          <button type="button" class="nl-x" onclick="nlCerrar()" aria-label="Cerrar">×</button>
+          <div class="nl-tapa">
+            <p class="nl-sup">Lecturas para antes de dormir</p>
+            <h2>Noches para crecer</h2>
+            <span class="nl-adorno">✦ ☾ ✦</span>
+            <div class="nl-hoy">
+              <small>Esta noche</small>
+              <b>${emo} ${esc(tit)}</b>
+              <button type="button" class="nl-btn" onclick="nlLeer(${k})">Abrir mi lectura</button>
+            </div>
+            <p class="nl-indice-t">Todas las lecturas</p>
+            <ol class="nl-indice">${LECTURAS_NOCHE.map(([t, e], i) => `<li><button type="button" onclick="nlLeer(${i})"><span>${ROMANO[i] || i + 1}</span>${esc(t)}</button></li>`).join('')}</ol>
+          </div>`;
+    }
+    window.nlLeer = k => leer(k);
+    window.nlCerrar = () => cerrarTodo();
+
+    // ---------- leer: las hojas se arman según el tamaño de la pantalla ----------
+    function leer(k) {
+        pararTodo(); armado = null;
+        const [tit, emo, ps] = LECTURAS_NOCHE[k], n = nombre();
+        L = { k, tit, emo, ps: ps.map(p => conNombre(p, n)), crudo: ps };
+        $('nlEscena').innerHTML = `
+          <div class="nl-cab"><button type="button" class="nl-volver" onclick="nlPortada()" aria-label="Volver al índice">‹ Índice</button><span>${emo} ${esc(tit)}</span><button type="button" class="nl-x" onclick="nlCerrar()" aria-label="Cerrar">×</button></div>
+          <div class="nl-libro"><div class="nl-hoja" id="nlHoja"></div></div>
+          <div class="nl-pie">
+            <button type="button" class="nl-flecha" onclick="nlPasar(-1)" aria-label="Hoja anterior">‹</button>
+            <button type="button" class="nl-play" id="nlPlay" onclick="nlPlay()">▶ Escuchar</button>
+            <button type="button" class="nl-flecha" onclick="nlPasar(1)" aria-label="Hoja siguiente">›</button>
+          </div>
+          <div class="nl-opciones">
+            <label class="nl-op"><input type="checkbox" id="nlVoz" ${conVoz ? 'checked' : ''} onchange="nlVoz(this.checked)"> Con narradora</label>
+            <label class="nl-op">🌙 Apagar <select id="nlTiempo" onchange="nlTiempo(this.value)">
+              ${[[0, 'al terminar'], [15, 'en 15 min'], [30, 'en 30 min'], [45, 'en 45 min']].map(([v, t]) => `<option value="${v}" ${temporizador === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+            ${window.ellaFondo ? `<label class="nl-op nl-vol">🎵 <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"></label>` : ''}
+          </div>`;
+        paginar(); pag = 0; actual = -1; pintarHoja(0);
+        document.getElementById('nlPlay').textContent = conVoz ? '▶ Escuchar' : '📖 Leer';
+    }
+    window.nlPortada = () => portada();
+
+    function paginar() {
+        const hoja = $('nlHoja'); if (!hoja || !L) return;
+        const med = document.createElement('div'); med.className = 'nl-hoja nl-medir';
+        med.style.width = hoja.clientWidth + 'px'; med.style.height = hoja.clientHeight + 'px';
+        hoja.parentNode.appendChild(med);
+        const alto = hoja.clientHeight - 54;   // espacio para el número de hoja
+        paginas = []; let actualP = [];
+        med.innerHTML = '<div class="nl-texto"></div>'; const caja = med.firstChild;
+        const portadilla = () => `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>`;
+        caja.innerHTML = portadilla();
+        L.ps.forEach((p, i) => {
+            const el = document.createElement('p'); el.className = 'nl-p'; el.textContent = p; caja.appendChild(el);
+            if (caja.scrollHeight > alto && actualP.length) {
+                paginas.push(actualP); actualP = []; caja.innerHTML = ''; caja.appendChild(el);
+            }
+            actualP.push(i);
+        });
+        if (actualP.length) paginas.push(actualP);
+        med.remove();
+    }
+    function pintarHoja(p, dir) {
+        const hoja = $('nlHoja'); if (!hoja || !L) return;
+        pag = Math.max(0, Math.min(paginas.length - 1, p));
+        const ids = paginas[pag] || [];
+        const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${esc(L.ps[i])}</p>`).join('')}${pag === paginas.length - 1 ? '<p class="nl-fin">☾</p>' : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>`;
+        if (!dir) { hoja.innerHTML = html; return; }
+        window.efSonidos?.hoja();
+        hoja.classList.remove('entra-d', 'entra-i'); hoja.classList.add(dir > 0 ? 'sale-d' : 'sale-i');
+        setTimeout(() => { hoja.innerHTML = html; hoja.classList.remove('sale-d', 'sale-i'); void hoja.offsetWidth; hoja.classList.add(dir > 0 ? 'entra-d' : 'entra-i'); }, 260);
+    }
+    window.nlPasar = d => { if (!L) return; const p = pag + d; if (p < 0 || p >= paginas.length) return; pintarHoja(p, d); };
+    function marcar(i) {
+        if (i === actual) return; actual = i;
+        const p = paginas.findIndex(x => x.includes(i));
+        if (p >= 0 && p !== pag) pintarHoja(p, p > pag ? 1 : -1);
+        else document.querySelectorAll('#nlHoja .nl-p').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+    }
+
+    // ---------- la narradora ----------
+    window.nlVoz = si => { conVoz = si; try { localStorage.setItem('nl-voz', si ? '1' : '0'); } catch (e) { } if (!si) pararTodo(); const b = $('nlPlay'); if (b) b.textContent = si ? '▶ Escuchar' : '📖 Leer'; };
+    window.nlTiempo = v => { temporizador = +v || 0; try { localStorage.setItem('nl-tiempo', temporizador); } catch (e) { } programarFin(); };
+    function programarFin() {
+        clearTimeout(tFin);
+        if (sonando && temporizador) tFin = setTimeout(() => { pararTodo(); aviso('Buenas noches 🌙'); }, temporizador * 60000);
+    }
+    async function musica() {
+        if (!window.ellaFondo) return;
+        try {
+            const l = await (await fetch('/api/musica')).json();
+            const p = l.find(x => x.categoria === 'dormir') || l.find(x => x.categoria === 'calma') || l.find(x => x.categoria === 'meditar') || l[0];
+            if (p) ellaFondo.iniciar(`/api/musica/${p.id}.mp3`);
+        } catch (e) { }
+    }
+    async function armar() {
+        const n = nombre();
+        let loc = {}; try { const r = await fetch('/api/locutora'); loc = r.ok ? await r.json() : {}; } catch (e) { }
+        const segs = L.crudo.map((p, i) => {
+            const c = clave(L.k, i), seg = { c, h: huella(conNombre(p, '')), p: pausa(p) };
+            const s = SALUDOS.indexOf(p); if (s >= 0 && n) seg.s = s;
+            return seg;
+        });
+        if (!segs.some(x => loc[x.c] && loc[x.c] === x.h)) return null;
+        const r = await fetch('/api/noche/armar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ segs }) });
+        const j = await r.json().catch(() => ({}));
+        return j.ok ? j : null;
+    }
+    window.nlPlay = async function () {
+        if (!L) return;
+        if (!conVoz) { aviso('Pasa las hojas con las flechitas 📖'); return; }
+        const b = $('nlPlay');
+        if (sonando) { pararTodo(); return; }
+        if (window.ellaCallar) ellaCallar();
+        if (!audio || !armado) {
+            b.disabled = true; b.textContent = 'Preparando tu lectura…';
+            armado = await armar().catch(() => null);
+            b.disabled = false;
+            if (!armado) { b.textContent = '▶ Escuchar'; aviso('Esta lectura todavía no tiene voz. Puedes leerla pasando las hojas 💗'); return; }
+            audio = new Audio(`/api/noche/${armado.id}.mp3`); audio.preload = 'auto';
+            audio.addEventListener('timeupdate', () => {
+                if (!armado) return; const t = audio.currentTime; let i = -1;
+                armado.tiempos.forEach((x, j) => { if (x !== null && x <= t + 0.15) i = j; });
+                if (i >= 0) marcar(i);
+            });
+            audio.addEventListener('ended', terminar);
+            if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: L.tit, artist: 'Ella Florece', album: 'Noches para crecer' }); } catch (e) { }
+        }
+        try { await audio.play(); } catch (e) { aviso('Toca otra vez para escuchar'); return; }
+        sonando = true; b.textContent = '⏸ Pausar'; musica(); programarFin();
+    };
+    function terminar() {
+        sonando = false; const b = $('nlPlay'); if (b) b.textContent = '▶ Escuchar otra vez';
+        marcar(L.ps.length - 1); pintarHoja(paginas.length - 1);
+        clearTimeout(tFin); tFin = setTimeout(() => { if (window.ellaFondo) ellaFondo.parar(); }, temporizador ? Math.max(0, temporizador * 60000 - (audio ? audio.currentTime * 1000 : 0)) : 90000);
+        if (typeof window.jardinRegar === 'function') window.jardinRegar('noche');
+    }
+    function pararTodo() {
+        clearTimeout(tFin);
+        if (audio) try { audio.pause(); } catch (e) { }
+        if (sonando && window.ellaFondo) ellaFondo.parar();
+        sonando = false; const b = $('nlPlay'); if (b) b.textContent = conVoz ? '▶ Escuchar' : '📖 Leer';
+    }
+    function cerrarTodo(sinAnim) {
+        pararTodo(); if (audio) { try { audio.src = ''; } catch (e) { } audio = null; }
+        armado = null; L = null;
+        const v = $('nl'); if (v) v.remove(); document.body.classList.remove('nl-abierto');
+    }
+    function aviso(t) { if (typeof mostrarNotificacion === 'function') return mostrarNotificacion(t); const d = document.createElement('div'); d.className = 'nl-aviso'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+    window.addEventListener('resize', () => { if (!L || !$('nlHoja')) return; const i = actual; paginar(); pintarHoja(i >= 0 ? paginas.findIndex(x => x.includes(i)) : 0); });
+    document.addEventListener('keydown', e => { if (!$('nl')) return; if (e.key === 'ArrowRight') nlPasar(1); if (e.key === 'ArrowLeft') nlPasar(-1); if (e.key === 'Escape') nlCerrar(); });
+    // deslizar para pasar la hoja
+    let x0 = null;
+    document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#nlHoja')) x0 = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) nlPasar(dx < 0 ? 1 : -1); }, { passive: true });
+
+    const css = document.createElement('style');
+    css.textContent = `
+    body.nl-abierto{overflow:hidden}
+    #nl{position:fixed;inset:0;z-index:9000;color:#F6EEDC;background:radial-gradient(ellipse at 50% 0%,#3B2E5E 0%,#22183D 45%,#120C24 100%);overflow:hidden;animation:nlEntra .5s ease}
+    @keyframes nlEntra{from{opacity:0}}
+    .nl-cielo{position:absolute;inset:0;pointer-events:none;opacity:.8;background-image:
+      radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.6px 1.6px at 44% 22%,#FBE9B7,transparent),
+      radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 81% 26%,#fff,transparent),radial-gradient(1px 1px at 92% 9%,#FBE9B7,transparent),
+      radial-gradient(1px 1px at 8% 48%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 70%,#fff,transparent),radial-gradient(1px 1px at 88% 58%,#fff,transparent),
+      radial-gradient(1.4px 1.4px at 72% 84%,#FBE9B7,transparent),radial-gradient(1px 1px at 38% 92%,#fff,transparent),radial-gradient(1px 1px at 55% 60%,#fff,transparent);animation:nlTitila 5s ease-in-out infinite alternate}
+    @keyframes nlTitila{to{opacity:.45}}
+    .nl-luna{position:absolute;top:28px;right:26px;width:58px;height:58px;border-radius:50%;box-shadow:-12px 6px 0 0 #F3DFA6;transform:rotate(-20deg);filter:drop-shadow(0 0 14px rgba(243,223,166,.45));pointer-events:none}
+    .nl-escena{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));box-sizing:border-box}
+    .nl-x{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(243,223,166,.4);background:rgba(255,255,255,.06);color:#F3DFA6;font-size:1.5rem;line-height:1;cursor:pointer;z-index:3}
+    .nl-cab .nl-x{position:static}
+    .nl-tapa{margin:auto 0;width:100%;max-width:420px;text-align:center;padding:2.2rem 1.6rem;border-radius:18px 18px 18px 18px;border:1.5px solid rgba(243,223,166,.55);box-shadow:inset 0 0 0 6px rgba(243,223,166,.08);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));overflow-y:auto;max-height:calc(100% - 40px)}
+    .nl-sup{margin:0;font:600 .72rem system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#D9C38C}
+    .nl-tapa h2{margin:.4rem 0 .2rem;font:400 3.1rem/1.05 'Great Vibes','GV',cursive;color:#F3DFA6;text-shadow:0 2px 16px rgba(243,223,166,.25)}
+    .nl-adorno{display:block;color:#D9C38C;letter-spacing:.4em;margin:.4rem 0 1.4rem}
+    .nl-hoy{background:rgba(243,223,166,.09);border:1px solid rgba(243,223,166,.3);border-radius:16px;padding:1.1rem 1rem 1.2rem}
+    .nl-hoy small{display:block;font:600 .7rem system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#D9C38C}
+    .nl-hoy b{display:block;margin:.45rem 0 .9rem;font:italic 600 1.15rem 'Lora','Libre Baskerville',Georgia,serif;color:#FBF3E2}
+    .nl-btn,.nl-play{border:0;border-radius:999px;padding:12px 26px;background:linear-gradient(135deg,#F3DFA6,#C9A04A);color:#2A1E45;font:700 1rem system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+    .nl-play:disabled{opacity:.7}
+    .nl-indice-t{margin:1.6rem 0 .5rem;font:600 .72rem system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#D9C38C}
+    .nl-indice{list-style:none;margin:0;padding:0;text-align:left}
+    .nl-indice button{display:flex;gap:12px;align-items:baseline;width:100%;border:0;border-bottom:1px solid rgba(243,223,166,.15);background:none;color:#F6EEDC;padding:11px 4px;font:italic 1rem 'Lora','Libre Baskerville',Georgia,serif;text-align:left;cursor:pointer}
+    .nl-indice span{min-width:30px;color:#D9C38C;font:600 .85rem 'Libre Baskerville',Georgia,serif;font-style:normal}
+    .nl-cab{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .nl-cab span{flex:1;text-align:center;font:italic .95rem 'Lora',Georgia,serif;color:#E8DABC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .nl-volver{border:0;background:none;color:#F3DFA6;font:600 .9rem system-ui,sans-serif;cursor:pointer;padding:8px 4px}
+    .nl-libro{flex:1;width:100%;max-width:560px;display:flex;min-height:0;perspective:1600px}
+    .nl-hoja{position:relative;flex:1;border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#E9DDC7 0,#FBF5EA 5%,#FDF9F1 60%,#F6EEDF 100%);color:#4A3A45;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 3px 0 0 #E0D1B6;padding:1.6rem 1.5rem 2.6rem 1.9rem;box-sizing:border-box;overflow:hidden;transform-origin:left center}
+    .nl-hoja::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(160,120,80,.18)}
+    .nl-medir{position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0}
+    .nl-texto{font:400 1.08rem/1.72 'Lora','Libre Baskerville',Georgia,serif}
+    .nl-titulo{text-align:center;margin:.2rem 0 1.2rem}
+    .nl-titulo small{font:600 .8rem 'Libre Baskerville',Georgia,serif;letter-spacing:.3em;color:#B08C4A}
+    .nl-titulo h3{margin:.3rem 0 .2rem;font:400 2.15rem/1.15 'Great Vibes','GV',cursive;color:#6E3F6A}
+    .nl-titulo span{color:#C2A060;letter-spacing:.35em;font-size:.85rem}
+    .nl-p{margin:0 0 .85rem;padding:2px 6px;margin-left:-6px;margin-right:-6px;border-radius:6px;transition:background .5s,color .5s}
+    .nl-p.on{background:rgba(214,176,94,.22);color:#3A2A35}
+    .nl-fin{text-align:center;color:#C2A060;font-size:1.4rem;margin:.6rem 0 0}
+    .nl-num{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:600 .72rem system-ui,sans-serif;color:#B9A27A;letter-spacing:.1em}
+    .nl-hoja.sale-d{transition:transform .26s ease-in,opacity .26s;transform:rotateY(-35deg);opacity:0}
+    .nl-hoja.sale-i{transition:transform .26s ease-in,opacity .26s;transform:rotateY(25deg) translateX(20px);opacity:0}
+    .nl-hoja.entra-d{animation:nlEntraD .45s ease-out}
+    .nl-hoja.entra-i{animation:nlEntraI .45s ease-out}
+    @keyframes nlEntraD{from{transform:rotateY(18deg) translateX(30px);opacity:0}}
+    @keyframes nlEntraI{from{transform:rotateY(-25deg);opacity:0}}
+    .nl-pie{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
+    .nl-flecha{width:46px;height:46px;border-radius:50%;border:1px solid rgba(243,223,166,.45);background:rgba(255,255,255,.06);color:#F3DFA6;font-size:1.5rem;cursor:pointer}
+    .nl-opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:12px;font:.84rem system-ui,sans-serif;color:#E8DABC}
+    .nl-op{display:flex;align-items:center;gap:6px}
+    .nl-op select{background:rgba(255,255,255,.08);color:#F6EEDC;border:1px solid rgba(243,223,166,.35);border-radius:999px;padding:4px 8px;font:inherit}
+    .nl-op select option{color:#2A1E45}
+    .nl-op input[type=checkbox]{accent-color:#C9A04A;width:16px;height:16px}
+    .nl-vol input{width:90px;accent-color:#C9A04A}
+    .nl-aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#3B2E5E;color:#fff;padding:11px 18px;border-radius:999px;z-index:9600;font:500 .9rem system-ui,sans-serif;border:1px solid rgba(243,223,166,.4)}
+    @media (prefers-reduced-motion:reduce){.nl-cielo{animation:none}.nl-hoja.sale-d,.nl-hoja.sale-i{transition:none}.nl-hoja.entra-d,.nl-hoja.entra-i{animation:none}}`;
+    document.head.appendChild(css);
+})();
