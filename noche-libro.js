@@ -249,6 +249,7 @@
             "Esta noche quiero que imagines que alguien te entrega una hoja en blanco y te pide que describas quién eres, pero con una condición.",
             "No puedes mencionar tu profesión, tu estado civil, tus hijos, tus propiedades, tu apariencia física ni cuánto dinero tienes.",
             "¿Qué escribirías?",
+            "Tómate un momento.",
             "Puede parecer una pregunta sencilla, pero muchas mujeres descubren que les resulta difícil responderla.",
             "Hemos aprendido a presentarnos ante el mundo a través de nuestras responsabilidades, nuestros logros y las personas que forman parte de nuestra vida.",
             "Soy madre. Soy esposa. Soy empresaria. Soy trabajadora.",
@@ -266,7 +267,7 @@
             "Pasan los días y apenas recibe pedidos.",
             "En lugar de analizar su estrategia comercial, comienza a cuestionar su capacidad.",
             "Piensa que quizás no tiene talento, que otras mujeres son mejores que ella o que nunca conseguirá alcanzar sus objetivos.",
-            "Ha cometido un error de interpretación.",
+            "Pero está cometiendo un error de interpretación.",
             "Está utilizando los resultados de su negocio para determinar su valor como persona.",
             "Un producto puede necesitar mejoras. Una estrategia puede estar equivocada. Un negocio puede atravesar dificultades.",
             "Pero ninguna de esas circunstancias define el valor de la mujer que está detrás de él.",
@@ -303,7 +304,7 @@
             "Si escribes que eres perseverante, recuerda una situación en la que continuaste a pesar de las dificultades.",
             "Si escribes que eres creativa, identifica algo que hayas construido utilizando tus propias ideas.",
             "Si escribes que eres valiente, recuerda una ocasión en la que actuaste a pesar del miedo.",
-            "Si reconoces que eres generosa, piensa en algún momento en el que ofreciste ayuda desde el cariño.",
+            "Si escribes que eres generosa, piensa en algún momento en el que ofreciste ayuda desde el cariño.",
             "Cada cualidad debe estar acompañada de una experiencia de tu propia vida.",
             "Este ejercicio te ayudará a construir una percepción de ti misma basada en hechos, no únicamente en afirmaciones.",
             "Y durante los próximos días, presta atención a la manera en que hablas de ti.",
@@ -411,6 +412,7 @@
         document.getElementById('nlPlay').textContent = conVoz ? '▶ Escuchar' : '📖 Leer';
     }
     window.nlPortada = () => portada();
+    window.nlAlDiario = () => { cerrarTodo(); try { a3Ir('diario'); } catch (e) { } };
 
     function paginar() {
         const hoja = $('nlHoja'); if (!hoja || !L) return;
@@ -436,7 +438,7 @@
         const hoja = $('nlHoja'); if (!hoja || !L) return;
         pag = Math.max(0, Math.min(paginas.length - 1, p)); guardarMarca();
         const ids = paginas[pag] || [];
-        const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${esc(L.ps[i])}</p>`).join('')}${pag === paginas.length - 1 ? '<p class="nl-fin">☾</p>' : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>`;
+        const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${esc(L.ps[i])}</p>`).join('')}${pag === paginas.length - 1 ? `<p class="nl-fin">☾</p>${typeof window.a3Ir === 'function' ? '<button type="button" class="nl-diario" onclick="nlAlDiario()">✍️ Escribir en mi diario</button>' : ''}` : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>`;
         if (!dir) { hoja.innerHTML = html; return; }
         window.efSonidos?.hoja();
         hoja.classList.remove('entra-d', 'entra-i'); hoja.classList.add(dir > 0 ? 'sale-d' : 'sale-i');
@@ -572,6 +574,7 @@
     .nl-titulo span{color:#C2A060;letter-spacing:.35em;font-size:.85rem}
     .nl-p{margin:0 0 .85rem;padding:2px 6px;margin-left:-6px;margin-right:-6px;border-radius:6px;transition:background .5s,color .5s}
     .nl-p.on{background:rgba(214,176,94,.22);color:#3A2A35}
+    .nl-diario{display:block;margin:.8rem auto 0;border:1.5px solid #C9A04A;background:#FFF8EA;color:#6E3F6A;border-radius:999px;padding:9px 18px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
     .nl-fin{text-align:center;color:#C2A060;font-size:1.4rem;margin:.6rem 0 0}
     .nl-num{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:600 .72rem system-ui,sans-serif;color:#B9A27A;letter-spacing:.1em}
     .nl-hoja.sale-d{transition:transform .26s ease-in,opacity .26s;transform:rotateY(-35deg);opacity:0}
