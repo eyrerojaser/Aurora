@@ -124,7 +124,13 @@ document.querySelector('.pestanas').onclick = e => {
 };
 
 /* ---------- productos ---------- */
-async function cargarProductos() { PRODS = await api('/api/admin/tienda/productos'); pintarLista(); if (abierto) abrir(abierto); }
+const CAMPOS_ED = ['e-tipo', 'e-nombre', 'e-cat', 'e-precio', 'e-formato', 'e-stock', 'e-envio', 'e-desc', 'e-canva', 'e-acceso'];
+// Al subir fotos o el archivo se vuelve a pintar el editor: lo que ya escribiste (sin guardar) se conserva
+async function cargarProductos() {
+  const antes = abierto && $('e-nombre') ? Object.fromEntries(CAMPOS_ED.filter(k => $(k)).map(k => [k, $(k).value])) : null;
+  PRODS = await api('/api/admin/tienda/productos'); pintarLista();
+  if (abierto) { abrir(abierto, true); if (antes) { for (const k in antes) if ($(k)) $(k).value = antes[k]; verTipo(); } }
+}
 function pintarLista() {
   $('lista').innerHTML = PRODS.map(p => `<div class="fila-prod">
       ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
@@ -137,7 +143,7 @@ function pintarLista() {
 async function nuevo() { const p = await api('/api/admin/tienda/productos', { json: { nombre: 'Producto nuevo' } }); await cargarProductos(); abrir(p.id); }
 async function activar(id, v) { try { await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { activo: v } }); await cargarProductos(); } catch (e) { alert(e.message); } }
 
-function abrir(id) {
+function abrir(id, quieto) {
   abierto = id; const p = PRODS.find(x => x.id === id); if (!p) return;
   const ed = $('editor'); ed.hidden = false;
   ed.innerHTML = `<b style="font-size:18px;color:#7A3E7E">Editar producto</b>
@@ -174,7 +180,7 @@ function abrir(id) {
     <div class="botones"><button onclick="guardar(${p.id})">Guardar cambios</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar de la tienda' : 'Activar en la tienda'}</button>
       <button class="peligro" onclick="borrar(${p.id})">Borrar</button><span id="guardMsg"></span></div>`;
-  verTipo(); ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  verTipo(); if (!quieto) ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function verTipo() {
   const f = $('e-tipo').value === 'fisico';
@@ -204,7 +210,7 @@ async function subirFotos(files) {
     try { const b = await achicar(f); const fd = new FormData(); fd.append('foto', b, 'foto'); await api(`/api/admin/tienda/productos/${id}/fotos`, { method: 'POST', body: fd }); }
     catch (e) { $('fotoMsg').textContent = 'No se pudo subir una foto: ' + e.message; }
   }
-  await cargarProductos();
+  await cargarProductos(); if ($('fotoMsg')) $('fotoMsg').textContent = '✓ Fotos listas';
 }
 async function borrarFoto(f) { if (!confirm('¿Quitar esta foto?')) return; await api('/api/admin/tienda/fotos/' + f, { method: 'DELETE' }); cargarProductos(); }
 async function portada(f) { await api('/api/admin/tienda/fotos/' + f, { method: 'PATCH', json: {} }); cargarProductos(); }
@@ -222,7 +228,7 @@ async function subirArchivo(file) {
       barra.firstElementChild.style.width = ((n + 1) / ini.partes * 100) + '%';
     }
     await api(`/api/admin/tienda/archivos/${ini.id}/listo`, { json: {} });
-    msg.innerHTML = '<span class="ok">✓ Archivo listo</span>'; await cargarProductos();
+    await cargarProductos(); $('archMsg').innerHTML = '<span class="ok">✓ Archivo listo. Toca «Guardar cambios» para guardar lo demás.</span>';
   } catch (e) { msg.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
 
