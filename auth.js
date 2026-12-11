@@ -65,7 +65,7 @@ function pedirCodigoAcceso(nombre, email) {
         ventana.innerHTML = `
             <div class="a2-login-fondo" style="z-index: 10001;">
                 <div class="a2-login-card">
-                    <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-loto">
+                    <img src="/static/images/corona-loto.webp" alt="" class="a2-loto">
                     <h2 class="a2-login-titulo" style="font-size: 2rem;">Revisa tu email</h2>
                     <p class="a2-login-texto">Te enviamos un código de 6 dígitos a<br><strong id="codigo-email-destino"></strong></p>
                     <input type="text" id="codigo-acceso-input" class="a2-input a2-input-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
@@ -164,7 +164,7 @@ function mostrarRegistro() {
     formulario.innerHTML = `
         <div class="a2-login-fondo">
             <div class="a2-login-card">
-                <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-loto">
+                <img src="/static/images/corona-loto.webp" alt="" class="a2-loto">
                 <h2 class="a2-login-titulo">Nació la Reina</h2>
                 <p class="a2-login-sub">Tu guía de empoderamiento</p>
                 <p class="a2-login-texto">Un espacio solo para ti,<br>para florecer un día a la vez.</p>
@@ -227,7 +227,7 @@ function mostrarRegistro() {
             // Antes del lanzamiento: las cuentas nuevas quedan en la lista de espera
             if (data.cerrado) {
                 formulario.querySelector('.a2-login-card').innerHTML = `
-                    <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-loto">
+                    <img src="/static/images/corona-loto.webp" alt="" class="a2-loto">
                     <h2 class="a2-login-titulo">¡Ya casi, ${nombre.replace(/[<>&"]/g, '')}!</h2>
                     <p class="a2-login-texto">${data.error}</p>
                     <a class="a2-btn" href="/lista-espera" style="display:block;text-decoration:none;text-align:center">🌸 Ver la lista de espera</a>`;
