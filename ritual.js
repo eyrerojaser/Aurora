@@ -270,7 +270,7 @@
     async function decir(i, texto, sesion) {
         const k = rm.e, L = await cargarLocutora(), clave = `l-${k}-${(rm.v % RITUAL_VOZ[k][2].length) * 10 + i}`;
         if (i === 0) {   // saludo con su nombre (si hay voz de locutora), si no el saludo general
-            if (nombreCorto() && L[`l-${k}-1`] && await sonar(`/api/locutora/saludo/${k}/${rm.v % RITUAL_VOZ[k][2].length}.mp3`, sesion)) return;
+            if (nombreCorto() && L[`l-${k}-1`] && await sonar(`/api/locutora/saludo/${k}/${rm.v % RITUAL_VOZ[k][2].length}.mp3?n=${encodeURIComponent(nombreCorto())}`, sesion)) return;
             texto = saludoTxt(k, '');
         }
         if (L[clave] && L[clave] === huella(texto) && await sonar(`/api/locutora/${clave}.mp3?h=${L[clave]}`, sesion)) return;

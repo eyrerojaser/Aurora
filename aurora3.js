@@ -267,3 +267,42 @@ window.addEventListener('seccion-changed', () => setTimeout(() => {
     if (document.getElementById('seccion-cartas-poder')?.classList.contains('activa')) setTimeout(() => cpVoltear(false), 900);
     else clearInterval(cpTimer);
 }, 40));
+
+// ===== Cambiar mi nombre (Yo → Mi nombre) =====
+function efCambiarNombre() {
+    let u = null;
+    try { u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || JSON.parse(localStorage.getItem('usuario') || 'null'); } catch (e) { }
+    const fondo = document.createElement('div');
+    fondo.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,20,35,.5);display:flex;align-items:center;justify-content:center;padding:18px';
+    fondo.innerHTML = `<div style="background:#fff;border-radius:22px;padding:22px;width:min(380px,100%);font-family:Poppins,sans-serif;color:#4E3446">
+      <h3 style="margin:0 0 .3rem;font:400 2rem 'Great Vibes',cursive;color:#8B4789">Mi nombre</h3>
+      <p style="margin:0 0 1rem;font-size:.9rem;line-height:1.45">Así te va a saludar Ella Florece, también en los audios.</p>
+      <input id="efNomIn" maxlength="40" autocomplete="given-name" style="width:100%;box-sizing:border-box;border:1.5px solid #EAD9E1;border-radius:12px;padding:12px;font:inherit;font-size:1rem;color:#4E3446">
+      <p id="efNomErr" style="color:#B03A5B;font-size:.85rem;min-height:1.2em;margin:.4rem 0"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" id="efNomNo" style="border:1.5px solid #E3C3D5;background:#fff;color:#8B4789;border-radius:999px;padding:10px 18px;font:inherit;font-weight:600">Cancelar</button>
+        <button type="button" id="efNomSi" style="border:0;background:linear-gradient(135deg,#B566A8,#8B4789);color:#fff;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600">Guardar</button>
+      </div></div>`;
+    document.body.appendChild(fondo);
+    const inp = fondo.querySelector('#efNomIn'), err = fondo.querySelector('#efNomErr');
+    inp.value = (u && u.nombre) || ''; inp.focus(); inp.select();
+    const cerrar = () => fondo.remove();
+    fondo.querySelector('#efNomNo').onclick = cerrar;
+    fondo.onclick = e => { if (e.target === fondo) cerrar(); };
+    const guardar = async () => {
+        const nombre = inp.value.trim();
+        if (!nombre) { err.textContent = 'Escribe tu nombre'; return; }
+        err.textContent = 'Guardando…';
+        try {
+            const r = await fetch('/api/usuario/nombre', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre }) });
+            const j = await r.json();
+            if (!r.ok || !j.ok) { err.textContent = j.error || 'No se pudo guardar'; return; }
+            if (typeof usuarioActual !== 'undefined' && usuarioActual) usuarioActual.nombre = j.nombre;
+            try { const g = JSON.parse(localStorage.getItem('usuario') || '{}'); g.nombre = j.nombre; localStorage.setItem('usuario', JSON.stringify(g)); } catch (e) { }
+            err.style.color = '#3F7A56'; err.textContent = `¡Listo, ${j.nombre.split(' ')[0]}! 💗`;
+            setTimeout(() => location.reload(), 900);
+        } catch (e) { err.textContent = 'Revisa tu conexión'; }
+    };
+    fondo.querySelector('#efNomSi').onclick = guardar;
+    inp.onkeydown = e => { if (e.key === 'Enter') guardar(); };
+}

@@ -948,6 +948,23 @@ def obtener_sesion():
         }), 200
     return jsonify({'logueado': False}), 200
 
+@app.route('/api/usuario/nombre', methods=['PUT'])
+@limiter.limit("20 per hour")
+def cambiar_nombre():
+    if 'usuario_id' not in session:
+        return jsonify({'error': 'No autenticado'}), 401
+    nombre = re.sub(r'\s+', ' ', str((request.get_json(silent=True) or {}).get('nombre', ''))).strip()[:40]
+    if not nombre or not re.search(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', nombre) or re.search(r'[<>{}]', nombre):
+        return jsonify({'error': 'Escribe tu nombre'}), 400
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute('UPDATE usuarios SET nombre = %s WHERE id = %s', (nombre, session['usuario_id']))
+        conn.commit()
+    finally:
+        cur.close(); conn.close()
+    session['nombre'] = nombre
+    return jsonify({'ok': True, 'nombre': nombre})
+
 @app.route('/api/sesion', methods=['DELETE'])
 def cerrar_sesion():
     session.clear()

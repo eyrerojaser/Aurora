@@ -252,7 +252,7 @@
         if (!op.voz) return void await espera(1800 + conNombre(l, n).length * 55, s);
         if (!loc) { try { const r = await fetch('/api/locutora'); loc = r.ok ? await r.json() : {}; } catch (e) { loc = {}; } }
         // con su nombre: se pide al servidor (se hace una sola vez por nombre y se guarda)
-        if (l.includes('{n}') && n && Object.keys(loc).length && await sonar(`/api/locutora/saludo/esp${k}/${i}.mp3`, s)) return;
+        if (l.includes('{n}') && n && Object.keys(loc).length && await sonar(`/api/locutora/saludo/esp${k}/${i}.mp3?n=${encodeURIComponent(n)}`, s)) return;
         const t = conNombre(l, ''), clave = `l-espejo-${k * 20 + i}`;
         if (loc[clave] && loc[clave] === huella(t) && await sonar(`/api/locutora/${clave}.mp3?h=${loc[clave]}`, s)) return;
         await espera(1800 + conNombre(l, n).length * 55, s);   // sin audio: el tiempo de leerla
