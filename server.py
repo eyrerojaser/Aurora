@@ -170,8 +170,9 @@ def honeypot():
 @app.before_request
 def dominio_viejo():
     host = (request.host or '').split(':')[0].lower()
-    # solo páginas que se abren en el navegador; los avisos de Stripe (POST a /api/...) siguen funcionando igual
-    if host in ('ellaflorece.com', 'www.ellaflorece.com', 'www.naciolareina.com') and request.method in ('GET', 'HEAD') and not request.path.startswith('/api/'):
+    # solo páginas que se abren en el navegador; los avisos de Stripe (POST a /api/...) siguen funcionando igual.
+    # El journal y el diario se quedan: lo escrito vive en el aparato, atado a este dominio, y desde ahí avisan cómo mudarse.
+    if host in ('ellaflorece.com', 'www.ellaflorece.com', 'www.naciolareina.com') and request.method in ('GET', 'HEAD') and not request.path.startswith(('/api/', '/journal', '/diario', '/static/')):
         return redirect('https://naciolareina.com' + request.full_path.rstrip('?'), code=301)
 
 # Excluir archivos estáticos de la limitación para evitar errores de carga de interfaz
