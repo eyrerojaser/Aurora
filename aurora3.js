@@ -202,7 +202,7 @@ function a3PintarPremium() {
     const caja = document.getElementById('a3PremiumCaja');
     if (caja) caja.style.display = window.premiumAbierto ? 'none' : '';
     if (titulo) titulo.textContent = premium ? 'Eres Premium ✨' : 'Prueba Premium 7 días gratis';
-    if (sub) sub.textContent = premium ? 'Gracias por apoyar a Ella Florece. Toca para ver tu plan.' : 'Hábitos, tu año 2027, collage y las 40 cartas';
+    if (sub) sub.textContent = premium ? 'Gracias por apoyar a Nació la Reina. Toca para ver tu plan.' : 'Hábitos, tu año 2027, collage y las 40 cartas';
 }
 
 function a3PintarYo() {
@@ -215,9 +215,9 @@ function a3PintarYo() {
 }
 
 function a3Compartir() {
-    const texto = 'Te recomiendo Ella Florece, una app para cuidarte y creer más en ti 💗 ' + location.origin;
+    const texto = 'Te recomiendo Nació la Reina, una app para cuidarte y creer más en ti 💗 ' + location.origin;
     if (navigator.share) {
-        navigator.share({ title: 'Ella Florece', text: texto }).catch(() => {});
+        navigator.share({ title: 'Nació la Reina', text: texto }).catch(() => {});
     } else if (typeof compartirWhatsApp === 'function') {
         compartirWhatsApp();
     } else {
@@ -276,7 +276,7 @@ function efCambiarNombre() {
     fondo.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,20,35,.5);display:flex;align-items:center;justify-content:center;padding:18px';
     fondo.innerHTML = `<div style="background:#fff;border-radius:22px;padding:22px;width:min(380px,100%);font-family:Poppins,sans-serif;color:#4E3446">
       <h3 style="margin:0 0 .3rem;font:400 2rem 'Great Vibes',cursive;color:#8B4789">Mi nombre</h3>
-      <p style="margin:0 0 1rem;font-size:.9rem;line-height:1.45">Así te va a saludar Ella Florece, también en los audios.</p>
+      <p style="margin:0 0 1rem;font-size:.9rem;line-height:1.45">Así te va a saludar Nació la Reina, también en los audios.</p>
       <input id="efNomIn" maxlength="40" autocomplete="given-name" style="width:100%;box-sizing:border-box;border:1.5px solid #EAD9E1;border-radius:12px;padding:12px;font:inherit;font-size:1rem;color:#4E3446">
       <p id="efNomErr" style="color:#B03A5B;font-size:.85rem;min-height:1.2em;margin:.4rem 0"></p>
       <div style="display:flex;gap:8px;justify-content:flex-end">

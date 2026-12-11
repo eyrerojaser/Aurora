@@ -1,6 +1,6 @@
-// Ella Florece · Programa de afiliadas
+// Nació la Reina · Programa de afiliadas
 // - Guarda el código de quien te invitó (?ref=CODIGO) y lo anota cuando la persona entra a su cuenta.
-// - «Gana con Ella Florece» (en Yo): unirse, copiar el enlace, conectar Stripe para cobrar y ver lo ganado.
+// - «Gana con Nació la Reina» (en Yo): unirse, copiar el enlace, conectar Stripe para cobrar y ver lo ganado.
 (function () {
     const $ = id => document.getElementById(id);
     const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +31,7 @@
     window.addEventListener('load', () => setTimeout(atribuir, 1500));
     document.addEventListener('seccion-changed', () => atribuir());
 
-    // ---------- 3. la pantalla «Gana con Ella Florece» ----------
+    // ---------- 3. la pantalla «Gana con Nació la Reina» ----------
     let datos = null;
     async function cargar() {
         const r = await fetch('/api/afiliados/yo', { credentials: 'include' });
@@ -51,7 +51,7 @@
         if (!datos.afiliada) {
             h.innerHTML = `${cerrarBtn()}
               <p class="af-etq">Programa de afiliadas</p>
-              <h2 class="af-titulo">Gana con Ella Florece</h2>
+              <h2 class="af-titulo">Gana con Nació la Reina</h2>
               <p class="af-intro">Recomienda la app a otras mujeres y gana el <b>${pct}%</b> de lo que pagan por Premium, <b>cada mes</b> mientras sigan suscritas.</p>
               <div class="af-pasos">
                 <div><span>1</span><p><b>Únete</b> y recibe tu enlace personal.</p></div>
@@ -66,7 +66,7 @@
         const pausada = datos.estado !== 'activa';
         h.innerHTML = `${cerrarBtn()}
           <p class="af-etq">Programa de afiliadas</p>
-          <h2 class="af-titulo">Gana con Ella Florece</h2>
+          <h2 class="af-titulo">Gana con Nació la Reina</h2>
           ${pausada ? '<p class="af-aviso">Tu enlace está en pausa. Escríbenos si tienes dudas.</p>' : ''}
           <p class="af-sub">Tu enlace personal</p>
           <div class="af-enlace"><input readonly value="${esc(datos.enlace)}" id="afEnlace" onclick="this.select()"><button type="button" onclick="afCopiar()">Copiar</button></div>
@@ -101,9 +101,9 @@
         const b = i.nextElementSibling; b.textContent = '¡Copiado!'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600);
     };
     window.afCompartir = async function () {
-        const texto = 'Estoy usando Ella Florece, una app para cuidarte, quererte y florecer 🌸 Pruébala aquí (enlace de afiliada):';
+        const texto = 'Estoy usando Nació la Reina, una app para cuidarte, quererte y florecer 🌸 Pruébala aquí (enlace de afiliada):';
         const url = datos.enlace;
-        if (navigator.share) { try { await navigator.share({ title: 'Ella Florece', text: texto, url }); } catch (e) { } }
+        if (navigator.share) { try { await navigator.share({ title: 'Nació la Reina', text: texto, url }); } catch (e) { } }
         else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank');
     };
     window.afStripe = async function (b) {

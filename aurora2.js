@@ -75,7 +75,7 @@ function actualizarSaludoPortada() {
         if (sub) sub.textContent = 'Bienvenida a tu espacio';
     } else {
         saludo.textContent = momento;
-        nombre.textContent = 'Ella Florece';
+        nombre.textContent = 'Nació la Reina';
         if (sub) sub.textContent = 'Tu guía de empoderamiento';
     }
 }

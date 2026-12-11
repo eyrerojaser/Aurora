@@ -166,6 +166,13 @@ def honeypot():
     print(f"🚫 BOT BLOQUEADO 1h: IP {ip} intentó acceder a {request.path}")
     return "Not Found", 404
 
+# El nombre viejo (ellaflorece.com) manda a la gente al dominio nuevo, con el mismo camino
+@app.before_request
+def dominio_viejo():
+    host = (request.host or '').split(':')[0].lower()
+    if host in ('ellaflorece.com', 'www.ellaflorece.com', 'www.naciolareina.com'):
+        return redirect('https://naciolareina.com' + request.full_path.rstrip('?'), code=301)
+
 # Excluir archivos estáticos de la limitación para evitar errores de carga de interfaz
 @app.before_request
 def check_static():
@@ -190,7 +197,7 @@ def _brevo(metodo, ruta, datos):
 def correo_configurado():
     return bool(BREVO_API_KEY or resend.api_key)
 
-def _enviar_correo(para, asunto, html, remitente='Ella Florece'):
+def _enviar_correo(para, asunto, html, remitente='Nació la Reina'):
     """Envía un correo con Brevo; si no hay clave de Brevo, con Resend. Devuelve True si salió."""
     if BREVO_API_KEY:
         try:
@@ -245,15 +252,15 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
         from html import escape
         n = escape(nombre.split(' ')[0])
         params = {
-            "from": f"Ella Florece <{EMAIL_REMITENTE}>",
+            "from": f"Nació la Reina <{EMAIL_REMITENTE}>",
             "reply_to": [ADMIN_EMAIL],
             "to": [email],
-            "subject": f"🌸 {nombre.split(' ')[0]}, bienvenida a Ella Florece (y tu regalo)",
+            "subject": f"🌸 {nombre.split(' ')[0]}, bienvenida a Nació la Reina (y tu regalo)",
             "html": f"""
             <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 560px; margin: 0 auto; background: #FFF8F8; border-radius: 22px; overflow: hidden; color: #56414A;">
               <div style="background: linear-gradient(160deg, #4E2A52, #6B3B6E); padding: 34px 24px; text-align: center;">
                 <p style="margin: 0; color: #F2D28A; font: 700 11px Arial, sans-serif; letter-spacing: 3px;">BIENVENIDA</p>
-                <h1 style="margin: 8px 0 0; color: #ffffff; font-size: 34px; font-weight: normal; font-style: italic;">Ella Florece</h1>
+                <h1 style="margin: 8px 0 0; color: #ffffff; font-size: 34px; font-weight: normal; font-style: italic;">Nació la Reina</h1>
               </div>
               <div style="padding: 28px 26px;">
                 <p style="font-size: 18px; color: #8B4789; margin: 0 0 14px;">Hola, {n} 💗</p>
@@ -289,13 +296,13 @@ def enviar_notificacion_lista_espera(nombre, email, telefono, intereses=None):
         fecha_actual = datetime.now().strftime('%d/%m/%Y %H:%M')
         
         params = {
-            "from": f"Ella Florece Lista de Espera <{EMAIL_REMITENTE}>",
+            "from": f"Nació la Reina Lista de Espera <{EMAIL_REMITENTE}>",
             "to": [ADMIN_EMAIL],
-            "subject": f"🌸 Nueva inscripción en Ella Florece: {nombre}",
+            "subject": f"🌸 Nueva inscripción en Nació la Reina: {nombre}",
             "html": f"""
             <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%); border-radius: 20px; padding: 30px;">
                 <div style="text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Ella Florece</h1>
+                    <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Nació la Reina</h1>
                     <p style="color: #8b7d7d; margin: 10px 0 0 0;">Nueva inscripción en la lista de espera</p>
                 </div>
                 
@@ -335,7 +342,7 @@ def enviar_notificacion_lista_espera(nombre, email, telefono, intereses=None):
             """
         }
         
-        ok = _enviar_correo(ADMIN_EMAIL, params["subject"], params["html"], 'Ella Florece Lista de Espera')
+        ok = _enviar_correo(ADMIN_EMAIL, params["subject"], params["html"], 'Nació la Reina Lista de Espera')
         if ok: print(f"✅ Email enviado a {ADMIN_EMAIL} para registro de {nombre}")
         return ok
         
@@ -604,10 +611,10 @@ def _html_correo(titulo, cuerpo):
     return f'''<div style="background:#FFF9F2;padding:28px 12px;font-family:Georgia,serif;color:#4E3B49">
       <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #F1E1E8">
         <div style="background:#8E5466;padding:22px;text-align:center;border-bottom:3px solid #D9B86A">
-          <div style="font-size:30px;color:#FFF3E4;font-style:italic">Ella Florece</div>
+          <div style="font-size:30px;color:#FFF3E4;font-style:italic">Nació la Reina</div>
           <div style="font-size:11px;letter-spacing:3px;color:#D9B86A;margin-top:4px">PAPELERÍA DE AMOR PROPIO</div></div>
         <div style="padding:26px 26px 30px;line-height:1.6"><h2 style="color:#7A3E7E;font-weight:normal;margin:0 0 12px">{titulo}</h2>{cuerpo}</div></div>
-      <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Ella Florece · Eyre Rojas</p></div>'''
+      <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Nació la Reina · Eyre Rojas</p></div>'''
 
 tienda_confirmar_pago, tienda_anular_reembolso = tienda.instalar(
     app, get_db, es_admin, _enviar_correo, limiter, stripe,
@@ -763,9 +770,9 @@ def enviar_codigo_acceso(email, codigo):
         if not correo_configurado():
             print("⚠️ Correo no configurado: no se puede enviar el código de acceso")
             return False
-        return _enviar_correo(email, f"🌸 Tu código para entrar a Ella Florece: {codigo}", f"""
+        return _enviar_correo(email, f"🌸 Tu código para entrar a Nació la Reina: {codigo}", f"""
             <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg, #fff5f8 0%, #fffaf5 100%); border-radius: 20px; padding: 30px; text-align: center;">
-                <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Ella Florece</h1>
+                <h1 style="color: #8b4789; font-size: 28px; margin: 0;">🌸 Nació la Reina</h1>
                 <p style="color: #6b3f3f; font-size: 16px; line-height: 1.6;">Este es tu código para entrar:</p>
                 <p style="font-size: 36px; letter-spacing: 8px; font-weight: bold; color: #8b4789; background: white; border: 2px solid #f4c542; border-radius: 15px; padding: 15px; margin: 20px 0;">{codigo}</p>
                 <p style="color: #8b7d7d; font-size: 14px;">Vence en {CODIGO_MINUTOS} minutos. Si tú no lo pediste, ignora este mensaje.</p>
@@ -811,7 +818,7 @@ def registro():
                 c0.commit()
             k0.close(); c0.close()
             if not existe:
-                return jsonify({'cerrado': True, 'error': 'Ella Florece abre muy pronto 🌸 Ya te anotamos en la lista de espera: te avisaremos a tu correo para que seas de las primeras.'}), 403
+                return jsonify({'cerrado': True, 'error': 'Nació la Reina abre muy pronto 🌸 Ya te anotamos en la lista de espera: te avisaremos a tu correo para que seas de las primeras.'}), 403
 
         # Si este navegador ya tiene sesión con ese mismo email, no hace falta código
         if session.get('usuario_id') and session.get('email') == email:
@@ -1758,7 +1765,7 @@ def respuesta_si_no_es_premium():
     """Devuelve la respuesta 403 si la usuaria de esta sesión no es Premium; None si lo es."""
     if usuario_es_premium(session.get('usuario_id'), get_user_email_from_session()):
         return None
-    return jsonify({'error': 'Esta función es parte de Ella Florece Premium', 'premium_requerido': True}), 403
+    return jsonify({'error': 'Esta función es parte de Nació la Reina Premium', 'premium_requerido': True}), 403
 
 @app.route('/api/premium/status', methods=['GET'])
 def verificar_premium():
@@ -1814,8 +1821,8 @@ def verificar_premium():
 
 # Planes de Aurora Premium. Los precios los fija el servidor (en centavos de dólar).
 PLANES_PREMIUM = {
-    'mensual': {'monto': 699, 'intervalo': 'month', 'descripcion': 'Suscripción mensual a Ella Florece Premium - Tu Guía de Empoderamiento'},
-    'anual': {'monto': 6999, 'intervalo': 'year', 'descripcion': 'Suscripción anual a Ella Florece Premium - Tu Guía de Empoderamiento'},
+    'mensual': {'monto': 699, 'intervalo': 'month', 'descripcion': 'Suscripción mensual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
+    'anual': {'monto': 6999, 'intervalo': 'year', 'descripcion': 'Suscripción anual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
 }
 DIAS_PRUEBA_GRATIS = 7   # solo la primera vez que alguien se suscribe
 
@@ -1849,7 +1856,7 @@ def crear_checkout():
         conn.close()
         
         if existing and existing['estado'] == 'activo':
-            return jsonify({'error': 'Ya tienes Ella Florece Premium activo'}), 400
+            return jsonify({'error': 'Ya tienes Nació la Reina Premium activo'}), 400
         
         customer_id = existing['stripe_customer_id'] if existing else None
         # La prueba gratis es solo para quien nunca ha tenido una suscripción
@@ -1871,7 +1878,7 @@ def crear_checkout():
                 'price_data': {
                     'currency': 'usd',
                     'product_data': {
-                        'name': 'Ella Florece Premium',
+                        'name': 'Nació la Reina Premium',
                         'description': info['descripcion']
                     },
                     'unit_amount': info['monto'],
@@ -2077,7 +2084,7 @@ def ai_coach():
         
         if not premium:
             return jsonify({
-                'respuesta': 'Los mensajes de apoyo de Ella Florece son una función Premium. 💜'
+                'respuesta': 'Los mensajes de apoyo de Nació la Reina son una función Premium. 💜'
             }), 200
         
         data = request.get_json()
@@ -3049,7 +3056,7 @@ def _fb_drive(fid):
             f'https://drive.google.com/uc?export=download&id={fid}']
     for u in urls:
         try:
-            req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (EllaFlorece Flipbook)'})
+            req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (NacioLaReina Flipbook)'})
             with urllib.request.urlopen(req, timeout=40) as r:
                 datos = r.read(FLIPBOOK_MAX + 1)
             if len(datos) > FLIPBOOK_MAX: return 413, b''
@@ -3248,7 +3255,7 @@ def admin_musica():
 
 
 # ============ PROGRAMA DE AFILIADAS (automático con Stripe Connect) ============
-# 1) Cada afiliada tiene un enlace ellaflorece.com/?ref=CODIGO.
+# 1) Cada afiliada tiene un enlace naciolareina.com/?ref=CODIGO.
 # 2) Quien entra por ese enlace y se registra queda anotada a nombre de la afiliada.
 # 3) Cada cobro de Premium de esa persona (invoice.paid) genera una comisión.
 # 4) La comisión espera AFILIADO_DIAS_RETENCION días (por si hay reembolso) y luego
@@ -3370,7 +3377,7 @@ def afi_conectar():
             cur.execute('SELECT email FROM usuarios WHERE id = %s', (uid,)); em = (cur.fetchone() or [None])[0]
             acc = stripe.Account.create(type='express', country=AFI_PAIS(), email=em or None,
                                         capabilities={'transfers': {'requested': True}},
-                                        business_profile={'product_description': 'Afiliada de Ella Florece'},
+                                        business_profile={'product_description': 'Afiliada de Nació la Reina'},
                                         metadata={'usuario_id': uid, 'codigo': a[1]})
             acc_id = acc.id
             cur.execute('UPDATE afiliadas SET stripe_account_id = %s WHERE id = %s', (acc_id, a[0])); conn.commit()
@@ -3429,7 +3436,7 @@ def afi_pagar_vencidas(forzar=False):
             if not total or total < 50: continue   # Stripe pide un mínimo; se junta con el próximo mes
             try:
                 tr = stripe.Transfer.create(amount=int(total), currency='usd', destination=acc,
-                                            description='Comisiones Ella Florece', metadata={'afiliada_id': aid},
+                                            description='Comisiones Nació la Reina', metadata={'afiliada_id': aid},
                                             idempotency_key=f'afi-{aid}-{min(ids)}-{max(ids)}-{len(ids)}')
                 cur.execute("UPDATE afiliado_comisiones SET estado = 'pagada', transfer_id = %s, pagada_en = NOW() WHERE id = ANY(%s)", (tr.id, ids))
                 conn.commit(); hechas += 1

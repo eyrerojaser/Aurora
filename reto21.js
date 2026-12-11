@@ -167,7 +167,7 @@
         x.fillStyle = '#6E5A64'; x.font = 'italic 36px Lora, Georgia, serif';
         x.fillText('21 días eligiéndome, conociéndome,', W / 2, 920); x.fillText('valorándome y descubriendo mi poder.', W / 2, 970);
         x.fillStyle = '#A893A0'; x.font = '30px system-ui, sans-serif'; x.fillText(new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 1060);
-        x.fillStyle = '#8B4789'; x.font = '80px "Great Vibes", cursive'; x.fillText('Ella Florece', W / 2, 1170);
+        x.fillStyle = '#8B4789'; x.font = '80px "Great Vibes", cursive'; x.fillText('Nació la Reina', W / 2, 1170);
         x.fillStyle = '#A893A0'; x.font = '600 26px system-ui, sans-serif'; x.fillText('@ELLAFLORECEAPP', W / 2, 1235);
         const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93)); const f = new File([blob], 'certificado-21-dias-ella-florece.jpg', { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }

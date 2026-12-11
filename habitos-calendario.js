@@ -510,9 +510,9 @@ async function habPintarRecordar() {
             <p class="hb-rec-btns"><button type="button" onclick="habProbarAhora(this)">Mandarme una de prueba</button> <button type="button" onclick="habRevisar()">Revisar</button></p>
             <div id="hbRevision"></div>`;
     } else if (habEsIphoneSinInstalar()) {
-        caja.innerHTML = '<p>🔔 Para recibir recordatorios en el iPhone, primero agrega Ella Florece a tu pantalla de inicio (Compartir → Agregar a pantalla de inicio) y ábrela desde ahí.</p>';
+        caja.innerHTML = '<p>🔔 Para recibir recordatorios en el iPhone, primero agrega Nació la Reina a tu pantalla de inicio (Compartir → Agregar a pantalla de inicio) y ábrela desde ahí.</p>';
     } else if ('Notification' in window && Notification.permission === 'denied') {
-        caja.innerHTML = '<p>🔕 Las notificaciones de Ella Florece están apagadas en tu teléfono. Actívalas en Ajustes → Notificaciones → Ella Florece, y vuelve aquí.</p>';
+        caja.innerHTML = '<p>🔕 Las notificaciones de Nació la Reina están apagadas en tu teléfono. Actívalas en Ajustes → Notificaciones → Nació la Reina, y vuelve aquí.</p>';
     } else {
         caja.innerHTML = '<button type="button" class="hb-activar" onclick="activarNotificacionesHabitos()">🔔 Activar recordatorios</button>';
     }
@@ -547,7 +547,7 @@ async function habProbarAhora(btn) {
     let j = {};
     try { j = await (await fetch('/api/push/test', { method: 'POST', credentials: 'include' })).json(); } catch (e) { j = { motivo: 'red' }; }
     const msj = j.success
-        ? '✅ Enviada. Debe llegarte en unos segundos. Si no aparece, revisa en el teléfono: Ajustes → Notificaciones → Ella Florece (que esté permitido, con «Avisos» y sin modo Concentración).'
+        ? '✅ Enviada. Debe llegarte en unos segundos. Si no aparece, revisa en el teléfono: Ajustes → Notificaciones → Nació la Reina (que esté permitido, con «Avisos» y sin modo Concentración).'
         : j.motivo === 'servidor' ? '⚠️ El servidor no tiene las claves de notificaciones (VAPID) puestas en Render.'
         : j.motivo === 'sin_suscripcion' ? '⚠️ Este teléfono no quedó registrado. Toca otra vez «Mandarme una de prueba»; si sigue igual, borra la app de la pantalla de inicio, vuelve a agregarla y activa los recordatorios.'
         : j.motivo === 'vencida' ? '⚠️ El registro de este teléfono estaba vencido. Ya lo borré: cierra la app, ábrela de nuevo y vuelve a probar.'
@@ -595,7 +595,7 @@ function habAviso(texto) {
 async function suscribirNotificacionesPush() {
     try {
         if (habEsIphoneSinInstalar()) {
-            habAviso('En el iPhone, los recordatorios funcionan cuando Ella Florece está agregada a la pantalla de inicio. Agrégala y ábrela desde ahí.');
+            habAviso('En el iPhone, los recordatorios funcionan cuando Nació la Reina está agregada a la pantalla de inicio. Agrégala y ábrela desde ahí.');
             return false;
         }
         if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -610,7 +610,7 @@ async function suscribirNotificacionesPush() {
         }
         const permiso = await Notification.requestPermission();
         if (permiso !== 'granted') {
-            habAviso('Para recibir recordatorios, permite las notificaciones de Ella Florece en los ajustes del teléfono.');
+            habAviso('Para recibir recordatorios, permite las notificaciones de Nació la Reina en los ajustes del teléfono.');
             return false;
         }
         const registration = await registrarServiceWorkerPush();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Armador de catálogo · Ella Florece</title>
+<title>Armador de catálogo · Nació la Reina</title>
 <meta name="description" content="Arma tu catálogo estilo revista con tus fotos, precios y links de compra, sin Canva. Descárgalo en PDF y conviértelo en flipbook.">
 <meta name="theme-color" content="#F4EEEB">
 <link rel="icon" href="/static/images/papeleria/rosa-1.webp">
@@ -252,7 +252,7 @@ function partir(font, t, tam, w) {
 let generando = null;
 async function armar(final) {
   const doc = await PDFDocument.create(); doc.registerFontkit(fontkit);
-  doc.setTitle(`${val('revista')} · ${val('salon')}`); doc.setCreator('Armador de catálogo · Ella Florece');
+  doc.setTitle(`${val('revista')} · ${val('salon')}`); doc.setCreator('Armador de catálogo · Nació la Reina');
   const [fb, rb] = await Promise.all([traer(BASE + 'fondo.pdf'), traer(BASE + 'frente.pdf')]);
   const idx = [...Array(SPEC.paginas).keys()];
   const fondo = await doc.embedPdf(fb, idx), frente = await doc.embedPdf(rb, idx);
@@ -301,7 +301,7 @@ async function armar(final) {
     }
     if (!llaveOk) {   // vista previa: marca de agua
       page.drawText('VISTA PREVIA', { x: 120, y: 260, size: 64, font: fuentes.PopM, color: rgb(.55, .28, .54), opacity: .22, rotate: degrees(32) });
-      page.drawText('Armador de catálogo · ellaflorece.com/catalogo', { x: 306 - fuentes.PopL.widthOfTextAtSize('Armador de catálogo · ellaflorece.com/catalogo', 9) / 2, y: 12, size: 9, font: fuentes.PopL, color: rgb(.55, .28, .54), opacity: .7 });
+      page.drawText('Armador de catálogo · naciolareina.com/catalogo', { x: 306 - fuentes.PopL.widthOfTextAtSize('Armador de catálogo · naciolareina.com/catalogo', 9) / 2, y: 12, size: 9, font: fuentes.PopL, color: rgb(.55, .28, .54), opacity: .7 });
     }
   }
   return doc.save();

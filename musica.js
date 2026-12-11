@@ -49,7 +49,7 @@
         const p = pistas.find(x => x.id === id); if (!p) return;
         if (actual && actual.id === id) { audio.paused ? audio.play() : audio.pause(); }
         else { conectar(); actual = p; audio.src = `/api/musica/${id}.mp3`; audio.play().catch(() => {}); }
-        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: 'Ella Florece', album: 'Música para el alma' });
+        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: 'Nació la Reina', album: 'Música para el alma' });
         barra(); pintar();
     };
     window.muPausa = () => { if (!actual) return; conectar(); audio.paused ? audio.play() : audio.pause(); };

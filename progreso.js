@@ -1,5 +1,5 @@
 // ============================================================
-// MI PROGRESO · todo lo que has florecido en Ella Florece
+// MI PROGRESO · todo lo que has florecido en Nació la Reina
 // Lee /api/progreso (un resumen de todas las secciones).
 // ============================================================
 (function () {

@@ -25,11 +25,11 @@
   @keyframes g { to { transform: rotate(360deg); } }
   .prod { font-weight: 600; color: #7A3E7E; font-size: 1.15rem; }
 </style>
-<title>¡Gracias por tu compra! · Ella Florece</title>
+<title>¡Gracias por tu compra! · Nació la Reina</title>
 </head>
 <body>
 <div class="caja" id="caja">
-  <div class="sup">Papelería Ella Florece</div>
+  <div class="sup">Papelería Nació la Reina</div>
   <div class="gv">¡Gracias!</div>
   <p>Estamos confirmando tu pago…</p>
   <div class="giro"></div>
@@ -44,17 +44,17 @@ async function revisar() {
     const r = await fetch('/api/tienda/pedido?s=' + encodeURIComponent(sid));
     const j = await r.json();
     if (j.estado === 'pagado' && j.tipo === 'fisico') {
-      document.getElementById('caja').innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">¡Gracias!</div>
+      document.getElementById('caja').innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">¡Gracias!</div>
         <p class="prod"></p><p>Tu pedido está confirmado. Lo preparamos con mucho cariño y te avisamos por correo cuando salga hacia tu casa 📦</p>
         <p class="suave">Te mandamos la confirmación a <b id="mail"></b>.</p><a class="btn sec" href="/tienda">Volver a la tienda</a>`;
       document.querySelector('.prod').textContent = j.producto; document.getElementById('mail').textContent = j.email || 'tu correo';
       return;
     }
     if (j.estado === 'pagado') {
-      document.getElementById('caja').innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">¡Ya es tuyo!</div>
+      document.getElementById('caja').innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">¡Ya es tuyo!</div>
         <p class="prod"></p><a class="btn" id="desc">Ir a mi descarga</a>
         <p class="suave">También te mandamos el enlace a <b id="mail"></b>. Funciona por ${j.dias} días y hasta ${j.max} descargas.</p>
-        <p class="suave">Si tienes cuenta en Ella Florece con ese correo, tu compra queda en <b>Yo → Mis compras</b>.</p>
+        <p class="suave">Si tienes cuenta en Nació la Reina con ese correo, tu compra queda en <b>Yo → Mis compras</b>.</p>
         <a class="btn sec" href="/tienda">Volver a la tienda</a>`;
       document.querySelector('.prod').textContent = j.producto; document.getElementById('mail').textContent = j.email || 'tu correo';
       document.getElementById('desc').href = j.descarga;
@@ -65,7 +65,7 @@ async function revisar() {
   if (intentos < 40) setTimeout(revisar, intentos < 10 ? 1500 : 3000);
   else fallo('Tu pago está tardando en confirmarse. Apenas se confirme te llega el enlace a tu correo. Si en un rato no llega, escríbenos y te ayudamos.');
 }
-function fallo(t) { document.getElementById('caja').innerHTML = `<div class="sup">Papelería Ella Florece</div><div class="gv">Un momentito</div><p></p><a class="btn sec" href="/tienda">Volver a la tienda</a>`; document.querySelector('#caja p').textContent = t; }
+function fallo(t) { document.getElementById('caja').innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">Un momentito</div><p></p><a class="btn sec" href="/tienda">Volver a la tienda</a>`; document.querySelector('#caja p').textContent = t; }
 revisar();
 </script>
 </body>

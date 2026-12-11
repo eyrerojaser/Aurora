@@ -1,5 +1,5 @@
 // ============================================================
-// LA VOZ DE ELLA FLORECE · la app te habla
+// LA VOZ DE NACIÓ LA REINA · la app te habla
 // Usa la voz en español del propio teléfono (sin internet, gratis).
 // ellaHabla(texto, {alFrase, alTerminar})  ·  ellaCallar()  ·  ellaPuedeHablar()
 // ============================================================

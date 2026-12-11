@@ -1,7 +1,7 @@
 {
   "id": "com.aurora.empowerment",
-  "name": "Ella Florece – Tu Guía de Empoderamiento",
-  "short_name": "Ella Florece",
+  "name": "Nació la Reina – Tu Guía de Empoderamiento",
+  "short_name": "Nació la Reina",
   "version": "1.2.3",
   "start_url": "/app?v=124",
   "scope": "/",
@@ -34,14 +34,14 @@
       "sizes": "768x1408",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Pantalla de inicio Ella Florece - Móvil"
+      "label": "Pantalla de inicio Nació la Reina - Móvil"
     },
     {
       "src": "/static/screenshots/desktop-1.png",
       "sizes": "1408x768",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Dashboard Ella Florece - Escritorio"
+      "label": "Dashboard Nació la Reina - Escritorio"
     }
   ],
   "icons": [

@@ -583,7 +583,7 @@
                 if (i >= 0) marcar(i);
             });
             audio.addEventListener('ended', terminar);
-            if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: L.tit, artist: 'Ella Florece', album: 'Noches para crecer' }); } catch (e) { }
+            if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: L.tit, artist: 'Nació la Reina', album: 'Noches para crecer' }); } catch (e) { }
         }
         try { await audio.play(); } catch (e) { aviso('Toca otra vez para escuchar'); return; }
         sonando = true; b.textContent = '⏸ Pausar'; musica(); programarFin();

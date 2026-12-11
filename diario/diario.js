@@ -1,4 +1,4 @@
-/* Ella Florece · Mi Diario 2027 — diario libre fechado: una página por día, láminas de flores, collage, fotos y stickers */
+/* Nació la Reina · Mi Diario 2027 — diario libre fechado: una página por día, láminas de flores, collage, fotos y stickers */
 (() => {
 'use strict';
 const D = window.JD, STK = window.JSTK;
@@ -116,7 +116,7 @@ const R = {
   portada: () => `<div class="portada pd"><div class="pt-marco"></div><span class="pt-esq e1">✦</span><span class="pt-esq e2">✦</span><span class="pt-esq e3">✦</span><span class="pt-esq e4">✦</span>
     <div class="pt-sup">PARA ESCRIBIR, PEGAR Y SOÑAR</div>
     <div class="pt-ovalo"><img src="/static/images/papeleria/rosa-1.webp" alt=""><div class="pt-anio">2027</div></div>
-    <div class="gv">Mi Diario</div><div class="frase">Un año para escribir mi historia, a mi manera</div><div class="firma">Ella Florece</div>${window.CANDADO_LIBRO ? CANDADO_LIBRO.portadaExtra() : ''}</div>`,
+    <div class="gv">Mi Diario</div><div class="frase">Un año para escribir mi historia, a mi manera</div><div class="firma">Nació la Reina</div>${window.CANDADO_LIBRO ? CANDADO_LIBRO.portadaExtra() : ''}</div>`,
   bienvenida: () => `<div class="pg"><div class="sup">Bienvenida</div><div class="tit">Querida amiga,</div>
     <p class="carta-txt">Este diario es tuyo, de principio a fin. Aquí no hay preguntas ni reglas: cada día tiene su página para que escribas lo que viviste, lo que sueñas, tus metas, tus pensamientos y tus momentos bonitos. Pega fotos, haz collages, llénalo de stickers. Que se parezca a ti.</p>
     <div class="eti" style="margin-top:6px">Cómo usarlo</div>
@@ -184,7 +184,7 @@ const R = {
   final: () => `<div class="pg cen" style="align-items:center;justify-content:center"><img src="/static/images/papeleria/rosa-4.webp" style="height:340px" alt="">
     <div class="tit" style="font-size:46px;margin-top:10px">Qué bonito año escribiste</div>
     <p class="carta-txt" style="max-width:420px">Cada página guarda un pedacito de ti. Vuelve a leerlas cuando necesites recordar todo lo que has vivido y todo lo que eres.</p>
-    <div class="firma-eyre">Eyre</div><div class="sup" style="margin-top:20px">ellaflorece.com</div></div>`,
+    <div class="firma-eyre">Eyre</div><div class="sup" style="margin-top:20px">naciolareina.com</div></div>`,
 };
 
 /* ---------- construir una página ---------- */

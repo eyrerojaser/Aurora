@@ -1,5 +1,5 @@
 // =====================================================================
-// MI JARDÍN · el alma de Ella Florece
+// MI JARDÍN · el alma de Nació la Reina
 // Cada mujer tiene una flor en "Hoy" que crece con lo que hace por ella:
 // escribir, cumplir un hábito, leer su carta, hacer su reto, respirar...
 // Cada flor necesita 30 gotas para abrirse; luego pasa al jardín y nace otra semilla.

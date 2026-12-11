@@ -45,7 +45,7 @@
             <div class="ef-flor ef-crece">${flor(0.85, 0)}</div>
             <p class="ef-sup">Bienvenida</p>
             <h1 class="ef-titulo">${nombre ? 'Hola, ' + esc(nombre) : 'Hola, hermosa'}</h1>
-            <p class="ef-texto">Ella Florece es tu espacio para cuidarte, quererte y florecer a tu ritmo. Un ratito al día es suficiente.</p>
+            <p class="ef-texto">Nació la Reina es tu espacio para cuidarte, quererte y florecer a tu ritmo. Un ratito al día es suficiente.</p>
             <button type="button" class="ef-btn" onclick="efSig()">Empezar 🌸</button>`;
         else if (paso === 1) h = `
             <p class="ef-sup">Paso 1 de 4</p>
@@ -79,7 +79,7 @@
             <h2 class="ef-titulo">¡Lista${nombre ? ', ' + esc(nombre) : ''}!</h2>
             <p class="ef-texto">Tu jardín ya empezó a crecer. Vuelve cada día, aunque sea un ratito: así se florece.</p>
             <div class="ef-para-ti">${elegidos.map(k => { const e = ENFOQUES.find(x => x[0] === k); return `<button type="button" onclick="efIr('${k}')"><span>${e[1]}</span>${e[2]} ›</button>`; }).join('')}</div>
-            <button type="button" class="ef-btn" onclick="efIr()">Entrar a Ella Florece</button>`;
+            <button type="button" class="ef-btn" onclick="efIr()">Entrar a Nació la Reina</button>`;
         capa.querySelector('.ef-hoja').innerHTML = (paso > 0 && paso < 5 ? `<button type="button" class="ef-atras" onclick="efAtras()" aria-label="Atrás">‹</button>` : '') + puntos + `<div class="ef-cuerpo ef-entra">${h}</div>`;
     }
     function esIphoneSinInstalar() {

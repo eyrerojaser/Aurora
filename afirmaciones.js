@@ -188,7 +188,7 @@
         lineas.forEach((ln, i) => x.fillText(ln, W / 2, y0 + i * lh));
         x.shadowBlur = 0;
         x.font = '40px Lora, Georgia, serif'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText('✦', W / 2, y0 - 150);
-        x.font = '86px "Great Vibes", cursive'; x.fillStyle = '#fff'; x.fillText('Ella Florece', W / 2, H - 230);
+        x.font = '86px "Great Vibes", cursive'; x.fillStyle = '#fff'; x.fillText('Nació la Reina', W / 2, H - 230);
         x.font = '600 30px system-ui, sans-serif'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('@ELLAFLORECEAPP', W / 2, H - 150);
         const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
         const f = new File([blob], 'afirmacion-ella-florece.jpg', { type: 'image/jpeg' });

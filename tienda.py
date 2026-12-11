@@ -447,7 +447,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
               <p style="text-align:center;margin:28px 0"><a href="{enlace}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">{boton}</a></p>
               {extra_canva}
               <p style="color:#7A6372;font-size:14px">El enlace funciona por {DIAS_DESCARGA} días y hasta {MAX_DESCARGAS} descargas. Guarda tu archivo en tu teléfono o computadora.</p>
-              <p style="color:#7A6372;font-size:14px">Si tienes cuenta en Ella Florece con este correo, tu compra también queda guardada en <b>Yo → Mis compras</b>, y desde ahí puedes pedir un enlace nuevo cuando lo necesites.</p>'''
+              <p style="color:#7A6372;font-size:14px">Si tienes cuenta en Nació la Reina con este correo, tu compra también queda guardada en <b>Yo → Mis compras</b>, y desde ahí puedes pedir un enlace nuevo cuando lo necesites.</p>'''
             try:
                 enviar_correo(correo, f'Tu descarga: {producto} 🌸', html_correo('Tu compra está lista', cuerpo))
             except Exception as e:
@@ -767,7 +767,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             seg = f'<p>Tu número de rastreo es: <b>{rastreo}</b></p>' if rastreo else ''
             try:
                 enviar_correo(p['email'], f"¡Tu {p['producto_nombre']} va en camino! 📦", html_correo('Tu pedido va en camino',
-                              f"<p>¡Buenas noticias! 💗 Tu <b>{p['producto_nombre']}</b> ya salió hacia tu casa.</p>{seg}<p>Gracias por apoyar a Ella Florece. ¡Que lo disfrutes mucho!</p>"))
+                              f"<p>¡Buenas noticias! 💗 Tu <b>{p['producto_nombre']}</b> ya salió hacia tu casa.</p>{seg}<p>Gracias por apoyar a Nació la Reina. ¡Que lo disfrutes mucho!</p>"))
             except Exception as e:
                 print(f'⚠️ Tienda: no salió el correo de envío del pedido {pid}: {e}')
         return jsonify({'ok': True})

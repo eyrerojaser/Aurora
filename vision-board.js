@@ -472,7 +472,7 @@
             x.font = `italic ${ancho * 0.03}px "Lora", serif`;
             x.fillText('Lo que imagino con el corazón, florece.', ancho / 2, oy + H + alto * 0.055);
             x.font = `500 ${ancho * 0.022}px "Lora", serif`;
-            x.fillText('ELLA FLORECE', ancho / 2, alto * 0.965);
+            x.fillText('NACIÓ LA REINA', ancho / 2, alto * 0.965);
         }
         return c;
     }

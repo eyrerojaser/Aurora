@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Ella Florece · Lista de espera</title>
-  <meta name="description" content="Únete a la lista de espera de Ella Florece: la app de amor propio y el libro «17 reglas de oro para cultivar el amor propio» de Eyre Rojas. Recibe gratis la primera regla.">
-  <meta property="og:title" content="Ella Florece · Lista de espera">
+  <title>Nació la Reina · Lista de espera</title>
+  <meta name="description" content="Únete a la lista de espera de Nació la Reina: la app de amor propio y el libro «17 reglas de oro para cultivar el amor propio» de Eyre Rojas. Recibe gratis la primera regla.">
+  <meta property="og:title" content="Nació la Reina · Lista de espera">
   <meta property="og:description" content="La app y el libro de amor propio de Eyre Rojas. Únete y recibe gratis la primera regla del libro.">
   <meta property="og:image" content="/static/images/libro-17-reglas.jpg">
   <meta name="theme-color" content="#8B4789">
@@ -121,7 +121,7 @@
   <header class="hero">
     <svg class="loto" viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#E58BAE"><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(72)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(144)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(216)"/><path d="M0,0 C5,-4.2 3.8,-9.6 0,-12 C-3.8,-9.6 -5,-4.2 0,0 Z" transform="rotate(288)"/></g><circle r="2.6" fill="#D9A441"/></svg>
     <p class="sup">Muy pronto</p>
-    <h1 class="script">Ella Florece</h1>
+    <h1 class="script">Nació la Reina</h1>
     <p class="lema">Una app y un libro para que aprendas a quererte, a tu ritmo y un día a la vez.</p>
     <a href="#unirme" class="btn">🌸 Quiero ser de las primeras</a>
     <small>Únete gratis y recibe de regalo la primera regla del libro.</small>
@@ -199,7 +199,7 @@
           </div>
           <button type="submit" class="btn" id="enviar">🌸 Unirme a la lista</button>
           <div class="error" id="error"></div>
-          <p class="privado">Tus datos son solo para Ella Florece. Nunca los compartimos.</p>
+          <p class="privado">Tus datos son solo para Nació la Reina. Nunca los compartimos.</p>
         </form>
         <div class="gracias" id="gracias">
           <p class="script" id="graciasTitulo">¡Bienvenida!</p>
@@ -214,13 +214,13 @@
   <section class="autora">
     <div class="envoltura">
       <p class="sup">De Eyre, para ti</p>
-      <p style="margin-top:.8rem">«Creé Ella Florece porque yo también estoy aprendiendo a quererme. No hace falta tenerlo todo resuelto para empezar: basta con elegirte hoy, un poquito.»</p>
+      <p style="margin-top:.8rem">«Creé Nació la Reina porque yo también estoy aprendiendo a quererme. No hace falta tenerlo todo resuelto para empezar: basta con elegirte hoy, un poquito.»</p>
       <p class="script firma">Eyre Rojas</p>
     </div>
   </section>
 
   <footer>
-    <span class="script">Ella Florece</span>
+    <span class="script">Nació la Reina</span>
     Síguenos en Instagram: <a href="https://instagram.com/ellafloreceapp" target="_blank" rel="noopener">@ellafloreceapp</a><br>
     <a href="/papeleria" style="font-weight:400">Papelería</a> · <a href="https://amazon.com/author/eyrejournals" target="_blank" rel="noopener" style="font-weight:400">Planners de Eyre en Amazon</a> · <a href="/privacidad.html" style="font-weight:400">Privacidad</a>
   </footer>
@@ -253,7 +253,7 @@
       boton.disabled = false; boton.textContent = '🌸 Unirme a la lista';
     });
     document.getElementById('compartir').addEventListener('click', async () => {
-      const datos = { title: 'Ella Florece', text: 'Mira esto: una app y un libro de amor propio. Si te unes a la lista te regalan la primera regla del libro 🌸', url: location.origin + '/lista-espera' };
+      const datos = { title: 'Nació la Reina', text: 'Mira esto: una app y un libro de amor propio. Si te unes a la lista te regalan la primera regla del libro 🌸', url: location.origin + '/lista-espera' };
       if (navigator.share) { try { await navigator.share(datos); } catch (e) { } }
       else window.open('https://wa.me/?text=' + encodeURIComponent(datos.text + ' ' + datos.url), '_blank');
     });

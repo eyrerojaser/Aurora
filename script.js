@@ -140,12 +140,12 @@ function actualizarHeaderPersonalizado() {
         if (userName) {
             try {
                 const user = JSON.parse(userName);
-                header.textContent = user.nombre || 'Ella Florece';
+                header.textContent = user.nombre || 'Nació la Reina';
             } catch {
-                header.textContent = 'Ella Florece';
+                header.textContent = 'Nació la Reina';
             }
         } else {
-            header.textContent = 'Ella Florece';
+            header.textContent = 'Nació la Reina';
         }
     }
 }
@@ -737,7 +737,7 @@ function cerrarModal() {
 function compartirWhatsApp() {
     const urlApp = window.location.origin;
     const mensaje = encodeURIComponent(
-        "✨ ¡Descubre Ella Florece! 🪷\n\n" +
+        "✨ ¡Descubre Nació la Reina! 🪷\n\n" +
         "Tu guía de empoderamiento personal donde puedes:\n" +
         "💜 Llevar un diario emocional\n" +
         "🎯 Alcanzar tus metas\n" +
@@ -888,7 +888,7 @@ function inicializarCartasPoder() {
                 <div class="carta-reverso">
                     <img src="/static/images/cartas-aurora/loto.svg" alt="" class="a2-reverso-loto">
                     <div class="${mensajeClass}">${fraseHTML}</div>
-                    <span class="a2-reverso-pie">${esPremium ? '✦ PREMIUM ✦' : 'ELLA FLORECE'}</span>
+                    <span class="a2-reverso-pie">${esPremium ? '✦ PREMIUM ✦' : 'NACIÓ LA REINA'}</span>
                 </div>
             </div>
         `;

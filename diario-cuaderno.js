@@ -216,7 +216,7 @@ function dcReducirFoto(archivo, listo) {
     lector.readAsDataURL(archivo);
 }
 
-// stickers ilustrados de Ella Florece (los mismos del collage) arriba de los emojis
+// stickers ilustrados de Nació la Reina (los mismos del collage) arriba de los emojis
 function dcPrepararBandeja() {
     const b = document.getElementById('dcBandeja');
     if (!b || b.dataset.ilustrados || !window.EF_STK) return;
