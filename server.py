@@ -2458,7 +2458,7 @@ def _enviar_push(subs, titulo, cuerpo, url='/app'):
     email = os.environ.get('VAPID_EMAIL', 'mailto:auroraempowerment26@gmail.com')
     if not email.startswith('mailto:'):
         email = 'mailto:' + email
-    mensaje = json.dumps({'title': titulo, 'body': cuerpo, 'icon': '/icon-512.png', 'url': url})
+    mensaje = json.dumps({'title': titulo, 'body': cuerpo, 'icon': '/icon-512.png?v=2', 'url': url})
     enviadas, vencidas = 0, []
     for s in subs:
         try:

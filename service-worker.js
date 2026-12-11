@@ -1,15 +1,15 @@
 // Las notificaciones push viven en este mismo service worker (antes eran dos y se pisaban)
 importScripts('/sw-push.js');
 
-const CACHE_NAME = 'aurora-pwa-v2.62.0';
+const CACHE_NAME = 'aurora-pwa-v2.63.0';
 const urlsToCache = [
   '/app',
   '/index.html',
   '/style.css',
   '/script.js',
   '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/icon-192.png?v=2',
+  '/icon-512.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {

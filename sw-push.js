@@ -1,5 +1,5 @@
 self.addEventListener('push', function(event) {
-    let data = { title: 'Nació la Reina', body: 'Es hora de tu hábito!', icon: '/icon-512.png' };
+    let data = { title: 'Nació la Reina', body: 'Es hora de tu hábito!', icon: '/icon-512.png?v=2' };
     
     if (event.data) {
         try {
@@ -11,8 +11,8 @@ self.addEventListener('push', function(event) {
     
     const options = {
         body: data.body || 'Recordatorio de Nació la Reina',
-        icon: data.icon || '/icon-512.png',
-        badge: '/icon-512.png',
+        icon: data.icon || '/icon-512.png?v=2',
+        badge: '/icon-512.png?v=2',
         vibrate: [200, 100, 200],
         tag: data.tag || ('aurora-' + (data.title || 'habito')),
         data: {
