@@ -273,7 +273,7 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
                 <p style="font-size: 22px; color: #8B4789; font-style: italic; margin: 0;">Eyre</p>
               </div>
               <div style="background: #FCE8EF; padding: 16px; text-align: center; font: 13px Arial, sans-serif; color: #8F7D84;">
-                Síguenos en Instagram: <a href="https://instagram.com/ellafloreceapp" style="color: #8B4789; font-weight: bold; text-decoration: none;">@ellafloreceapp</a>
+                Síguenos en Instagram: <a href="https://instagram.com/naciolareina_app" style="color: #8B4789; font-weight: bold; text-decoration: none;">@naciolareina_app</a>
               </div>
             </div>
             """
