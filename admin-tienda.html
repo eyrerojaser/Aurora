@@ -127,7 +127,7 @@ async function cargarProductos() { PRODS = await api('/api/admin/tienda/producto
 function pintarLista() {
   $('lista').innerHTML = PRODS.map(p => `<div class="fila-prod">
       ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
-      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : (p.enlace_canva || p.acceso ? '' : '⚠️ sin archivo')) + (p.enlace_canva ? ' 🎨 Canva' : '') + (p.acceso ? ' 📖 ' + ({ journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario' })[p.acceso] : '')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
+      <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : (p.enlace_canva || p.acceso ? '' : '⚠️ sin archivo')) + (p.enlace_canva ? ' 🎨 Canva' : '') + (p.acceso ? ' 📖 ' + ({ journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario', catalogo: 'Armador de catálogo' })[p.acceso] : '')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
       <span class="estado ${p.activo ? 'si' : 'no'}">${p.activo ? 'ACTIVO' : 'OCULTO'}</span>
       <button class="sec" onclick="abrir(${p.id})">Editar</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar' : 'Activar'}</button></div>`).join('')
@@ -164,6 +164,7 @@ function abrir(id) {
       <option value="journal" ${p.acceso === 'journal' ? 'selected' : ''}>Mi Journal de Amor Propio (la app)</option>
       <option value="diario" ${p.acceso === 'diario' ? 'selected' : ''}>Mi Diario (la app)</option>
       <option value="ambos" ${p.acceso === 'ambos' ? 'selected' : ''}>Los dos: Journal + Diario</option>
+      <option value="catalogo" ${p.acceso === 'catalogo' ? 'selected' : ''}>El Armador de catálogo (revista Bella)</option>
     </select>
     <div class="ayuda">Al pagar, a la clienta le llega su llave personal para abrir la app completa (hasta 3 aparatos). No hace falta subir archivo.</div>
     <label style="margin-top:14px">🎨 Enlace de plantilla de Canva <span style="text-transform:none;font-weight:400;color:#8E7A87">(opcional)</span></label>

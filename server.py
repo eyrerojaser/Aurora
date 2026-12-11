@@ -717,6 +717,9 @@ def es_archivo_publico(path):
         return False
     if partes[0] in CARPETAS_PRIVADAS:
         return False
+    # las capas y la ficha de las plantillas del armador de catálogo
+    if partes[:2] == ['static', 'catalogo'] and os.path.splitext(partes[-1])[1].lower() in ('.pdf', '.json'):
+        return True
     return os.path.splitext(partes[-1])[1].lower() in EXTENSIONES_PUBLICAS
 
 @app.route('/<path:path>')
@@ -3053,6 +3056,14 @@ def flipbook_drive(fid):
     if st != 200: return jsonify({'error': 'No pudimos abrir el PDF. Revisa que en Drive esté compartido con «Cualquier persona con el enlace».'}), 404
     return Response(datos, mimetype='application/pdf', headers={'Cache-Control': 'public, max-age=600', 'Content-Disposition': 'inline'})
 
+@app.route('/catalogo')
+@limiter.exempt
+def catalogo_pagina():
+    contar_visita('catalogo')
+    r = send_from_directory('.', 'catalogo.html')
+    r.headers['Cache-Control'] = 'no-cache'
+    return r
+
 @app.route('/flipbook')
 @limiter.exempt
 def flipbook_pagina():
@@ -3097,7 +3108,7 @@ def admin_panel_datos():
     }
     d['fuentes'] = [{'fuente': f_, 'n': n_} for f_, n_ in filas("SELECT fuente, SUM(unicas) FROM visitas_fuente WHERE dia > CURRENT_DATE - 30 AND fuente <> 'interno' GROUP BY fuente ORDER BY 2 DESC")]
     d['llaves'] = {'vendidas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NOT NULL AND activa"), 'regaladas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NULL")}
-    for pag in ('portada', 'app', 'tienda', 'journal', 'diario', 'flipbook'):
+    for pag in ('portada', 'app', 'tienda', 'journal', 'diario', 'flipbook', 'catalogo'):
         d['visitas'][pag] = {
             'hoy': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia = CURRENT_DATE", (pag,)),
             'semana': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 7", (pag,)),

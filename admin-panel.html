@@ -104,7 +104,7 @@
       <h2>🎁 Regalar una llave</h2>
       <p class="ayuda">Para ti, una influencer o un sorteo: crea una llave que abre la app completa (hasta 3 aparatos).</p>
       <div class="fila" style="gap:8px;flex-wrap:wrap">
-        <select id="llApp" style="flex:1;min-width:160px"><option value="journal">Journal</option><option value="diario">Diario</option><option value="ambos">Journal + Diario</option></select>
+        <select id="llApp" style="flex:1;min-width:160px"><option value="journal">Journal</option><option value="diario">Diario</option><option value="ambos">Journal + Diario</option><option value="catalogo">Armador de catálogo</option></select>
         <input id="llEmail" placeholder="Correo (opcional, para tu control)" style="flex:2;min-width:180px">
         <button onclick="regalar()">Crear llave</button>
       </div>
@@ -153,6 +153,7 @@ async function inicio() {
     n(v.journal.semana, 'Abrieron el Journal', `esta semana · ${v.journal.mes} este mes`) +
     n(v.diario.semana, 'Abrieron Mi Diario', `esta semana · ${v.diario.mes} este mes`) +
     n(v.flipbook.semana, 'Usaron el flipbook', 'esta semana') +
+    (v.catalogo ? n(v.catalogo.semana, 'Abrieron el armador', 'esta semana') : '') +
     n(D.llaves.vendidas, 'Journals / Diarios vendidos', `${D.llaves.regaladas} llaves regaladas`) +
     n(D.premium, 'Suscripciones Premium', D.premium_activo ? 'pagos activos' : 'los pagos todavía están apagados');
   const max = Math.max(1, ...D.dias.map(x => Math.max(x.portada, x.lista)));

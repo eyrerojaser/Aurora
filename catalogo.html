@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armador de catálogo · Ella Florece</title>
+<meta name="description" content="Arma tu catálogo estilo revista con tus fotos, precios y links de compra, sin Canva. Descárgalo en PDF y conviértelo en flipbook.">
+<meta name="theme-color" content="#F4EEEB">
+<link rel="icon" href="/static/images/papeleria/rosa-1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --malva: #8B4789; --oro: #C9A24A; --osc: #4E3446; --suave: #8E7A87; --fondo: #F4EEEB; --linea: #EAD9E1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: 'Poppins', system-ui, sans-serif; color: var(--osc); background: radial-gradient(ellipse at top, #FBF7F5, var(--fondo) 60%, #EBE2DE); min-height: 100vh; }
+  button, input, textarea, select { font: inherit; }
+  .cab { display: flex; align-items: center; gap: 12px; padding: 14px 18px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .cab h1 { margin: 0; font: 400 2.1rem/1 'Great Vibes', cursive; color: var(--malva); }
+  .cab small { display: block; font: 500 .7rem 'Poppins', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--oro); }
+  .cab .esp { flex: 1; }
+  .estado { border: 1.5px solid #E3C3D5; background: #fff; color: var(--malva); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: .85rem; cursor: pointer; white-space: nowrap; }
+  .estado.ok { border-color: #CFE3D6; color: #3F7A56; background: #F3FAF5; cursor: default; }
+  .zona { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 22px; padding: 0 18px 120px; max-width: 1180px; margin: 0 auto; }
+  @media (max-width: 860px) { .zona { grid-template-columns: minmax(0, 1fr); padding: 0 12px 120px; } .vista { order: -1; position: sticky; top: 0; z-index: 4; background: var(--fondo); padding: 6px 0 4px; } .cab h1 { font-size: 1.7rem; } .cab small { font-size: .62rem; } .pie .btn { padding: 12px 16px; font-size: .9rem; } }
+  .paginas { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .paginas::-webkit-scrollbar { display: none; }
+  .paginas button { flex: none; border: 1.5px solid var(--linea); background: #fff; color: var(--osc); border-radius: 999px; padding: 7px 12px; font-size: .8rem; cursor: pointer; }
+  .paginas button span { color: var(--oro); font-weight: 600; margin-right: 4px; }
+  .paginas button.on { background: var(--malva); border-color: var(--malva); color: #fff; }
+  .paginas button.on span { color: #F3D78E; }
+  .form { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 10px 30px rgba(139,71,137,.08); }
+  .form h2 { margin: 0 0 .2rem; font: 600 1.2rem 'Lora', serif; color: var(--malva); }
+  .form .nota { margin: 0 0 1rem; font-size: .85rem; color: var(--suave); line-height: 1.45; }
+  .campo { margin: 0 0 14px; }
+  .campo label { display: block; font-size: .78rem; font-weight: 600; color: var(--osc); margin-bottom: 5px; }
+  .campo label em { font-style: normal; font-weight: 400; color: var(--suave); }
+  .campo input, .campo textarea { width: 100%; border: 1.5px solid var(--linea); border-radius: 12px; padding: 10px 12px; color: var(--osc); background: #FFFCFD; outline: none; }
+  .campo input:focus, .campo textarea:focus { border-color: #C89BBE; background: #fff; }
+  .campo textarea { resize: vertical; min-height: 64px; }
+  .fila { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+  .grupo { border: 1.5px dashed var(--linea); border-radius: 16px; padding: 12px 12px 2px; margin-bottom: 14px; }
+  .grupo > b { display: block; font: 600 .78rem 'Poppins'; letter-spacing: .12em; text-transform: uppercase; color: var(--oro); margin-bottom: 10px; }
+  .foto { display: flex; align-items: center; gap: 12px; }
+  .foto img { width: 74px; height: 74px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--linea); background: #F6EEF1; }
+  .foto .btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .mini { border: 1.5px solid #E3C3D5; background: #fff; color: var(--malva); border-radius: 999px; padding: 7px 14px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+  .mini.link { border: 0; padding: 2px 0; background: none; color: var(--suave); font-weight: 400; text-decoration: underline; }
+  .ayuda { font-size: .75rem; color: var(--suave); margin-top: 4px; line-height: 1.4; }
+  .vista { align-self: start; }
+  .marco { position: relative; background: #fff; border-radius: 6px; box-shadow: 0 16px 40px rgba(60,30,50,.18); overflow: hidden; aspect-ratio: 612 / 792; width: min(100%, calc((100vh - 150px) * 612 / 792)); margin: 0 auto; }
+  @media (max-width: 860px) { .marco { height: 40vh; width: calc(40vh * 612 / 792); max-width: 100%; max-height: none; } }
+  .marco canvas { width: 100%; height: 100%; display: block; }
+  .marco .cargando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.6); font-size: .85rem; color: var(--suave); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .marco.ocupado .cargando { opacity: 1; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; font-size: .85rem; color: var(--suave); }
+  .nav button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: var(--malva); font-size: 1.2rem; box-shadow: 0 3px 10px rgba(0,0,0,.08); cursor: pointer; }
+  .pie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 10px; justify-content: center; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(244,238,235,0), #F4EEEB 40%); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: 999px; padding: 13px 24px; font-weight: 600; background: linear-gradient(135deg, #B566A8, var(--malva)); color: #fff; box-shadow: 0 8px 20px rgba(139,71,137,.3); cursor: pointer; text-decoration: none; }
+  .btn.sec { background: #fff; color: var(--malva); border: 1.5px solid #E3C3D5; box-shadow: none; }
+  .btn:disabled { opacity: .6; }
+  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(40,20,35,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal[hidden] { display: none; }
+  .caja { background: #fff; border-radius: 22px; padding: 22px; width: min(440px, 100%); max-height: 90vh; overflow-y: auto; }
+  .caja h3 { margin: 0 0 .4rem; font: 400 2rem 'Great Vibes', cursive; color: var(--malva); }
+  .caja p { font-size: .9rem; line-height: 1.5; color: var(--osc); }
+  .caja ol { padding-left: 1.2rem; font-size: .9rem; line-height: 1.6; }
+  .caja .cerrar { float: right; border: 0; background: none; font-size: 1.5rem; color: var(--suave); cursor: pointer; }
+  .err { color: #B03A5B; font-size: .85rem; min-height: 1.2em; }
+  .aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--osc); color: #fff; padding: 11px 18px; border-radius: 999px; z-index: 30; font-size: .88rem; }
+</style>
+</head>
+<body>
+<header class="cab">
+  <div><small>Armador de catálogo</small><h1>Revista Bella</h1></div>
+  <div class="esp"></div>
+  <button type="button" class="estado" id="estado">🔑 Tengo mi llave</button>
+</header>
+
+<main class="zona">
+  <section>
+    <nav class="paginas" id="paginas"></nav>
+    <div class="form" id="form"></div>
+  </section>
+  <section class="vista">
+    <div class="marco" id="marco"><canvas id="lienzo"></canvas><div class="cargando">Actualizando…</div></div>
+    <div class="nav"><button type="button" id="ant" aria-label="Página anterior">‹</button><span id="num">1 / 12</span><button type="button" id="sig" aria-label="Página siguiente">›</button></div>
+  </section>
+</main>
+
+<div class="pie">
+  <button type="button" class="btn sec" id="nuevo">↺ De nuevo</button>
+  <button type="button" class="btn" id="bajar">📄 Descargar catálogo</button>
+</div>
+
+<div class="modal" id="mLlave" hidden><div class="caja">
+  <button type="button" class="cerrar" data-cerrar>×</button>
+  <h3>Tu llave</h3>
+  <p>Escribe la llave que te llegó al correo cuando compraste el armador. Empieza con <b>EF-</b>. Con ella tu catálogo sale sin la marca de «Vista previa».</p>
+  <div class="campo"><input id="llaveIn" placeholder="EF-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-align:center;letter-spacing:.08em;font-weight:600"></div>
+  <p class="err" id="llaveErr"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="llaveOk">Abrir</button><a class="btn sec" href="/tienda/llevar/catalogo">💗 Comprar el armador</a></div>
+</div></div>
+
+<div class="modal" id="mListo" hidden><div class="caja">
+  <button type="button" class="cerrar" data-cerrar>×</button>
+  <h3>¡Tu catálogo está listo!</h3>
+  <p id="listoTxt">Se descargó tu PDF con todos los botones funcionando. Para convertirlo en flipbook:</p>
+  <ol>
+    <li>Súbelo a tu <b>Google Drive</b>.</li>
+    <li>Toca los tres puntitos → <b>Compartir</b> → «Cualquier persona con el enlace» → <b>Copiar enlace</b>.</li>
+    <li>Abre el creador de flipbook, pega el enlace y toca <b>Crear mi flipbook</b>.</li>
+  </ol>
+  <a class="btn" href="/flipbook" target="_blank" rel="noopener">📖 Abrir el creador de flipbook</a>
+</div></div>
+
+<script src="/static/catalogo/pdf-lib.min.js"></script>
+<script src="/static/catalogo/fontkit.umd.min.js"></script>
+<script src="/static/flipbook/pdf.min.js"></script>
+<script src="/static/flipbook/qrcode.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/flipbook/pdf.worker.min.js';
+const $ = id => document.getElementById(id);
+const BASE = '/static/catalogo/bella/', FUENTES = '/static/catalogo/fuentes/';
+const CLAVE = 'cat-bella', esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const aviso = t => { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); };
+
+// ---------- lo que la clienta llena, página por página ----------
+const F = (id, label, extra = {}) => ({ tipo: 'texto', id, label, ...extra });
+const FOTO = (id, label) => ({ tipo: 'foto', id, label });
+const LINK = (id, label, ayuda) => ({ tipo: 'link', id, label, ayuda });
+const FORM = [
+  { t: 'Portada', nota: 'El nombre de tu revista y de tu negocio salen en la portada y en la contraportada.', campos: [
+    FOTO('portada', 'Foto de portada (la más bonita que tengas)'), F('revista', 'Nombre de tu revista', { max: 14 }), F('salon', 'Nombre de tu negocio', { max: 32 }),
+    LINK('video', 'Link de tu video tutorial', 'YouTube, Instagram, TikTok o Google Drive. El botón «Mira el tutorial» de la portada y la página del video lo abren.')] },
+  { t: 'Carta', nota: 'Tu foto y tu firma. El texto de la carta ya está escrito para ti.', campos: [FOTO('estilista', 'Tu foto'), F('firma', 'Tu nombre', { max: 28 }), F('cargo', 'Tu cargo', { max: 40 })] },
+  { t: 'Contenido', nota: 'Esta página se arma sola. Cada línea lleva a su página dentro del flipbook. ✨', campos: [] },
+  { t: 'Servicios', nota: 'Tu menú de servicios con sus precios.', campos: [FOTO('salon_foto', 'Foto de tu salón o de un trabajo tuyo'),
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ tipo: 'grupo', t: `Servicio ${i + 1}`, campos: [{ tipo: 'fila', campos: [F(`serv${i}`, 'Servicio', { max: 26 }), F(`serv${i}_precio`, 'Precio', { max: 7 })] }, F(`serv${i}_desc`, 'Duración o descripción corta', { max: 36 })] }))] },
+  { t: 'Color', nota: 'Los 6 cuidados ya vienen escritos. Pon tu foto y tu consejo.', campos: [FOTO('color', 'Foto de un color tuyo'), F('tip', 'Tu consejo de estilista', { max: 44 })] },
+  { t: 'Alisado', nota: 'Los cuidados ya vienen escritos. Solo pon tu foto.', campos: [FOTO('alisado', 'Foto de un alisado tuyo')] },
+  { t: 'Video', nota: 'La portada de tu video y su título. El link es el mismo de la portada.', campos: [FOTO('video_portada', 'Foto de portada del video'), F('video_titulo', 'Título del video', { max: 56 }), LINK('video', 'Link de tu video', 'Se reproduce dentro del flipbook.')] },
+  { t: 'Rutina', nota: 'Los 5 pasos ya vienen escritos. Pon 3 fotos.', campos: [FOTO('rutina0', 'Foto 1'), FOTO('rutina1', 'Foto 2'), FOTO('rutina2', 'Foto 3')] },
+  { t: 'Antes y después', nota: 'Una transformación de verdad vende sola.', campos: [FOTO('antes', 'Foto de antes'), FOTO('despues', 'Foto de después'), F('clienta', 'Clienta y servicio', { max: 60 })] },
+  { t: 'Preguntas', nota: 'Las 5 preguntas que más te hacen. Respuestas cortitas (2 líneas).', campos: [0, 1, 2, 3, 4].map(i => ({ tipo: 'grupo', t: `Pregunta ${i + 1}`, campos: [F(`preg${i}`, 'Pregunta', { max: 48 }), F(`resp${i}`, 'Respuesta', { max: 150, area: true })] })) },
+  { t: 'Favoritos', nota: 'Tus 4 productos. El botón COMPRAR y la foto llevan a tu link.', campos: [0, 1, 2, 3].map(i => ({ tipo: 'grupo', t: `Producto ${i + 1}`, campos: [FOTO(`prod${i}`, 'Foto del producto'), { tipo: 'fila', campos: [F(`prod${i}`, 'Nombre', { max: 24 }), F(`prod${i}_precio`, 'Precio', { max: 7 })] }, F(`prod${i}_desc`, 'Para qué sirve, en una línea', { max: 44 }), LINK(`prod${i}_link`, 'Link para comprar', 'Tu tienda, Amazon, Etsy, Shopify o WhatsApp.')] })) },
+  { t: 'Contraportada', nota: 'Tus datos de contacto. El código QR se hace solo con tu WhatsApp.', campos: [FOTO('contra', 'Foto final: tu equipo o tu salón'), F('whatsapp', 'WhatsApp', { max: 22, ayuda: 'Con el código del país. Ej.: +1 786 555 1234' }), F('instagram', 'Instagram', { max: 30 }), F('direccion', 'Dirección', { max: 34 }), F('horario', 'Horario', { max: 34 })] },
+];
+
+// ---------- estado: textos en el aparato, fotos en IndexedDB ----------
+let SPEC = null, datos = {}, fotos = {}, pag = 0, llaveOk = false;
+try { datos = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { }
+const muestra = {};
+const val = id => (datos[id] ?? '').trim() || muestra[id] || '';
+const guardarDatos = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { } };
+let db;
+const idb = () => db || (db = new Promise((ok, mal) => { const r = indexedDB.open('ef-catalogo', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }));
+async function fotoGuardar(id, blob) { const d = await idb(); return new Promise(ok => { const t = d.transaction('fotos', 'readwrite'); blob ? t.objectStore('fotos').put(blob, CLAVE + ':' + id) : t.objectStore('fotos').delete(CLAVE + ':' + id); t.oncomplete = ok; }); }
+async function fotosCargar() {
+  try {
+    const d = await idb();
+    await Promise.all(SPEC.fotos.map(f => new Promise(ok => { const r = d.transaction('fotos').objectStore('fotos').get(CLAVE + ':' + f.id); r.onsuccess = () => { if (r.result) fotos[f.id] = r.result; ok(); }; r.onerror = ok; })));
+  } catch (e) { }
+}
+
+// ---------- la página del formulario ----------
+function pintarPaginas() {
+  $('paginas').innerHTML = FORM.map((p, i) => `<button type="button" class="${i === pag ? 'on' : ''}" data-p="${i}"><span>${i + 1}</span>${esc(p.t)}</button>`).join('');
+  $('paginas').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function campoHTML(c) {
+  if (c.tipo === 'grupo') return `<div class="grupo"><b>${esc(c.t)}</b>${c.campos.map(campoHTML).join('')}</div>`;
+  if (c.tipo === 'fila') return `<div class="fila">${c.campos.map(campoHTML).join('')}</div>`;
+  if (c.tipo === 'foto') return `<div class="campo"><label>${esc(c.label)}</label><div class="foto"><img id="mini-${c.id}" alt=""><div class="btns">
+      <button type="button" class="mini" data-foto="${c.id}">📷 Cambiar foto</button>${fotos[c.id] ? `<button type="button" class="mini link" data-quitar="${c.id}">Volver a la de ejemplo</button>` : ''}</div></div></div>`;
+  const v = datos[c.id] ?? '', ph = muestra[c.id] || '';
+  if (c.tipo === 'link') return `<div class="campo"><label>${esc(c.label)}</label><input type="url" inputmode="url" data-id="${c.id}" value="${esc(v)}" placeholder="https://…">${c.ayuda ? `<div class="ayuda">${esc(c.ayuda)}</div>` : ''}</div>`;
+  const tag = c.area ? `<textarea data-id="${c.id}" maxlength="${c.max || 200}" placeholder="${esc(ph)}">${esc(v)}</textarea>` : `<input data-id="${c.id}" maxlength="${c.max || 80}" value="${esc(v)}" placeholder="${esc(ph)}">`;
+  return `<div class="campo"><label>${esc(c.label)}</label>${tag}${c.ayuda ? `<div class="ayuda">${esc(c.ayuda)}</div>` : ''}</div>`;
+}
+function pintarForm() {
+  const p = FORM[pag];
+  $('form').innerHTML = `<h2>${pag + 1}. ${esc(p.t)}</h2><p class="nota">${esc(p.nota)}</p>${p.campos.map(campoHTML).join('')}`;
+  $('form').querySelectorAll('img[id^="mini-"]').forEach(im => { const id = im.id.slice(5); im.src = fotos[id] ? URL.createObjectURL(fotos[id]) : BASE + SPEC.fotos.find(f => f.id === id).muestra; });
+  $('num').textContent = `${pag + 1} / 12`;
+}
+function irPag(p) { pag = Math.max(0, Math.min(11, p)); pintarPaginas(); pintarForm(); dibujarVista(); }
+$('paginas').onclick = e => { const b = e.target.closest('[data-p]'); if (b) irPag(+b.dataset.p); };
+$('ant').onclick = () => irPag(pag - 1); $('sig').onclick = () => irPag(pag + 1);
+$('form').addEventListener('input', e => { const id = e.target.dataset.id; if (!id) return; datos[id] = e.target.value; guardarDatos(); programar(); });
+$('form').addEventListener('click', async e => {
+  const q = e.target.closest('[data-quitar]'); if (q) { delete fotos[q.dataset.quitar]; await fotoGuardar(q.dataset.quitar, null); cache.delete(q.dataset.quitar); pintarForm(); programar(); return; }
+  const b = e.target.closest('[data-foto]'); if (!b) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try { const blob = await achicar(f, 1800); fotos[b.dataset.foto] = blob; cache.delete(b.dataset.foto); await fotoGuardar(b.dataset.foto, blob); pintarForm(); programar(); }
+    catch (err) { aviso('No se pudo leer esa foto. Prueba con otra.'); }
+  };
+  inp.click();
+});
+const cargarImg = src => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = src; });
+async function achicar(file, max) {
+  const url = URL.createObjectURL(file); const im = await cargarImg(url); URL.revokeObjectURL(url);
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+  cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+  return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.88));
+}
+
+// ---------- armar el PDF ----------
+const { PDFDocument, rgb, degrees, PDFName, PDFString } = PDFLib;
+const bytesCache = {}, cache = new Map();
+const traer = async u => bytesCache[u] || (bytesCache[u] = await (await fetch(u)).arrayBuffer());
+const color = h => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+async function fotoBytes(f) {   // la foto de la clienta recortada al tamaño del espacio (o la de muestra)
+  if (!fotos[f.id]) return { jpg: await traer(BASE + f.muestra) };
+  if (cache.has(f.id)) return cache.get(f.id);
+  const url = URL.createObjectURL(fotos[f.id]); const im = await cargarImg(url); URL.revokeObjectURL(url);
+  const r = f.w / f.h, iw = im.naturalWidth, ih = im.naturalHeight; let sx = 0, sy = 0, sw = iw, sh = ih;
+  if (iw / ih > r) { sw = ih * r; sx = (iw - sw) / 2; } else { sh = iw / r; sy = (ih - sh) * .3; }
+  const k = Math.min(2.2, sw / f.w), cv = document.createElement('canvas'); cv.width = Math.round(f.w * k); cv.height = Math.round(f.h * k);
+  cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  const b = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.86)); const res = { jpg: await b.arrayBuffer() };
+  cache.set(f.id, res); return res;
+}
+function url(u) {
+  u = (u || '').trim(); if (!u) return '';
+  if (/^\+?[\d\s().-]{7,}$/.test(u)) return 'https://wa.me/' + u.replace(/\D/g, '');
+  if (/^@?[A-Za-z0-9._]{2,30}$/.test(u) && !u.includes('.')) return 'https://instagram.com/' + u.replace('@', '');
+  return /^https?:\/\//i.test(u) ? u : 'https://' + u;
+}
+function whatsURL() { const d = (datos.whatsapp || '').replace(/\D/g, ''); return d.length >= 8 ? 'https://wa.me/' + (d.length === 10 ? '1' + d : d) : ''; }
+function enlace(doc, page, rect, u) {
+  if (!u) return;
+  const a = doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(u) } });
+  page.node.addAnnot(doc.context.register(a));
+}
+function irA(doc, page, rect, destino) {
+  const a = doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0], Dest: [destino.ref, PDFName.of('Fit')] });
+  page.node.addAnnot(doc.context.register(a));
+}
+function ancho(font, t, tam, espc) { return font.widthOfTextAtSize(t, tam) + espc * Math.max(0, [...t].length - 1); }
+function escribir(page, font, t, x, y, tam, col, espc) {
+  if (!espc) { page.drawText(t, { x, y, size: tam, font, color: col }); return; }
+  for (const ch of t) { page.drawText(ch, { x, y, size: tam, font, color: col }); x += font.widthOfTextAtSize(ch, tam) + espc; }
+}
+function partir(font, t, tam, w) {
+  const out = []; let l = '';
+  for (const p of t.split(/\s+/)) { const prueba = l ? l + ' ' + p : p; if (font.widthOfTextAtSize(prueba, tam) <= w || !l) l = prueba; else { out.push(l); l = p; } }
+  if (l) out.push(l); return out;
+}
+let generando = null;
+async function armar(final) {
+  const doc = await PDFDocument.create(); doc.registerFontkit(fontkit);
+  doc.setTitle(`${val('revista')} · ${val('salon')}`); doc.setCreator('Armador de catálogo · Ella Florece');
+  const [fb, rb] = await Promise.all([traer(BASE + 'fondo.pdf'), traer(BASE + 'frente.pdf')]);
+  const idx = [...Array(SPEC.paginas).keys()];
+  const fondo = await doc.embedPdf(fb, idx), frente = await doc.embedPdf(rb, idx);
+  const fuentes = {}; for (const n of SPEC.fuentes_app) fuentes[n] = await doc.embedFont(await traer(FUENTES + n + '.ttf'), { subset: true });
+  const paginas = idx.map(() => doc.addPage([612, 792]));
+  for (const i of idx) {
+    const page = paginas[i];
+    page.drawPage(fondo[i]);
+    for (const f of SPEC.fotos.filter(f => f.pag === i)) {
+      const b = await fotoBytes(f); const img = await doc.embedJpg(b.jpg);
+      page.drawImage(img, { x: f.x, y: f.y, width: f.w, height: f.h });
+    }
+    page.drawPage(frente[i]);
+    for (const t of SPEC.textos.filter(t => t.pag === i)) {
+      const font = fuentes[t.fuente]; let txt = val(t.id); if (!txt) continue;
+      if (t.mayus) txt = txt.toUpperCase().split(' ').join('  ');
+      txt = (t.prefijo || '') + txt; const col = color(t.color); let tam = t.tam;
+      if (t.ancho) {   // párrafo con un máximo de líneas: si no cabe, la letra se achica un poquito
+        let ls = partir(font, txt, tam, t.ancho);
+        while (ls.length > t.lineas && tam > 8) { tam -= .5; ls = partir(font, txt, tam, t.ancho); }
+        ls.slice(0, t.lineas).forEach((l, k) => escribir(page, font, l, t.x, t.y - k * tam * t.lead, tam, col, 0));
+        continue;
+      }
+      let w = ancho(font, txt, tam, t.esp);
+      if (t.maxw && w > t.maxw) { tam = tam * t.maxw / w; w = ancho(font, txt, tam, t.esp); }
+      const x = t.alin === 'c' ? t.x - w / 2 : t.alin === 'd' ? t.x - w : t.x;
+      escribir(page, font, txt, x, t.y, tam, col, t.esp);
+    }
+    for (const q of SPEC.qr.filter(q => q.pag === i)) {   // el QR de WhatsApp
+      page.drawRectangle({ x: q.x - 4, y: q.y - 4, width: q.tam + 8, height: q.tam + 8, color: rgb(1, 1, 1) });
+      const u = whatsURL();
+      if (u) {
+        const qr = qrcode(0, 'M'); qr.addData(u); qr.make(); const n = qr.getModuleCount(), cel = q.tam / n;
+        for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) page.drawRectangle({ x: q.x + cc * cel, y: q.y + q.tam - (r + 1) * cel, width: cel + .05, height: cel + .05, color: rgb(.17, .13, .15) });
+        enlace(doc, page, [q.x, q.y, q.x + q.tam, q.y + q.tam], u);
+      } else {
+        const f = fuentes.PopL, t = 'Tu QR'; page.drawText(t, { x: q.x + q.tam / 2 - f.widthOfTextAtSize(t, 9) / 2, y: q.y + q.tam / 2 - 3, size: 9, font: f, color: rgb(.6, .55, .57) });
+      }
+    }
+    for (const e of SPEC.enlaces.filter(e => e.pag === i)) enlace(doc, page, e.rect, url(datos[e.id]) || e.muestra);
+    for (const e of SPEC.irA.filter(e => e.pag === i)) irA(doc, page, e.rect, paginas[e.destino]);
+    if (i === 11) {   // WhatsApp e Instagram de la contraportada también se pueden tocar
+      const tw = SPEC.textos.find(t => t.id === 'whatsapp'), ti = SPEC.textos.find(t => t.id === 'instagram');
+      if (tw && whatsURL()) enlace(doc, page, [tw.x - 2, tw.y - 4, tw.x + 200, tw.y + 12], whatsURL());
+      if (ti && datos.instagram) enlace(doc, page, [ti.x - 2, ti.y - 4, ti.x + 200, ti.y + 12], 'https://instagram.com/' + datos.instagram.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, ''));
+    }
+    if (!llaveOk) {   // vista previa: marca de agua
+      page.drawText('VISTA PREVIA', { x: 120, y: 260, size: 64, font: fuentes.PopM, color: rgb(.55, .28, .54), opacity: .22, rotate: degrees(32) });
+      page.drawText('Armador de catálogo · ellaflorece.com/catalogo', { x: 306 - fuentes.PopL.widthOfTextAtSize('Armador de catálogo · ellaflorece.com/catalogo', 9) / 2, y: 12, size: 9, font: fuentes.PopL, color: rgb(.55, .28, .54), opacity: .7 });
+    }
+  }
+  return doc.save();
+}
+
+// ---------- vista previa de la página que está llenando ----------
+let tVista = 0, ultimo = null, dibujando = false, pendiente = false;
+function programar() { clearTimeout(tVista); tVista = setTimeout(dibujarVista, 450); ultimo = null; }
+async function dibujarVista() {
+  if (dibujando) { pendiente = true; return; }
+  dibujando = true; $('marco').classList.add('ocupado');
+  try {
+    if (!ultimo) ultimo = await pdfjsLib.getDocument({ data: await armar(false) }).promise;
+    const p = await ultimo.getPage(pag + 1), cv = $('lienzo');
+    const anchoCss = $('marco').clientWidth || 400, k = anchoCss * Math.min(2.5, window.devicePixelRatio || 1) / 612;
+    const vp = p.getViewport({ scale: k }); cv.width = vp.width; cv.height = vp.height;
+    await p.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  } catch (e) { console.warn(e); }
+  dibujando = false; $('marco').classList.remove('ocupado');
+  if (pendiente) { pendiente = false; dibujarVista(); }
+}
+
+// ---------- llave ----------
+const aparato = () => { let d = localStorage.getItem('ef-aparato'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 36); localStorage.setItem('ef-aparato', d); } return d; };
+async function verificar(llave, callado) {
+  try {
+    const r = await fetch('/api/llave', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'catalogo', llave, disp: aparato() }) });
+    const j = await r.json();
+    if (j.ok) { llaveOk = true; if (llave) localStorage.setItem('cat-llave', llave); pintarEstado(); ultimo = null; dibujarVista(); return true; }
+    if (!callado) $('llaveErr').textContent = j.motivo === 'limite' ? 'Esa llave ya está en 3 aparatos.' : 'Esa llave no es válida.';
+  } catch (e) { if (!callado) $('llaveErr').textContent = 'Revisa tu conexión.'; }
+  return false;
+}
+function pintarEstado() { const b = $('estado'); b.textContent = llaveOk ? '✓ Armador completo' : '🔑 Tengo mi llave'; b.classList.toggle('ok', llaveOk); }
+$('estado').onclick = () => { if (!llaveOk) { $('mLlave').hidden = false; $('llaveIn').focus(); } };
+$('llaveOk').onclick = async () => { const l = $('llaveIn').value.trim().toUpperCase(); if (!/^EF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(l)) { $('llaveErr').textContent = 'Escríbela así: EF-XXXX-XXXX'; return; } $('llaveErr').textContent = 'Revisando…'; if (await verificar(l)) { $('mLlave').hidden = true; aviso('¡Listo! Tu catálogo sale sin marca de agua 💗'); } };
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('.modal').hidden = true);
+
+// ---------- descargar ----------
+$('bajar').onclick = async () => {
+  const b = $('bajar'); b.disabled = true; b.textContent = 'Armando tu catálogo…';
+  try {
+    const bytes = await armar(true), blob = new Blob([bytes], { type: 'application/pdf' }), u = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = u; a.download = (val('revista') + ' ' + val('salon')).replace(/[^\wáéíóúñü -]/gi, '').trim().replace(/\s+/g, '-') + '-catalogo.pdf';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    $('listoTxt').textContent = llaveOk ? 'Se descargó tu PDF con todos los botones funcionando. Para convertirlo en flipbook:' : 'Se descargó tu vista previa (con marca de agua). Cuando tengas tu llave sale limpio. Para probarlo como flipbook:';
+    $('mListo').hidden = false;
+  } catch (e) { console.error(e); aviso('No se pudo armar el PDF. Inténtalo otra vez.'); }
+  b.disabled = false; b.textContent = '📄 Descargar catálogo';
+};
+$('nuevo').onclick = async () => {
+  if (!confirm('¿Borrar todo lo que llenaste y volver a la revista de ejemplo?')) return;
+  datos = {}; guardarDatos(); for (const id of Object.keys(fotos)) await fotoGuardar(id, null); fotos = {}; cache.clear(); irPag(0); programar();
+};
+
+// ---------- arrancar ----------
+(async () => {
+  SPEC = await (await fetch(BASE + 'spec.json')).json();
+  SPEC.fuentes_app = [...new Set(SPEC.textos.map(t => t.fuente).concat(['PopL', 'PopM']))];
+  SPEC.textos.forEach(t => { if (!(t.id in muestra)) muestra[t.id] = t.muestra; });
+  SPEC.enlaces.forEach(e => { if (!(e.id in muestra)) muestra[e.id] = ''; });
+  await fotosCargar();
+  const qs = new URLSearchParams(location.search), ll = qs.get('llave') || localStorage.getItem('cat-llave');
+  pintarEstado(); irPag(0);
+  if (ll) verificar(ll.toUpperCase(), true); else verificar('', true);   // la dueña (admin) entra sin llave
+  window.addEventListener('resize', () => { clearTimeout(tVista); tVista = setTimeout(dibujarVista, 250); });
+})();
+</script>
+</body>
+</html>
