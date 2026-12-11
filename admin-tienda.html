@@ -141,7 +141,13 @@ function pintarLista() {
     || '<p class="ayuda">Todavía no tienes productos. Toca «+ Producto nuevo».</p>';
 }
 async function nuevo() { const p = await api('/api/admin/tienda/productos', { json: { nombre: 'Producto nuevo' } }); await cargarProductos(); abrir(p.id); }
-async function activar(id, v) { try { await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { activo: v } }); await cargarProductos(); } catch (e) { alert(e.message); } }
+// Si el producto está abierto en el editor, «Activar» guarda también lo escrito (precio, archivo, Canva…)
+async function activar(id, v) {
+  try {
+    const json = abierto === id && $('e-nombre') ? Object.assign(datosEditor(), { activo: v }) : { activo: v };
+    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json }); await cargarProductos();
+  } catch (e) { alert(e.message); }
+}
 
 function abrir(id, quieto) {
   abierto = id; const p = PRODS.find(x => x.id === id); if (!p) return;
@@ -186,9 +192,12 @@ function verTipo() {
   const f = $('e-tipo').value === 'fisico';
   document.querySelectorAll('.solo-fisico').forEach(x => x.hidden = !f); document.querySelectorAll('.solo-digital').forEach(x => x.hidden = f);
 }
+function datosEditor() {
+  return { tipo: $('e-tipo').value, nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: String($('e-precio').value).replace(/[^\d.,]/g, ''), formato: $('e-formato').value, stock: $('e-stock').value, envio: $('e-envio').value, descripcion: $('e-desc').value, enlace_canva: $('e-tipo').value === 'fisico' ? '' : $('e-canva').value, acceso: $('e-tipo').value === 'fisico' ? '' : $('e-acceso').value };
+}
 async function guardar(id) {
   try {
-    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: { tipo: $('e-tipo').value, nombre: $('e-nombre').value, categoria_id: $('e-cat').value || null, precio: $('e-precio').value, formato: $('e-formato').value, stock: $('e-stock').value, envio: $('e-envio').value, descripcion: $('e-desc').value, enlace_canva: $('e-tipo').value === 'fisico' ? '' : $('e-canva').value, acceso: $('e-tipo').value === 'fisico' ? '' : $('e-acceso').value } });
+    await api('/api/admin/tienda/productos/' + id, { method: 'PATCH', json: datosEditor() });
     await cargarProductos(); $('guardMsg').innerHTML = '<span class="ok">✓ Guardado</span>';
   } catch (e) { $('guardMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
