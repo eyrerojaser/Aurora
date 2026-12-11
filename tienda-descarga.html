@@ -44,7 +44,7 @@ const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, M
         <p class="suave">Te quedan <b>${j.quedan}</b> ${j.quedan === 1 ? 'descarga' : 'descargas'} y el enlace dura ${dias} ${dias === 1 ? 'día' : 'días'} más. Guarda el archivo en tu teléfono o computadora.</p>` : ''}
         ${(j.accesos || []).map(a => `<a class="btn" href="${a.url}">${a.app === 'catalogo' ? '🛠️ Abrir mi Armador de catálogo' : '📖 Abrir ' + (a.app === 'diario' ? 'Mi Diario' : 'mi Journal')}</a>`).join('<div style="height:10px"></div>')}
         ${j.accesos && j.accesos.length ? `<p class="suave">Tu llave personal: <b style="letter-spacing:1px">${j.llave}</b><br>Ábrelo desde el teléfono, la tablet o la computadora donde lo quieras usar (hasta 3 aparatos). Consejo: en el menú del navegador toca «Agregar a la pantalla de inicio».</p>` : ''}
-        ${j.canva ? `<a class="btn" id="btnCanva" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#7D2AE8,#00C4CC)">🎨 Abrir mi plantilla en Canva</a>
+        ${j.canva ? `<div id="btnsCanva"></div>
         <div class="suave" style="text-align:left;margin-top:14px;background:#FBF4F7;border-radius:14px;padding:12px 16px">
           <b>Cómo usarla</b>
           <ol style="margin:.4rem 0 0;padding-left:1.2rem;line-height:1.6">
@@ -55,7 +55,15 @@ const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, M
           </ol></div>` : ''}`;
       caja.querySelector('.prod').textContent = j.producto;
       if (j.archivo) caja.querySelector('#arch').textContent = j.archivo + ' · ' + peso(j.tamano);
-      if (j.canva) caja.querySelector('#btnCanva').href = j.canva;
+      if (j.canva) {
+        const lista = (j.canvas && j.canvas.length) ? j.canvas : [{ nombre: '', url: j.canva }], cont = caja.querySelector('#btnsCanva');
+        lista.forEach((c, i) => {
+          const a = document.createElement('a'); a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener'; a.href = c.url;
+          a.style.cssText = 'background:linear-gradient(135deg,#7D2AE8,#00C4CC);display:block;text-align:center;margin-top:' + (i ? '10px' : '0');
+          a.textContent = '🎨 Abrir ' + (c.nombre ? c.nombre : (lista.length > 1 ? 'plantilla ' + (i + 1) : 'mi plantilla en Canva'));
+          cont.appendChild(a);
+        });
+      }
     } else {
       caja.innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">Este enlace ya no funciona</div>
         <p class="suave">${j.motivo === 'vencido' ? 'Se cumplieron los días o las descargas de este enlace.' : 'No encontramos esta descarga.'}</p>

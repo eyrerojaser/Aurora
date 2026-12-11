@@ -168,9 +168,9 @@ function abrir(id) {
       <option value="catalogo" ${p.acceso === 'catalogo' ? 'selected' : ''}>El Armador de catálogo (revista Bella)</option>
     </select>
     <div class="ayuda">Al pagar, a la clienta le llega su llave personal para abrir la app completa (hasta 3 aparatos). No hace falta subir archivo.</div>
-    <label style="margin-top:14px">🎨 Enlace de plantilla de Canva <span style="text-transform:none;font-weight:400;color:#8E7A87">(opcional)</span></label>
-    <input id="e-canva" type="url" placeholder="https://www.canva.com/design/…/view?utm_content=…&mode=preview" value="${esc(p.enlace_canva || '')}">
-    <div class="ayuda">En Canva: <b>Compartir → Más → Enlace de plantilla</b>. La clienta lo recibe al pagar (puede ser con archivo o sin archivo).</div></div>
+    <label style="margin-top:14px">🎨 Enlaces de plantilla de Canva <span style="text-transform:none;font-weight:400;color:#8E7A87">(opcional · uno por línea)</span></label>
+    <textarea id="e-canva" rows="3" placeholder="Revista Bella: https://www.canva.com/design/…&#10;Historias de Instagram: https://www.canva.com/design/…">${esc(p.enlace_canva || '')}</textarea>
+    <div class="ayuda">En Canva: <b>Compartir → Más → Enlace de plantilla</b>. Si son varias, pon una por línea y, si quieres, su nombre antes: <b>Revista Bella: https://…</b> A la clienta le sale un botón por cada una al pagar.</div></div>
     <div class="botones"><button onclick="guardar(${p.id})">Guardar cambios</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar de la tienda' : 'Activar en la tienda'}</button>
       <button class="peligro" onclick="borrar(${p.id})">Borrar</button><span id="guardMsg"></span></div>`;

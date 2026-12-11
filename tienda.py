@@ -305,6 +305,14 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         vencido = e['expira'] < datetime.utcnow() or quedan == 0
         # la plantilla de Canva no gasta descargas: solo se ve mientras el enlace esté vigente por fecha
         canva = e['enlace_canva'] if e['expira'] >= datetime.utcnow() else None
+        # puede traer varias plantillas: una por línea, «Nombre: enlace» o solo el enlace
+        canvas = []
+        for linea in (canva or '').splitlines():
+            m = re.search(r'https://(www\.)?canva\.com/\S+', linea)
+            if m:
+                nom = linea[:m.start()].strip().rstrip(':·-–—').strip()
+                canvas.append({'nombre': nom[:60], 'url': m.group(0)})
+        canva = canvas[0]['url'] if canvas else None
         # Journal / Mi Diario: la llave no caduca (es su compra para siempre)
         apps = {'journal': ['journal'], 'diario': ['diario'], 'ambos': ['journal', 'diario'], 'catalogo': ['catalogo']}.get(e.get('acceso') or '', [])
         accesos = [{'app': a, 'url': url_app(a, e['llave'])} for a in apps] if e.get('llave') else []
@@ -312,7 +320,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         ok = (tiene_archivo and e['expira'] >= datetime.utcnow()) or bool(canva) or bool(accesos)
         return jsonify({'ok': ok, 'motivo': '' if ok else ('vencido' if (e['expira'] < datetime.utcnow() or quedan == 0) else 'archivo'),
                         'producto': e['producto_nombre'], 'archivo': e['archivo'] if tiene_archivo else None, 'tamano': e['tamano'],
-                        'canva': canva, 'accesos': accesos, 'llave': e.get('llave') if accesos else None,
+                        'canva': canva, 'canvas': canvas, 'accesos': accesos, 'llave': e.get('llave') if accesos else None,
                         'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
 
     @app.route('/descarga/<token>/archivo')
@@ -625,10 +633,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if 'acceso' in d:
             campos.append(('acceso', d['acceso'] if d['acceso'] in ('journal', 'diario', 'ambos', 'catalogo') else None))
         if 'enlace_canva' in d:
-            u = str(d['enlace_canva'] or '').strip()
-            if u and not re.match(r'^https://(www\.)?canva\.com/', u):
-                cur.close(); conn.close(); return jsonify({'error': 'El enlace de Canva debe empezar con https://www.canva.com/'}), 400
-            campos.append(('enlace_canva', u[:600] or None))
+            lineas = [l.strip() for l in str(d['enlace_canva'] or '').splitlines() if l.strip()]
+            if any(not re.search(r'https://(www\.)?canva\.com/', l) for l in lineas):
+                cur.close(); conn.close(); return jsonify({'error': 'Cada línea debe tener un enlace que empiece con https://www.canva.com/'}), 400
+            u = '\n'.join(lineas)
+            campos.append(('enlace_canva', u[:3000] or None))
         if 'stock' in d:
             try: campos.append(('stock', max(0, int(d['stock'] or 0))))
             except ValueError: pass
