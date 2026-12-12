@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Planner 2027 · Nació la Reina</title>
 <meta name="description" content="Tu planner de amor propio: tus citas con aviso, tus hábitos que se pintan con un toque y tus pendientes del día.">
-<meta name="theme-color" content="#74559A">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="/planner/manifest.webmanifest?v=1">
-<link rel="icon" href="/planner/img/icono-192.png?v=3">
-<link rel="apple-touch-icon" href="/planner/img/icono-180.png?v=3">
+<link rel="icon" href="/planner/img/icono-192.png?v=5">
+<link rel="apple-touch-icon" href="/planner/img/icono-180.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Planner">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/planner/planner.css?v=4">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="/planner/planner.css?v=7">
 </head>
 <body>
 <header class="cab">
   <div class="cab-fila">
-    <div class="marca"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 L4 6 L10 12 L15 3 L20 12 L26 6 L28 18 Z" fill="#E3C27A"/><rect x="2" y="18.5" width="26" height="3" rx="1.2" fill="#C9A04A"/><circle cx="4" cy="5" r="1.8" fill="#F3DFA6"/><circle cx="15" cy="2.2" r="1.8" fill="#F3DFA6"/><circle cx="26" cy="5" r="1.8" fill="#F3DFA6"/></svg>Mi Planner <span>2027</span></div>
+    <div class="marca"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 L4 6 L10 12 L15 3 L20 12 L26 6 L28 18 Z" fill="none" stroke="#C39A3B" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 20.5h24" stroke="#C39A3B" stroke-width="1.8" stroke-linecap="round"/></svg>Mi Planner <span>2027</span></div>
     <button type="button" class="redondo" id="bMas" aria-label="Más opciones">⋯</button>
   </div>
   <div class="fecha-fila" id="fechaFila">
@@ -56,6 +56,10 @@
     <div id="pend"></div>
     <form class="nuevo-pend" id="fPend"><input id="iPend" maxlength="80" placeholder="Escribe algo y toca ＋" autocomplete="off"><button type="submit" aria-label="Agregar pendiente">＋</button></form>
   </section>
+  <section class="tarjeta">
+    <div class="t-cab"><h2>Mis notas</h2></div>
+    <textarea class="notas" id="notas" placeholder="Escribe lo que quieras recordar de hoy…"></textarea>
+  </section>
 </main>
 
 <main id="vHab" class="vista" hidden>
@@ -65,13 +69,28 @@
   <button type="button" class="btn ancho" id="bNuevoHab2">＋ Nuevo hábito</button>
 </main>
 
+<main id="vEsc" class="vista" hidden>
+  <div id="escInicio">
+    <p class="ayuda" style="margin-top:16px">Tus páginas para escribir y organizarte.</p>
+    <div class="paginas">
+      <button type="button" data-pag="notas"><span>📝</span><b>Notas</b><small>Todo lo que quieras anotar</small></button>
+      <button type="button" data-pag="finanzas"><span>💰</span><b>Finanzas</b><small>Lo que entra y lo que sale</small></button>
+      <button type="button" data-pag="compras"><span>🛍️</span><b>Compras</b><small>Tu lista para el súper y más</small></button>
+      <button type="button" data-pag="metas"><span>🎯</span><b>Metas</b><small>Organízate paso a paso</small></button>
+      <button type="button" data-pag="suenos"><span>✨</span><b>Sueños</b><small>Lo que quieres para tu vida</small></button>
+    </div>
+  </div>
+  <div id="escPagina" hidden></div>
+</main>
+
 <nav class="menu">
   <button type="button" class="on" data-v="vHoy"><span>☀️</span>Hoy</button>
   <button type="button" data-v="vHab"><span>✨</span>Hábitos</button>
+  <button type="button" data-v="vEsc"><span>✍️</span>Escribir</button>
 </nav>
 
 <!-- hoja que sube desde abajo: cita, hábito, opciones -->
 <div class="velo" id="velo" hidden><div class="hoja" id="hoja"></div></div>
 
 <script src="/journal/llave.js?v=3"></script>
-<script src="/planner/planner.js?v=3"></script>
+<script src="/planner/planner.js?v=6"></script>
