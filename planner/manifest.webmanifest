@@ -4,10 +4,10 @@
   "start_url": "/planner/",
   "scope": "/planner/",
   "display": "standalone",
-  "background_color": "#FBF3F1",
-  "theme_color": "#FBF3F1",
+  "background_color": "#1F1630",
+  "theme_color": "#1F1630",
   "icons": [
-    { "src": "/planner/img/icono-192.png?v=1", "sizes": "192x192", "type": "image/png" },
-    { "src": "/planner/img/icono-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/planner/img/icono-192.png?v=2", "sizes": "192x192", "type": "image/png" },
+    { "src": "/planner/img/icono-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

@@ -43,7 +43,6 @@
     $('diaSem').textContent = DIAS[d.getDay()];
     $('diaNum').textContent = `${d.getDate()} de ${MESES[d.getMonth()]}`;
     $('bHoy').hidden = dia === hoyYmd();
-    $('florMes').src = `/journal/img/esquina-${d.getMonth()}.webp?v=10`;
     const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
     $('frase').textContent = '“' + FRASES[n % FRASES.length] + '”';
   }
@@ -64,7 +63,7 @@
   function pintarPend() {
     const lista = S.pend[dia] || [];
     $('pend').innerHTML = lista.map(p => `<div class="pend${p.ok ? ' ok' : ''}" data-pend="${p.id}" role="button" tabindex="0"><span class="caja">${p.ok ? '✓' : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar">×</button></div>`).join('')
-      || '<p class="vacio">Nada pendiente. ¡Qué rico! 🌸</p>';
+      || '<p class="vacio">Nada pendiente. ¡Qué rico! ✨</p>';
   }
   // ---------- cómo me siento y mi agua ----------
   const ANIMOS = [['😊', 'Feliz', '#F7D36B'], ['😌', 'En calma', '#9FD3C0'], ['🥰', 'Amada', '#F3A6C4'], ['😴', 'Cansada', '#B9B0E6'], ['😟', 'Preocupada', '#9DC3E8'], ['😢', 'Triste', '#C9B8C2']];
@@ -150,8 +149,8 @@
       $('rAm').classList.toggle('on', h < 12); $('rPm').classList.toggle('on', h >= 12);
       const val = modo === 'h' ? (h % 12) : m / 5, ang = (val * 30 - 90) * Math.PI / 180;
       const hx = 150 + 108 * Math.cos(ang), hy = 150 + 108 * Math.sin(ang);
-      let s = `<circle cx="150" cy="150" r="146" fill="#F8EAF0"/><line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="#8B4789" stroke-width="3"/>
-        <circle cx="150" cy="150" r="5" fill="#8B4789"/><circle cx="${hx}" cy="${hy}" r="22" fill="#8B4789"/>`;
+      let s = `<circle cx="150" cy="150" r="146" fill="rgba(255,255,255,.06)" stroke="rgba(243,223,166,.35)"/><line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="#E3C27A" stroke-width="3"/>
+        <circle cx="150" cy="150" r="5" fill="#E3C27A"/><circle cx="${hx}" cy="${hy}" r="22" fill="#E3C27A"/>`;
       for (let i = 0; i < 12; i++) {
         const a = (i * 30 - 90) * Math.PI / 180, x = 150 + 108 * Math.cos(a), y = 150 + 108 * Math.sin(a);
         const t = modo === 'h' ? (i === 0 ? 12 : i) : String(i * 5).padStart(2, '0'), on = Math.abs(i - val) < .01;
@@ -282,7 +281,7 @@
       return `<div class="hmes" style="--c:${h.color}"><button type="button" class="hmes-cab" data-editar="${h.id}"><span class="em">${h.emoji}</span><span class="n">${esc(h.nombre)}</span>
         <span class="cuenta"><b>${hechos}</b> de ${dias} días${r > 1 ? `<br>🔥 ${r} seguidos` : ''}</span></button>
         <div class="semana-et"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal">${cel}</div></div>`;
-    }).join('') || '<p class="vacio">Todavía no tienes hábitos. Agrega el primero 🌸</p>';
+    }).join('') || '<p class="vacio">Todavía no tienes hábitos. Agrega el primero ✨</p>';
   }
   $('habMes').onclick = e => {
     const ed = e.target.closest('[data-editar]'); if (ed) { hojaHabito(ed.dataset.editar); return; }
