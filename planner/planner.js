@@ -43,6 +43,7 @@
     $('diaSem').textContent = DIAS[d.getDay()];
     $('diaNum').textContent = `${d.getDate()} de ${MESES[d.getMonth()]}`;
     $('bHoy').hidden = dia === hoyYmd();
+    $('florMes').src = `/journal/img/esquina-${d.getMonth()}.webp?v=10`;
     const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
     $('frase').textContent = '“' + FRASES[n % FRASES.length] + '”';
   }
@@ -65,7 +66,31 @@
     $('pend').innerHTML = lista.map(p => `<div class="pend${p.ok ? ' ok' : ''}" data-pend="${p.id}" role="button" tabindex="0"><span class="caja">${p.ok ? '✓' : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar">×</button></div>`).join('')
       || '<p class="vacio">Nada pendiente. ¡Qué rico! 🌸</p>';
   }
-  function pintarHoy() { pintarFecha(); pintarCitas(); pintarHabHoy(); pintarPend(); }
+  // ---------- cómo me siento y mi agua ----------
+  const ANIMOS = [['😊', 'Feliz', '#F7D36B'], ['😌', 'En calma', '#9FD3C0'], ['🥰', 'Amada', '#F3A6C4'], ['😴', 'Cansada', '#B9B0E6'], ['😟', 'Preocupada', '#9DC3E8'], ['😢', 'Triste', '#C9B8C2']];
+  function pintarAnimo() {
+    const a = (S.animo || {})[dia];
+    $('animo').innerHTML = ANIMOS.map(([e, n, c], i) => `<button type="button" class="animo${a === i ? ' on' : ''}" data-an="${i}" style="--c:${c}"><span>${e}</span>${n}</button>`).join('');
+  }
+  $('animo').onclick = e => {
+    const b = e.target.closest('[data-an]'); if (!b) return; S.animo = S.animo || {};
+    const i = +b.dataset.an; if (S.animo[dia] === i) delete S.animo[dia]; else S.animo[dia] = i;
+    guardar(); pintarAnimo(); const n = $('animo').querySelector('.on'); if (n) { n.classList.add('pop'); setTimeout(() => n.classList.remove('pop'), 450); }
+  };
+  const VASO = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><clipPath id="cv"><path d="M5 4h30l-4 44H9z"/></clipPath></defs><g clip-path="url(#cv)"><rect class="agua-l" x="0" y="14" width="40" height="40"/><path class="ola" d="M0 14q5-3 10 0t10 0 10 0 10 0v6H0z"/></g><path d="M5 4h30l-4 44H9z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+  function pintarAgua() {
+    const n = (S.agua || {})[dia] || 0;
+    $('agua').innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < n ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('');
+    $('aguaTxt').textContent = n >= 8 ? '¡Lo lograste! 💧' : `${n} de 8 vasos`;
+  }
+  $('agua').onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return; S.agua = S.agua || {};
+    const v = +b.dataset.v, n = S.agua[dia] || 0; S.agua[dia] = v === n ? v - 1 : v;
+    if (navigator.vibrate) navigator.vibrate(12); guardar(); pintarAgua();
+    if (S.agua[dia] === 8) aviso('💧 ¡Tus 8 vasos de hoy! Qué bien te cuidas');
+  };
+
+  function pintarHoy() { pintarFecha(); pintarAnimo(); pintarCitas(); pintarHabHoy(); pintarAgua(); pintarPend(); }
   function moverDia(n) { const d = deYmd(dia); d.setDate(d.getDate() + n); dia = ymd(d); pintarHoy(); }
   $('bAntDia').onclick = () => moverDia(-1);
   $('bSigDia').onclick = () => moverDia(1);
@@ -296,7 +321,7 @@
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.habitos)) throw 0; S = Object.assign({ marcas: {}, citas: {}, pend: {} }, d); guardar(); cerrarHoja(); pintarTodo(); aviso('📂 ¡Tu planner volvió! 💗'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.habitos)) throw 0; S = Object.assign({ marcas: {}, citas: {}, pend: {}, animo: {}, agua: {} }, d); guardar(); cerrarHoja(); pintarTodo(); aviso('📂 ¡Tu planner volvió! 💗'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();

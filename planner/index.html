@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="/planner/planner.css?v=1">
+<link rel="stylesheet" href="/planner/planner.css?v=2">
 </head>
 <body>
-<header class="cab">
+<header class="cab"><img class="flor-mes" id="florMes" alt="" aria-hidden="true">
   <div class="cab-fila">
     <div class="marca">Mi Planner <span>2027</span></div>
     <button type="button" class="redondo" id="bMas" aria-label="Más opciones">⋯</button>
@@ -32,6 +32,11 @@
   <section class="frase" id="frase"></section>
 
   <section class="tarjeta">
+    <div class="t-cab"><h2>¿Cómo me siento hoy?</h2></div>
+    <div class="animos" id="animo"></div>
+  </section>
+
+  <section class="tarjeta">
     <div class="t-cab"><h2>Mis citas</h2><button type="button" class="mas" id="bNuevaCita">＋ Cita</button></div>
     <div id="citas"></div>
   </section>
@@ -39,6 +44,11 @@
   <section class="tarjeta">
     <div class="t-cab"><h2>Mis hábitos</h2><button type="button" class="mas sec" id="bNuevoHab">＋ Hábito</button></div>
     <div class="habitos" id="habHoy"></div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="t-cab"><h2>Mi agua</h2><span class="cuenta-agua" id="aguaTxt"></span></div>
+    <div class="vasos" id="agua"></div>
   </section>
 
   <section class="tarjeta">
@@ -64,4 +74,4 @@
 <div class="velo" id="velo" hidden><div class="hoja" id="hoja"></div></div>
 
 <script src="/journal/llave.js?v=3"></script>
-<script src="/planner/planner.js?v=1"></script>
+<script src="/planner/planner.js?v=2"></script>
