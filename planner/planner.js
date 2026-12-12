@@ -1,11 +1,9 @@
-// Mi Planner 2027: el día de hoy (citas con aviso, hábitos que se pintan con un toque, pendientes)
-// y los hábitos del mes. Todo se guarda en el aparato de ella; los avisos de las citas los manda el servidor.
+// Mi Planner de Autocuidado · Nació la Reina
+// Inicio con sus 8 cuidados, rutinas con cajitas, plan semanal, citas con aviso y su progreso.
+// Todo se guarda en el aparato de ella; los avisos de las citas los manda el servidor.
 (() => {
   const $ = id => document.getElementById(id);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const CLAVE = 'ef-planner';
-  const COLORES = ['#E9A3BD', '#C79AD8', '#8FBCE6', '#86CBB3', '#F2C46D', '#F4A98A', '#B8924A', '#8B4789'];
-  // íconos de línea finita (sin dibujitos de juguete): se pintan con el color del mes
   const IC = {
     gota: '<path d="M12 3.5c3.4 4.4 5.8 7.6 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.2 5.8-10.6Z"/>',
     hoja: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
@@ -29,161 +27,215 @@
     check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 5-5"/>',
     bajar: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
     carpeta: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>',
+    rostro: '<path d="M12 3.5c-3.6 0-5.8 2.8-5.8 6.6 0 4.6 2.8 9.4 5.8 9.4s5.8-4.8 5.8-9.4c0-3.8-2.2-6.6-5.8-6.6Z"/><path d="M8 9.5c1.5-.2 2.8-1.3 3.4-3 1.2 1.9 3 2.8 4.6 3"/><path d="M10.2 15.2c1.1.8 2.5.8 3.6 0"/>',
+    cabello: '<path d="M12 3c-4.4 0-7 3.3-7 8v9.5h3.2V12c0-2.3 1.4-4 3.8-4.6 2.4.6 3.8 2.3 3.8 4.6v8.5H19V11c0-4.7-2.6-8-7-8Z"/><path d="M9.2 14.5c.8 1 1.7 1.5 2.8 1.5s2-.5 2.8-1.5"/>',
+    lunazz: '<path d="M17 15A7 7 0 0 1 8 6a7 7 0 1 0 9 9Z"/><path d="M15 4h3l-3 3h3M19.5 8.5h2l-2 2h2"/>',
+    loto: '<path d="M12 18.5c-2.2-1.6-3.4-4-3.4-6.6 0-2.3 1.2-4.6 3.4-6.4 2.2 1.8 3.4 4.1 3.4 6.4 0 2.6-1.2 5-3.4 6.6Z"/><path d="M12 18.5c-3.9.3-7.3-1.4-8.8-5 2.2-.8 4.4-.6 6.2.6M12 18.5c3.9.3 7.3-1.4 8.8-5-2.2-.8-4.4-.6-6.2.6"/><path d="M5 19.8h14"/>',
+    calcita: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5l2 2 4-4"/>',
+    plan: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v2.5H9Z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+    casa: '<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1Z"/>',
+    calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h2M14 13.5h2M8 17h2"/>',
+    barras: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/>',
+    persona: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>',
+    foco: '<path d="M9 17.5h6M10 20.5h4M8.2 14.3A6 6 0 1 1 15.8 14.3c-.8.7-1.3 1.8-1.3 2.7H9.5c0-.9-.5-2-1.3-2.7Z"/>',
+    atras: '<path d="M15 5 8 12l7 7"/>',
+    mas: '<path d="M12 5v14M5 12h14"/>',
+    palomita: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
   };
-  const ic = (k, extra = '') => `<svg class="ic${extra ? ' ' + extra : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || IC.estrella}</svg>`;
-  const EMOJIS = ['gota', 'hoja', 'libro', 'luna', 'manzana', 'corazon', 'pesa', 'taza', 'pluma', 'flor', 'sol', 'telefono'];
-  const DE_EMOJI = { '💧': 'gota', '🧘': 'hoja', '📖': 'libro', '🌙': 'luna', '🥗': 'manzana', '🙏': 'corazon', '🚶': 'pesa', '💊': 'taza', '✍️': 'pluma', '🌸': 'flor', '💄': 'estrella', '📵': 'telefono' };
-  const icHab = h => IC[h.emoji] ? h.emoji : (DE_EMOJI[h.emoji] || 'estrella');
-  const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const FRASES = [
-    'Hoy elijo tratarme con cariño.', 'Un pasito a la vez también es avanzar.', 'Me merezco el tiempo que me dedico.',
-    'Mi calma también es productiva.', 'Hoy celebro lo que ya logré.', 'Puedo con esto, y si no, pido ayuda.',
-    'Soy suficiente tal como soy hoy.', 'Mis límites me cuidan.', 'Hoy hago espacio para lo que me hace bien.',
-    'Lo que siembro hoy florece mañana.', 'No tengo que hacerlo todo, solo lo importante.', 'Me hablo bonito, como a quien más quiero.',
-    'Descansar también es parte del plan.', 'Mi bienestar es una prioridad, no un premio.', 'Hoy confío en mis decisiones.',
-    'Cada día es una página nueva.', 'Soy constante, no perfecta.', 'Me doy permiso de ir a mi ritmo.',
-    'Lo pequeño, hecho con amor, es grande.', 'Hoy me escojo a mí.', 'Mi energía es valiosa: la cuido.',
-    'Agradezco lo que tengo mientras voy por más.', 'Hoy suelto lo que no depende de mí.', 'Merezco cosas bonitas.',
-    'Mi historia la escribo yo.', 'Estoy creciendo, aunque no lo vea todavía.', 'Hoy me sostengo con amor.',
-    'Paso a paso, nací para florecer.', 'Mi paz no se negocia.', 'Soy la reina de mi propia vida.', 'Hoy también cuenta.',
-  ];
 
-  // ---------- datos ----------
+  const ic = k => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || IC.estrella}</svg>`;
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  let S;
-  try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
-  if (!S) S = { habitos: [{ id: nuevoId(), nombre: 'Tomar agua', emoji: 'gota', color: '#8FBCE6' }, { id: nuevoId(), nombre: 'Moverme', emoji: 'hoja', color: '#C79AD8' }], marcas: {}, citas: {}, pend: {} };
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
-  const completo = () => !window.LLAVE || LLAVE.abierto;
+  const DIAS_C = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const deYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const hoyYmd = () => ymd(new Date());
-  let dia = hoyYmd(), mesVista = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
-
-  function aviso(t) { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+  function aviso(t) { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
   const horaTexto = (h, m) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`;
   const ampm = h => h < 12 ? 'AM' : 'PM';
 
-  // cada mes con su color, igual que el planner impreso (fondo pastel, tono medio, acento)
-  const MES_COLOR = [['#FDEEF4', '#F6C9DA', '#B5527F'], ['#FBE9EC', '#F2B8C6', '#A8456B'], ['#F1F5EA', '#CFDDBB', '#6E8A52'], ['#FDF1E7', '#F6D2B4', '#B8733B'],
-    ['#F3EDF8', '#D9C7EA', '#7E5AA6'], ['#FDF6E3', '#F1DCA0', '#A9812A'], ['#FDEEE9', '#F5C4B5', '#B4583F'], ['#EAF4F4', '#BEDDDD', '#4F8A8B'],
-    ['#F7EFE6', '#E2CBB0', '#8E6B45'], ['#F6EAEF', '#DDB8C8', '#8B4789'], ['#FBF1E4', '#EFCFA3', '#A8702F'], ['#FCECEF', '#F3BFCB', '#A23E5C']];
-  function ponerColorMes(m) {
-    const [f, md, o] = MES_COLOR[m], r = document.documentElement.style;
-    r.setProperty('--mf', f); r.setProperty('--mm', md); r.setProperty('--mo', o);
-    const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#FFFFFF';
+  // ---------- los 8 cuidados ----------
+  const CATS = {
+    facial: { t: 'Cuidado facial', ic: 'rostro', banda: true, tabs: [['manana', 'Rutina de mañana', ['Limpiar el rostro', 'Aplicar tónico', 'Sérum o tratamiento', 'Hidratar', 'Protector solar']], ['noche', 'Rutina de noche', ['Desmaquillarme', 'Limpiar el rostro', 'Sérum o tratamiento', 'Crema de noche', 'Contorno de ojos']]],
+      tips: ['La constancia en tu rutina facial se refleja en la salud y luminosidad de tu piel.', 'El protector solar es el mejor antiedad: úsalo aunque esté nublado.', 'Lava tu rostro con agua tibia; el agua muy caliente reseca tu piel.', 'Cambia la funda de tu almohada cada semana: tu piel te lo agradece.'] },
+    capilar: { t: 'Cuidado capilar', ic: 'cabello', banda: true, tabs: [['dia', 'Cada día', ['Desenredar con cuidado', 'Proteger del calor', 'Peinado suave, sin apretar']], ['lavado', 'Día de lavado', ['Champú suave en el cuero cabelludo', 'Acondicionador de medios a puntas', 'Mascarilla nutritiva', 'Aceite en las puntas']]],
+      tips: ['Seca tu cabello con una toalla de microfibra o una camiseta de algodón para evitar el frizz.', 'El champú va en el cuero cabelludo; el acondicionador, de medios a puntas.', 'Dormir con una funda de satín cuida tu cabello mientras descansas.', 'Corta las puntas cada 2 o 3 meses para que crezca sano.'] },
+    fisico: { t: 'Bienestar físico', ic: 'pesa', foto: 'cat-fisico', agua: true, tabs: [['dia', 'Mi día', ['Moverme 20 minutos', 'Estirarme', 'Comer una fruta', 'Caminar al aire libre']]],
+      tips: ['Moverte 20 minutos al día ya cambia tu energía y tu ánimo.', 'Ten tu botella de agua a la vista: tomarás más sin darte cuenta.', 'Estírate al despertar: tu cuerpo te lo agradece todo el día.', 'Bailar en tu casa también cuenta como ejercicio.'] },
+    descanso: { t: 'Descanso', ic: 'lunazz', foto: 'cat-descanso', tabs: [['noche', 'Mi noche', ['Apagar pantallas 30 minutos antes', 'Un té o respiración antes de dormir', 'Acostarme a la misma hora', 'Dormir 7 u 8 horas']]],
+      tips: ['Tu cuerpo se repara mientras duermes: el descanso también es belleza.', 'Una habitación fresca y oscura te ayuda a dormir mejor.', 'Escribir lo que te preocupa antes de dormir libera tu mente.', 'Descansar no es perder el tiempo: es recargar tu energía.'] },
+    tiempo: { t: 'Tiempo para mí', ic: 'loto', foto: 'cat-tiempo', tabs: [['dia', 'Para mí', ['Leer un ratito', 'Escuchar mi música', 'Un baño relajante', 'Hacer algo que me guste', 'Salir sin prisa']]],
+      tips: ['Tu tiempo para ti no es un lujo: es una necesidad.', 'Aunque sean 10 minutos, regálate un momento solo tuyo cada día.', 'Pon en tu agenda una cita contigo, y respétala como cualquier otra.', 'Decir que no a otros a veces es decirte que sí a ti.'] },
+    emocional: { t: 'Bienestar emocional', ic: 'corazon', foto: 'cat-emocional', tabs: [['dia', 'Mi corazón', ['Escribir cómo me siento', 'Agradecer 3 cosas', 'Respirar profundo 5 veces', 'Hablar con alguien que quiero', 'Decirme algo bonito']]],
+      tips: ['Lo que sientes es válido; ponerle nombre te ayuda a soltarlo.', 'Agradecer cada día cambia la forma en que ves tu vida.', 'Respira: cuatro segundos adentro, cuatro afuera. Tu cuerpo se calma.', 'Rodéate de personas que te hagan sentir en paz.'] },
+  };
+  const ORDEN = ['facial', 'capilar', 'fisico', 'descanso', 'tiempo', 'emocional'];
+  const LIBRES = ['facial', 'descanso'];   // en el adelanto, sin llave
+  const PLAN_BASE = { 1: 'Cuidado facial y movimiento', 2: 'Cuidado capilar', 3: 'Alimentación consciente', 4: 'Tiempo para mí', 5: 'Belleza y arreglo personal', 6: 'Descanso y desconexión', 0: 'Planea tu semana' };
+  const IDEAS_PLAN = ['Cuidado facial', 'Cuidado capilar', 'Mascarilla y spa en casa', 'Caminar al aire libre', 'Yoga o estiramientos', 'Alimentación consciente', 'Tiempo para mí', 'Uñas y arreglo personal', 'Leer un libro', 'Descanso y desconexión', 'Planea tu semana', 'Salir con mis amigas'];
+
+  // ---------- datos ----------
+  const CLAVE = 'ef-autocuidado';
+  let S;
+  try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
+  if (!S) {
+    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [] };
+    try {   // lo que ya tenía en la versión anterior del planner: sus citas
+      const v = JSON.parse(localStorage.getItem('ef-planner') || 'null');
+      if (v && v.citas) for (const f in v.citas) (v.citas[f] || []).forEach(c => S.citas.push({ ...c, fecha: f }));
+      if (v && v.agua) S.agua = v.agua;
+    } catch (e) { }
+  }
+  ORDEN.forEach(k => { S.pasos[k] = S.pasos[k] || {}; CATS[k].tabs.forEach(([tk, , base]) => { if (!S.pasos[k][tk]) S.pasos[k][tk] = base.map(t => ({ id: nuevoId(), t })); }); });
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
+  guardar();
+  const completo = () => !window.LLAVE || LLAVE.abierto;
+  const nombre = () => (S.nombre || '').trim().split(' ')[0];
+
+  // ---------- cálculos ----------
+  const pasosDe = k => CATS[k].tabs.flatMap(([tk]) => S.pasos[k][tk]);
+  const hechosDe = (k, f) => ((S.hecho[f] || {})[k] || []);
+  function fraccion(k, f) {
+    const todos = pasosDe(k); if (!todos.length) return 0;
+    const h = new Set(hechosDe(k, f)); return todos.filter(p => h.has(p.id)).length / todos.length;
+  }
+  function semana() {   // de lunes a hoy
+    const d = new Date(); const dow = (d.getDay() + 6) % 7; const out = [];
+    for (let i = dow; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(ymd(x)); }
+    return out;
+  }
+  const prom = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  function progreso() {
+    const s = semana(), r = {};
+    r.agua = prom(s.map(f => Math.min(1, ((S.agua || {})[f] || 0) / 8)));
+    ORDEN.forEach(k => { r[k] = prom(s.map(f => fraccion(k, f))); });
+    r.plan = prom(s.map(f => S.planHecho[f] ? 1 : 0));
+    r.total = prom([r.agua, ...ORDEN.map(k => r[k])]);
+    return r;
   }
 
-  // ---------- HOY ----------
-  function pintarFecha() {
-    const d = deYmd(dia);
-    $('diaSem').textContent = DIAS[d.getDay()];
-    $('diaNum').textContent = `${d.getDate()} de ${MESES[d.getMonth()]}`;
-    $('bHoy').hidden = dia === hoyYmd();
-    ponerColorMes(d.getMonth());
-    const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-    $('frase').textContent = '“' + FRASES[n % FRASES.length] + '”';
+  // ---------- navegación ----------
+  let vistaActual = 'inicio';
+  function ir(v, arg) {
+    vistaActual = v;
+    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'cat' || v === 'citas' ? 'inicio' : v)));
+    const m = $('vista'); m.className = ''; void m.offsetWidth; m.className = 'entra';
+    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas })[v](arg);
+    window.scrollTo(0, 0);
   }
-  function pintarCitas() {
-    const lista = (S.citas[dia] || []).slice().sort((a, b) => a.h * 60 + a.m - (b.h * 60 + b.m));
-    const ahora = new Date();
-    $('citas').innerHTML = lista.length ? lista.map(c => {
-      const cuando = deYmd(dia); cuando.setHours(c.h, c.m);
-      return `<button type="button" class="cita${cuando < ahora ? ' pasada' : ''}" data-cita="${c.id}">
-        <div class="hora">${horaTexto(c.h, c.m)}<small>${ampm(c.h)}</small></div><div class="tit">${esc(c.titulo)}</div>${c.aviso != null ? `<span class="campana" title="Te aviso">${ic('campana')}</span>` : ''}</button>`;
-    }).join('') : '<p class="vacio">No tienes citas este día. Toca «＋ Cita» para agregar una.</p>';
+  document.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) ir(b.dataset.v); };
+  const titulo = (t, sub, atras = true) => `<div class="titulo">${atras ? `<button type="button" class="atras" data-atras aria-label="Volver">${ic('atras')}</button>` : ''}<img class="flor" src="/planner/img/loto.webp" alt=""><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
+  $('vista').addEventListener('click', e => { if (e.target.closest('[data-atras]')) ir('inicio'); });
+
+  // ---------- INICIO ----------
+  function pintarInicio() {
+    const f = hoyYmd(), n = nombre();
+    const tiles = ORDEN.map(k => {
+      const fr = fraccion(k, f), tx = fr >= 1 ? 'Listo' : fr > 0 ? Math.round(fr * 100) + '%' : '';
+      return `<button type="button" class="tile${fr >= 1 ? ' completo' : ''}" data-cat="${k}">${tx ? `<span class="hoy">${tx}</span>` : ''}${ic(CATS[k].ic)}${CATS[k].t.replace(' ', '<br>')}</button>`;
+    }).join('');
+    $('vista').innerHTML = `
+      <div class="hero"><img src="/planner/img/hero.webp" alt=""><div><h1>Mi Planner<br>de Autocuidado</h1><p>Tu espacio para cuidar de ti,<br>por dentro y por fuera.</p></div></div>
+      ${n ? `<p class="saludo">Hola, ${esc(n)}. Hoy también te mereces cuidarte.</p>` : ''}
+      <div class="tiles">${tiles}
+        <button type="button" class="tile" data-ir="citas">${ic('calcita')}Citas<br>personales</button>
+        <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button></div>`;
+    $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ir('cat', b.dataset.cat));
+    $('vista').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
   }
-  function pintarHabHoy() {
-    const hechos = S.marcas[dia] || [];
-    $('habHoy').innerHTML = S.habitos.length ? S.habitos.map(h => `<button type="button" class="hab${hechos.includes(h.id) ? ' hecho' : ''}" data-hab="${h.id}" style="--c:${h.color}">
-      <span class="bola">${ic(icHab(h))}</span><span class="nom">${esc(h.nombre)}</span></button>`).join('') : '<p class="vacio">Agrega tu primer hábito con «＋ Hábito».</p>';
-  }
-  function pintarPend() {
-    const lista = S.pend[dia] || [];
-    $('pend').innerHTML = lista.map(p => `<div class="pend${p.ok ? ' ok' : ''}" data-pend="${p.id}" role="button" tabindex="0"><span class="caja">${p.ok ? '✓' : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar">×</button></div>`).join('')
-      || '<p class="vacio">Nada pendiente. ¡Qué rico!</p>';
-  }
-  // ---------- cómo me siento y mi agua ----------
-  const ANIMOS = [['😊', 'Feliz', '#F7D36B'], ['😌', 'En calma', '#9FD3C0'], ['🥰', 'Amada', '#F3A6C4'], ['😴', 'Cansada', '#B9B0E6'], ['😟', 'Preocupada', '#9DC3E8'], ['😢', 'Triste', '#C9B8C2']];
-  function pintarAnimo() {
-    const a = (S.animo || {})[dia];
-    $('animo').innerHTML = ANIMOS.map(([e, n, c], i) => `<button type="button" class="animo${a === i ? ' on' : ''}" data-an="${i}" style="--c:${c}"><i></i>${n}</button>`).join('');
-  }
-  $('animo').onclick = e => {
-    const b = e.target.closest('[data-an]'); if (!b) return; S.animo = S.animo || {};
-    const i = +b.dataset.an; if (S.animo[dia] === i) delete S.animo[dia]; else S.animo[dia] = i;
-    guardar(); pintarAnimo(); const n = $('animo').querySelector('.on'); if (n) { n.classList.add('pop'); setTimeout(() => n.classList.remove('pop'), 450); }
-  };
+
+  // ---------- un cuidado ----------
+  let tabActual = {};
   const VASO = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><clipPath id="cv"><path d="M5 4h30l-4 44H9z"/></clipPath></defs><g clip-path="url(#cv)"><rect class="agua-l" x="0" y="14" width="40" height="40"/><path class="ola" d="M0 14q5-3 10 0t10 0 10 0 10 0v6H0z"/></g><path d="M5 4h30l-4 44H9z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
-  function pintarAgua() {
-    const n = (S.agua || {})[dia] || 0;
-    $('agua').innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < n ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('');
-    $('aguaTxt').textContent = n >= 8 ? '¡Lo lograste!' : `${n} de 8 vasos`;
+  function pintarCat(k) {
+    const C = CATS[k], f = hoyYmd(), tk = tabActual[k] || C.tabs[0][0], pasos = S.pasos[k][tk], h = new Set(hechosDe(k, f));
+    const n = Math.floor((deYmd(f) - new Date(deYmd(f).getFullYear(), 0, 0)) / 864e5), tip = C.tips[n % C.tips.length];
+    const aguaN = (S.agua || {})[f] || 0;
+    $('vista').innerHTML = `${titulo(C.t)}
+      ${C.foto ? `<div class="foto"><img src="/planner/img/${C.foto}.webp" alt=""></div>` : `<div class="banda">${ic(C.ic)}<img src="/planner/img/loto.webp" alt=""></div>`}
+      ${C.agua ? `<div class="tarjeta"><h3>${ic('gota')}Hidratación<span class="cuenta">${aguaN >= 8 ? '¡Lo lograste!' : `${aguaN} de 8 vasos`}</span></h3><div class="vasos" id="vasos">${Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < aguaN ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('')}</div></div>` : ''}
+      ${C.tabs.length > 1 ? `<div class="tabs">${C.tabs.map(([t, nom]) => `<button type="button" data-tab="${t}" class="${t === tk ? 'on' : ''}">${nom}</button>`).join('')}</div>` : ''}
+      <div class="tarjeta"><div id="pasos">${pasos.map(p => `<div class="paso${h.has(p.id) ? ' ok' : ''}" data-p="${p.id}"><span class="caja">${h.has(p.id) ? ic('palomita') : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar este paso">×</button></div>`).join('') || '<p class="vacio">Agrega tu primer paso.</p>'}</div>
+        <button type="button" class="agregar" id="bAgregar">${ic('mas')}Agregar paso</button>
+        <form class="nuevo" id="fNuevo" hidden><input id="iNuevo" maxlength="60" placeholder="Escribe tu paso" autocomplete="off"><button type="submit">Agregar</button></form></div>
+      <div class="tarjeta tip">${ic('foco')}<div><b>Tip de la Reina</b><p>${tip}</p></div></div>`;
+    const libre = () => { if (completo() || LIBRES.includes(k)) return true; LLAVE.bloqueo(); return false; };
+    $('vista').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabActual[k] = b.dataset.tab; pintarCat(k); });
+    $('pasos').onclick = e => {
+      const q = e.target.closest('[data-quitar]');
+      if (q) { if (!confirm('¿Quitar este paso de tu rutina?')) return; S.pasos[k][tk] = pasos.filter(p => p.id !== q.dataset.quitar); guardar(); pintarCat(k); return; }
+      const el = e.target.closest('[data-p]'); if (!el || !libre()) return;
+      const d = S.hecho[f] || (S.hecho[f] = {}), l = d[k] || (d[k] = []), i = l.indexOf(el.dataset.p);
+      if (i >= 0) l.splice(i, 1); else { l.push(el.dataset.p); if (navigator.vibrate) navigator.vibrate(12); }
+      guardar(); pintarCat(k);
+      if (fraccion(k, f) >= 1 && i < 0) aviso('¡Completaste tu ' + C.t.toLowerCase() + ' de hoy!');
+    };
+    $('bAgregar').onclick = () => { $('bAgregar').hidden = true; $('fNuevo').hidden = false; $('iNuevo').focus(); };
+    $('fNuevo').onsubmit = e => { e.preventDefault(); const t = $('iNuevo').value.trim(); if (!t) return; pasos.push({ id: nuevoId(), t }); guardar(); pintarCat(k); };
+    if ($('vasos')) $('vasos').onclick = e => {
+      const b = e.target.closest('[data-v]'); if (!b || !libre()) return; S.agua = S.agua || {};
+      const v = +b.dataset.v, cur = S.agua[f] || 0; S.agua[f] = v === cur ? v - 1 : v; guardar(); pintarCat(k);
+      if (S.agua[f] === 8) aviso('¡Tus 8 vasos de hoy! Qué bien te cuidas');
+    };
   }
-  $('agua').onclick = e => {
-    const b = e.target.closest('[data-v]'); if (!b) return; S.agua = S.agua || {};
-    const v = +b.dataset.v, n = S.agua[dia] || 0; S.agua[dia] = v === n ? v - 1 : v;
-    if (navigator.vibrate) navigator.vibrate(12); guardar(); pintarAgua();
-    if (S.agua[dia] === 8) aviso('¡Tus 8 vasos de hoy! Qué bien te cuidas');
-  };
 
-  function pintarNotas() { $('notas').value = (S.notas || {})[dia] || ''; }
-  let tNotas = 0;
-  $('notas').oninput = () => { clearTimeout(tNotas); tNotas = setTimeout(() => { S.notas = S.notas || {}; const v = $('notas').value; if (v.trim()) S.notas[dia] = v; else delete S.notas[dia]; guardar(); }, 400); };
-  function pintarHoy() { pintarFecha(); pintarAnimo(); pintarCitas(); pintarHabHoy(); pintarAgua(); pintarPend(); pintarNotas(); }
-  function moverDia(n) { const d = deYmd(dia); d.setDate(d.getDate() + n); dia = ymd(d); pintarHoy(); }
-  $('bAntDia').onclick = () => moverDia(-1);
-  $('bSigDia').onclick = () => moverDia(1);
-  $('bHoy').onclick = () => { dia = hoyYmd(); pintarHoy(); };
-  // deslizar el dedo para cambiar de día
-  let tx0 = null, ty0 = 0;
-  $('vHoy').addEventListener('touchstart', e => { if ($('velo').hidden) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
-  $('vHoy').addEventListener('touchend', e => {
-    if (tx0 === null) return; const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 45) moverDia(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  // ---------- MI PLAN ----------
+  function pintarPlan() {
+    const d = new Date(), dow = (d.getDay() + 6) % 7, lunes = new Date(d); lunes.setDate(d.getDate() - dow);
+    const filas = Array.from({ length: 7 }, (_, i) => { const x = new Date(lunes); x.setDate(lunes.getDate() + i); return x; }).map(x => {
+      const f = ymd(x), w = x.getDay(), ok = !!S.planHecho[f];
+      return `<div class="dia${f === hoyYmd() ? ' hoy' : ''}${ok ? ' ok' : ''}"><span class="d">${DIAS_C[w]}</span><button type="button" class="t" data-editar="${w}">${esc(S.plan[w] || 'Toca para escribir')}</button><button type="button" class="caja" data-f="${f}" aria-label="Hecho">${ok ? ic('palomita') : ''}</button></div>`;
+    }).join('');
+    $('vista').innerHTML = `${titulo('Plan semanal<br>de autocuidado', 'Toca un día para cambiarlo.', false)}${filas}
+      <button type="button" class="btn" id="bGuardarPlan" style="margin-top:18px">${ic('loto')}Guardar mi plan</button>
+      <div class="seccion">Mis citas<button type="button" class="mini" id="bCitas">Ver todas</button></div><div id="proxCitas"></div>`;
+    $('vista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; if (S.planHecho[f]) delete S.planHecho[f]; else S.planHecho[f] = true; guardar(); pintarPlan(); });
+    $('vista').querySelectorAll('[data-editar]').forEach(b => b.onclick = () => hojaPlan(+b.dataset.editar));
+    $('bGuardarPlan').onclick = () => { guardar(); aviso('Tu plan quedó guardado'); };
+    $('bCitas').onclick = () => ir('citas');
+    $('proxCitas').innerHTML = listaCitas(proximas().slice(0, 3)) || '<p class="vacio">No tienes citas próximas.</p>';
+    $('proxCitas').onclick = e => { const c = e.target.closest('[data-cita]'); if (c) hojaCita(c.dataset.cita); };
+  }
+  function hojaPlan(w) {
+    const nomDia = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][w];
+    abrirHoja(`<h3>${nomDia}</h3><input class="campo" id="pTxt" maxlength="50" value="${esc(S.plan[w] || '')}" placeholder="¿Cómo te vas a cuidar este día?">
+      <label class="et">Ideas</label><div class="chips" id="pIdeas">${IDEAS_PLAN.map(t => `<button type="button">${t}</button>`).join('')}</div>
+      <div class="acciones"><button type="button" class="btn sec" id="pNo">Cancelar</button><button type="button" class="btn" id="pSi">Guardar</button></div>`);
+    $('pIdeas').onclick = e => { const b = e.target.closest('button'); if (b) $('pTxt').value = b.textContent; };
+    $('pNo').onclick = cerrarHoja;
+    $('pSi').onclick = () => { S.plan[w] = $('pTxt').value.trim(); guardar(); cerrarHoja(); pintarPlan(); };
+  }
 
-  $('habHoy').onclick = e => {
-    const b = e.target.closest('[data-hab]'); if (!b) return;
-    const lista = S.marcas[dia] || (S.marcas[dia] = []), id = b.dataset.hab, i = lista.indexOf(id);
-    if (i >= 0) lista.splice(i, 1); else { lista.push(id); if (navigator.vibrate) navigator.vibrate(15); }
-    guardar(); b.classList.toggle('hecho', i < 0); if (i < 0) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 500); }
-  };
-  $('pend').onclick = e => {
-    const q = e.target.closest('[data-quitar]');
-    if (q) { S.pend[dia] = (S.pend[dia] || []).filter(p => p.id !== q.dataset.quitar); guardar(); pintarPend(); return; }
-    const p = e.target.closest('[data-pend]'); if (!p) return;
-    const it = (S.pend[dia] || []).find(x => x.id === p.dataset.pend); if (!it) return;
-    it.ok = !it.ok; guardar(); pintarPend();
-  };
-  $('fPend').onsubmit = e => {
-    e.preventDefault(); const t = $('iPend').value.trim(); if (!t) return;
-    (S.pend[dia] || (S.pend[dia] = [])).push({ id: nuevoId(), t, ok: false }); $('iPend').value = ''; guardar(); pintarPend();
-  };
-
-  // ---------- hojas ----------
-  const abrirHoja = html => { $('hoja').innerHTML = html; $('velo').hidden = false; };
-  const cerrarHoja = () => { $('velo').hidden = true; $('hoja').innerHTML = ''; };
-  $('velo').onclick = e => { if (e.target === $('velo')) cerrarHoja(); };
-
-  // ---------- CITA con el reloj grande ----------
-  function totalCitas() { return Object.values(S.citas).reduce((n, l) => n + l.length, 0); }
+  // ---------- CITAS ----------
+  const fechaCorta = f => { const d = deYmd(f); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const cuandoDe = c => { const d = deYmd(c.fecha); d.setHours(c.h, c.m); return d; };
+  const proximas = () => S.citas.filter(c => cuandoDe(c) >= new Date(Date.now() - 3600e3)).sort((a, b) => cuandoDe(a) - cuandoDe(b));
+  const listaCitas = l => l.map(c => `<button type="button" class="cita" data-cita="${c.id}"><div class="cuando"><b>${horaTexto(c.h, c.m)}</b><small>${ampm(c.h)} · ${c.fecha === hoyYmd() ? 'hoy' : fechaCorta(c.fecha)}</small></div><div class="tit">${esc(c.titulo)}</div>${c.aviso != null ? `<span class="campana">${ic('campana')}</span>` : ''}</button>`).join('');
+  function pintarCitas() {
+    const l = proximas(), pasadas = S.citas.filter(c => !l.includes(c)).sort((a, b) => cuandoDe(b) - cuandoDe(a)).slice(0, 5);
+    $('vista').innerHTML = `${titulo('Citas personales', 'Tu doctora, tu salón, tu tiempo: todo con aviso.')}
+      <div class="foto" style="height:150px"><img src="/planner/img/cat-citas.webp" alt=""></div>
+      <button type="button" class="btn" id="bNueva">${ic('mas')}Nueva cita</button>
+      <div class="seccion">Próximas</div><div id="lCitas">${listaCitas(l) || '<p class="vacio">No tienes citas próximas.</p>'}</div>
+      ${pasadas.length ? `<div class="seccion">Pasadas</div><div id="lPasadas" style="opacity:.6">${listaCitas(pasadas)}</div>` : ''}`;
+    $('bNueva').onclick = () => hojaCita(null);
+    $('vista').querySelectorAll('#lCitas, #lPasadas').forEach(el => el.onclick = e => { const c = e.target.closest('[data-cita]'); if (c) hojaCita(c.dataset.cita); });
+  }
   function hojaCita(id) {
-    const lista = S.citas[dia] || [], c = lista.find(x => x.id === id);
-    if (!c && !completo() && totalCitas() >= 3) { LLAVE.bloqueo(); return; }
+    const c = S.citas.find(x => x.id === id);
+    if (!c && !completo() && S.citas.length >= 2) { LLAVE.bloqueo(); return; }
     const ahora = new Date();
-    let h = c ? c.h : Math.min(ahora.getHours() + 1, 23), m = c ? c.m : 0, modo = 'h', avisoMin = c ? c.aviso : 0;
+    let h = c ? c.h : Math.min(ahora.getHours() + 1, 23), m = c ? c.m : 0, modo = 'h', avisoMin = c ? c.aviso : 60;
     abrirHoja(`<h3>${c ? 'Tu cita' : 'Nueva cita'}</h3>
-      <input class="txt" id="cTit" maxlength="60" placeholder="¿Qué tienes? Ej.: Cita con la doctora" value="${esc(c ? c.titulo : '')}">
+      <input class="campo" id="cTit" maxlength="60" placeholder="¿Qué cita es? Ej.: Dermatóloga, uñas, peluquería" value="${esc(c ? c.titulo : '')}">
+      <label class="et">¿Qué día?</label><input class="campo" type="date" id="cFecha" value="${c ? c.fecha : hoyYmd()}">
       <label class="et">¿A qué hora?</label>
       <div class="reloj-hora"><button type="button" class="seg on" id="rH"></button><span class="dos">:</span><button type="button" class="seg" id="rM"></button>
         <div class="ampm"><button type="button" id="rAm">AM</button><button type="button" id="rPm">PM</button></div></div>
       <svg class="dial" id="dial" viewBox="0 0 300 300" aria-label="Reloj para escoger la hora"></svg>
       <label class="et">Avisarme</label>
-      <div class="chips" id="cAviso">
-        <button type="button" data-a="0">A la hora</button><button type="button" data-a="15">15 min antes</button><button type="button" data-a="60">1 hora antes</button><button type="button" data-a="">No avisar</button></div>
+      <div class="chips" id="cAviso"><button type="button" data-a="0">A la hora</button><button type="button" data-a="15">15 min antes</button><button type="button" data-a="60">1 hora antes</button><button type="button" data-a="1440">1 día antes</button><button type="button" data-a="">No avisar</button></div>
       <div class="acciones">${c ? '<button type="button" class="btn borrar" id="cBorrar">Borrar</button>' : '<button type="button" class="btn sec" id="cCancelar">Cancelar</button>'}<button type="button" class="btn" id="cOk">Guardar</button></div>`);
     const dial = $('dial');
     const pintar = () => {
@@ -192,8 +244,8 @@
       $('rAm').classList.toggle('on', h < 12); $('rPm').classList.toggle('on', h >= 12);
       const val = modo === 'h' ? (h % 12) : m / 5, ang = (val * 30 - 90) * Math.PI / 180;
       const hx = 150 + 108 * Math.cos(ang), hy = 150 + 108 * Math.sin(ang);
-      let s = `<circle cx="150" cy="150" r="146" fill="var(--mf)" stroke="var(--mm)" stroke-width="2"/><line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="var(--mo)" stroke-width="2.5"/>
-        <circle cx="150" cy="150" r="5" fill="var(--mo)"/><circle cx="${hx}" cy="${hy}" r="22" fill="var(--mo)"/>`;
+      let s = `<circle cx="150" cy="150" r="146" fill="#FBEBEE" stroke="#F0DCE0" stroke-width="2"/><line x1="150" y1="150" x2="${hx}" y2="${hy}" stroke="#7E2A4E" stroke-width="2.5"/>
+        <circle cx="150" cy="150" r="5" fill="#7E2A4E"/><circle cx="${hx}" cy="${hy}" r="22" fill="#7E2A4E"/>`;
       for (let i = 0; i < 12; i++) {
         const a = (i * 30 - 90) * Math.PI / 180, x = 150 + 108 * Math.cos(a), y = 150 + 108 * Math.sin(a);
         const t = modo === 'h' ? (i === 0 ? 12 : i) : String(i * 5).padStart(2, '0'), on = Math.abs(i - val) < .01;
@@ -220,22 +272,18 @@
     const pintarAviso = () => $('cAviso').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.a === '' ? null : +b.dataset.a) === avisoMin));
     $('cAviso').onclick = e => { const b = e.target.closest('button'); if (!b) return; avisoMin = b.dataset.a === '' ? null : +b.dataset.a; pintarAviso(); };
     pintar(); pintarAviso();
+    const refrescar = () => { if (vistaActual === 'citas') pintarCitas(); else if (vistaActual === 'plan') pintarPlan(); };
     if ($('cCancelar')) $('cCancelar').onclick = cerrarHoja;
-    if ($('cBorrar')) $('cBorrar').onclick = () => {
-      S.citas[dia] = lista.filter(x => x.id !== id); guardar(); quitarAviso(id); cerrarHoja(); pintarCitas();
+    if ($('cBorrar')) $('cBorrar').onclick = () => { S.citas = S.citas.filter(x => x.id !== id); guardar(); quitarAviso(id); cerrarHoja(); refrescar(); };
+    $('cOk').onclick = () => {
+      const t = $('cTit').value.trim(), fecha = $('cFecha').value || hoyYmd();
+      if (!t) { $('cTit').focus(); $('cTit').placeholder = 'Escribe qué cita es'; return; }
+      const nueva = { id: c ? c.id : nuevoId(), titulo: t, fecha, h, m, aviso: avisoMin };
+      if (c) S.citas[S.citas.indexOf(c)] = nueva; else S.citas.push(nueva);
+      guardar(); cerrarHoja(); refrescar();
+      if (avisoMin != null) programarAviso(nueva); else quitarAviso(nueva.id);
     };
-    $('cOk').onclick = async () => {
-      const titulo = $('cTit').value.trim(); if (!titulo) { $('cTit').focus(); $('cTit').placeholder = 'Escribe qué cita es'; return; }
-      const nueva = { id: c ? c.id : nuevoId(), titulo, h, m, aviso: avisoMin };
-      const l = S.citas[dia] || (S.citas[dia] = []);
-      if (c) l[l.indexOf(c)] = nueva; else l.push(nueva);
-      guardar(); cerrarHoja(); pintarCitas();
-      if (avisoMin != null) programarAviso(dia, nueva); else quitarAviso(nueva.id);
-    };
-    if (!c) setTimeout(() => $('cTit') && $('cTit').focus(), 250);
   }
-  $('bNuevaCita').onclick = () => hojaCita(null);
-  $('citas').onclick = e => { const b = e.target.closest('[data-cita]'); if (b) hojaCita(b.dataset.cita); };
 
   // ---------- avisos en el teléfono ----------
   const disp = () => { try { return localStorage.getItem('ef-aparato') || ''; } catch (e) { return ''; } };
@@ -260,178 +308,77 @@
     else if (error === 'negado') aviso('Las notificaciones están apagadas. Actívalas en Ajustes para que te avise');
     else aviso('Tu cita quedó guardada, pero este teléfono no puede avisarte');
   }
-  async function programarAviso(fecha, c) {
-    const cuando = deYmd(fecha); cuando.setHours(c.h, c.m - (c.aviso || 0), 0, 0);
+  async function programarAviso(c) {
+    const cuando = deYmd(c.fecha); cuando.setHours(c.h, c.m - (c.aviso || 0), 0, 0);
     if (cuando <= new Date()) return;
     try {
       const s = await suscripcion(true);
       if (s.error) { explicarAviso(s.error); return; }
       const r = await fetch('/api/planner/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         disp: disp(), id: c.id, cuando: cuando.toISOString(), titulo: c.titulo,
-        texto: (c.aviso ? (c.aviso === 60 ? 'En 1 hora' : `En ${c.aviso} minutos`) : 'Ahora') + ` · ${horaTexto(c.h, c.m)} ${ampm(c.h)}`, sub: s.sub }) });
-      if (r.ok) aviso('Te aviso ' + (c.aviso ? (c.aviso === 60 ? '1 hora antes' : `${c.aviso} minutos antes`) : 'a la hora'));
+        texto: (c.aviso ? (c.aviso === 1440 ? 'Mañana' : c.aviso === 60 ? 'En 1 hora' : `En ${c.aviso} minutos`) : 'Ahora') + ` · ${horaTexto(c.h, c.m)} ${ampm(c.h)}`, sub: s.sub }) });
+      if (r.ok) aviso('Te aviso ' + (c.aviso ? (c.aviso === 1440 ? '1 día antes' : c.aviso === 60 ? '1 hora antes' : `${c.aviso} minutos antes`) : 'a la hora'));
     } catch (e) { aviso('Tu cita quedó guardada; el aviso no se pudo programar sin internet'); }
   }
   function quitarAviso(id) { fetch('/api/planner/aviso', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disp: disp(), id }) }).catch(() => { }); }
 
-  // ---------- HÁBITO ----------
-  function hojaHabito(id) {
-    const h = S.habitos.find(x => x.id === id);
-    if (!h && !completo() && S.habitos.length >= 2) { LLAVE.bloqueo(); return; }
-    let emoji = h ? icHab(h) : EMOJIS[0], color = h ? h.color : COLORES[S.habitos.length % COLORES.length];
-    abrirHoja(`<h3>${h ? 'Tu hábito' : 'Nuevo hábito'}</h3>
-      <input class="txt" id="hNom" maxlength="24" placeholder="Ej.: Tomar agua" value="${esc(h ? h.nombre : '')}">
-      <label class="et">Su ícono</label><div class="emojis" id="hEm">${EMOJIS.map(e => `<button type="button" data-e="${e}">${ic(e)}</button>`).join('')}</div>
-      <label class="et">Su color</label><div class="colores" id="hCol">${COLORES.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
-      <div class="acciones">${h ? '<button type="button" class="btn borrar" id="hBorrar">Borrar</button>' : '<button type="button" class="btn sec" id="hCancelar">Cancelar</button>'}<button type="button" class="btn" id="hOk">Guardar</button></div>`);
-    const marcar = () => { $('hEm').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.e === emoji)); $('hCol').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === color)); };
-    $('hEm').onclick = e => { const b = e.target.closest('button'); if (b) { emoji = b.dataset.e; marcar(); } };
-    $('hCol').onclick = e => { const b = e.target.closest('button'); if (b) { color = b.dataset.c; marcar(); } };
-    marcar();
-    if ($('hCancelar')) $('hCancelar').onclick = cerrarHoja;
-    if ($('hBorrar')) $('hBorrar').onclick = () => {
-      if (!confirm('¿Borrar este hábito y lo que marcaste?')) return;
-      S.habitos = S.habitos.filter(x => x.id !== id); for (const k in S.marcas) S.marcas[k] = S.marcas[k].filter(x => x !== id);
-      guardar(); cerrarHoja(); pintarTodo();
-    };
-    $('hOk').onclick = () => {
-      const nombre = $('hNom').value.trim(); if (!nombre) { $('hNom').focus(); return; }
-      if (h) Object.assign(h, { nombre, emoji, color }); else S.habitos.push({ id: nuevoId(), nombre, emoji, color });
-      guardar(); cerrarHoja(); pintarTodo();
-    };
-  }
-  $('bNuevoHab').onclick = () => hojaHabito(null);
-  $('bNuevoHab2').onclick = () => hojaHabito(null);
 
-  // ---------- HÁBITOS DEL MES ----------
-  function racha(hid) {
-    let n = 0; const d = new Date(); if (!(S.marcas[ymd(d)] || []).includes(hid)) d.setDate(d.getDate() - 1);
-    while ((S.marcas[ymd(d)] || []).includes(hid)) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+  // ---------- PROGRESO ----------
+  function pintarProgreso() {
+    const r = progreso(), pct = Math.round(r.total * 100), R = 88, L = 2 * Math.PI * R;
+    const filas = [['gota', 'Hidratación', r.agua], ['lunazz', 'Descanso', r.descanso], ['pesa', 'Movimiento', r.fisico], ['rostro', 'Rutina facial', r.facial], ['cabello', 'Rutina capilar', r.capilar], ['loto', 'Tiempo para mí', r.tiempo], ['corazon', 'Bienestar emocional', r.emocional]];
+    const frase = pct >= 80 ? 'Te estás tratando como una reina.' : pct >= 50 ? 'Vas muy bien: cada paso cuenta.' : pct > 0 ? 'Poquito a poco, te estás eligiendo.' : 'Hoy es un buen día para empezar a cuidarte.';
+    $('vista').innerHTML = `${titulo('Mi progreso<br>de autocuidado', 'Así va tu compromiso contigo.', false)}
+      <div class="anillo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="#FFF8F6" stroke="#F2DDE2" stroke-width="12"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="url(#gv)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" id="arco"/><defs><linearGradient id="gv"><stop offset="0" stop-color="#9B3D63"/><stop offset="1" stop-color="#7E2A4E"/></linearGradient></defs></svg>
+        <div class="centro"><img src="/planner/img/loto.webp" alt=""><b>${pct}%</b><small>Esta semana</small></div></div>
+      <p class="animo-txt">${frase}</p>
+      <div class="tarjeta">${filas.map(([i, t, v]) => `<div class="barra-fila">${ic(i)}<div class="info"><div><span>${t}</span><span>${Math.round(v * 100)}%</span></div><div class="barra"><i style="width:0" data-w="${Math.round(v * 100)}"></i></div></div></div>`).join('')}</div>`;
+    requestAnimationFrame(() => setTimeout(() => {
+      const a = $('arco'); if (a) { a.style.transition = 'stroke-dashoffset .9s ease'; a.style.strokeDashoffset = L * (1 - r.total); }
+      document.querySelectorAll('.barra i').forEach(b => b.style.width = b.dataset.w + '%');
+    }, 60));
   }
-  function pintarMes() {
-    const y = mesVista.getFullYear(), mo = mesVista.getMonth(), dias = new Date(y, mo + 1, 0).getDate();
-    const ini = (new Date(y, mo, 1).getDay() + 6) % 7, hoy = hoyYmd();
-    $('mesTit').textContent = MESES[mo][0].toUpperCase() + MESES[mo].slice(1) + ' ' + y; ponerColorMes(mo);
-    $('habMes').innerHTML = S.habitos.map(h => {
-      let hechos = 0, cel = '';
-      for (let i = 0; i < ini; i++) cel += '<button type="button" disabled></button>';
-      for (let d = 1; d <= dias; d++) {
-        const k = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, si = (S.marcas[k] || []).includes(h.id); if (si) hechos++;
-        cel += `<button type="button" class="${si ? 'si' : ''}${k === hoy ? ' hoy' : ''}" data-d="${k}" data-h="${h.id}">${d}</button>`;
-      }
-      const r = racha(h.id);
-      return `<div class="hmes" style="--c:${h.color}"><button type="button" class="hmes-cab" data-editar="${h.id}"><span class="em">${ic(icHab(h))}</span><span class="n">${esc(h.nombre)}</span>
-        <span class="cuenta"><b>${hechos}</b> de ${dias} días${r > 1 ? `<br>${r} días seguidos` : ''}</span></button>
-        <div class="semana-et"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal">${cel}</div></div>`;
-    }).join('') || '<p class="vacio">Todavía no tienes hábitos. Agrega el primero.</p>';
-  }
-  $('habMes').onclick = e => {
-    const ed = e.target.closest('[data-editar]'); if (ed) { hojaHabito(ed.dataset.editar); return; }
-    const b = e.target.closest('[data-d]'); if (!b) return;
-    const l = S.marcas[b.dataset.d] || (S.marcas[b.dataset.d] = []), i = l.indexOf(b.dataset.h);
-    if (i >= 0) l.splice(i, 1); else l.push(b.dataset.h);
-    guardar(); pintarMes(); if (b.dataset.d === dia) pintarHabHoy();
-  };
-  $('bAntMes').onclick = () => { mesVista = new Date(mesVista.getFullYear(), mesVista.getMonth() - 1, 1); pintarMes(); };
-  $('bSigMes').onclick = () => { mesVista = new Date(mesVista.getFullYear(), mesVista.getMonth() + 1, 1); pintarMes(); };
 
-  // ---------- menú de abajo ----------
-  document.querySelector('.menu').onclick = e => {
-    const b = e.target.closest('[data-v]'); if (!b) return;
-    document.querySelectorAll('.menu button').forEach(x => x.classList.toggle('on', x === b));
-    $('vHoy').hidden = b.dataset.v !== 'vHoy'; $('vHab').hidden = b.dataset.v !== 'vHab'; $('vEsc').hidden = b.dataset.v !== 'vEsc';
-    if (b.dataset.v === 'vEsc') { $('escInicio').hidden = false; $('escPagina').hidden = true; }
-    $('fechaFila').hidden = b.dataset.v !== 'vHoy'; $('bHoy').hidden = b.dataset.v !== 'vHoy' || dia === hoyYmd();
-    if (b.dataset.v === 'vHab') pintarMes(); else ponerColorMes(deYmd(dia).getMonth());
-    window.scrollTo(0, 0);
-  };
-
-  // ---------- ESCRIBIR: notas, finanzas, compras, metas y sueños ----------
-  const PAGS = { notas: ['nota', 'Notas'], finanzas: ['dinero', 'Finanzas'], compras: ['bolsa', 'Compras'], metas: ['meta', 'Metas'], suenos: ['brillo', 'Mis sueños'] };
-  let pagAbierta = null, mesFin = hoyYmd().slice(0, 7);
-  const dinero = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('es-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  function abrirPag(p) {
-    pagAbierta = p; S.pag = S.pag || {}; $('escInicio').hidden = true; $('escPagina').hidden = false;
-    const [em, tit] = PAGS[p], volver = `<button type="button" class="volver" id="escVolver">‹ Mis páginas</button>`;
-    if (p === 'notas' || p === 'suenos') {
-      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${tit}</h2></div>
-        <textarea class="notas alta" id="escTexto" placeholder="${p === 'suenos' ? 'Escribe tus sueños como si ya fueran tuyos…' : 'Escribe aquí…'}"></textarea></section>`;
-      const ta = $('escTexto'); ta.value = S.pag[p] || ''; let t = 0;
-      ta.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.pag[p] = ta.value; guardar(); }, 400); };
-    } else if (p === 'compras' || p === 'metas') {
-      const l = S.pag[p] || (S.pag[p] = []), hechos = l.filter(x => x.ok).length;
-      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${tit}</h2>${l.length ? `<span class="cuenta-agua" style="color:var(--suave)">${hechos} de ${l.length}</span>` : ''}</div>
-        ${p === 'metas' && l.length ? `<div class="barra"><span style="width:${Math.round(hechos / l.length * 100)}%"></span></div>` : ''}
-        <div id="escLista">${l.map(x => `<div class="pend${x.ok ? ' ok' : ''}" data-it="${x.id}"><span class="caja">${x.ok ? '✓' : ''}</span><span class="tx">${esc(x.t)}</span><button type="button" class="x" data-borrar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || `<p class="vacio">${p === 'compras' ? 'Tu lista está vacía.' : 'Escribe tu primera meta'}</p>`}</div>
-        <form class="nuevo-pend" id="escForm"><input id="escNuevo" maxlength="90" placeholder="${p === 'compras' ? 'Ej.: Leche, flores, pañales…' : 'Ej.: Ahorrar para mi viaje'}" autocomplete="off"><button type="submit" aria-label="Agregar">＋</button></form>
-        ${p === 'compras' && hechos ? '<button type="button" class="btn sec ancho" id="escLimpiar" style="margin-top:12px">Quitar lo ya comprado</button>' : ''}</section>`;
-      $('escLista').onclick = e => {
-        const bo = e.target.closest('[data-borrar]'); if (bo) { S.pag[p] = l.filter(x => x.id !== bo.dataset.borrar); guardar(); abrirPag(p); return; }
-        const it = e.target.closest('[data-it]'); if (!it) return; const x = l.find(y => y.id === it.dataset.it); x.ok = !x.ok; guardar(); abrirPag(p);
-        if (p === 'metas' && x.ok) aviso('¡Una meta menos! Estás creciendo');
-      };
-      $('escForm').onsubmit = e => { e.preventDefault(); const t = $('escNuevo').value.trim(); if (!t) return; l.push({ id: nuevoId(), t, ok: false }); guardar(); abrirPag(p); setTimeout(() => $('escNuevo') && $('escNuevo').focus(), 50); };
-      if ($('escLimpiar')) $('escLimpiar').onclick = () => { S.pag[p] = l.filter(x => !x.ok); guardar(); abrirPag(p); };
-    } else if (p === 'finanzas') {
-      S.fin = S.fin || {}; const l = S.fin[mesFin] || (S.fin[mesFin] = []);
-      const entra = l.filter(x => x.tipo === '+').reduce((n, x) => n + x.m, 0), sale = l.filter(x => x.tipo === '-').reduce((n, x) => n + x.m, 0);
-      const [yy, mm] = mesFin.split('-').map(Number);
-      $('escPagina').innerHTML = `${volver}<div class="mes-fila"><button type="button" class="flecha" id="finAnt" aria-label="Mes anterior">‹</button><h2>${MESES[mm - 1][0].toUpperCase() + MESES[mm - 1].slice(1)} ${yy}</h2><button type="button" class="flecha" id="finSig" aria-label="Mes siguiente">›</button></div>
-        <section class="tarjeta" style="margin-top:12px"><div class="resumen"><div><small>Entró</small><b class="verde">${dinero(entra)}</b></div><div><small>Salió</small><b class="rojo">${dinero(sale)}</b></div><div><small>Me queda</small><b>${dinero(entra - sale)}</b></div></div></section>
-        <section class="tarjeta"><div class="t-cab"><h2>Movimientos</h2></div>
-        <div id="finLista">${l.map(x => `<div class="mov"><span class="tx">${esc(x.t)}</span><b class="${x.tipo === '+' ? 'verde' : 'rojo'}">${x.tipo === '+' ? '+' : '−'}${dinero(x.m)}</b><button type="button" class="x" data-borrar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || '<p class="vacio">Anota lo que entra y lo que sale este mes.</p>'}</div>
-        <form class="fin-form" id="finForm"><input id="finTxt" maxlength="40" placeholder="Ej.: Renta, sueldo, uñas…" autocomplete="off"><input id="finM" inputmode="decimal" placeholder="$0" autocomplete="off">
-          <div class="tipo"><button type="button" data-t="-" class="on">Salió</button><button type="button" data-t="+">Entró</button></div><button type="submit" class="btn">Anotar</button></form></section>`;
-      let tipo = '-';
-      $('finForm').querySelector('.tipo').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tipo = b.dataset.t; $('finForm').querySelectorAll('.tipo button').forEach(x => x.classList.toggle('on', x === b)); };
-      $('finForm').onsubmit = e => {
-        e.preventDefault(); const t = $('finTxt').value.trim(), m = parseFloat(String($('finM').value).replace(/[^\d.,]/g, '').replace(',', '.'));
-        if (!t || !(m > 0)) { aviso('Escribe qué fue y cuánto'); return; }
-        l.push({ id: nuevoId(), t, m: Math.round(m * 100) / 100, tipo }); guardar(); abrirPag('finanzas');
-      };
-      $('finLista').onclick = e => { const bo = e.target.closest('[data-borrar]'); if (!bo) return; S.fin[mesFin] = l.filter(x => x.id !== bo.dataset.borrar); guardar(); abrirPag('finanzas'); };
-      const mover = n => { const d = new Date(yy, mm - 1 + n, 1); mesFin = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; abrirPag('finanzas'); };
-      $('finAnt').onclick = () => mover(-1); $('finSig').onclick = () => mover(1);
-    }
-    $('escVolver').onclick = () => { pagAbierta = null; $('escInicio').hidden = false; $('escPagina').hidden = true; window.scrollTo(0, 0); };
-  }
-  document.querySelector('.paginas').onclick = e => { const b = e.target.closest('[data-pag]'); if (b) { abrirPag(b.dataset.pag); window.scrollTo(0, 0); } };
-
-  // ---------- más opciones ----------
-  $('bMas').onclick = () => {
-    abrirHoja(`<h3>Mi planner</h3><div class="opciones">
-      <button type="button" id="oAvisos">${ic('campana')}Activar los avisos de mis citas</button>
-      <button type="button" id="oCopia">${ic('bajar')}Guardar una copia</button>
-      <button type="button" id="oRecuperar">${ic('carpeta')}Recuperar una copia</button>
-      <button type="button" id="oPantalla">${ic('telefono')}Ponerlo en mi pantalla de inicio</button>
-      ${completo() ? '' : `<button type="button" id="oComprar">${ic('corona')}Conseguir el planner completo</button>`}</div>
-      <p class="nota">Tu planner se guarda en este teléfono. Guarda una copia de vez en cuando para no perder nada.</p>`);
+  // ---------- PERFIL ----------
+  function pintarPerfil() {
+    $('vista').innerHTML = `${titulo('Mi perfil', '', false)}
+      <div class="tarjeta"><label class="et" style="display:block;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--suave);margin-bottom:8px">Mi nombre</label><input class="campo" id="pNombre" maxlength="24" placeholder="¿Cómo te llamas?" value="${esc(S.nombre || '')}"></div>
+      <div class="opciones">
+        <button type="button" id="oAvisos">${ic('campana')}Activar los avisos de mis citas</button>
+        <button type="button" id="oCopia">${ic('bajar')}Guardar una copia</button>
+        <button type="button" id="oRecuperar">${ic('carpeta')}Recuperar una copia</button>
+        <button type="button" id="oPantalla">${ic('telefono')}Ponerlo en mi pantalla de inicio</button>
+        ${completo() ? '' : `<button type="button" id="oComprar">${ic('corona')}Conseguir mi planner completo</button>`}</div>
+      <p class="nota">Tu planner se guarda en este teléfono. Guarda una copia de vez en cuando para no perder nada.</p>`;
+    let t = 0; $('pNombre').oninput = () => { clearTimeout(t); t = setTimeout(() => { S.nombre = $('pNombre').value; guardar(); }, 400); };
     $('oAvisos').onclick = async () => { const s = await suscripcion(true).catch(() => ({ error: 'x' })); if (s.error) explicarAviso(s.error); else aviso('¡Listo! Te aviso de tus citas'); };
     $('oCopia').onclick = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
-      a.download = `mi-planner-copia-${hoyYmd()}.json`; document.body.appendChild(a); a.click(); a.remove(); aviso('Copia guardada en tus descargas');
+      a.download = `mi-autocuidado-copia-${hoyYmd()}.json`; document.body.appendChild(a); a.click(); a.remove(); aviso('Copia guardada en tus descargas');
     };
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.habitos)) throw 0; S = Object.assign({ marcas: {}, citas: {}, pend: {}, animo: {}, agua: {}, notas: {}, pag: {}, fin: {} }, d); guardar(); cerrarHoja(); pintarTodo(); aviso('¡Tu planner volvió!'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();
     };
-    $('oPantalla').onclick = () => abrirHoja(`<h3>En tu pantalla</h3><p class="nota" style="font-size:.95rem;text-align:left">
-      <b>iPhone:</b> en Safari toca <b>Compartir</b> (el cuadrito con la flecha) → <b>Agregar a pantalla de inicio</b>.<br><br>
-      <b>Android:</b> en Chrome toca los <b>tres puntitos</b> → <b>Agregar a la pantalla principal</b>.<br><br>
-      Así se abre como una app y te puede avisar de tus citas.</p><div class="acciones"><button type="button" class="btn" id="oVolver">Entendido</button></div>`) || ($('oVolver').onclick = cerrarHoja);
-    if ($('oComprar')) $('oComprar').onclick = () => { cerrarHoja(); LLAVE.bloqueo(); };
-  };
+    $('oPantalla').onclick = () => {
+      abrirHoja(`<h3>En tu pantalla</h3><p class="nota" style="font-size:.95rem;text-align:left"><b>iPhone:</b> en Safari toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>.<br><br><b>Android:</b> en Chrome toca los <b>tres puntitos</b> → <b>Agregar a la pantalla principal</b>.<br><br>Así se abre como una app y te puede avisar de tus citas.</p><div class="acciones"><button type="button" class="btn" id="oVolver">Entendido</button></div>`);
+      $('oVolver').onclick = cerrarHoja;
+    };
+    if ($('oComprar')) $('oComprar').onclick = () => LLAVE.bloqueo();
+  }
+
+  // ---------- hojas ----------
+  function abrirHoja(html) { $('hoja').innerHTML = html; $('velo').hidden = false; }
+  function cerrarHoja() { $('velo').hidden = true; $('hoja').innerHTML = ''; }
+  $('velo').onclick = e => { if (e.target === $('velo')) cerrarHoja(); };
 
   document.querySelectorAll('[data-ic]').forEach(s => { s.innerHTML = ic(s.dataset.ic); });
-  function pintarTodo() { pintarHoy(); if (!$('vHab').hidden) pintarMes(); }
-  // al volver a la app al día siguiente, se pasa sola a hoy
   let ultimoHoy = hoyYmd();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && hoyYmd() !== ultimoHoy) { if (dia === ultimoHoy) dia = hoyYmd(); ultimoHoy = hoyYmd(); pintarTodo(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && hoyYmd() !== ultimoHoy) { ultimoHoy = hoyYmd(); ir(vistaActual === 'cat' ? 'inicio' : vistaActual); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/planner/sw.js', { scope: '/planner/' }).catch(() => { });
-  pintarTodo();
+  ir('inicio');
 })();

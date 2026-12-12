@@ -3,94 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi Planner 2027 · Nació la Reina</title>
-<meta name="description" content="Tu planner de amor propio: tus citas con aviso, tus hábitos que se pintan con un toque y tus pendientes del día.">
-<meta name="theme-color" content="#FFFFFF">
-<link rel="manifest" href="/planner/manifest.webmanifest?v=1">
-<link rel="icon" href="/planner/img/icono-192.png?v=5">
-<link rel="apple-touch-icon" href="/planner/img/icono-180.png?v=5">
+<title>Mi Planner de Autocuidado · Nació la Reina</title>
+<meta name="description" content="Tu espacio para cuidar de ti, por dentro y por fuera: rutinas de cuidado facial y capilar, descanso, bienestar, tus citas con aviso y tu plan semanal.">
+<meta name="theme-color" content="#FBEFF0">
+<link rel="manifest" href="/planner/manifest.webmanifest?v=2">
+<link rel="icon" href="/planner/img/icono-192.png?v=6">
+<link rel="apple-touch-icon" href="/planner/img/icono-180.png?v=6">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mi Planner">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="/planner/planner.css?v=8">
+<meta name="apple-mobile-web-app-title" content="Autocuidado">
+<link rel="stylesheet" href="/planner/planner.css?v=10">
 </head>
 <body>
-<header class="cab">
-  <div class="cab-fila">
-    <div class="marca"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 L4 6 L10 12 L15 3 L20 12 L26 6 L28 18 Z" fill="none" stroke="#C39A3B" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 20.5h24" stroke="#C39A3B" stroke-width="1.8" stroke-linecap="round"/></svg>Mi Planner <span>2027</span></div>
-    <button type="button" class="redondo" id="bMas" aria-label="Más opciones">⋯</button>
-  </div>
-  <div class="fecha-fila" id="fechaFila">
-    <button type="button" class="flecha" id="bAntDia" aria-label="Día anterior">‹</button>
-    <div class="fecha" id="fecha"><div class="dia-sem" id="diaSem"></div><div class="dia-num" id="diaNum"></div></div>
-    <button type="button" class="flecha" id="bSigDia" aria-label="Día siguiente">›</button>
-  </div>
-  <button type="button" class="pill-hoy" id="bHoy" hidden>Volver a hoy</button>
-</header>
-
-<main id="vHoy" class="vista">
-  <section class="frase" id="frase"></section>
-
-  <section class="tarjeta">
-    <div class="t-cab"><h2>¿Cómo me siento hoy?</h2></div>
-    <div class="animos" id="animo"></div>
-  </section>
-
-  <section class="tarjeta">
-    <div class="t-cab"><h2>Mis citas</h2><button type="button" class="mas" id="bNuevaCita">＋ Cita</button></div>
-    <div id="citas"></div>
-  </section>
-
-  <section class="tarjeta">
-    <div class="t-cab"><h2>Mis hábitos</h2><button type="button" class="mas sec" id="bNuevoHab">＋ Hábito</button></div>
-    <div class="habitos" id="habHoy"></div>
-  </section>
-
-  <section class="tarjeta">
-    <div class="t-cab"><h2>Mi agua</h2><span class="cuenta-agua" id="aguaTxt"></span></div>
-    <div class="vasos" id="agua"></div>
-  </section>
-
-  <section class="tarjeta">
-    <div class="t-cab"><h2>Pendientes</h2></div>
-    <div id="pend"></div>
-    <form class="nuevo-pend" id="fPend"><input id="iPend" maxlength="80" placeholder="Escribe algo y toca ＋" autocomplete="off"><button type="submit" aria-label="Agregar pendiente">＋</button></form>
-  </section>
-  <section class="tarjeta">
-    <div class="t-cab"><h2>Mis notas</h2></div>
-    <textarea class="notas" id="notas" placeholder="Escribe lo que quieras recordar de hoy…"></textarea>
-  </section>
-</main>
-
-<main id="vHab" class="vista" hidden>
-  <div class="mes-fila"><button type="button" class="flecha" id="bAntMes" aria-label="Mes anterior">‹</button><h2 id="mesTit"></h2><button type="button" class="flecha" id="bSigMes" aria-label="Mes siguiente">›</button></div>
-  <p class="ayuda">Toca un día para pintarlo. Toca el nombre para cambiarlo.</p>
-  <div id="habMes"></div>
-  <button type="button" class="btn ancho" id="bNuevoHab2">＋ Nuevo hábito</button>
-</main>
-
-<main id="vEsc" class="vista" hidden>
-  <div id="escInicio">
-    <p class="ayuda" style="margin-top:16px">Tus páginas para escribir y organizarte.</p>
-    <div class="paginas">
-      <button type="button" data-pag="notas"><span data-ic="nota"></span><b>Notas</b><small>Todo lo que quieras anotar</small></button>
-      <button type="button" data-pag="finanzas"><span data-ic="dinero"></span><b>Finanzas</b><small>Lo que entra y lo que sale</small></button>
-      <button type="button" data-pag="compras"><span data-ic="bolsa"></span><b>Compras</b><small>Tu lista para el súper y más</small></button>
-      <button type="button" data-pag="metas"><span data-ic="meta"></span><b>Metas</b><small>Organízate paso a paso</small></button>
-      <button type="button" data-pag="suenos"><span data-ic="brillo"></span><b>Sueños</b><small>Lo que quieres para tu vida</small></button>
-    </div>
-  </div>
-  <div id="escPagina" hidden></div>
-</main>
+<div class="app">
+  <header class="logo" aria-label="Nació la Reina">
+    <svg viewBox="0 0 64 30" aria-hidden="true"><path d="M6 25 8 9l9 8 15-15 15 15 9-8 2 16Z" fill="none" stroke="#C9A04A" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 28.5h50" stroke="#C9A04A" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="7.5" r="2" fill="#C9A04A"/><circle cx="32" cy="2.5" r="2" fill="#C9A04A"/><circle cx="56" cy="7.5" r="2" fill="#C9A04A"/></svg>
+    <div><small>Nació la</small><b>Reina</b></div>
+  </header>
+  <main id="vista"></main>
+</div>
 
 <nav class="menu">
-  <button type="button" class="on" data-v="vHoy"><span data-ic="sol"></span>Hoy</button>
-  <button type="button" data-v="vHab"><span data-ic="check"></span>Hábitos</button>
-  <button type="button" data-v="vEsc"><span data-ic="pluma"></span>Escribir</button>
+  <button type="button" class="on" data-v="inicio"><span data-ic="casa"></span>Inicio</button>
+  <button type="button" data-v="plan"><span data-ic="calendario"></span>Mi Plan</button>
+  <button type="button" data-v="progreso"><span data-ic="barras"></span>Progreso</button>
+  <button type="button" data-v="perfil"><span data-ic="persona"></span>Perfil</button>
 </nav>
 
-<!-- hoja que sube desde abajo: cita, hábito, opciones -->
 <div class="velo" id="velo" hidden><div class="hoja" id="hoja"></div></div>
 
 <script src="/journal/llave.js?v=3"></script>
-<script src="/planner/planner.js?v=7"></script>
+<script src="/planner/planner.js?v=10"></script>
+</body>
+</html>
