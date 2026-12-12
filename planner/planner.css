@@ -175,3 +175,27 @@ button { cursor: pointer; }
 .fin-form .tipo button.on[data-t="-"] { background: #B0386A; border-color: #B0386A; color: #fff; }
 .fin-form .tipo button.on[data-t="+"] { background: #3F8A63; border-color: #3F8A63; color: #fff; }
 .fin-form .btn { padding: 10px; }
+
+/* íconos de línea */
+.ic { width: 1em; height: 1em; display: block; }
+.menu button span { font-size: 1.5rem; height: 26px; display: flex; align-items: center; }
+.menu button span .ic { width: 24px; height: 24px; }
+.hab .bola { color: var(--osc); }
+.hab .bola .ic { width: 28px; height: 28px; }
+.hab.hecho .bola { color: #fff; }
+.hmes-cab .em { color: #fff; }
+.hmes-cab .em .ic { width: 20px; height: 20px; }
+.emojis button { display: flex; align-items: center; justify-content: center; color: var(--osc); padding: 10px 0; }
+.emojis button .ic { width: 24px; height: 24px; }
+.emojis button.on { color: var(--mo); }
+.cita .campana { color: var(--mo); width: 18px; height: 18px; }
+.cita .campana .ic { width: 18px; height: 18px; }
+.paginas span { color: var(--mo); }
+.paginas span .ic { width: 28px; height: 28px; }
+.opciones button .ic { width: 22px; height: 22px; color: var(--mo); flex: none; }
+/* cómo me siento, en palabras */
+.animos { display: flex; flex-wrap: wrap; gap: 8px; }
+.animo { flex-direction: row; gap: 7px; border: 1px solid var(--linea); border-radius: 999px; padding: 8px 13px; font-size: .84rem; color: var(--osc); background: #fff; }
+.animo i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.animo.on { background: var(--c); border-color: var(--c); font-weight: 600; }
+.animo.on i { background: #fff; }

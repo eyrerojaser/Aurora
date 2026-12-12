@@ -5,7 +5,36 @@
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CLAVE = 'ef-planner';
   const COLORES = ['#E9A3BD', '#C79AD8', '#8FBCE6', '#86CBB3', '#F2C46D', '#F4A98A', '#B8924A', '#8B4789'];
-  const EMOJIS = ['💧', '🧘', '📖', '🌙', '🥗', '🙏', '🚶', '💊', '✍️', '🌸', '💄', '📵'];
+  // íconos de línea finita (sin dibujitos de juguete): se pintan con el color del mes
+  const IC = {
+    gota: '<path d="M12 3.5c3.4 4.4 5.8 7.6 5.8 10.6a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.2 5.8-10.6Z"/>',
+    hoja: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+    libro: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5Z"/><path d="M12 6v13"/>',
+    luna: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5Z"/>',
+    corazon: '<path d="M12 19.5s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.2-7 9.6-7 9.6Z"/>',
+    estrella: '<path d="M12 4l2.2 5 5.3.5-4 3.6 1.2 5.3L12 15.7 7.3 18.4l1.2-5.3-4-3.6 5.3-.5Z"/>',
+    pesa: '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+    taza: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    manzana: '<path d="M12 7.5c-1.5-1-5.5-1.3-6.5 2.5-1 3.6 1.3 9.5 4.3 9.5 1 0 1.3-.5 2.2-.5s1.2.5 2.2.5c3 0 5.3-5.9 4.3-9.5-1-3.8-5-3.5-6.5-2.5Z"/><path d="M12 7.5c0-2 1-3.5 3-4"/>',
+    pluma: '<path d="M4 20l3.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="M13.5 7.5l3 3"/>',
+    flor: '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-3.5 1.6-3.5 0-6.3M12 14.2c1.6 3.5-1.6 3.5 0 6.3M9.8 12c-3.5 1.6-3.5-1.6-6.3 0M14.2 12c3.5-1.6 3.5 1.6 6.3 0"/>',
+    telefono: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    campana: '<path d="M6 16.5h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4.5Z"/><path d="M10.5 19a1.5 1.5 0 0 0 3 0"/>',
+    nota: '<path d="M6 3.5h8.5L18 7v13.5H6Z"/><path d="M14.5 3.5V7H18M9 11h6M9 14.5h6M9 18h4"/>',
+    dinero: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
+    bolsa: '<path d="M5.5 8h13l-1 12.5h-11Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
+    meta: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
+    brillo: '<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z"/><path d="M18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 5-5"/>',
+    bajar: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    carpeta: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>',
+    corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
+  };
+  const ic = (k, extra = '') => `<svg class="ic${extra ? ' ' + extra : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || IC.estrella}</svg>`;
+  const EMOJIS = ['gota', 'hoja', 'libro', 'luna', 'manzana', 'corazon', 'pesa', 'taza', 'pluma', 'flor', 'sol', 'telefono'];
+  const DE_EMOJI = { '💧': 'gota', '🧘': 'hoja', '📖': 'libro', '🌙': 'luna', '🥗': 'manzana', '🙏': 'corazon', '🚶': 'pesa', '💊': 'taza', '✍️': 'pluma', '🌸': 'flor', '💄': 'estrella', '📵': 'telefono' };
+  const icHab = h => IC[h.emoji] ? h.emoji : (DE_EMOJI[h.emoji] || 'estrella');
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const FRASES = [
@@ -25,7 +54,7 @@
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let S;
   try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
-  if (!S) S = { habitos: [{ id: nuevoId(), nombre: 'Tomar agua', emoji: '💧', color: '#8FBCE6' }, { id: nuevoId(), nombre: 'Moverme', emoji: '🧘', color: '#C79AD8' }], marcas: {}, citas: {}, pend: {} };
+  if (!S) S = { habitos: [{ id: nuevoId(), nombre: 'Tomar agua', emoji: 'gota', color: '#8FBCE6' }, { id: nuevoId(), nombre: 'Moverme', emoji: 'hoja', color: '#C79AD8' }], marcas: {}, citas: {}, pend: {} };
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
   const completo = () => !window.LLAVE || LLAVE.abierto;
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -63,24 +92,24 @@
     $('citas').innerHTML = lista.length ? lista.map(c => {
       const cuando = deYmd(dia); cuando.setHours(c.h, c.m);
       return `<button type="button" class="cita${cuando < ahora ? ' pasada' : ''}" data-cita="${c.id}">
-        <div class="hora">${horaTexto(c.h, c.m)}<small>${ampm(c.h)}</small></div><div class="tit">${esc(c.titulo)}</div>${c.aviso != null ? '<span class="campana" title="Te aviso">🔔</span>' : ''}</button>`;
+        <div class="hora">${horaTexto(c.h, c.m)}<small>${ampm(c.h)}</small></div><div class="tit">${esc(c.titulo)}</div>${c.aviso != null ? `<span class="campana" title="Te aviso">${ic('campana')}</span>` : ''}</button>`;
     }).join('') : '<p class="vacio">No tienes citas este día. Toca «＋ Cita» para agregar una.</p>';
   }
   function pintarHabHoy() {
     const hechos = S.marcas[dia] || [];
     $('habHoy').innerHTML = S.habitos.length ? S.habitos.map(h => `<button type="button" class="hab${hechos.includes(h.id) ? ' hecho' : ''}" data-hab="${h.id}" style="--c:${h.color}">
-      <span class="bola">${h.emoji}</span><span class="nom">${esc(h.nombre)}</span></button>`).join('') : '<p class="vacio">Agrega tu primer hábito con «＋ Hábito».</p>';
+      <span class="bola">${ic(icHab(h))}</span><span class="nom">${esc(h.nombre)}</span></button>`).join('') : '<p class="vacio">Agrega tu primer hábito con «＋ Hábito».</p>';
   }
   function pintarPend() {
     const lista = S.pend[dia] || [];
     $('pend').innerHTML = lista.map(p => `<div class="pend${p.ok ? ' ok' : ''}" data-pend="${p.id}" role="button" tabindex="0"><span class="caja">${p.ok ? '✓' : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar">×</button></div>`).join('')
-      || '<p class="vacio">Nada pendiente. ¡Qué rico! ✨</p>';
+      || '<p class="vacio">Nada pendiente. ¡Qué rico!</p>';
   }
   // ---------- cómo me siento y mi agua ----------
   const ANIMOS = [['😊', 'Feliz', '#F7D36B'], ['😌', 'En calma', '#9FD3C0'], ['🥰', 'Amada', '#F3A6C4'], ['😴', 'Cansada', '#B9B0E6'], ['😟', 'Preocupada', '#9DC3E8'], ['😢', 'Triste', '#C9B8C2']];
   function pintarAnimo() {
     const a = (S.animo || {})[dia];
-    $('animo').innerHTML = ANIMOS.map(([e, n, c], i) => `<button type="button" class="animo${a === i ? ' on' : ''}" data-an="${i}" style="--c:${c}"><span>${e}</span>${n}</button>`).join('');
+    $('animo').innerHTML = ANIMOS.map(([e, n, c], i) => `<button type="button" class="animo${a === i ? ' on' : ''}" data-an="${i}" style="--c:${c}"><i></i>${n}</button>`).join('');
   }
   $('animo').onclick = e => {
     const b = e.target.closest('[data-an]'); if (!b) return; S.animo = S.animo || {};
@@ -91,13 +120,13 @@
   function pintarAgua() {
     const n = (S.agua || {})[dia] || 0;
     $('agua').innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < n ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('');
-    $('aguaTxt').textContent = n >= 8 ? '¡Lo lograste! 💧' : `${n} de 8 vasos`;
+    $('aguaTxt').textContent = n >= 8 ? '¡Lo lograste!' : `${n} de 8 vasos`;
   }
   $('agua').onclick = e => {
     const b = e.target.closest('[data-v]'); if (!b) return; S.agua = S.agua || {};
     const v = +b.dataset.v, n = S.agua[dia] || 0; S.agua[dia] = v === n ? v - 1 : v;
     if (navigator.vibrate) navigator.vibrate(12); guardar(); pintarAgua();
-    if (S.agua[dia] === 8) aviso('💧 ¡Tus 8 vasos de hoy! Qué bien te cuidas');
+    if (S.agua[dia] === 8) aviso('¡Tus 8 vasos de hoy! Qué bien te cuidas');
   };
 
   function pintarNotas() { $('notas').value = (S.notas || {})[dia] || ''; }
@@ -196,7 +225,7 @@
       S.citas[dia] = lista.filter(x => x.id !== id); guardar(); quitarAviso(id); cerrarHoja(); pintarCitas();
     };
     $('cOk').onclick = async () => {
-      const titulo = $('cTit').value.trim(); if (!titulo) { $('cTit').focus(); $('cTit').placeholder = 'Escribe qué cita es 💗'; return; }
+      const titulo = $('cTit').value.trim(); if (!titulo) { $('cTit').focus(); $('cTit').placeholder = 'Escribe qué cita es'; return; }
       const nueva = { id: c ? c.id : nuevoId(), titulo, h, m, aviso: avisoMin };
       const l = S.citas[dia] || (S.citas[dia] = []);
       if (c) l[l.indexOf(c)] = nueva; else l.push(nueva);
@@ -227,8 +256,8 @@
   const enPantalla = () => window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   function explicarAviso(error) {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    if (error === 'sin_soporte' && ios && !enPantalla()) aviso('Para que te avise, agrega el planner a tu pantalla de inicio (Compartir → Agregar a pantalla de inicio) 💗');
-    else if (error === 'negado') aviso('Las notificaciones están apagadas. Actívalas en Ajustes para que te avise 🔔');
+    if (error === 'sin_soporte' && ios && !enPantalla()) aviso('Para que te avise, agrega el planner a tu pantalla de inicio (Compartir → Agregar a pantalla de inicio)');
+    else if (error === 'negado') aviso('Las notificaciones están apagadas. Actívalas en Ajustes para que te avise');
     else aviso('Tu cita quedó guardada, pero este teléfono no puede avisarte');
   }
   async function programarAviso(fecha, c) {
@@ -240,7 +269,7 @@
       const r = await fetch('/api/planner/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         disp: disp(), id: c.id, cuando: cuando.toISOString(), titulo: c.titulo,
         texto: (c.aviso ? (c.aviso === 60 ? 'En 1 hora' : `En ${c.aviso} minutos`) : 'Ahora') + ` · ${horaTexto(c.h, c.m)} ${ampm(c.h)}`, sub: s.sub }) });
-      if (r.ok) aviso('🔔 Te aviso ' + (c.aviso ? (c.aviso === 60 ? '1 hora antes' : `${c.aviso} minutos antes`) : 'a la hora'));
+      if (r.ok) aviso('Te aviso ' + (c.aviso ? (c.aviso === 60 ? '1 hora antes' : `${c.aviso} minutos antes`) : 'a la hora'));
     } catch (e) { aviso('Tu cita quedó guardada; el aviso no se pudo programar sin internet'); }
   }
   function quitarAviso(id) { fetch('/api/planner/aviso', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disp: disp(), id }) }).catch(() => { }); }
@@ -249,10 +278,10 @@
   function hojaHabito(id) {
     const h = S.habitos.find(x => x.id === id);
     if (!h && !completo() && S.habitos.length >= 2) { LLAVE.bloqueo(); return; }
-    let emoji = h ? h.emoji : EMOJIS[0], color = h ? h.color : COLORES[S.habitos.length % COLORES.length];
+    let emoji = h ? icHab(h) : EMOJIS[0], color = h ? h.color : COLORES[S.habitos.length % COLORES.length];
     abrirHoja(`<h3>${h ? 'Tu hábito' : 'Nuevo hábito'}</h3>
       <input class="txt" id="hNom" maxlength="24" placeholder="Ej.: Tomar agua" value="${esc(h ? h.nombre : '')}">
-      <label class="et">Su dibujito</label><div class="emojis" id="hEm">${EMOJIS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>
+      <label class="et">Su ícono</label><div class="emojis" id="hEm">${EMOJIS.map(e => `<button type="button" data-e="${e}">${ic(e)}</button>`).join('')}</div>
       <label class="et">Su color</label><div class="colores" id="hCol">${COLORES.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
       <div class="acciones">${h ? '<button type="button" class="btn borrar" id="hBorrar">Borrar</button>' : '<button type="button" class="btn sec" id="hCancelar">Cancelar</button>'}<button type="button" class="btn" id="hOk">Guardar</button></div>`);
     const marcar = () => { $('hEm').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.e === emoji)); $('hCol').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === color)); };
@@ -292,10 +321,10 @@
         cel += `<button type="button" class="${si ? 'si' : ''}${k === hoy ? ' hoy' : ''}" data-d="${k}" data-h="${h.id}">${d}</button>`;
       }
       const r = racha(h.id);
-      return `<div class="hmes" style="--c:${h.color}"><button type="button" class="hmes-cab" data-editar="${h.id}"><span class="em">${h.emoji}</span><span class="n">${esc(h.nombre)}</span>
-        <span class="cuenta"><b>${hechos}</b> de ${dias} días${r > 1 ? `<br>🔥 ${r} seguidos` : ''}</span></button>
+      return `<div class="hmes" style="--c:${h.color}"><button type="button" class="hmes-cab" data-editar="${h.id}"><span class="em">${ic(icHab(h))}</span><span class="n">${esc(h.nombre)}</span>
+        <span class="cuenta"><b>${hechos}</b> de ${dias} días${r > 1 ? `<br>${r} días seguidos` : ''}</span></button>
         <div class="semana-et"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal">${cel}</div></div>`;
-    }).join('') || '<p class="vacio">Todavía no tienes hábitos. Agrega el primero ✨</p>';
+    }).join('') || '<p class="vacio">Todavía no tienes hábitos. Agrega el primero.</p>';
   }
   $('habMes').onclick = e => {
     const ed = e.target.closest('[data-editar]'); if (ed) { hojaHabito(ed.dataset.editar); return; }
@@ -319,28 +348,28 @@
   };
 
   // ---------- ESCRIBIR: notas, finanzas, compras, metas y sueños ----------
-  const PAGS = { notas: ['📝', 'Notas'], finanzas: ['💰', 'Finanzas'], compras: ['🛍️', 'Compras'], metas: ['🎯', 'Metas'], suenos: ['✨', 'Mis sueños'] };
+  const PAGS = { notas: ['nota', 'Notas'], finanzas: ['dinero', 'Finanzas'], compras: ['bolsa', 'Compras'], metas: ['meta', 'Metas'], suenos: ['brillo', 'Mis sueños'] };
   let pagAbierta = null, mesFin = hoyYmd().slice(0, 7);
   const dinero = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('es-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function abrirPag(p) {
     pagAbierta = p; S.pag = S.pag || {}; $('escInicio').hidden = true; $('escPagina').hidden = false;
     const [em, tit] = PAGS[p], volver = `<button type="button" class="volver" id="escVolver">‹ Mis páginas</button>`;
     if (p === 'notas' || p === 'suenos') {
-      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${em} ${tit}</h2></div>
+      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${tit}</h2></div>
         <textarea class="notas alta" id="escTexto" placeholder="${p === 'suenos' ? 'Escribe tus sueños como si ya fueran tuyos…' : 'Escribe aquí…'}"></textarea></section>`;
       const ta = $('escTexto'); ta.value = S.pag[p] || ''; let t = 0;
       ta.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.pag[p] = ta.value; guardar(); }, 400); };
     } else if (p === 'compras' || p === 'metas') {
       const l = S.pag[p] || (S.pag[p] = []), hechos = l.filter(x => x.ok).length;
-      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${em} ${tit}</h2>${l.length ? `<span class="cuenta-agua" style="color:var(--suave)">${hechos} de ${l.length}</span>` : ''}</div>
+      $('escPagina').innerHTML = `${volver}<section class="tarjeta"><div class="t-cab"><h2>${tit}</h2>${l.length ? `<span class="cuenta-agua" style="color:var(--suave)">${hechos} de ${l.length}</span>` : ''}</div>
         ${p === 'metas' && l.length ? `<div class="barra"><span style="width:${Math.round(hechos / l.length * 100)}%"></span></div>` : ''}
-        <div id="escLista">${l.map(x => `<div class="pend${x.ok ? ' ok' : ''}" data-it="${x.id}"><span class="caja">${x.ok ? '✓' : ''}</span><span class="tx">${esc(x.t)}</span><button type="button" class="x" data-borrar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || `<p class="vacio">${p === 'compras' ? 'Tu lista está vacía.' : 'Escribe tu primera meta 🎯'}</p>`}</div>
+        <div id="escLista">${l.map(x => `<div class="pend${x.ok ? ' ok' : ''}" data-it="${x.id}"><span class="caja">${x.ok ? '✓' : ''}</span><span class="tx">${esc(x.t)}</span><button type="button" class="x" data-borrar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || `<p class="vacio">${p === 'compras' ? 'Tu lista está vacía.' : 'Escribe tu primera meta'}</p>`}</div>
         <form class="nuevo-pend" id="escForm"><input id="escNuevo" maxlength="90" placeholder="${p === 'compras' ? 'Ej.: Leche, flores, pañales…' : 'Ej.: Ahorrar para mi viaje'}" autocomplete="off"><button type="submit" aria-label="Agregar">＋</button></form>
         ${p === 'compras' && hechos ? '<button type="button" class="btn sec ancho" id="escLimpiar" style="margin-top:12px">Quitar lo ya comprado</button>' : ''}</section>`;
       $('escLista').onclick = e => {
         const bo = e.target.closest('[data-borrar]'); if (bo) { S.pag[p] = l.filter(x => x.id !== bo.dataset.borrar); guardar(); abrirPag(p); return; }
         const it = e.target.closest('[data-it]'); if (!it) return; const x = l.find(y => y.id === it.dataset.it); x.ok = !x.ok; guardar(); abrirPag(p);
-        if (p === 'metas' && x.ok) aviso('🎉 ¡Una meta menos! Estás creciendo');
+        if (p === 'metas' && x.ok) aviso('¡Una meta menos! Estás creciendo');
       };
       $('escForm').onsubmit = e => { e.preventDefault(); const t = $('escNuevo').value.trim(); if (!t) return; l.push({ id: nuevoId(), t, ok: false }); guardar(); abrirPag(p); setTimeout(() => $('escNuevo') && $('escNuevo').focus(), 50); };
       if ($('escLimpiar')) $('escLimpiar').onclick = () => { S.pag[p] = l.filter(x => !x.ok); guardar(); abrirPag(p); };
@@ -350,7 +379,7 @@
       const [yy, mm] = mesFin.split('-').map(Number);
       $('escPagina').innerHTML = `${volver}<div class="mes-fila"><button type="button" class="flecha" id="finAnt" aria-label="Mes anterior">‹</button><h2>${MESES[mm - 1][0].toUpperCase() + MESES[mm - 1].slice(1)} ${yy}</h2><button type="button" class="flecha" id="finSig" aria-label="Mes siguiente">›</button></div>
         <section class="tarjeta" style="margin-top:12px"><div class="resumen"><div><small>Entró</small><b class="verde">${dinero(entra)}</b></div><div><small>Salió</small><b class="rojo">${dinero(sale)}</b></div><div><small>Me queda</small><b>${dinero(entra - sale)}</b></div></div></section>
-        <section class="tarjeta"><div class="t-cab"><h2>💰 Movimientos</h2></div>
+        <section class="tarjeta"><div class="t-cab"><h2>Movimientos</h2></div>
         <div id="finLista">${l.map(x => `<div class="mov"><span class="tx">${esc(x.t)}</span><b class="${x.tipo === '+' ? 'verde' : 'rojo'}">${x.tipo === '+' ? '+' : '−'}${dinero(x.m)}</b><button type="button" class="x" data-borrar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || '<p class="vacio">Anota lo que entra y lo que sale este mes.</p>'}</div>
         <form class="fin-form" id="finForm"><input id="finTxt" maxlength="40" placeholder="Ej.: Renta, sueldo, uñas…" autocomplete="off"><input id="finM" inputmode="decimal" placeholder="$0" autocomplete="off">
           <div class="tipo"><button type="button" data-t="-" class="on">Salió</button><button type="button" data-t="+">Entró</button></div><button type="submit" class="btn">Anotar</button></form></section>`;
@@ -372,21 +401,21 @@
   // ---------- más opciones ----------
   $('bMas').onclick = () => {
     abrirHoja(`<h3>Mi planner</h3><div class="opciones">
-      <button type="button" id="oAvisos"><span>🔔</span>Activar los avisos de mis citas</button>
-      <button type="button" id="oCopia"><span>💾</span>Guardar una copia</button>
-      <button type="button" id="oRecuperar"><span>📂</span>Recuperar una copia</button>
-      <button type="button" id="oPantalla"><span>📱</span>Ponerlo en mi pantalla de inicio</button>
-      ${completo() ? '' : '<button type="button" id="oComprar"><span>👑</span>Conseguir el planner completo</button>'}</div>
+      <button type="button" id="oAvisos">${ic('campana')}Activar los avisos de mis citas</button>
+      <button type="button" id="oCopia">${ic('bajar')}Guardar una copia</button>
+      <button type="button" id="oRecuperar">${ic('carpeta')}Recuperar una copia</button>
+      <button type="button" id="oPantalla">${ic('telefono')}Ponerlo en mi pantalla de inicio</button>
+      ${completo() ? '' : `<button type="button" id="oComprar">${ic('corona')}Conseguir el planner completo</button>`}</div>
       <p class="nota">Tu planner se guarda en este teléfono. Guarda una copia de vez en cuando para no perder nada.</p>`);
-    $('oAvisos').onclick = async () => { const s = await suscripcion(true).catch(() => ({ error: 'x' })); if (s.error) explicarAviso(s.error); else aviso('🔔 ¡Listo! Te aviso de tus citas'); };
+    $('oAvisos').onclick = async () => { const s = await suscripcion(true).catch(() => ({ error: 'x' })); if (s.error) explicarAviso(s.error); else aviso('¡Listo! Te aviso de tus citas'); };
     $('oCopia').onclick = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
-      a.download = `mi-planner-copia-${hoyYmd()}.json`; document.body.appendChild(a); a.click(); a.remove(); aviso('💾 Copia guardada en tus descargas');
+      a.download = `mi-planner-copia-${hoyYmd()}.json`; document.body.appendChild(a); a.click(); a.remove(); aviso('Copia guardada en tus descargas');
     };
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.habitos)) throw 0; S = Object.assign({ marcas: {}, citas: {}, pend: {}, animo: {}, agua: {}, notas: {}, pag: {}, fin: {} }, d); guardar(); cerrarHoja(); pintarTodo(); aviso('📂 ¡Tu planner volvió! 💗'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.habitos)) throw 0; S = Object.assign({ marcas: {}, citas: {}, pend: {}, animo: {}, agua: {}, notas: {}, pag: {}, fin: {} }, d); guardar(); cerrarHoja(); pintarTodo(); aviso('¡Tu planner volvió!'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();
@@ -394,10 +423,11 @@
     $('oPantalla').onclick = () => abrirHoja(`<h3>En tu pantalla</h3><p class="nota" style="font-size:.95rem;text-align:left">
       <b>iPhone:</b> en Safari toca <b>Compartir</b> (el cuadrito con la flecha) → <b>Agregar a pantalla de inicio</b>.<br><br>
       <b>Android:</b> en Chrome toca los <b>tres puntitos</b> → <b>Agregar a la pantalla principal</b>.<br><br>
-      Así se abre como una app y te puede avisar de tus citas 🔔</p><div class="acciones"><button type="button" class="btn" id="oVolver">Entendido</button></div>`) || ($('oVolver').onclick = cerrarHoja);
+      Así se abre como una app y te puede avisar de tus citas.</p><div class="acciones"><button type="button" class="btn" id="oVolver">Entendido</button></div>`) || ($('oVolver').onclick = cerrarHoja);
     if ($('oComprar')) $('oComprar').onclick = () => { cerrarHoja(); LLAVE.bloqueo(); };
   };
 
+  document.querySelectorAll('[data-ic]').forEach(s => { s.innerHTML = ic(s.dataset.ic); });
   function pintarTodo() { pintarHoy(); if (!$('vHab').hidden) pintarMes(); }
   // al volver a la app al día siguiente, se pasa sola a hoy
   let ultimoHoy = hoyYmd();

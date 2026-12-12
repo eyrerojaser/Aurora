@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="/planner/planner.css?v=7">
+<link rel="stylesheet" href="/planner/planner.css?v=8">
 </head>
 <body>
 <header class="cab">
@@ -73,24 +73,24 @@
   <div id="escInicio">
     <p class="ayuda" style="margin-top:16px">Tus páginas para escribir y organizarte.</p>
     <div class="paginas">
-      <button type="button" data-pag="notas"><span>📝</span><b>Notas</b><small>Todo lo que quieras anotar</small></button>
-      <button type="button" data-pag="finanzas"><span>💰</span><b>Finanzas</b><small>Lo que entra y lo que sale</small></button>
-      <button type="button" data-pag="compras"><span>🛍️</span><b>Compras</b><small>Tu lista para el súper y más</small></button>
-      <button type="button" data-pag="metas"><span>🎯</span><b>Metas</b><small>Organízate paso a paso</small></button>
-      <button type="button" data-pag="suenos"><span>✨</span><b>Sueños</b><small>Lo que quieres para tu vida</small></button>
+      <button type="button" data-pag="notas"><span data-ic="nota"></span><b>Notas</b><small>Todo lo que quieras anotar</small></button>
+      <button type="button" data-pag="finanzas"><span data-ic="dinero"></span><b>Finanzas</b><small>Lo que entra y lo que sale</small></button>
+      <button type="button" data-pag="compras"><span data-ic="bolsa"></span><b>Compras</b><small>Tu lista para el súper y más</small></button>
+      <button type="button" data-pag="metas"><span data-ic="meta"></span><b>Metas</b><small>Organízate paso a paso</small></button>
+      <button type="button" data-pag="suenos"><span data-ic="brillo"></span><b>Sueños</b><small>Lo que quieres para tu vida</small></button>
     </div>
   </div>
   <div id="escPagina" hidden></div>
 </main>
 
 <nav class="menu">
-  <button type="button" class="on" data-v="vHoy"><span>☀️</span>Hoy</button>
-  <button type="button" data-v="vHab"><span>✨</span>Hábitos</button>
-  <button type="button" data-v="vEsc"><span>✍️</span>Escribir</button>
+  <button type="button" class="on" data-v="vHoy"><span data-ic="sol"></span>Hoy</button>
+  <button type="button" data-v="vHab"><span data-ic="check"></span>Hábitos</button>
+  <button type="button" data-v="vEsc"><span data-ic="pluma"></span>Escribir</button>
 </nav>
 
 <!-- hoja que sube desde abajo: cita, hábito, opciones -->
 <div class="velo" id="velo" hidden><div class="hoja" id="hoja"></div></div>
 
 <script src="/journal/llave.js?v=3"></script>
-<script src="/planner/planner.js?v=6"></script>
+<script src="/planner/planner.js?v=7"></script>
