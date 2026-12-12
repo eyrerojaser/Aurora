@@ -190,7 +190,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
     @app.route('/tienda/llevar/<app_>')
     @limiter.limit('40 per hour')
     def tienda_llevar(app_):
-        if app_ not in ('journal', 'diario', 'catalogo'):
+        if app_ not in ('journal', 'diario', 'catalogo', 'planner'):
             return redirect('/tienda')
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('''SELECT id, slug FROM tienda_productos WHERE activo AND acceso IN (%s, 'ambos')
@@ -314,7 +314,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
                 canvas.append({'nombre': nom[:60], 'url': m.group(0)})
         canva = canvas[0]['url'] if canvas else None
         # Journal / Mi Diario: la llave no caduca (es su compra para siempre)
-        apps = {'journal': ['journal'], 'diario': ['diario'], 'ambos': ['journal', 'diario'], 'catalogo': ['catalogo']}.get(e.get('acceso') or '', [])
+        apps = {'journal': ['journal'], 'diario': ['diario'], 'ambos': ['journal', 'diario'], 'catalogo': ['catalogo'], 'planner': ['planner']}.get(e.get('acceso') or '', [])
         accesos = [{'app': a, 'url': url_app(a, e['llave'])} for a in apps] if e.get('llave') else []
         tiene_archivo = bool(e['listo']) and quedan > 0
         ok = (tiene_archivo and e['expira'] >= datetime.utcnow()) or bool(canva) or bool(accesos)
@@ -434,7 +434,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             llave = crear_llave(cur, pr[2], pid, correo)
             if correo:
                 apps = {'journal': [('journal', 'Mi Journal de Amor Propio')], 'diario': [('diario', 'Mi Diario')],
-                        'ambos': [('journal', 'Mi Journal de Amor Propio'), ('diario', 'Mi Diario')], 'catalogo': [('catalogo', 'el Armador de catálogo')]}[pr[2]]
+                        'ambos': [('journal', 'Mi Journal de Amor Propio'), ('diario', 'Mi Diario')], 'catalogo': [('catalogo', 'el Armador de catálogo')], 'planner': [('planner', 'Mi Planner 2027')]}[pr[2]]
                 botones = ''.join(f'''<p style="text-align:center;margin:18px 0"><a href="{url_app(a, llave)}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir {n}</a></p>''' for a, n in apps)
                 cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
                   <p>Ya puedes abrir tu <b>{producto}</b>. Toca el botón desde el teléfono, la tablet o la computadora donde lo quieras usar:</p>
@@ -513,7 +513,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
     @limiter.limit("60 per hour")
     def llave_verificar():
         d = request.get_json(silent=True) or {}
-        app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'catalogo') else None
+        app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'catalogo', 'planner') else None
         if not app_: return jsonify({'ok': False}), 400
         if es_admin(): return jsonify({'ok': True, 'admin': True})
         llave = re.sub(r'[^A-Z0-9-]', '', str(d.get('llave') or '').upper())[:24]
@@ -523,7 +523,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         try:
             cur.execute("SELECT llave, app, dispositivos, activa FROM tienda_llaves WHERE llave = %s FOR UPDATE", (llave,))
             k = cur.fetchone()
-            if not k or not k['activa'] or (k['app'] != app_ and k['app'] != 'ambos'):
+            if not k or not k['activa'] or (k['app'] != app_ and not (k['app'] == 'ambos' and app_ in ('journal', 'diario'))):
                 return jsonify({'ok': False, 'motivo': 'no_vale'})
             lista = json.loads(k['dispositivos'] or '[]')
             if disp not in lista:
@@ -541,7 +541,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         no = admin_o_401()
         if no: return no
         d = request.get_json(silent=True) or {}
-        app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'ambos', 'catalogo') else 'journal'
+        app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'ambos', 'catalogo', 'planner') else 'journal'
         conn = get_db(); cur = conn.cursor()
         k = crear_llave(cur, app_, None, (str(d.get('email') or '').strip().lower()[:255] or None))
         conn.commit(); cur.close(); conn.close()
@@ -634,7 +634,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if 'orden' in d: campos.append(('orden', int(d['orden'])))
         if 'tipo' in d: campos.append(('tipo', 'fisico' if d['tipo'] == 'fisico' else 'digital'))
         if 'acceso' in d:
-            campos.append(('acceso', d['acceso'] if d['acceso'] in ('journal', 'diario', 'ambos', 'catalogo') else None))
+            campos.append(('acceso', d['acceso'] if d['acceso'] in ('journal', 'diario', 'ambos', 'catalogo', 'planner') else None))
         if 'enlace_canva' in d:
             lineas = []
             for l in str(d['enlace_canva'] or '').splitlines():

@@ -42,7 +42,7 @@ const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, M
       caja.innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">${j.accesos && j.accesos.length ? '¡Ya es tuyo!' : j.archivo ? 'Tu descarga' : 'Tu plantilla'}</div><p class="prod"></p><p class="suave" id="arch"></p>
         ${j.archivo ? `<a class="btn" href="/descarga/${encodeURIComponent(token)}/archivo">⬇ Descargar mi archivo</a>
         <p class="suave">Te quedan <b>${j.quedan}</b> ${j.quedan === 1 ? 'descarga' : 'descargas'} y el enlace dura ${dias} ${dias === 1 ? 'día' : 'días'} más. Guarda el archivo en tu teléfono o computadora.</p>` : ''}
-        ${(j.accesos || []).map(a => `<a class="btn" href="${a.url}">${a.app === 'catalogo' ? '🛠️ Abrir mi Armador de catálogo' : '📖 Abrir ' + (a.app === 'diario' ? 'Mi Diario' : 'mi Journal')}</a>`).join('<div style="height:10px"></div>')}
+        ${(j.accesos || []).map(a => `<a class="btn" href="${a.url}">${a.app === 'catalogo' ? '🛠️ Abrir mi Armador de catálogo' : a.app === 'planner' ? '📅 Abrir Mi Planner' : '📖 Abrir ' + (a.app === 'diario' ? 'Mi Diario' : 'mi Journal')}</a>`).join('<div style="height:10px"></div>')}
         ${j.accesos && j.accesos.length ? `<p class="suave">Tu llave personal: <b style="letter-spacing:1px">${j.llave}</b><br>Ábrelo desde el teléfono, la tablet o la computadora donde lo quieras usar (hasta 3 aparatos). Consejo: en el menú del navegador toca «Agregar a la pantalla de inicio».</p>` : ''}
         ${j.canva ? `<div id="btnsCanva"></div>
         <div class="suave" style="text-align:left;margin-top:14px;background:#FBF4F7;border-radius:14px;padding:12px 16px">

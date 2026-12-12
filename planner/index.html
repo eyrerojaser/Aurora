@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Planner 2027 · Nació la Reina</title>
+<meta name="description" content="Tu planner de amor propio: tus citas con aviso, tus hábitos que se pintan con un toque y tus pendientes del día.">
+<meta name="theme-color" content="#FBF3F1">
+<link rel="manifest" href="/planner/manifest.webmanifest?v=1">
+<link rel="icon" href="/planner/img/icono-192.png?v=1">
+<link rel="apple-touch-icon" href="/planner/img/icono-180.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="/planner/planner.css?v=1">
+</head>
+<body>
+<header class="cab">
+  <div class="cab-fila">
+    <div class="marca">Mi Planner <span>2027</span></div>
+    <button type="button" class="redondo" id="bMas" aria-label="Más opciones">⋯</button>
+  </div>
+  <div class="fecha-fila" id="fechaFila">
+    <button type="button" class="flecha" id="bAntDia" aria-label="Día anterior">‹</button>
+    <div class="fecha" id="fecha"><div class="dia-sem" id="diaSem"></div><div class="dia-num" id="diaNum"></div></div>
+    <button type="button" class="flecha" id="bSigDia" aria-label="Día siguiente">›</button>
+  </div>
+  <button type="button" class="pill-hoy" id="bHoy" hidden>Volver a hoy</button>
+</header>
+
+<main id="vHoy" class="vista">
+  <section class="frase" id="frase"></section>
+
+  <section class="tarjeta">
+    <div class="t-cab"><h2>Mis citas</h2><button type="button" class="mas" id="bNuevaCita">＋ Cita</button></div>
+    <div id="citas"></div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="t-cab"><h2>Mis hábitos</h2><button type="button" class="mas sec" id="bNuevoHab">＋ Hábito</button></div>
+    <div class="habitos" id="habHoy"></div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="t-cab"><h2>Pendientes</h2></div>
+    <div id="pend"></div>
+    <form class="nuevo-pend" id="fPend"><input id="iPend" maxlength="80" placeholder="Escribe algo y toca ＋" autocomplete="off"><button type="submit" aria-label="Agregar pendiente">＋</button></form>
+  </section>
+</main>
+
+<main id="vHab" class="vista" hidden>
+  <div class="mes-fila"><button type="button" class="flecha" id="bAntMes" aria-label="Mes anterior">‹</button><h2 id="mesTit"></h2><button type="button" class="flecha" id="bSigMes" aria-label="Mes siguiente">›</button></div>
+  <p class="ayuda">Toca un día para pintarlo. Toca el nombre para cambiarlo.</p>
+  <div id="habMes"></div>
+  <button type="button" class="btn ancho" id="bNuevoHab2">＋ Nuevo hábito</button>
+</main>
+
+<nav class="menu">
+  <button type="button" class="on" data-v="vHoy"><span>☀️</span>Hoy</button>
+  <button type="button" data-v="vHab"><span>🌸</span>Hábitos</button>
+</nav>
+
+<!-- hoja que sube desde abajo: cita, hábito, opciones -->
+<div class="velo" id="velo" hidden><div class="hoja" id="hoja"></div></div>
+
+<script src="/journal/llave.js?v=3"></script>
+<script src="/planner/planner.js?v=1"></script>

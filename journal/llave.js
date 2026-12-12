@@ -1,8 +1,9 @@
 // Llave del Journal / Mi Diario: sin comprar se ve un adelanto (enero); con la llave, todo.
 // La llave llega por correo al comprar («…/journal/?llave=EF-XXXX-XXXX») y sirve en hasta 3 aparatos.
 (() => {
-  const APP = location.pathname.startsWith('/diario') ? 'diario' : 'journal';
-  const NOMBRE = APP === 'diario' ? 'Mi Diario 2027' : 'Mi Journal de Amor Propio 2027';
+  const APP = location.pathname.startsWith('/diario') ? 'diario' : location.pathname.startsWith('/planner') ? 'planner' : 'journal';
+  const NOMBRE = { diario: 'Mi Diario 2027', planner: 'Mi Planner 2027', journal: 'Mi Journal de Amor Propio 2027' }[APP];
+  const CORTO = { diario: 'diario', planner: 'planner', journal: 'journal' }[APP];
   const K = 'ef-llave-' + APP, OK = 'ef-llave-ok-' + APP;
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
   let disp = ls.get('ef-aparato'); if (!disp) { disp = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 36); ls.set('ef-aparato', disp); }
@@ -27,7 +28,7 @@
   const q = new URLSearchParams(location.search), deUrl = q.get('llave');
   if (deUrl) {
     history.replaceState(null, '', location.pathname);
-    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + (APP === 'diario' ? 'diario' : 'journal') + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos.' : 'Esa llave no es válida.'));
+    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + CORTO + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos.' : 'Esa llave no es válida.'));
   } else {
     // 2) revisa en silencio la llave guardada (o si es la administradora)
     verificar(ls.get(K) || '');
@@ -42,9 +43,9 @@
     v.innerHTML = `<div class="llave-hoja">
       <div class="llave-flor">🌸</div>
       <p class="llave-sup">Te gustó el adelanto</p>
-      <h2>${APP === 'diario' ? 'Consigue tu diario completo' : 'Consigue tu journal completo'}</h2>
-      <p>Disfrutaste enero completo. Para seguir con los otros 11 meses, consigue el tuyo: es tuyo para siempre y lo usas en tu teléfono, tablet y computadora.</p>
-      <a class="llave-btn" href="/tienda/llevar/${APP === 'diario' ? 'diario' : 'journal'}">💗 Conseguir el mío</a>
+      <h2>Consigue tu ${CORTO} completo</h2>
+      <p>${APP === 'planner' ? 'En el adelanto puedes probar con 2 hábitos y 3 citas. Para usarlo sin límites y que te avise de tus citas, consigue el tuyo: es tuyo para siempre.' : 'Disfrutaste enero completo. Para seguir con los otros 11 meses, consigue el tuyo: es tuyo para siempre y lo usas en tu teléfono, tablet y computadora.'}</p>
+      <a class="llave-btn" href="/tienda/llevar/${APP}">💗 Conseguir el mío</a>
       <details><summary>Ya lo compré</summary>
         <p class="llave-ayuda">Toca el botón del correo de tu compra, o escribe aquí tu llave:</p>
         <div class="llave-fila"><input id="llaveTxt" placeholder="EF-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="llaveOk">Abrir</button></div>

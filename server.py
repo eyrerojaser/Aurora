@@ -452,6 +452,21 @@ CREATE TABLE IF NOT EXISTS afiliado_comisiones (
     pagada_en TIMESTAMP,
     creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS planner_avisos (
+    id SERIAL PRIMARY KEY,
+    disp VARCHAR(64) NOT NULL,
+    cita VARCHAR(40) NOT NULL,
+    cuando TIMESTAMPTZ NOT NULL,
+    titulo VARCHAR(80) NOT NULL,
+    texto VARCHAR(80),
+    endpoint TEXT NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    enviado BOOLEAN DEFAULT FALSE,
+    UNIQUE (disp, cita)
+);
+CREATE INDEX IF NOT EXISTS idx_planner_avisos_cuando ON planner_avisos (cuando) WHERE NOT enviado;
+
 CREATE TABLE IF NOT EXISTS musica_pistas (
     id SERIAL PRIMARY KEY,
     titulo VARCHAR(80) NOT NULL,
@@ -694,6 +709,20 @@ def diario_app():
     # Mi Diario 2027: diario libre fechado (una página por día, láminas, collage, fotos y stickers)
     contar_visita('diario')
     response = send_from_directory('diario', 'index.html')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
+@app.route('/planner')
+@limiter.exempt
+def planner_redir():
+    return redirect('/planner/')
+
+@app.route('/planner/')
+@limiter.exempt
+def planner_app():
+    # Mi Planner 2027: citas con aviso, hábitos que se pintan con un toque y pendientes (todo en el aparato de ella)
+    contar_visita('planner')
+    response = send_from_directory('planner', 'index.html')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
 
@@ -2610,6 +2639,69 @@ def enviar_recordatorios():
 
 # Reloj de los recordatorios dentro del servidor: cada minuto revisa si hay recordatorios
 # que mandar. Cada 10 minutos se visita a sí mismo por su dirección pública, para que
+# ---------- Avisos de las citas de Mi Planner ----------
+# Solo se guarda lo necesario para avisar (título, hora y la dirección del teléfono); se borra al mandarse.
+_PLANNER_PROX = {'cuando': None}   # None = hay que mirar la base; así el reloj no la toca cada minuto
+
+@app.route('/api/planner/aviso', methods=['POST', 'DELETE'])
+@limiter.limit("60 per hour")
+def planner_aviso():
+    from datetime import timezone as _tz
+    d = request.get_json(silent=True) or {}
+    disp = str(d.get('disp') or '')[:64]; cita = str(d.get('id') or '')[:40]
+    if not disp or not cita:
+        return jsonify({'error': 'Faltan datos'}), 400
+    conn = get_db(); cur = conn.cursor()
+    try:
+        if request.method == 'DELETE':
+            cur.execute('DELETE FROM planner_avisos WHERE disp = %s AND cita = %s', (disp, cita)); conn.commit()
+            return jsonify({'ok': True})
+        sub = d.get('sub') or {}; llaves = sub.get('keys') or {}
+        ep, p, a = str(sub.get('endpoint') or ''), str(llaves.get('p256dh') or ''), str(llaves.get('auth') or '')
+        if not ep.startswith('https://') or not p or not a:
+            return jsonify({'error': 'Falta el permiso de notificaciones'}), 400
+        try:
+            cuando = datetime.fromisoformat(str(d.get('cuando')).replace('Z', '+00:00'))
+        except Exception:
+            return jsonify({'error': 'Hora no válida'}), 400
+        if cuando.tzinfo is None: cuando = cuando.replace(tzinfo=_tz.utc)
+        if cuando < datetime.now(_tz.utc):
+            return jsonify({'ok': True, 'pasada': True})
+        cur.execute('SELECT COUNT(*) FROM planner_avisos WHERE disp = %s AND NOT enviado', (disp,))
+        if cur.fetchone()[0] >= 300:
+            return jsonify({'error': 'Demasiados avisos'}), 429
+        cur.execute('''INSERT INTO planner_avisos (disp, cita, cuando, titulo, texto, endpoint, p256dh, auth)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                       ON CONFLICT (disp, cita) DO UPDATE SET cuando = EXCLUDED.cuando, titulo = EXCLUDED.titulo, texto = EXCLUDED.texto,
+                         endpoint = EXCLUDED.endpoint, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, enviado = FALSE''',
+                    (disp, cita, cuando, str(d.get('titulo') or 'Tu cita')[:80], str(d.get('texto') or '')[:80], ep, p, a))
+        conn.commit()
+        prox = _PLANNER_PROX['cuando']
+        if prox is not None and cuando < prox: _PLANNER_PROX['cuando'] = cuando
+        return jsonify({'ok': True})
+    finally:
+        cur.close(); conn.close()
+
+def _planner_avisar_ahora():
+    from datetime import timezone as _tz, timedelta
+    ahora = datetime.now(_tz.utc); prox = _PLANNER_PROX['cuando']
+    if prox is not None and ahora < prox:
+        return
+    conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute('SELECT * FROM planner_avisos WHERE NOT enviado AND cuando <= %s LIMIT 200', (ahora,))
+        for a in cur.fetchall():
+            _enviar_push([a], '🔔 ' + a['titulo'], a['texto'] or 'Tienes una cita', '/planner/')
+            cur.execute('DELETE FROM planner_avisos WHERE id = %s', (a['id'],))
+        # avisos que se quedaron atrás más de un día (teléfono apagado, etc.) ya no sirven
+        cur.execute("DELETE FROM planner_avisos WHERE cuando < %s", (ahora - timedelta(days=1),))
+        conn.commit()
+        cur.execute('SELECT MIN(cuando) AS m FROM planner_avisos WHERE NOT enviado')
+        m = cur.fetchone()['m']
+        _PLANNER_PROX['cuando'] = m or (ahora + timedelta(hours=6))
+    finally:
+        cur.close(); conn.close()
+
 # Render (plan gratis) no lo duerma y el reloj siga andando.
 def _reloj_recordatorios():
     import threading, urllib.request
@@ -2620,6 +2712,10 @@ def _reloj_recordatorios():
             try:
                 if _toca_revisar():          # sin recordatorios pendientes no se toca la base de datos
                     _enviar_recordatorios_ahora()
+                try:
+                    _planner_avisar_ahora()
+                except Exception as e:
+                    print(f'Avisos del planner: {e}')
             except Exception as e:
                 print(f'Reloj de recordatorios: {e}')
                 from datetime import timedelta, timezone as _tz
@@ -3159,7 +3255,7 @@ def admin_panel_datos():
     }
     d['fuentes'] = [{'fuente': f_, 'n': n_} for f_, n_ in filas("SELECT fuente, SUM(unicas) FROM visitas_fuente WHERE dia > CURRENT_DATE - 30 AND fuente <> 'interno' GROUP BY fuente ORDER BY 2 DESC")]
     d['llaves'] = {'vendidas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NOT NULL AND activa"), 'regaladas': uno("SELECT COUNT(*) FROM tienda_llaves WHERE pedido_id IS NULL")}
-    for pag in ('portada', 'app', 'tienda', 'journal', 'diario', 'flipbook', 'catalogo'):
+    for pag in ('portada', 'app', 'tienda', 'journal', 'diario', 'flipbook', 'catalogo', 'planner'):
         d['visitas'][pag] = {
             'hoy': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia = CURRENT_DATE", (pag,)),
             'semana': uno("SELECT COALESCE(SUM(unicas),0) FROM visitas WHERE pagina = %s AND dia > CURRENT_DATE - 7", (pag,)),
