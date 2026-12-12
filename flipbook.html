@@ -41,6 +41,8 @@
   .barra .tit { flex: 1; font-family: 'Lora', serif; font-weight: 600; color: var(--osc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .barra button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.8); color: var(--malva); font-size: 1.05rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   .escena { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6px 12px; min-height: 0; }
+  /* la hoja que se está pasando no se asoma fuera del libro (en el teléfono salía un pedazo abajo) */
+  #libro { overflow: hidden; }
   #libro .pagina { box-shadow: 0 10px 30px rgba(60,30,50,.16); }
   #libro .pagina { background: #fff; overflow: hidden; }
   #libro .pagina { position: relative; }
