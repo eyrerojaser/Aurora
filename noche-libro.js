@@ -491,9 +491,11 @@
             <label class="nl-op"><input type="checkbox" id="nlVoz" ${conVoz ? 'checked' : ''} onchange="nlVoz(this.checked)"> Con narradora</label>
             <label class="nl-op">🌙 Apagar <select id="nlTiempo" onchange="nlTiempo(this.value)">
               ${[[0, 'al terminar'], [15, 'en 15 min'], [30, 'en 30 min'], [45, 'en 45 min']].map(([v, t]) => `<option value="${v}" ${temporizador === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-            ${window.ellaFondo ? `<label class="nl-op nl-vol">🎵 <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"></label>` : ''}
+            ${window.ellaFondo ? `<label class="nl-musica"><span>🎵 Música</span><span class="nl-menos">🔈</span><input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"><span class="nl-mas">🔊</span></label>` : ''}
           </div>`;
-        paginar(); pag = 0; actual = -1; pintarHoja(Math.min(+desde || 0, paginas.length - 1));
+        paginar(); pag = 0; actual = -1;
+        if (desde == null && marcadores()[k] != null) desde = marcadores()[k];
+        pintarHoja(Math.min(+desde || 0, paginas.length - 1));
         document.getElementById('nlPlay').textContent = conVoz ? '▶ Escuchar' : '📖 Leer';
     }
     window.nlPortada = () => portada();
@@ -523,7 +525,7 @@
         const hoja = $('nlHoja'); if (!hoja || !L) return;
         pag = Math.max(0, Math.min(paginas.length - 1, p)); guardarMarca();
         const ids = paginas[pag] || [];
-        const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${esc(L.ps[i])}</p>`).join('')}${pag === paginas.length - 1 ? `<p class="nl-fin">☾</p>${typeof window.a3Ir === 'function' ? '<button type="button" class="nl-diario" onclick="nlAlDiario()">✍️ Escribir en mi diario</button>' : ''}` : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>`;
+        const html = `<div class="nl-texto">${pag === 0 ? `<div class="nl-titulo"><small>${ROMANO[L.k] || L.k + 1}</small><h3>${esc(L.tit)}</h3><span>✦ ☾ ✦</span></div>` : ''}${ids.map(i => `<p class="nl-p${i === actual ? ' on' : ''}" data-i="${i}">${conSubrayado(i)}</p>`).join('')}${pag === paginas.length - 1 ? `<p class="nl-fin">☾</p>${typeof window.a3Ir === 'function' ? '<button type="button" class="nl-diario" onclick="nlAlDiario()">✍️ Escribir en mi diario</button>' : ''}` : ''}</div><span class="nl-num">${pag + 1} / ${paginas.length}</span>${cintaHTML()}`;
         if (!dir) { hoja.innerHTML = html; return; }
         window.efSonidos?.hoja();
         hoja.classList.remove('entra-d', 'entra-i'); hoja.classList.add(dir > 0 ? 'sale-d' : 'sale-i');
@@ -536,6 +538,77 @@
         if (p >= 0 && p !== pag) pintarHoja(p, p > pag ? 1 : -1);
         else document.querySelectorAll('#nlHoja .nl-p').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
     }
+
+    // ---------- marcador con coronita ----------
+    const marcadores = () => { try { return JSON.parse(localStorage.getItem('nl-marcadores') || '{}'); } catch (e) { return {}; } };
+    const cintaHTML = () => { const m = marcadores()[L.k] === pag; return `<button type="button" class="nl-cinta${m ? ' on' : ''}" onclick="nlMarcador()" aria-label="${m ? 'Quitar el marcador' : 'Poner el marcador en esta hoja'}"><span>👑</span></button>`; };
+    window.nlMarcador = () => {
+        if (!L) return; const m = marcadores();
+        if (m[L.k] === pag) { delete m[L.k]; aviso('Quitaste tu marcador'); }
+        else { m[L.k] = pag; aviso(`👑 Tu marcador quedó en la hoja ${pag + 1}`); try { localStorage.setItem('nl-marca', JSON.stringify({ k: L.k, p: pag, n: paginas.length })); } catch (e) { } }
+        try { localStorage.setItem('nl-marcadores', JSON.stringify(m)); } catch (e) { }
+        const c = document.querySelector('#nlHoja .nl-cinta'); if (c) { c.outerHTML = cintaHTML(); }
+    };
+
+    // ---------- subrayar frases con colores ----------
+    const COLORES_SUB = ['#FFE58A', '#F9B9D2', '#D8C2F2', '#BDE8C9', '#BFE0F7'];
+    const subrayados = () => { try { return JSON.parse(localStorage.getItem('nl-subrayados') || '{}'); } catch (e) { return {}; } };
+    const deParrafo = i => (subrayados()[L.k] || []).filter(x => x.i === i).sort((a, b) => a.a - b.a);
+    function conSubrayado(i) {
+        const t = L.ps[i]; let out = '', ult = 0;
+        deParrafo(i).forEach(x => { if (x.a < ult || x.b > t.length) return; out += esc(t.slice(ult, x.a)) + `<mark class="nl-sub" style="background:${x.c}" data-a="${x.a}">${esc(t.slice(x.a, x.b))}</mark>`; ult = x.b; });
+        return out + esc(t.slice(ult));
+    }
+    function guardarSub(i, a, b, c) {
+        const todo = subrayados(), l = (todo[L.k] || []).filter(x => !(x.i === i && x.a < b && x.b > a));   // lo que se encima, se reemplaza
+        if (c) l.push({ i, a, b, c });
+        todo[L.k] = l; try { localStorage.setItem('nl-subrayados', JSON.stringify(todo)); } catch (e) { }
+        const p = document.querySelector(`#nlHoja .nl-p[data-i="${i}"]`); if (p) p.innerHTML = conSubrayado(i);
+    }
+    // posición (en letras) de un punto dentro del párrafo
+    const offsetEn = (p, nodo, off) => { const r = document.createRange(); r.setStart(p, 0); r.setEnd(nodo, off); return r.toString().length; };
+    function frase(t, pos) {   // la oración donde tocó
+        let a = pos, b = pos;
+        while (a > 0 && !/[.!?…:]\s/.test(t.slice(a - 2, a))) a--;
+        while (b < t.length && !/[.!?…]/.test(t[b])) b++;
+        if (b < t.length) b++;
+        while (t[a] === ' ') a++;
+        return [a, b];
+    }
+    let paleta = null;
+    function cerrarPaleta() { if (paleta) { paleta.remove(); paleta = null; } }
+    function abrirPaleta(x, y, i, a, b, hay) {
+        cerrarPaleta();
+        paleta = document.createElement('div'); paleta.className = 'nl-paleta';
+        paleta.innerHTML = COLORES_SUB.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Subrayar con este color"></button>`).join('') + (hay ? '<button type="button" class="nl-quitar" data-c="" aria-label="Quitar el subrayado">✕</button>' : '');
+        document.getElementById('nl').appendChild(paleta);
+        const w = paleta.offsetWidth; paleta.style.left = Math.max(10, Math.min(innerWidth - w - 10, x - w / 2)) + 'px'; paleta.style.top = Math.max(10, y - 64) + 'px';
+        paleta.onclick = e => { const bt = e.target.closest('[data-c]'); if (!bt) return; e.stopPropagation(); guardarSub(i, a, b, bt.dataset.c); try { getSelection().removeAllRanges(); } catch (e) { } cerrarPaleta(); };
+    }
+    document.addEventListener('click', e => {
+        if (paleta && !e.target.closest('.nl-paleta')) cerrarPaleta();
+        const p = e.target.closest && e.target.closest('#nlHoja .nl-p'); if (!p || !L) return;
+        const sel = getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) return;   // eso lo maneja la selección
+        const i = +p.dataset.i, m = e.target.closest('mark.nl-sub');
+        if (m) { const x = deParrafo(i).find(s => s.a === +m.dataset.a); if (x) return abrirPaleta(e.clientX, e.clientY, i, x.a, x.b, true); }
+        let pos = null;
+        if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r && p.contains(r.startContainer)) pos = offsetEn(p, r.startContainer, r.startOffset); }
+        else if (document.caretPositionFromPoint) { const r = document.caretPositionFromPoint(e.clientX, e.clientY); if (r && p.contains(r.offsetNode)) pos = offsetEn(p, r.offsetNode, r.offset); }
+        if (pos == null) return;
+        const [a, b] = frase(L.ps[i], pos); if (b > a) abrirPaleta(e.clientX, e.clientY, i, a, b, false);
+    }, true);
+    // si ella selecciona unas palabras con el dedo, también le sale la paleta
+    let tSel = 0;
+    document.addEventListener('selectionchange', () => {
+        clearTimeout(tSel);
+        tSel = setTimeout(() => {
+            const sel = getSelection(); if (!L || !sel || sel.isCollapsed || !sel.rangeCount) return;
+            const r = sel.getRangeAt(0), p = r.startContainer.parentElement && r.startContainer.parentElement.closest('#nlHoja .nl-p');
+            if (!p || !p.contains(r.endContainer)) return;
+            const a = offsetEn(p, r.startContainer, r.startOffset), b = offsetEn(p, r.endContainer, r.endOffset); if (b - a < 2) return;
+            const caja = r.getBoundingClientRect(); abrirPaleta(caja.left + caja.width / 2, caja.top, +p.dataset.i, a, b, false);
+        }, 450);
+    });
 
     // ---------- la narradora ----------
     window.nlVoz = si => { conVoz = si; try { localStorage.setItem('nl-voz', si ? '1' : '0'); } catch (e) { } if (!si) pararTodo(); const b = $('nlPlay'); if (b) b.textContent = si ? '▶ Escuchar' : '📖 Leer'; };
@@ -670,6 +743,19 @@
     @keyframes nlEntraI{from{transform:rotateY(-25deg);opacity:0}}
     .nl-pie{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
     .nl-flecha{width:46px;height:46px;border-radius:50%;border:1px solid rgba(243,223,166,.45);background:rgba(255,255,255,.06);color:#F3DFA6;font-size:1.5rem;cursor:pointer}
+    .nl-sub{color:inherit;border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .nl-p{-webkit-user-select:text;user-select:text;cursor:text}
+    .nl-paleta{position:fixed;z-index:10;display:flex;gap:8px;align-items:center;background:#2A1E45;border:1px solid rgba(243,223,166,.4);border-radius:999px;padding:8px 10px;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:nlPal .18s ease-out}
+    .nl-paleta button{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.85);cursor:pointer;padding:0}
+    .nl-paleta .nl-quitar{background:transparent;color:#F3DFA6;border-color:rgba(243,223,166,.6);font:700 .9rem system-ui,sans-serif}
+    @keyframes nlPal{from{transform:scale(.85);opacity:0}}
+    .nl-cinta{position:absolute;top:0;right:22px;width:30px;height:34px;border:0;padding:0;cursor:pointer;background:linear-gradient(90deg,#6E2E5B,#9B4C82 50%,#6E2E5B);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);opacity:.35;transition:height .35s ease,opacity .35s;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-sizing:border-box}
+    .nl-cinta span{font-size:.75rem;filter:saturate(.6)}
+    .nl-cinta.on{height:76px;opacity:1;box-shadow:0 4px 8px rgba(0,0,0,.2)}
+    .nl-cinta.on span{font-size:1.05rem;filter:none}
+    .nl-musica{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;font:600 .88rem system-ui,sans-serif;color:#F3DFA6}
+    .nl-musica input{width:min(220px,48vw);accent-color:#C9A04A;height:28px}
+    .nl-menos,.nl-mas{font-size:.95rem}
     .nl-opciones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:12px;font:.84rem system-ui,sans-serif;color:#E8DABC}
     .nl-op{display:flex;align-items:center;gap:6px}
     .nl-op select{background:rgba(255,255,255,.08);color:#F6EEDC;border:1px solid rgba(243,223,166,.35);border-radius:999px;padding:4px 8px;font:inherit}
