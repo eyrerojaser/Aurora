@@ -57,6 +57,8 @@
     .prod .foto { aspect-ratio: 4 / 3; background: #F7ECF1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .prod .foto img { width: 100%; height: 100%; object-fit: cover; }
     .prod .foto.contener img { object-fit: contain; padding: 14px; }
+    .prod .foto.alta { aspect-ratio: 3 / 4; }
+    .prod .foto video { width: 100%; height: 100%; object-fit: contain; display: block; }
     .etq { position: absolute; top: 14px; left: 14px; font: 500 .7rem 'Pop', sans-serif; letter-spacing: .08em; padding: .35rem .8rem; border-radius: 999px; background: #fff; color: var(--vino); box-shadow: 0 3px 8px rgba(0, 0, 0, .08); }
     .etq.nuevo { background: var(--vino); color: #fff; }
     .prod .cuerpo { padding: 1.3rem 1.4rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
@@ -155,7 +157,7 @@
             <div class="botones"><a class="btn" href="/tienda/llevar/diario">💗 Comprar</a><a class="btn sec" href="/diario/">Ver un adelanto</a></div></div>
         </article>
         <article class="prod">
-          <div class="foto contener" style="background:#F4EEEB"><img src="/static/images/papeleria/flipbook.webp" alt="Flipbook: un PDF que se hojea como libro" loading="lazy"><span class="etq nuevo">GRATIS</span></div>
+          <div class="foto contener alta" style="background:#FFF9F8"><video src="/static/images/papeleria/flipbook-demo.mp4?v=2" poster="/static/images/papeleria/flipbook-demo.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Así se pasan las páginas de una revista en el flipbook"></video><span class="etq nuevo">GRATIS</span></div>
           <div class="cuerpo"><div class="tipo">Flipbook</div><h3>Convierte tu PDF en libro</h3>
             <p>¿Personalizaste tu plantilla en Canva? Ábrela como un libro que pasa las páginas, con tus videos, y compártela con un enlace.</p>
             <div class="botones"><a class="btn" href="/flipbook">Crear mi flipbook</a></div></div>
