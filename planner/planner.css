@@ -168,3 +168,18 @@ button { cursor: pointer; }
 .aviso { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 30; background: var(--vino); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: .9rem; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 92%; text-align: center; }
 .entra { animation: entra .3s ease; }
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+
+.tile.ancho { grid-column: span 2; flex-direction: row; min-height: 74px; gap: 12px; font-size: 1rem; }
+.tile.ancho .ic { width: 32px; height: 32px; }
+.tabs.secc { display: flex; overflow-x: auto; flex-wrap: nowrap; gap: 8px; scrollbar-width: none; padding-bottom: 2px; }
+.tabs.secc::-webkit-scrollbar { display: none; }
+.tabs.secc button { flex: none; white-space: nowrap; }
+.tabs.secc small { display: inline-block; min-width: 18px; margin-left: 4px; border-radius: 99px; background: var(--oro); color: #fff; font-size: .68rem; padding: 1px 5px; }
+.paso.ok .tx { text-decoration: line-through; opacity: .55; }
+#cIdeas { display: flex; flex-wrap: wrap; gap: 8px; }
+#cIdeas button { display: inline-flex; align-items: center; gap: 4px; width: auto; flex: none; padding: 7px 11px; font-size: .82rem; color: var(--tx); }
+.et-lista { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); margin: 16px 0 8px; }
+#cIdeas .ic { width: 13px; height: 13px; color: var(--vino); }
+.acciones-lista { display: flex; gap: 10px; }
+.acciones-lista .btn { flex: 1; white-space: nowrap; font-size: .92rem; padding: 14px 12px; }
+.acciones-lista .btn .ic { width: 18px; height: 18px; }

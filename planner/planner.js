@@ -41,6 +41,8 @@
     atras: '<path d="M15 5 8 12l7 7"/>',
     mas: '<path d="M12 5v14M5 12h14"/>',
     palomita: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    bolsa: '<path d="M5.5 8h13l-1 12h-11Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
+    compartir: '<path d="M12 4v11M8 8l4-4 4 4"/><path d="M6 13v6h12v-6"/>',
     corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
   };
 
@@ -80,7 +82,7 @@
   let S;
   try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
   if (!S) {
-    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [] };
+    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [], compras: {} };
     try {   // lo que ya tenía en la versión anterior del planner: sus citas
       const v = JSON.parse(localStorage.getItem('ef-planner') || 'null');
       if (v && v.citas) for (const f in v.citas) (v.citas[f] || []).forEach(c => S.citas.push({ ...c, fecha: f }));
@@ -88,6 +90,7 @@
     } catch (e) { }
   }
   ORDEN.forEach(k => { S.pasos[k] = S.pasos[k] || {}; CATS[k].tabs.forEach(([tk, , base]) => { if (!S.pasos[k][tk]) S.pasos[k][tk] = base.map(t => ({ id: nuevoId(), t })); }); });
+  S.compras = S.compras || {};
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
   guardar();
   const completo = () => !window.LLAVE || LLAVE.abierto;
@@ -119,9 +122,9 @@
   let vistaActual = 'inicio';
   function ir(v, arg) {
     vistaActual = v;
-    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'cat' || v === 'citas' ? 'inicio' : v)));
+    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'cat' || v === 'citas' || v === 'compras' ? 'inicio' : v)));
     const m = $('vista'); m.className = ''; void m.offsetWidth; m.className = 'entra';
-    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas })[v](arg);
+    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas, compras: pintarCompras })[v](arg);
     window.scrollTo(0, 0);
   }
   document.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) ir(b.dataset.v); };
@@ -140,7 +143,8 @@
       ${n ? `<p class="saludo">Hola, ${esc(n)}. Hoy también te mereces cuidarte.</p>` : ''}
       <div class="tiles">${tiles}
         <button type="button" class="tile" data-ir="citas">${ic('calcita')}Citas<br>personales</button>
-        <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button></div>`;
+        <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button>
+        <button type="button" class="tile ancho" data-ir="compras">${pendientes() ? `<span class="hoy">${pendientes()} por comprar</span>` : ''}${ic('bolsa')}Lista de compras</button></div>`;
     $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ir('cat', b.dataset.cat));
     $('vista').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
   }
@@ -359,7 +363,7 @@
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; S.compras = S.compras || {}; guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();
@@ -369,6 +373,54 @@
       $('oVolver').onclick = cerrarHoja;
     };
     if ($('oComprar')) $('oComprar').onclick = () => LLAVE.bloqueo();
+  }
+
+  // ---------- LISTA DE COMPRAS ----------
+  const SECC = [
+    ['belleza', 'Belleza y cuidado', ['Limpiador facial', 'Protector solar', 'Crema hidratante', 'Champú', 'Acondicionador', 'Mascarilla para el cabello', 'Desmaquillante', 'Crema corporal', 'Esmalte de uñas', 'Algodón']],
+    ['super', 'Supermercado', ['Frutas', 'Verduras', 'Agua', 'Huevos', 'Leche', 'Pan', 'Café', 'Té', 'Arroz', 'Pollo', 'Avena', 'Yogur']],
+    ['farmacia', 'Farmacia', ['Vitaminas', 'Toallitas', 'Curitas', 'Pasta de dientes', 'Desodorante', 'Toallas sanitarias']],
+    ['casa', 'Casa', ['Papel de baño', 'Detergente', 'Jabón de platos', 'Velas', 'Bolsas de basura', 'Servilletas']],
+    ['otros', 'Otros', ['Flores', 'Regalo', 'Libreta']],
+  ];
+  const listaDe = k => S.compras[k] || (S.compras[k] = []);
+  const pendientes = () => SECC.reduce((n, [k]) => n + (S.compras[k] || []).filter(x => !x.ok).length, 0);
+  const totalCompras = () => SECC.reduce((n, [k]) => n + (S.compras[k] || []).length, 0);
+  let seccActual = 'belleza';
+  function pintarCompras() {
+    const sec = SECC.find(x => x[0] === seccActual), l = listaDe(seccActual);
+    const orden = [...l.filter(x => !x.ok), ...l.filter(x => x.ok)];
+    const yaTiene = new Set(l.map(x => x.t.toLowerCase()));
+    const cuenta = k => (S.compras[k] || []).filter(x => !x.ok).length;
+    $('vista').innerHTML = `${titulo('Lista de compras', 'Lo que necesitas para cuidarte y para tu casa.')}
+      <div class="tabs secc">${SECC.map(([k, nom]) => `<button type="button" data-secc="${k}" class="${k === seccActual ? 'on' : ''}">${nom}${cuenta(k) ? ` <small>${cuenta(k)}</small>` : ''}</button>`).join('')}</div>
+      <div class="tarjeta"><h3>${ic('bolsa')}${sec[1]}<span class="cuenta">${l.length ? `${l.filter(x => x.ok).length} de ${l.length}` : ''}</span></h3>
+        <div id="cLista">${orden.map(x => `<div class="paso${x.ok ? ' ok' : ''}" data-c="${x.id}"><span class="caja">${x.ok ? ic('palomita') : ''}</span><span class="tx">${esc(x.t)}</span><button type="button" class="x" data-quitar="${x.id}" aria-label="Quitar">×</button></div>`).join('') || '<p class="vacio">Tu lista está vacía. Escribe abajo o toca una idea.</p>'}</div>
+        <form class="nuevo" id="fCompra"><input id="iCompra" maxlength="50" placeholder="¿Qué necesitas comprar?" autocomplete="off"><button type="submit">Agregar</button></form>
+        <label class="et-lista">Ideas</label>
+        <div class="chips" id="cIdeas">${sec[2].filter(t => !yaTiene.has(t.toLowerCase())).map(t => `<button type="button">${ic('mas')}${t}</button>`).join('')}</div></div>
+      <div class="acciones-lista">
+        ${l.some(x => x.ok) ? `<button type="button" class="btn sec" id="cLimpiar">Quitar lo comprado</button>` : ''}
+        ${totalCompras() ? `<button type="button" class="btn" id="cCompartir">${ic('compartir')}Enviar mi lista</button>` : ''}</div>`;
+    const puede = () => { if (completo() || totalCompras() < 5) return true; LLAVE.bloqueo(); return false; };
+    const agregar = t => { t = t.trim(); if (!t || !puede()) return; if (yaTiene.has(t.toLowerCase())) { aviso('Eso ya está en tu lista'); return; } l.push({ id: nuevoId(), t, ok: false }); guardar(); pintarCompras(); $('iCompra').focus(); };
+    $('vista').querySelectorAll('[data-secc]').forEach(b => b.onclick = () => { seccActual = b.dataset.secc; pintarCompras(); });
+    $('fCompra').onsubmit = e => { e.preventDefault(); agregar($('iCompra').value); };
+    $('cIdeas').onclick = e => { const b = e.target.closest('button'); if (b) agregar(b.textContent); };
+    $('cLista').onclick = e => {
+      const q = e.target.closest('[data-quitar]');
+      if (q) { S.compras[seccActual] = l.filter(x => x.id !== q.dataset.quitar); guardar(); pintarCompras(); return; }
+      const el = e.target.closest('[data-c]'); if (!el) return;
+      const x = l.find(y => y.id === el.dataset.c); x.ok = !x.ok; if (x.ok && navigator.vibrate) navigator.vibrate(12);
+      guardar(); pintarCompras();
+      if (x.ok && l.every(y => y.ok)) aviso('¡Compraste todo de ' + sec[1].toLowerCase() + '!');
+    };
+    if ($('cLimpiar')) $('cLimpiar').onclick = () => { S.compras[seccActual] = l.filter(x => !x.ok); guardar(); pintarCompras(); };
+    if ($('cCompartir')) $('cCompartir').onclick = async () => {
+      const txt = 'Mi lista de compras\n' + SECC.map(([k, nom]) => { const p = (S.compras[k] || []).filter(x => !x.ok); return p.length ? `\n${nom}:\n` + p.map(x => '• ' + x.t).join('\n') : ''; }).join('') + '\n\nNació la Reina · naciolareina.com/planner';
+      try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(txt); aviso('Lista copiada. Pégala donde quieras'); } catch (e) { aviso('No se pudo copiar'); }
+    };
   }
 
   // ---------- hojas ----------
