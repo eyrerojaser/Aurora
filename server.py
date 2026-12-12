@@ -618,9 +618,32 @@ def _html_correo(titulo, cuerpo):
         <div style="padding:26px 26px 30px;line-height:1.6"><h2 style="color:#7A3E7E;font-weight:normal;margin:0 0 12px">{titulo}</h2>{cuerpo}</div></div>
       <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Nació la Reina · Eyre Rojas</p></div>'''
 
+def _avisar_venta(producto, monto_cents, correo_clienta):
+    """Cuando alguien compra en la tienda: correo a la dueña y notificación a su teléfono (sin hacer esperar a Stripe)."""
+    monto = f'${(monto_cents or 0) / 100:,.2f}'
+    def trabajo():
+        try:
+            _enviar_correo(ADMIN_EMAIL, f'💰 Nueva venta: {producto} · {monto}',
+                           _html_correo('¡Vendiste! 🎉', f'<p><b>{producto}</b><br>{monto}</p><p style="color:#7A6372">Clienta: {correo_clienta or "—"}</p>'
+                                        f'<p><a href="{APP_URL or "https://naciolareina.com"}/admin/tienda">Ver mis ventas</a></p>'), 'Nació la Reina Tienda')
+        except Exception as e:
+            print(f'⚠️ Aviso de venta (correo): {e}')
+        try:
+            duenas = {ADMIN_EMAIL.lower()} | _emails_premium_gratis()
+            conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute('''SELECT p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN usuarios u ON u.id = p.usuario_id
+                           WHERE lower(u.email) = ANY(%s)''', (list(duenas),))
+            subs = cur.fetchall(); cur.close(); conn.close()
+            if subs:
+                _enviar_push(subs, '💰 ¡Vendiste!', f'{producto} · {monto}', '/admin/tienda')
+        except Exception as e:
+            print(f'⚠️ Aviso de venta (notificación): {e}')
+    import threading
+    threading.Thread(target=trabajo, daemon=True).start()
+
 tienda_confirmar_pago, tienda_anular_reembolso = tienda.instalar(
     app, get_db, es_admin, _enviar_correo, limiter, stripe,
-    lambda: APP_URL or request.host_url.rstrip('/'), _html_correo)
+    lambda: APP_URL or request.host_url.rstrip('/'), _html_correo, _avisar_venta)
 
 @app.route('/health')
 def health():

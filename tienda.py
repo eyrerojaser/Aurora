@@ -116,7 +116,7 @@ def _nombre_archivo_seguro(nombre):
     return base[:150]
 
 
-def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, html_correo):
+def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, html_correo, avisar_venta=None):
     """Registra todas las rutas de la tienda en la app."""
 
     def admin_o_401():
@@ -420,6 +420,9 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             cur.execute('UPDATE tienda_pedidos SET monto_cents = %s WHERE id = %s', (int(ses['amount_total']), pid))
         if not uid and correo:
             cur.execute('UPDATE tienda_pedidos SET usuario_id = (SELECT id FROM usuarios WHERE lower(email) = %s LIMIT 1) WHERE id = %s', (correo, pid))
+        if avisar_venta:   # aviso a la dueña: correo y notificación en su teléfono
+            try: avisar_venta(producto, ses.get('amount_total') or 0, correo)
+            except Exception as e: print(f'⚠️ Tienda: no salió el aviso de venta: {e}')
         if tipo == 'fisico':
             return confirmar_fisico(cur, ses, pid, correo, producto, prod_id)
         token = crear_enlace(cur, pid)
