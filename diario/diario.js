@@ -355,9 +355,20 @@ function arosSVG(x = PW) {
   }
   return s + '</svg>';
 }
+// en la computadora, mientras no se abra con la llave, se ve solo el librito cerrado en el centro
+const cerradoDoble = () => doble && cur < 2 && window.CANDADO_LIBRO && !CANDADO_LIBRO.puede(1);
 function mostrar() {
   libro.innerHTML = ''; seleccionar(null);
+  const estabaCerrado = libro.classList.contains('cerrado');
   if (doble) {
+    const cerrado = cerradoDoble();
+    libro.classList.toggle('cerrado', !!cerrado);
+    caja.style.width = PW * (cerrado ? 1 : 2) * esc_ + 'px'; caja.style.marginLeft = (cerrado ? 26 * esc_ : 0) + 'px';
+    if (estabaCerrado && !cerrado) { libro.classList.add('abriendo'); setTimeout(() => libro.classList.remove('abriendo'), 900); }
+  }
+  if (doble && libro.classList.contains('cerrado')) {
+    cur = 0; libro.appendChild(crearPagina(0, 'sola')); libro.insertAdjacentHTML('beforeend', arosSVG(0));
+  } else if (doble) {
     cur -= cur % 2;
     libro.appendChild(crearPagina(cur, 'lado-i')); libro.appendChild(crearPagina(cur + 1, 'lado-d'));
     libro.insertAdjacentHTML('beforeend', arosSVG());
@@ -374,7 +385,8 @@ function irA(n, animar = true) {
   if (animando) return; vaciar(); if (zoom > 1.01) zoomReset();
   n = Math.max(0, Math.min(P.length - 1, n));
   if (window.LLAVE && !LLAVE.puede(n)) { LLAVE.bloqueo(); return; }
-  if (window.CANDADO_LIBRO && !CANDADO_LIBRO.puede(n)) { CANDADO_LIBRO.abrir(n); return; }   // el librito se abre con la llave   // adelanto: sin comprar solo enero if (doble) n -= n % 2;
+  if (window.CANDADO_LIBRO && !CANDADO_LIBRO.puede(n)) { CANDADO_LIBRO.abrir(n); return; }
+  if (libro.classList.contains('cerrado')) { cur = n; mostrar(); return; }   // se abre el librito cerrado de la computadora   // el librito se abre con la llave   // adelanto: sin comprar solo enero if (doble) n -= n % 2;
   if (n === cur) return;
   const sig = n > cur;
   if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = n; mostrar(); return; }

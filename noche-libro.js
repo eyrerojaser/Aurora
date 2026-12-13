@@ -656,11 +656,24 @@
                 if (i >= 0) marcar(i);
             });
             audio.addEventListener('ended', terminar);
+            audio.addEventListener('error', () => { if (audio && audio.error) reintentar(); });
             if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: L.tit, artist: 'Nació la Reina', album: 'Noches para crecer' }); } catch (e) { }
         }
-        try { await audio.play(); } catch (e) { aviso('Toca otra vez para escuchar'); return; }
-        sonando = true; b.textContent = '⏸ Pausar'; musica(); programarFin();
+        try { await audio.play(); } catch (e) {
+            if (e && e.name === 'NotAllowedError') { aviso('Toca otra vez para escuchar'); return; }
+            return reintentar();   // el audio no cargó: se arma de nuevo
+        }
+        reintentos = 0; sonando = true; b.textContent = '⏸ Pausar'; musica(); programarFin();
     };
+    let reintentos = 0;
+    function reintentar() {
+        const seguia = audio ? audio.currentTime : 0;
+        try { if (audio) { audio.pause(); audio.removeAttribute('src'); } } catch (e) { }
+        audio = null; armado = null; sonando = false;
+        const b = $('nlPlay'); if (b) { b.disabled = false; b.textContent = '▶ Escuchar'; }
+        if (reintentos++ >= 2) { aviso('No se pudo cargar el audio. Revisa tu internet y toca Escuchar otra vez'); reintentos = 0; return; }
+        window.nlPlay().then(() => { if (audio && seguia > 1) try { audio.currentTime = seguia; } catch (e) { } });
+    }
     function terminar() {
         sonando = false; const b = $('nlPlay'); if (b) b.textContent = '▶ Escuchar otra vez';
         marcar(L.ps.length - 1); pintarHoja(paginas.length - 1);

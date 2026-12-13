@@ -303,3 +303,9 @@ input.campo { height: var(--lh); }
 .pase-fila { display: flex; gap: 10px; }
 .pase-btn { flex: 1; width: 100%; margin-top: 12px; border: 0; border-radius: 999px; padding: 13px; font: 600 15px 'Pop', system-ui; background: linear-gradient(135deg, #9B4A82, #7B3A6B); color: #fff; }
 .pase-btn.sec { background: #F4E6EE; color: #6B2D5C; }
+
+/* computadora: el librito cerrado se abre y la tapa se corre a la izquierda */
+#libro.abriendo > .lado-i { animation: tapaAbre .8s cubic-bezier(.3,.7,.2,1) both; }
+#libro.abriendo > .lado-d, #libro.abriendo > #aros { animation: hojaAparece .8s ease both; }
+@keyframes tapaAbre { from { transform: translateX(100%); } }
+@keyframes hojaAparece { from { opacity: 0; } 40% { opacity: 0; } }

@@ -452,6 +452,12 @@ CREATE TABLE IF NOT EXISTS afiliado_comisiones (
     pagada_en TIMESTAMP,
     creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS noche_armados (
+    aid VARCHAR(24) PRIMARY KEY,
+    uid INTEGER NOT NULL,
+    segs TEXT NOT NULL,
+    creado TIMESTAMPTZ DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS pases (
     codigo VARCHAR(8) PRIMARY KEY,
     app VARCHAR(12) NOT NULL,
@@ -3144,16 +3150,11 @@ def _silencio(mono, segundos):
     veces = max(1, int(round(segundos / (dur or 1))))
     return datos * veces, dur * veces
 
-_NOCHE_CACHE = {}   # id -> bytes (los últimos capítulos armados, en memoria)
+_NOCHE_CACHE = {}   # id -> bytes (los últimos capítulos armados, en memoria de este trabajador)
+# Render corre 2 trabajadores y se reinicia en cada cambio: por eso se guarda una notita chiquita (qué partes van,
+# nunca el audio) para que cualquier trabajador pueda volver a armar el capítulo. Se borra sola a los 2 días.
 
-@app.route('/api/noche/armar', methods=['POST'])
-@limiter.limit("40 per hour")
-def noche_armar():
-    uid = session.get('usuario_id')
-    if not uid: return jsonify({'error': 'No autenticado'}), 401
-    segs = (request.get_json(silent=True) or {}).get('segs') or []
-    if not isinstance(segs, list) or not segs or len(segs) > 160:
-        return jsonify({'error': 'Datos inválidos'}), 400
+def _noche_construir(uid, segs):
     claves = [str(x.get('c')) for x in segs if isinstance(x, dict) and x.get('c') and _CLAVE_LOC.match(str(x.get('c')))]
     audios = {}
     if claves:
@@ -3180,16 +3181,48 @@ def noche_armar():
         except (TypeError, ValueError): pausa = 1.0
         sil, ds = _silencio(mono, pausa)
         if sil: trozos.append(sil); t += ds
-    if not con_voz: return jsonify({'ok': False, 'tiempos': tiempos}), 200
-    datos = b''.join(trozos)
-    aid = hashlib.sha256(datos[:4096] + datos[-4096:] + str(len(datos)).encode()).hexdigest()[:20]
+    return b''.join(trozos), tiempos, t, con_voz
+
+def _noche_guardar_cache(aid, datos):
     _NOCHE_CACHE[aid] = datos
     while len(_NOCHE_CACHE) > 6: _NOCHE_CACHE.pop(next(iter(_NOCHE_CACHE)))
+
+@app.route('/api/noche/armar', methods=['POST'])
+@limiter.limit("60 per hour")
+def noche_armar():
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'No autenticado'}), 401
+    segs = (request.get_json(silent=True) or {}).get('segs') or []
+    if not isinstance(segs, list) or not segs or len(segs) > 160:
+        return jsonify({'error': 'Datos inválidos'}), 400
+    segs = [{k: x[k] for k in ('c', 'h', 'p', 's') if k in x} for x in segs if isinstance(x, dict)]
+    datos, tiempos, t, con_voz = _noche_construir(uid, segs)
+    if not con_voz: return jsonify({'ok': False, 'tiempos': tiempos}), 200
+    aid = hashlib.sha256(json.dumps([uid, segs], sort_keys=True).encode() + datos[:4096] + str(len(datos)).encode()).hexdigest()[:20]
+    _noche_guardar_cache(aid, datos)
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("DELETE FROM noche_armados WHERE creado < NOW() - INTERVAL '2 days'")
+        cur.execute('INSERT INTO noche_armados (aid, uid, segs) VALUES (%s, %s, %s) ON CONFLICT (aid) DO UPDATE SET creado = NOW()', (aid, uid, json.dumps(segs)))
+        conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print(f'noche armados: {e}')
     return jsonify({'ok': True, 'id': aid, 'tiempos': tiempos, 'duracion': round(t, 2)}), 200
 
 @app.route('/api/noche/<aid>.mp3', methods=['GET'])
 def noche_audio(aid):
     datos = _NOCHE_CACHE.get(aid)
+    if not datos and re.fullmatch(r'[0-9a-f]{20}', aid or ''):   # lo armó el otro trabajador o el servidor se reinició: se vuelve a armar
+        try:
+            conn = get_db(); cur = conn.cursor()
+            cur.execute('SELECT uid, segs FROM noche_armados WHERE aid = %s', (aid,))
+            f = cur.fetchone(); cur.close(); conn.close()
+            if f:
+                segs = f[1] if isinstance(f[1], list) else json.loads(f[1])
+                d, _, _, cv = _noche_construir(f[0], segs)
+                if cv: datos = d; _noche_guardar_cache(aid, datos)
+        except Exception as e:
+            print(f'noche rearmar: {e}')
     if not datos: return jsonify({'error': 'Vuelve a abrir la lectura'}), 404
     rango, total = request.headers.get('Range'), len(datos)
     if rango:
