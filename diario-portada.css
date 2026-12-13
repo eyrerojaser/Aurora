@@ -63,7 +63,7 @@
 }
 .dcp-nombre { top: 59%; height: 16cqw; font-family: 'Great Vibes', 'Brush Script MT', cursive; font-size: 15cqw; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
 .dcp-libro.oscura .dcp-nombre { text-shadow: 0 2px 6px rgba(0,0,0,.4); }
-.dcp-frase { top: 79%; font: italic 3.6cqw 'Libre Baskerville', Georgia, serif; opacity: .92; }
+.dcp-frase { top: 79%; left: 19%; right: 11%; width: auto; font: italic 3.6cqw 'Libre Baskerville', Georgia, serif; opacity: .92; }
 .dcp-nombre::placeholder, .dcp-frase::placeholder { color: var(--tinta); opacity: .55; }
 .dcp-nombre:focus, .dcp-frase:focus { background: rgba(255,255,255,.22); border-radius: 8px; }
 .dcp-cinta { position: absolute; bottom: -1px; left: 30%; width: 4.4cqw; height: 6%; background: linear-gradient(90deg, #8E2F4E, #B9496D 50%, #8E2F4E); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); opacity: .95; }

@@ -139,7 +139,7 @@
     };
     const nom = $('dcpNombre'), fr = $('dcpFrase');
     nom.oninput = () => { P.nombre = nom.value; ajustarNombre(); $('dcpDueña').textContent = P.nombre || ''; guardar(); };
-    fr.oninput = () => { P.frase = fr.value; guardar(); };
+    fr.oninput = () => { P.frase = fr.value; ajustarFrase(); guardar(); };
     [nom, fr].forEach(i => i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); });
     $('dcpSelBar').onclick = ev => {
       const a = ev.target.closest('button')?.dataset.a; const s = P.stk[sel]; if (!a) return;
@@ -215,6 +215,13 @@
   function ajustarNombre() {
     const n = $('dcpNombre'); if (!n) return; const largo = (n.value || n.placeholder).length;
     n.style.fontSize = (largo <= 8 ? 15 : largo <= 12 ? 12.5 : largo <= 16 ? 10 : 8) + 'cqw';
+    ajustarFrase();
+  }
+  function ajustarFrase() {   // la frase siempre cabe dentro del marco, sin tocar las orillas
+    const f = $('dcpFrase'); if (!f) return; const largo = (f.value || f.placeholder).length;
+    let t = largo <= 28 ? 3.6 : largo <= 36 ? 3.2 : largo <= 46 ? 2.8 : 2.4;
+    f.style.fontSize = t + 'cqw';
+    for (let i = 0; i < 8 && f.clientWidth && f.scrollWidth > f.clientWidth + 1; i++) { t -= .2; f.style.fontSize = t + 'cqw'; }
   }
   function pintarStk() {
     const capa = $('dcpStk'); if (!capa) return;

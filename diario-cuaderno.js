@@ -86,8 +86,7 @@ function dcCrearHojaExtra(texto) {
     hoja.className = 'dc-hoja dc-extra';
     hoja.dataset.n = n;
     hoja.innerHTML = `
-        <div class="dc-hoja-cab"><span class="dc-fecha">Sigo escribiendo…</span>
-            ${n > 2 ? '<button type="button" class="dc-quitar-hoja" onclick="dcQuitarHoja(this)" aria-label="Quitar esta hoja">Quitar hoja</button>' : ''}</div>
+        <div class="dc-hoja-cab"><span class="dc-fecha">Sigo escribiendo…</span></div>
         <textarea class="dc-renglones dc-renglones-extra" placeholder="Sigue aquí…"></textarea>
         <div class="dc-capa"></div>
         <span class="dc-num">${n}</span>`;
