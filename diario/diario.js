@@ -527,17 +527,21 @@ $('#ed-texto').addEventListener('input', e => { if (edCampo) { if (edCampo.datas
 /* barra */
 $('#b-sig').onclick = siguiente; $('#b-ant').onclick = anterior;
 $('#b-escribir').onclick = () => ponerModo(false);
-$('#b-decorar').onclick = () => ponerModo(true);
+$('#b-decorar').onclick = () => {   // abre las decoraciones y deja mover lo que hay en la hoja
+  ponerModo(true);
+  if (window.JDECO) { if (fuente !== JDECO) grupo = 0; fuente = JDECO; pintarBandeja(); $('#bandeja').classList.remove('oculto'); }
+  if (!window._avisoDeco) { window._avisoDeco = 1; aviso('Toca lo que pongas para moverlo o agrandarlo', 2800); }
+};
 $('#b-indice').onclick = () => irA(IR.indice);
 $('#b-foto').onclick = async () => {
   const f = await elegirFoto(); if (!f) return;
   const m = window.efElegirMarco ? await efElegirMarco(await fotoURL(f.id), 'polaroid') : null;   // escoge el marco de una vez
   agregarItem({ t: 'f', n: f.id, w: f.ar > 1 ? 250 : 190, m: m || 'polaroid' });
 };
-let grupo = 0;
+let grupo = 0, fuente = STK;
 function pintarBandeja() {
-  $('#band-grupos').innerHTML = STK.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
-  $('#band-lista').innerHTML = STK[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
+  $('#band-grupos').innerHTML = fuente.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
+  $('#band-lista').innerHTML = fuente[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
 }
 $('#b-fondo').onclick = () => {
   const el = paginaActiva(); if (!el || !window.EF_FONDOS) return;
@@ -545,12 +549,12 @@ $('#b-fondo').onclick = () => {
   if (['portada', 'lamina', 'final'].includes(p.tipo)) { aviso('Pasa a una hoja para ponerle fondo'); return; }
   EF_FONDOS.abrir(val(p.id + ':fondo'), id => { guardar(p.id + ':fondo', id); mostrar(); });
 };
-$('#b-stickers').onclick = () => { pintarBandeja(); $('#bandeja').classList.toggle('oculto'); };
+$('#b-stickers').onclick = () => { if (fuente !== STK) { fuente = STK; grupo = 0; } pintarBandeja(); $('#bandeja').classList.toggle('oculto'); };
 $('#band-cerrar').onclick = () => $('#bandeja').classList.add('oculto');
 $('#band-grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { grupo = +b.dataset.g; pintarBandeja(); } };
 $('#band-lista').onclick = e => {
   const b = e.target.closest('[data-n]'); if (!b) return; const ar = +b.dataset.ar;
-  agregarItem({ t: 's', n: b.dataset.n, w: ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
+  agregarItem({ t: 's', n: b.dataset.n, w: b.dataset.n.startsWith('dc-') ? (ar > 4 ? 320 : ar > 1.6 ? 240 : 170) : ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
   $('#bandeja').classList.add('oculto');
 };
 

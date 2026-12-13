@@ -16,10 +16,11 @@
       ['cuadros-rosa', 'Cuadritos rosa'], ['cuadros-lila', 'Cuadritos lila'], ['diagonal-rosa', 'Diagonal rosa'], ['diagonal-beige', 'Diagonal beige'],
       ['rayas-anchas', 'Rayas anchas'], ['rayas-rosa', 'Rayas rosa'], ['rayas-beige', 'Rayas beige'], ['rayas', 'Rayas suaves'], ['rejilla-rosa', 'Cuadrícula rosa'], ['rejilla-lila', 'Cuadrícula lila']]],
     ['Flores', [
-      ['flores-tulipanes', 'Tulipanes'], ['flores-lavanda', 'Lavanda'], ['flores-jardin', 'Jardín'], ['girasoles', 'Girasoles'],
-      ['vintage-flores', 'Vintage con flores'], ['acuarela-rosa', 'Acuarela rosa'], ['acuarela-lila', 'Acuarela lila']]],
+      ['marco-rosas', 'Marco de rosas'], ['marco-corona', 'Marco con corona'], ['marco-rosas-grandes', 'Rosas grandes'],
+      ['acuarela-rosa', 'Acuarela rosa'], ['acuarela-lila', 'Acuarela lila']]],
   ];
-  const TODOS = {}; GRUPOS.forEach(([, l]) => l.forEach(f => { TODOS[f[0]] = f; }));
+  const VIEJOS = [['flores-tulipanes'], ['flores-lavanda'], ['flores-jardin'], ['girasoles'], ['vintage-flores']];   // ya no salen en la lista, pero siguen viéndose donde se pusieron
+  const TODOS = {}; GRUPOS.forEach(([, l]) => l.forEach(f => { TODOS[f[0]] = f; })); VIEJOS.forEach(f => { TODOS[f[0]] = f; });
   const estilo = id => {
     const f = TODOS[id]; if (!f) return '';
     return f[2] ? `background:${f[2]}` : `background:#FBF7F2 url(${RUTA}${id}.webp) center/cover no-repeat`;
