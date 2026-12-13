@@ -452,6 +452,12 @@ CREATE TABLE IF NOT EXISTS afiliado_comisiones (
     pagada_en TIMESTAMP,
     creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS pases (
+    codigo VARCHAR(8) PRIMARY KEY,
+    app VARCHAR(12) NOT NULL,
+    datos BYTEA NOT NULL,
+    creado TIMESTAMPTZ DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS planner_avisos (
     id SERIAL PRIMARY KEY,
     disp VARCHAR(64) NOT NULL,
@@ -2642,6 +2648,45 @@ def enviar_recordatorios():
 # ---------- Avisos de las citas de Mi Planner ----------
 # Solo se guarda lo necesario para avisar (título, hora y la dirección del teléfono); se borra al mandarse.
 _PLANNER_PROX = {'cuando': None}   # None = hay que mirar la base; así el reloj no la toca cada minuto
+
+# ---------- 📲 Pasar el journal o el diario a otro aparato con un código ----------
+# La copia vive aquí solo 15 minutos y se borra en cuanto el otro aparato la recibe: no se acumula nada.
+_LETRAS_PASE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+_APPS_PASE = ('journal', 'diario')
+
+@app.route('/api/pase', methods=['POST'])
+@limiter.limit("12 per hour")
+def pase_crear():
+    app_ = request.args.get('app', '')
+    if app_ not in _APPS_PASE: return jsonify({'error': 'App no válida'}), 400
+    datos = request.get_data(cache=False)
+    if not datos or len(datos) < 20: return jsonify({'error': 'No llegó la copia'}), 400
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("DELETE FROM pases WHERE creado < NOW() - INTERVAL '15 minutes'")
+        for _ in range(8):
+            codigo = ''.join(secrets.choice(_LETRAS_PASE) for _ in range(6))
+            cur.execute('INSERT INTO pases (codigo, app, datos) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING', (codigo, app_, psycopg2.Binary(datos)))
+            if cur.rowcount: break
+        conn.commit()
+        return jsonify({'ok': True, 'codigo': codigo, 'minutos': 15})
+    finally:
+        cur.close(); conn.close()
+
+@app.route('/api/pase/<codigo>', methods=['GET'])
+@limiter.limit("20 per hour")
+def pase_recibir(codigo):
+    app_ = request.args.get('app', '')
+    codigo = re.sub(r'[^A-Za-z0-9]', '', codigo or '').upper()[:8]
+    if app_ not in _APPS_PASE or len(codigo) != 6: return jsonify({'error': 'Código no válido'}), 400
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("DELETE FROM pases WHERE codigo = %s AND app = %s AND creado > NOW() - INTERVAL '15 minutes' RETURNING datos", (codigo, app_))
+        f = cur.fetchone(); conn.commit()
+        if not f: return jsonify({'error': 'Ese código no existe o ya venció'}), 404
+        return Response(bytes(f[0]), mimetype='application/octet-stream', headers={'Cache-Control': 'no-store'})
+    finally:
+        cur.close(); conn.close()
 
 @app.route('/api/planner/aviso', methods=['POST', 'DELETE'])
 @limiter.limit("60 per hour")

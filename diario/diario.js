@@ -567,15 +567,28 @@ $('#band-lista').onclick = e => {
 $('#b-mas').onclick = () => $('#menu-mas').classList.remove('oculto');
 $('#mm-cerrar').onclick = () => $('#menu-mas').classList.add('oculto');
 $('#menu-mas').onclick = e => { if (e.target.id === 'menu-mas') $('#menu-mas').classList.add('oculto'); };
-$('#mm-copia').onclick = async () => {
-  vaciar(); aviso('Preparando tu copia…');
+async function armarCopia() {
   const fotos = {};
   if (DB) await new Promise(ok => {
     const cur = DB.transaction('fotos').objectStore('fotos').openCursor(); const lect = [];
     cur.onsuccess = () => { const c = cur.result; if (c) { const k = c.key; lect.push(new Promise(r => { const fr = new FileReader(); fr.onload = () => { fotos[k] = fr.result; r(); }; fr.readAsDataURL(c.value); })); c.continue(); } else Promise.all(lect).then(ok); };
     cur.onerror = ok;
   });
-  const blob = new Blob([JSON.stringify({ app: 'ella-diario-2027', fecha: new Date().toISOString(), kv: KV, fotos })], { type: 'application/json' });
+  return { app: 'ella-diario-2027', fecha: new Date().toISOString(), kv: KV, fotos };
+}
+async function aplicarCopia(d) {
+  const t = DB.transaction(['kv', 'fotos'], 'readwrite'); t.objectStore('kv').clear(); t.objectStore('fotos').clear();
+  const blobs = {}; for (const k in d.fotos) blobs[k] = await (await fetch(d.fotos[k])).blob();
+  const t2 = DB.transaction(['kv', 'fotos'], 'readwrite');
+  for (const k in d.kv) t2.objectStore('kv').put(d.kv[k], k);
+  for (const k in blobs) t2.objectStore('fotos').put(blobs[k], k);
+  await new Promise(ok => { t2.oncomplete = ok; });
+  for (const k in KV) delete KV[k]; Object.assign(KV, d.kv); for (const k in URLS) delete URLS[k];
+  mostrar();
+}
+$('#mm-copia').onclick = async () => {
+  vaciar(); aviso('Preparando tu copia…');
+  const blob = new Blob([JSON.stringify(await armarCopia())], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); const h = new Date();
   a.download = `mi-diario-2027-copia-${h.getFullYear()}-${h.getMonth() + 1}-${h.getDate()}.json`; document.body.appendChild(a); a.click(); a.remove();
   aviso('¡Copia guardada en tus descargas!'); $('#menu-mas').classList.add('oculto');
@@ -586,13 +599,59 @@ $('#in-copia').onchange = async e => {
   try {
     const d = JSON.parse(await f.text()); if (d.app !== 'ella-diario-2027') throw new Error('archivo');
     if (!confirm('Esto reemplaza lo que tienes ahora en este aparato por lo que hay en la copia. ¿Seguimos?')) return;
-    const t = DB.transaction(['kv', 'fotos'], 'readwrite'); t.objectStore('kv').clear(); t.objectStore('fotos').clear();
-    for (const k in d.kv) t.objectStore('kv').put(d.kv[k], k);
-    for (const k in d.fotos) { const b = await (await fetch(d.fotos[k])).blob(); t.objectStore('fotos').put(b, k); }
-    await new Promise(ok => { t.oncomplete = ok; });
-    for (const k in KV) delete KV[k]; Object.assign(KV, d.kv); for (const k in URLS) delete URLS[k];
-    mostrar(); aviso('¡Tu journal está de vuelta!'); $('#menu-mas').classList.add('oculto');
-  } catch (err) { aviso('Ese archivo no es una copia de tu journal'); }
+    await aplicarCopia(d); aviso('¡Tu diario está de vuelta!'); $('#menu-mas').classList.add('oculto');
+  } catch (err) { aviso('Ese archivo no es una copia de tu diario'); }
+};
+
+/* pasar a otro aparato con un código (la copia vive 15 minutos en el servidor y se borra al recibirla) */
+async function comprimir(txt) {
+  if (!window.CompressionStream) return new Blob([txt]);
+  return await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+}
+async function descomprimir(buf) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0x1f && u[1] === 0x8b) return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return new TextDecoder().decode(u);
+}
+function ventanaPase(html) {
+  let v = $('#pase'); if (!v) { v = document.createElement('div'); v.id = 'pase'; document.body.appendChild(v); v.onclick = e => { if (e.target === v) v.remove(); }; }
+  v.innerHTML = `<div class="pase-caja">${html}</div>`; return v;
+}
+$('#mm-pasar').onclick = async () => {
+  vaciar(); $('#menu-mas').classList.add('oculto');
+  const v = ventanaPase('<h3>Pasar a otro aparato</h3><p>Preparando tu diario…</p>');
+  try {
+    const cuerpo = await comprimir(JSON.stringify(await armarCopia()));
+    if (cuerpo.size > 19.5 * 1024 * 1024) { ventanaPase('<h3>Es muy grande</h3><p>Tu diario tiene muchas fotos para pasarlo con código. Usa «Guardar una copia» y mándate el archivo.</p><button class="pase-btn" data-cerrar>Entendido</button>'); }
+    else {
+      const r = await fetch('/api/pase?app=diario', { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'application/octet-stream' } });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'error');
+      ventanaPase(`<h3>Tu código</h3><div class="pase-codigo">${j.codigo.slice(0, 3)} ${j.codigo.slice(3)}</div>
+        <p>En tu otro aparato abre tu diario, toca <b>Más → Recibir de otro aparato</b> y escribe este código.</p>
+        <p class="pase-nota">Sirve por 15 minutos y una sola vez. Después se borra solo.</p><button class="pase-btn" data-cerrar>Listo</button>`);
+    }
+  } catch (err) { ventanaPase('<h3>No se pudo</h3><p>Revisa que tengas internet e inténtalo otra vez.</p><button class="pase-btn" data-cerrar>Cerrar</button>'); }
+  const c = $('#pase [data-cerrar]'); if (c) c.onclick = () => $('#pase').remove();
+};
+$('#mm-recibir').onclick = () => {
+  $('#menu-mas').classList.add('oculto');
+  ventanaPase(`<h3>Recibir de otro aparato</h3><p>Escribe el código que te salió en el otro aparato.</p>
+    <input id="pase-in" class="pase-in" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC 123">
+    <p class="pase-nota">Lo que tienes en este aparato se cambia por lo que viene del otro.</p>
+    <div class="pase-fila"><button class="pase-btn sec" data-cerrar>Cancelar</button><button class="pase-btn" id="pase-ok">Recibir</button></div>`);
+  $('#pase [data-cerrar]').onclick = () => $('#pase').remove();
+  const inp = $('#pase-in'); setTimeout(() => inp.focus(), 50);
+  $('#pase-ok').onclick = async () => {
+    const cod = inp.value.replace(/[^a-z0-9]/gi, '').toUpperCase(); if (cod.length !== 6) { aviso('El código tiene 6 letras y números'); return; }
+    $('#pase-ok').disabled = true; $('#pase-ok').textContent = 'Recibiendo…';
+    try {
+      const r = await fetch('/api/pase/' + cod + '?app=diario');
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'error'); }
+      const d = JSON.parse(await descomprimir(await r.arrayBuffer())); if (d.app !== 'ella-diario-2027') throw new Error('Ese código no es de un diario');
+      await aplicarCopia(d); $('#pase').remove(); aviso('¡Listo! Ya tienes aquí tu diario', 3200);
+    } catch (err) { $('#pase-ok').disabled = false; $('#pase-ok').textContent = 'Recibir'; aviso(err.message && err.message !== 'error' ? err.message : 'No se pudo. Revisa el código y tu internet', 3200); }
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') $('#pase-ok').click(); };
 };
 let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; });
