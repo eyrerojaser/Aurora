@@ -43,6 +43,13 @@
     palomita: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     bolsa: '<path d="M5.5 8h13l-1 12h-11Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
     compartir: '<path d="M12 4v11M8 8l4-4 4 4"/><path d="M6 13v6h12v-6"/>',
+    cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    musica: '<path d="M9 18V6.5l10-2.5v11.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+    play: '<path d="M8.5 5.5v13l10-6.5Z"/>',
+    pausa: '<path d="M9 5.5v13M15 5.5v13"/>',
+    vela: '<path d="M9 11h6v9.5H9Z"/><path d="M12 11V8.8"/><path d="M12 3.5c1.4 1.6 2 2.6 2 3.4a2 2 0 0 1-4 0c0-.8.6-1.8 2-3.4Z"/><path d="M6 20.5h12"/>',
+    reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    medalla: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 3.5h7L13.6 9.3M8.5 3.5l1.9 5.8"/><path d="M12 11.8l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
     corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
   };
 
@@ -82,7 +89,7 @@
   let S;
   try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
   if (!S) {
-    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [], compras: {} };
+    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [], compras: {}, diario: {}, retos: {}, rituales: {} };
     try {   // lo que ya tenía en la versión anterior del planner: sus citas
       const v = JSON.parse(localStorage.getItem('ef-planner') || 'null');
       if (v && v.citas) for (const f in v.citas) (v.citas[f] || []).forEach(c => S.citas.push({ ...c, fecha: f }));
@@ -90,7 +97,8 @@
     } catch (e) { }
   }
   ORDEN.forEach(k => { S.pasos[k] = S.pasos[k] || {}; CATS[k].tabs.forEach(([tk, , base]) => { if (!S.pasos[k][tk]) S.pasos[k][tk] = base.map(t => ({ id: nuevoId(), t })); }); });
-  S.compras = S.compras || {};
+  const normalizar = () => { ['compras', 'diario', 'retos', 'rituales', 'agua', 'hecho', 'planHecho'].forEach(k => { S[k] = S[k] || {}; }); };
+  normalizar();
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
   guardar();
   const completo = () => !window.LLAVE || LLAVE.abierto;
@@ -122,31 +130,52 @@
   let vistaActual = 'inicio';
   function ir(v, arg) {
     vistaActual = v;
-    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'cat' || v === 'citas' || v === 'compras' ? 'inicio' : v)));
+    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (['cat', 'citas', 'compras', 'diario', 'retos', 'rituales'].includes(v) ? 'inicio' : v === 'calendario' ? 'progreso' : v)));
     const m = $('vista'); m.className = ''; void m.offsetWidth; m.className = 'entra';
-    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas, compras: pintarCompras })[v](arg);
+    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas, compras: pintarCompras, diario: pintarDiario, calendario: pintarCalendario, retos: pintarRetos, rituales: pintarRituales })[v](arg);
+    [...m.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 12)));
+    m.querySelectorAll('.tile, .ritual-c, .reto-op').forEach((c, i) => c.style.setProperty('--j', i));
     window.scrollTo(0, 0);
   }
   document.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) ir(b.dataset.v); };
   const titulo = (t, sub, atras = true) => `<div class="titulo">${atras ? `<button type="button" class="atras" data-atras aria-label="Volver">${ic('atras')}</button>` : ''}<img class="flor" src="/planner/img/loto.webp" alt=""><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
-  $('vista').addEventListener('click', e => { if (e.target.closest('[data-atras]')) ir('inicio'); });
+  $('vista').addEventListener('click', e => { if (e.target.closest('[data-atras]')) ir(vistaActual === 'calendario' ? 'progreso' : 'inicio'); });
 
   // ---------- INICIO ----------
   function pintarInicio() {
-    const f = hoyYmd(), n = nombre();
+    const f = hoyYmd(), n = nombre(), d = S.diario[f] || {};
     const tiles = ORDEN.map(k => {
       const fr = fraccion(k, f), tx = fr >= 1 ? 'Listo' : fr > 0 ? Math.round(fr * 100) + '%' : '';
-      return `<button type="button" class="tile${fr >= 1 ? ' completo' : ''}" data-cat="${k}">${tx ? `<span class="hoy">${tx}</span>` : ''}${ic(CATS[k].ic)}${CATS[k].t.replace(' ', '<br>')}</button>`;
+      return `<button type="button" class="tile${fr >= 1 ? ' completo' : ''}" data-cat="${k}">${tx ? `<span class="hoy">${tx}</span>` : ''}${fr > 0 && fr < 1 ? `<span class="tile-barra"><i style="width:${Math.round(fr * 100)}%"></i></span>` : ''}${ic(CATS[k].ic)}${CATS[k].t.replace(' ', '<br>')}</button>`;
     }).join('');
+    const act = retoActivo()[0], hAct = act ? hechosReto(act).length : 0;
     $('vista').innerHTML = `
       <div class="hero"><img src="/planner/img/hero.webp" alt=""><div><h1>Mi Planner<br>de Autocuidado</h1><p>Tu espacio para cuidar de ti,<br>por dentro y por fuera.</p></div></div>
-      ${n ? `<p class="saludo">Hola, ${esc(n)}. Hoy también te mereces cuidarte.</p>` : ''}
+      <div class="hoy-card">
+        <div class="hoy-arriba"><div><small>${cap(fechaLarga(f))}</small><b>${n ? `Hola, ${esc(n)}` : 'Hola, reina'}</b></div><button type="button" class="coronas" data-ir="retos" aria-label="Mis coronitas">${CORONA_SVG}<span>${coronas()}</span></button></div>
+        <p class="afirm-hoy">«${afirmDe(f)}»</p>
+        <div class="animo-rapido"><span>¿Cómo te sientes hoy?</span><div id="iAnimos">${ANIMOS.map(a => `<button type="button" data-animo="${a[0]}" class="${d.animo === a[0] ? 'on' : ''}" aria-label="${a[1]}">${cara(a)}</button>`).join('')}</div></div>
+      </div>
+      ${act ? `<button type="button" class="reto-mini" data-ir="retos">${ic(act.ic)}<div><small>Tu reto</small><b>${act.t}</b><span class="barra"><i style="width:${Math.round(hAct / act.n * 100)}%"></i></span></div><em>${hAct}/${act.n}</em></button>` : ''}
+      <div class="seccion">Mis cuidados</div>
       <div class="tiles">${tiles}
         <button type="button" class="tile" data-ir="citas">${ic('calcita')}Citas<br>personales</button>
         <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button>
-        <button type="button" class="tile ancho" data-ir="compras">${pendientes() ? `<span class="hoy">${pendientes()} por comprar</span>` : ''}${ic('bolsa')}Lista de compras</button></div>`;
+        <button type="button" class="tile ancho" data-ir="compras">${pendientes() ? `<span class="hoy">${pendientes()} por comprar</span>` : ''}${ic('bolsa')}Lista de compras</button></div>
+      <div class="seccion">Más para ti</div>
+      <div class="tiles mas">
+        <button type="button" class="tile esp" data-ir="diario">${ic('pluma')}<b>Mi diario</b><small>${diarioEscrito(f) ? 'Ya escribiste hoy' : 'Cómo me siento hoy'}</small></button>
+        <button type="button" class="tile esp" data-ir="calendario">${ic('calendario')}<b>Mi calendario</b><small>${racha() ? `${racha()} días seguidos` : 'Mi mes de autocuidado'}</small></button>
+        <button type="button" class="tile esp" data-ir="retos">${ic('medalla')}<b>Retos</b><small>Gana coronitas</small></button>
+        <button type="button" class="tile esp" data-ir="rituales">${ic('vela')}<b>Rituales</b><small>Momentos guiados</small></button></div>`;
     $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ir('cat', b.dataset.cat));
     $('vista').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+    $('iAnimos').onclick = e => {
+      const b = e.target.closest('[data-animo]'); if (!b) return; const x = diarioDe(f);
+      x.animo = x.animo === b.dataset.animo ? '' : b.dataset.animo; guardar();
+      $('iAnimos').querySelectorAll('button').forEach(y => y.classList.toggle('on', y.dataset.animo === x.animo));
+      if (x.animo) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (navigator.vibrate) navigator.vibrate(12); aviso(`Lo guardé en tu diario: ${animoDe(x.animo)[1].toLowerCase()}`); }
+    };
   }
 
   // ---------- un cuidado ----------
@@ -172,15 +201,17 @@
       const el = e.target.closest('[data-p]'); if (!el || !libre()) return;
       const d = S.hecho[f] || (S.hecho[f] = {}), l = d[k] || (d[k] = []), i = l.indexOf(el.dataset.p);
       if (i >= 0) l.splice(i, 1); else { l.push(el.dataset.p); if (navigator.vibrate) navigator.vibrate(12); }
-      guardar(); pintarCat(k);
-      if (fraccion(k, f) >= 1 && i < 0) aviso('¡Completaste tu ' + C.t.toLowerCase() + ' de hoy!');
+      guardar(); pintarCat(k); if (i < 0) popear(`[data-p="${el.dataset.p}"]`);
+      if (fraccion(k, f) >= 1 && i < 0) fiesta('¡Lo lograste!', `Completaste tu ${C.t.toLowerCase()} de hoy`);
+      revisarRetos();
     };
     $('bAgregar').onclick = () => { $('bAgregar').hidden = true; $('fNuevo').hidden = false; $('iNuevo').focus(); };
     $('fNuevo').onsubmit = e => { e.preventDefault(); const t = $('iNuevo').value.trim(); if (!t) return; pasos.push({ id: nuevoId(), t }); guardar(); pintarCat(k); };
     if ($('vasos')) $('vasos').onclick = e => {
       const b = e.target.closest('[data-v]'); if (!b || !libre()) return; S.agua = S.agua || {};
       const v = +b.dataset.v, cur = S.agua[f] || 0; S.agua[f] = v === cur ? v - 1 : v; guardar(); pintarCat(k);
-      if (S.agua[f] === 8) aviso('¡Tus 8 vasos de hoy! Qué bien te cuidas');
+      if (S.agua[f] >= cur) popear(`.vaso[data-v="${S.agua[f]}"]`);
+      if (S.agua[f] === 8 && cur < 8) fiesta('¡Tus 8 vasos!', 'Qué bien te cuidas'); revisarRetos();
     };
   }
 
@@ -194,7 +225,7 @@
     $('vista').innerHTML = `${titulo('Plan semanal<br>de autocuidado', 'Toca un día para cambiarlo.', false)}${filas}
       <button type="button" class="btn" id="bGuardarPlan" style="margin-top:18px">${ic('loto')}Guardar mi plan</button>
       <div class="seccion">Mis citas<button type="button" class="mini" id="bCitas">Ver todas</button></div><div id="proxCitas"></div>`;
-    $('vista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; if (S.planHecho[f]) delete S.planHecho[f]; else S.planHecho[f] = true; guardar(); pintarPlan(); });
+    $('vista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; if (S.planHecho[f]) delete S.planHecho[f]; else S.planHecho[f] = true; guardar(); pintarPlan(); if (S.planHecho[f]) { popear(`[data-f="${f}"]`); if (navigator.vibrate) navigator.vibrate(12); } });
     $('vista').querySelectorAll('[data-editar]').forEach(b => b.onclick = () => hojaPlan(+b.dataset.editar));
     $('bGuardarPlan').onclick = () => { guardar(); aviso('Tu plan quedó guardado'); };
     $('bCitas').onclick = () => ir('citas');
@@ -336,7 +367,11 @@
       <div class="anillo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="#FFF8F6" stroke="#F2DDE2" stroke-width="12"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="url(#gv)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" id="arco"/><defs><linearGradient id="gv"><stop offset="0" stop-color="#9B3D63"/><stop offset="1" stop-color="#7E2A4E"/></linearGradient></defs></svg>
         <div class="centro"><img src="/planner/img/loto.webp" alt=""><b>${pct}%</b><small>Esta semana</small></div></div>
       <p class="animo-txt">${frase}</p>
+      <div class="stats"><div><b>${coronas()}</b><small>coronitas</small></div><div><b>${racha()}</b><small>días seguidos</small></div><div><b>${Object.keys(S.rituales).reduce((n, f) => n + (S.rituales[f] || []).length, 0)}</b><small>rituales</small></div></div>
+      <button type="button" class="btn sec" id="bCal" style="margin-bottom:14px">${ic('calendario')}Ver mi calendario del mes</button>
       <div class="tarjeta">${filas.map(([i, t, v]) => `<div class="barra-fila">${ic(i)}<div class="info"><div><span>${t}</span><span>${Math.round(v * 100)}%</span></div><div class="barra"><i style="width:0" data-w="${Math.round(v * 100)}"></i></div></div></div>`).join('')}</div>`;
+    $('bCal').onclick = () => ir('calendario');
+    const pb = $('vista').querySelector('.anillo b'); contar2(pb, pct);
     requestAnimationFrame(() => setTimeout(() => {
       const a = $('arco'); if (a) { a.style.transition = 'stroke-dashoffset .9s ease'; a.style.strokeDashoffset = L * (1 - r.total); }
       document.querySelectorAll('.barra i').forEach(b => b.style.width = b.dataset.w + '%');
@@ -363,7 +398,7 @@
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; S.compras = S.compras || {}; guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; normalizar(); guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();
@@ -412,7 +447,7 @@
       if (q) { S.compras[seccActual] = l.filter(x => x.id !== q.dataset.quitar); guardar(); pintarCompras(); return; }
       const el = e.target.closest('[data-c]'); if (!el) return;
       const x = l.find(y => y.id === el.dataset.c); x.ok = !x.ok; if (x.ok && navigator.vibrate) navigator.vibrate(12);
-      guardar(); pintarCompras();
+      guardar(); pintarCompras(); if (x.ok) popear(`[data-c="${x.id}"]`);
       if (x.ok && l.every(y => y.ok)) aviso('¡Compraste todo de ' + sec[1].toLowerCase() + '!');
     };
     if ($('cLimpiar')) $('cLimpiar').onclick = () => { S.compras[seccActual] = l.filter(x => !x.ok); guardar(); pintarCompras(); };
@@ -421,6 +456,371 @@
       try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(txt); aviso('Lista copiada. Pégala donde quieras'); } catch (e) { aviso('No se pudo copiar'); }
     };
+  }
+
+  // =====================================================================
+  //  MÁS PARA TI: diario, calendario, retos, rituales y celebraciones
+  // =====================================================================
+  const DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const fechaLarga = f => { const d = deYmd(f); return `${DIAS_L[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const masDias = (f, n) => { const d = deYmd(f); d.setDate(d.getDate() + n); return ymd(d); };
+  const diaDelAno = f => { const d = deYmd(f); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); };
+
+  // ---------- celebración: coronita y pétalos ----------
+  const CORONA_SVG = '<svg viewBox="0 0 64 44" aria-hidden="true"><defs><linearGradient id="gOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D58E"/><stop offset="1" stop-color="#C9A04A"/></linearGradient></defs><path d="M6 38 9 12l12 11 11-18 11 18 12-11 3 26Z" fill="url(#gOro)" stroke="#B48A35" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="10" r="3.2" fill="#F3D58E"/><circle cx="32" cy="4.5" r="3.2" fill="#F3D58E"/><circle cx="55" cy="10" r="3.2" fill="#F3D58E"/><path d="M8 41.5h48" stroke="#B48A35" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  function fiesta(titulo, sub) {
+    if (navigator.vibrate) navigator.vibrate([18, 60, 28]);
+    const f = document.createElement('div'); f.className = 'fiesta';
+    const colores = ['#F2B8CB', '#E58BA5', '#C9A04A', '#F3D58E', '#9B3D63', '#FFFFFF'];
+    let p = '';
+    for (let i = 0; i < 34; i++) {
+      const c = colores[i % colores.length], x = Math.random() * 100, d = (Math.random() * .7).toFixed(2), r = Math.round(Math.random() * 360), dur = (2 + Math.random() * 1.4).toFixed(2), dx = Math.round(Math.random() * 80 - 40);
+      p += `<i style="left:${x}%;background:${c};animation-delay:${d}s;animation-duration:${dur}s;--r:${r}deg;--dx:${dx}px"></i>`;
+    }
+    f.innerHTML = `${p}<div class="fiesta-c">${CORONA_SVG}<b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    document.body.appendChild(f);
+    f.onclick = () => f.remove();
+    setTimeout(() => f.classList.add('sale'), 2600);
+    setTimeout(() => f.remove(), 3200);
+  }
+  function popear(sel) { const el = $('vista').querySelector(sel); if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
+
+  // ---------- ánimos (caritas) ----------
+  const ANIMOS = [
+    ['radiante', 'Radiante', '#F3C969', '<path d="M8 13.2c1 2.4 2.4 3.4 4 3.4s3-1 4-3.4Z" fill="currentColor" stroke="none"/><path d="M7.6 9.6l1.2-1.2 1.2 1.2M14 9.6l1.2-1.2 1.2 1.2"/>'],
+    ['feliz', 'Feliz', '#F2A7BE', '<path d="M8.4 13.6c.9 1.7 2.1 2.5 3.6 2.5s2.7-.8 3.6-2.5"/><circle cx="9" cy="9.8" r=".9" fill="currentColor"/><circle cx="15" cy="9.8" r=".9" fill="currentColor"/>'],
+    ['tranquila', 'Tranquila', '#A9D2BD', '<path d="M9 14.4c1 .9 2 1.3 3 1.3s2-.4 3-1.3"/><path d="M7.8 10c.6.6 1.5.6 2.1 0M14.1 10c.6.6 1.5.6 2.1 0"/>'],
+    ['cansada', 'Cansada', '#C3B6E2', '<path d="M9.5 15h5"/><path d="M7.8 9.8h2.4M13.8 9.8h2.4"/><path d="M17.5 5.5h2l-2 2h2" stroke-width="1.1"/>'],
+    ['triste', 'Triste', '#A2C0E6', '<path d="M8.6 15.6c.9-1.4 2.1-2.1 3.4-2.1s2.5.7 3.4 2.1"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/><path d="M15.8 11.8c-.4.8-.4 1.3 0 1.6.4-.3.4-.8 0-1.6Z" fill="#7FA6DA" stroke="none"/>'],
+    ['estresada', 'Estresada', '#E7A893', '<path d="M8.6 15.2l1.2-.9 1.1.9 1.1-.9 1.1.9 1.1-.9 1.2.9"/><path d="M7.6 8.6l2.2 1.1M16.4 8.6l-2.2 1.1"/><circle cx="9" cy="10.6" r=".8" fill="currentColor"/><circle cx="15" cy="10.6" r=".8" fill="currentColor"/>'],
+  ];
+  const cara = (a, cls = '') => `<svg class="cara ${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${a[2]}" opacity=".55"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${a[3]}</g></svg>`;
+  const animoDe = k => ANIMOS.find(a => a[0] === k);
+
+  const AFIRMACIONES = ['Me cuido porque me amo, no porque tenga que hacerlo.', 'Merezco descanso, paz y cosas bonitas.', 'Mi cuerpo es mi hogar y lo trato con cariño.', 'Hoy elijo ser amable conmigo.', 'Soy suficiente tal como soy.', 'Mi bienestar también es una prioridad.', 'Puedo decir que no sin sentir culpa.', 'Cada día florezco un poquito más.', 'Me hablo con el mismo amor con el que hablo a quien quiero.', 'Mi paz vale más que cualquier prisa.', 'Soy una reina y me trato como tal.', 'Mi tiempo para mí es sagrado.', 'Suelto lo que no puedo controlar.', 'Estoy orgullosa de la mujer que soy.', 'Me permito ir a mi ritmo.', 'Mi belleza viene de adentro y se nota afuera.', 'Hoy me escucho y me respeto.', 'Mi descanso es productivo.', 'Merezco que me cuiden, empezando por mí.', 'Soy luz para mi familia y también para mí.', 'Cada pequeño paso cuenta.', 'No tengo que hacerlo todo hoy.', 'Me rodeo de lo que me da paz.', 'Agradezco a mi cuerpo todo lo que hace por mí.', 'Hoy me regalo un momento solo para mí.', 'Mis emociones son válidas y las abrazo.', 'Soy capaz, valiente y digna de amor.', 'Brillo sin pedir permiso.', 'Mi corazón está en calma.', 'Nací para florecer.'];
+  const afirmDe = f => AFIRMACIONES[diaDelAno(f) % AFIRMACIONES.length];
+  const diarioDe = f => S.diario[f] || (S.diario[f] = {});
+  const diarioEscrito = f => { const d = S.diario[f]; return !!(d && (d.animo || d.nota || d.bonito || (d.grat || []).some(x => x && x.trim()))); };
+
+  // ---------- coronitas y rachas ----------
+  function fraccionDia(f) { return prom([Math.min(1, ((S.agua || {})[f] || 0) / 8), ...ORDEN.map(k => fraccion(k, f))]); }
+  const seCuido = f => fraccionDia(f) > 0 || diarioEscrito(f) || (S.rituales[f] || []).length > 0;
+  function racha() {
+    let f = hoyYmd(), n = 0;
+    if (!seCuido(f)) f = masDias(f, -1);
+    while (seCuido(f) && n < 999) { n++; f = masDias(f, -1); }
+    return n;
+  }
+  function coronas() {
+    let n = 0;
+    RETOS.forEach(r => { const e = S.retos[r.id]; if (e) n += Math.min(r.n, hechosReto(r).length) + (e.completo ? 10 : 0); });
+    for (const f in S.rituales) n += (S.rituales[f] || []).length;
+    for (const f in S.diario) if (diarioEscrito(f)) n++;
+    return n;
+  }
+
+  // ---------- DIARIO ----------
+  let tDiario = 0;
+  function pintarDiario(fArg) {
+    const hoy = hoyYmd(), f = fArg && fArg <= hoy ? fArg : hoy, d = S.diario[f] || {}, grat = d.grat || ['', '', ''];
+    $('vista').innerHTML = `${titulo('Mi diario del día', 'Un ratito para escucharte.')}
+      <div class="fechas"><button type="button" class="flecha" id="dAnt" aria-label="Día anterior">${ic('atras')}</button><b>${f === hoy ? 'Hoy, ' : ''}${fechaLarga(f)}</b><button type="button" class="flecha der" id="dSig" aria-label="Día siguiente" ${f >= hoy ? 'disabled' : ''}>${ic('atras')}</button></div>
+      <div class="tarjeta"><h3>${ic('corazon')}¿Cómo me siento?</h3>
+        <div class="animos" id="dAnimos">${ANIMOS.map(a => `<button type="button" data-animo="${a[0]}" class="${d.animo === a[0] ? 'on' : ''}">${cara(a)}<span>${a[1]}</span></button>`).join('')}</div></div>
+      <div class="tarjeta afirm"><small>Afirmación del día</small><p>«${afirmDe(f)}»</p>
+        <button type="button" id="dAfirm" class="${d.afirm ? 'on' : ''}">${d.afirm ? ic('palomita') + 'La repetí' : 'Repítela 3 veces y toca aquí'}</button></div>
+      <div class="tarjeta"><h3>${ic('flor')}Hoy agradezco</h3>
+        ${[0, 1, 2].map(i => `<div class="grat"><span>${i + 1}</span><input class="campo" data-grat="${i}" maxlength="90" placeholder="${['Algo que me hizo sonreír', 'Alguien que quiero', 'Algo de mí que valoro'][i]}" value="${esc(grat[i] || '')}"></div>`).join('')}</div>
+      <div class="tarjeta"><h3>${ic('brillo')}Algo bonito que hice por mí</h3>
+        <input class="campo" id="dBonito" maxlength="90" placeholder="Ej.: me tomé un té tranquila" value="${esc(d.bonito || '')}"></div>
+      <div class="tarjeta"><h3>${ic('pluma')}Mi nota del día</h3>
+        <textarea class="campo nota-d" id="dNota" rows="5" maxlength="2000" placeholder="Escribe lo que sientes, lo que pasó hoy o lo que quieres soltar…">${esc(d.nota || '')}</textarea>
+        <p class="guardado" id="dGuardado">${ic('palomita')}Guardado</p></div>`;
+    const guardarDiario = () => { guardar(); const g = $('dGuardado'); if (g) { g.classList.remove('ver'); void g.offsetWidth; g.classList.add('ver'); } };
+    $('dAnt').onclick = () => ir('diario', masDias(f, -1));
+    $('dSig').onclick = () => ir('diario', masDias(f, 1));
+    $('dAnimos').onclick = e => {
+      const b = e.target.closest('[data-animo]'); if (!b) return; const x = diarioDe(f);
+      x.animo = x.animo === b.dataset.animo ? '' : b.dataset.animo; guardarDiario();
+      $('dAnimos').querySelectorAll('button').forEach(y => y.classList.toggle('on', y.dataset.animo === x.animo));
+      if (x.animo) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (navigator.vibrate) navigator.vibrate(12); }
+    };
+    $('dAfirm').onclick = () => {
+      const x = diarioDe(f); x.afirm = !x.afirm; guardarDiario();
+      $('dAfirm').classList.toggle('on', x.afirm); $('dAfirm').innerHTML = x.afirm ? ic('palomita') + 'La repetí' : 'Repítela 3 veces y toca aquí';
+      if (x.afirm) { popear('#dAfirm'); aviso('+1 coronita por amarte'); revisarRetos(); }
+    };
+    const alEscribir = () => {
+      const x = diarioDe(f);
+      x.grat = [...$('vista').querySelectorAll('[data-grat]')].map(i => i.value);
+      x.bonito = $('dBonito').value; x.nota = $('dNota').value;
+      clearTimeout(tDiario); tDiario = setTimeout(() => { guardarDiario(); revisarRetos(); }, 500);
+    };
+    $('vista').querySelectorAll('[data-grat], #dBonito, #dNota').forEach(i => i.oninput = alEscribir);
+  }
+
+  // ---------- CALENDARIO ----------
+  let calMes = null;
+  function pintarCalendario() {
+    const hoy = hoyYmd(); if (!calMes) { const d = new Date(); calMes = new Date(d.getFullYear(), d.getMonth(), 1); }
+    const y = calMes.getFullYear(), m = calMes.getMonth(), dias = new Date(y, m + 1, 0).getDate(), hueco = (new Date(y, m, 1).getDay() + 6) % 7;
+    let celdas = '', cuidados = 0, reina = 0;
+    for (let i = 0; i < hueco; i++) celdas += '<span></span>';
+    for (let n = 1; n <= dias; n++) {
+      const f = ymd(new Date(y, m, n)), fut = f > hoy, fr = fut ? 0 : fraccionDia(f), a = animoDe((S.diario[f] || {}).animo);
+      const nivel = fut ? '' : fr >= .8 ? ' n4' : fr >= .5 ? ' n3' : fr >= .2 ? ' n2' : fr > 0 ? ' n1' : '';
+      if (!fut && seCuido(f)) cuidados++; if (!fut && fr >= .8) reina++;
+      celdas += `<button type="button" class="dc${nivel}${f === hoy ? ' hoy' : ''}${fut ? ' fut' : ''}" data-dia="${f}" ${fut ? 'disabled' : ''}>${fr >= .8 ? '<i class="mini-corona"></i>' : ''}<b>${n}</b>${a ? `<em style="background:${a[2]}"></em>` : ''}</button>`;
+    }
+    $('vista').innerHTML = `${titulo('Mi calendario', 'Cada día pintado con tu autocuidado.')}
+      <div class="stats"><div><b>${racha()}</b><small>días seguidos</small></div><div><b>${cuidados}</b><small>días que me cuidé</small></div><div><b>${reina}</b><small>días de reina</small></div></div>
+      <div class="tarjeta cal">
+        <div class="fechas"><button type="button" class="flecha" id="mAnt" aria-label="Mes anterior">${ic('atras')}</button><b>${cap(MESES[m])} ${y}</b><button type="button" class="flecha der" id="mSig" aria-label="Mes siguiente" ${y > new Date().getFullYear() || (y === new Date().getFullYear() && m >= new Date().getMonth()) ? 'disabled' : ''}>${ic('atras')}</button></div>
+        <div class="sem">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="mes" id="mes">${celdas}</div>
+        <div class="leyenda"><span><i class="n1"></i>Un poquito</span><span><i class="n2"></i>Bien</span><span><i class="n3"></i>Muy bien</span><span><i class="n4"></i>Día de reina</span></div></div>
+      <p class="nota">Toca un día para ver cómo te cuidaste y abrir tu diario.</p>`;
+    $('mAnt').onclick = () => { calMes = new Date(y, m - 1, 1); pintarCalendario(); };
+    $('mSig').onclick = () => { calMes = new Date(y, m + 1, 1); pintarCalendario(); };
+    $('mes').onclick = e => { const b = e.target.closest('[data-dia]'); if (b) hojaDia(b.dataset.dia); };
+    $('mes').querySelectorAll('.dc').forEach((c, i) => c.style.setProperty('--j', i));
+  }
+  function hojaDia(f) {
+    const d = S.diario[f] || {}, a = animoDe(d.animo), grat = (d.grat || []).filter(x => x && x.trim());
+    const filas = [['gota', 'Hidratación', Math.min(1, ((S.agua || {})[f] || 0) / 8)], ...ORDEN.map(k => [CATS[k].ic, CATS[k].t, fraccion(k, f)])];
+    const rit = (S.rituales[f] || []).map(id => (RITUALES.find(r => r.id === id) || {}).t).filter(Boolean);
+    const citas = S.citas.filter(c => c.fecha === f);
+    abrirHoja(`<h3>${cap(fechaLarga(f))}</h3>
+      ${a ? `<div class="dia-animo">${cara(a)}<span>Me sentí <b>${a[1].toLowerCase()}</b></span></div>` : ''}
+      <div class="mini-barras">${filas.map(([i, t, v]) => `<div class="barra-fila">${ic(i)}<div class="info"><div><span>${t}</span><span>${Math.round(v * 100)}%</span></div><div class="barra"><i style="width:${Math.round(v * 100)}%"></i></div></div></div>`).join('')}</div>
+      ${grat.length ? `<label class="et">Agradecí</label><ul class="lista-d">${grat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${rit.length ? `<label class="et">Rituales</label><ul class="lista-d">${rit.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${citas.length ? `<label class="et">Citas</label><ul class="lista-d">${citas.map(c => `<li>${horaTexto(c.h, c.m)} ${ampm(c.h)} · ${esc(c.titulo)}</li>`).join('')}</ul>` : ''}
+      <div class="acciones"><button type="button" class="btn sec" id="hdNo">Cerrar</button><button type="button" class="btn" id="hdDiario">${ic('pluma')}Mi diario</button></div>`);
+    $('hdNo').onclick = cerrarHoja;
+    $('hdDiario').onclick = () => { cerrarHoja(); ir('diario', f); };
+  }
+
+  // ---------- RETOS ----------
+  const RETOS = [
+    { id: 'agua7', t: '7 días de agua', n: 7, ic: 'gota', d: 'Tómate tus 8 vasos de agua cada día.', auto: f => ((S.agua || {})[f] || 0) >= 8, como: 'Se marca solo cuando llenas tus 8 vasos en Bienestar físico.' },
+    { id: 'pantalla7', t: '7 noches sin pantalla', n: 7, ic: 'lunazz', d: 'Apaga el teléfono 30 minutos antes de dormir.' },
+    { id: 'ritual7', t: '7 rituales para mí', n: 7, ic: 'loto', d: 'Regálate un ritual guiado cada día.', auto: f => (S.rituales[f] || []).length > 0, como: 'Se marca solo cuando terminas un ritual guiado.' },
+    { id: 'mover14', t: '14 días en movimiento', n: 14, ic: 'pesa', d: 'Muévete 20 minutos: caminar, bailar o yoga.' },
+    { id: 'facial21', t: '21 días de rutina facial', n: 21, ic: 'rostro', d: 'Haz tu rutina facial todos los días.', auto: f => fraccion('facial', f) >= .5, como: 'Se marca solo cuando haces al menos la mitad de tu rutina facial.' },
+    { id: 'gratitud21', t: '21 días de gratitud', n: 21, ic: 'flor', d: 'Escribe cada día algo que agradeces.', auto: f => ((S.diario[f] || {}).grat || []).some(x => x && x.trim()), como: 'Se marca solo cuando escribes en «Hoy agradezco» de tu diario.' },
+    { id: 'amor30', t: '30 días amándome', n: 30, ic: 'corona', d: 'Repite tu afirmación del día durante un mes.', auto: f => !!(S.diario[f] || {}).afirm, como: 'Se marca solo cuando repites tu afirmación en tu diario.' },
+  ];
+  const RETO_LIBRE = 'agua7';
+  function hechosReto(r) {
+    const e = S.retos[r.id]; if (!e) return [];
+    const out = [], hoy = hoyYmd(), tope = e.completo || hoy;
+    for (let f = e.inicio, i = 0; f <= tope && i < 400; f = masDias(f, 1), i++) if ((e.hechos || {})[f] || (r.auto && r.auto(f))) out.push(f);
+    return out.slice(0, r.n);
+  }
+  function revisarRetos() {
+    RETOS.forEach(r => {
+      const e = S.retos[r.id]; if (!e || e.completo) return;
+      const h = hechosReto(r); if (h.length >= r.n) { e.completo = h[h.length - 1]; guardar(); setTimeout(() => fiesta('¡Reto cumplido!', `${r.t} · +10 coronitas`), 400); }
+    });
+  }
+  const retoActivo = () => RETOS.filter(r => S.retos[r.id] && !S.retos[r.id].completo);
+  function puntos(r, hechos, grande) {
+    return `<div class="puntos${grande ? ' g' : ''}">${Array.from({ length: r.n }, (_, i) => `<span class="${i < hechos ? 'ok' : ''}" style="--j:${i}">${i < hechos ? '<i class="mini-corona"></i>' : i + 1}</span>`).join('')}</div>`;
+  }
+  function pintarRetos() {
+    const hoy = hoyYmd(), act = retoActivo(), hechos = RETOS.filter(r => S.retos[r.id] && S.retos[r.id].completo), libres = RETOS.filter(r => !S.retos[r.id]);
+    $('vista').innerHTML = `${titulo('Retos con coronitas', 'Pequeños hábitos que te hacen brillar.')}
+      <div class="tesoro"><div class="corona-g">${CORONA_SVG}</div><div><b id="nCoronas">${coronas()}</b><small>coronitas ganadas</small></div></div>
+      ${act.length ? `<div class="seccion">Mis retos activos</div>${act.map(r => {
+        const e = S.retos[r.id], h = hechosReto(r), hoyOk = h.includes(hoy), dia = Math.round((deYmd(hoy) - deYmd(e.inicio)) / 864e5) + 1;
+        return `<div class="tarjeta reto" data-reto="${r.id}"><h3>${ic(r.ic)}${r.t}<span class="cuenta">${h.length} de ${r.n}</span></h3>
+          <p class="reto-d">${r.d}</p>${puntos(r, h.length)}
+          ${r.auto ? `<p class="reto-como ${hoyOk ? 'ok' : ''}">${hoyOk ? ic('palomita') + '¡Hoy ya lo cumpliste!' : r.como}</p>` : `<button type="button" class="btn ${hoyOk ? 'sec' : ''}" data-cumplir="${r.id}">${hoyOk ? ic('palomita') + 'Cumplido hoy' : ic('corona') + 'Lo cumplí hoy'}</button>`}
+          <button type="button" class="dejar" data-dejar="${r.id}">Día ${dia} · Dejar este reto</button></div>`;
+      }).join('')}` : ''}
+      ${libres.length ? `<div class="seccion">Empieza un reto</div><div class="retos-lista">${libres.map(r => `<button type="button" class="reto-op" data-empezar="${r.id}">${ic(r.ic)}<div><b>${r.t}</b><small>${r.d}</small></div><span>${!completo() && r.id !== RETO_LIBRE ? ic('corona') : 'Empezar'}</span></button>`).join('')}</div>` : ''}
+      ${hechos.length ? `<div class="seccion">Mis logros</div><div class="logros">${hechos.map(r => `<div class="logro">${ic('medalla')}<b>${r.t}</b><small>${fechaCorta(S.retos[r.id].completo)}</small><button type="button" data-otra="${r.id}">Otra vez</button></div>`).join('')}</div>` : ''}
+      <p class="nota">Cada día cumplido te da 1 coronita, y al terminar un reto ganas 10 más. Si fallas un día no pasa nada: sigues donde quedaste.</p>`;
+    $('vista').onclick = null;
+    $('vista').querySelectorAll('[data-empezar], [data-otra]').forEach(b => b.onclick = () => {
+      const id = b.dataset.empezar || b.dataset.otra;
+      if (!completo() && id !== RETO_LIBRE) { LLAVE.bloqueo(); return; }
+      if (retoActivo().length >= 3) { aviso('Ya tienes 3 retos activos. Termina uno primero'); return; }
+      S.retos[id] = { inicio: hoyYmd(), hechos: {} }; guardar(); pintarRetos(); popear(`[data-reto="${id}"]`);
+      aviso('¡Empezaste tu reto! Tú puedes');
+    });
+    $('vista').querySelectorAll('[data-cumplir]').forEach(b => b.onclick = () => {
+      const e = S.retos[b.dataset.cumplir]; e.hechos = e.hechos || {};
+      if (e.hechos[hoy]) delete e.hechos[hoy]; else { e.hechos[hoy] = true; if (navigator.vibrate) navigator.vibrate(14); }
+      guardar(); pintarRetos(); if (e.hechos[hoy]) { popear(`[data-reto="${b.dataset.cumplir}"] .puntos span.ok:last-of-type`); aviso('+1 coronita'); }
+      revisarRetos();
+    });
+    $('vista').querySelectorAll('[data-dejar]').forEach(b => b.onclick = () => {
+      if (!confirm('¿Dejar este reto? Se borra lo que llevas.')) return; delete S.retos[b.dataset.dejar]; guardar(); pintarRetos();
+    });
+    const nc = $('nCoronas'); if (nc) contar(nc, +nc.textContent);
+  }
+  function contar2(el, pct) { if (!el || pct < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0 = performance.now(); const p = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(pct * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(p); }; requestAnimationFrame(p); }
+  function contar(el, hasta) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || hasta < 2) return;
+    const t0 = performance.now(), dur = 900;
+    const paso = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(hasta * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+
+  // ---------- RITUALES GUIADOS ----------
+  const RITUALES = [
+    { id: 'respira', t: 'Respiración para calmarte', min: 5, ic: 'hoja', foto: 'cat-emocional', d: 'Cinco minutos para soltar la tensión y volver a ti.', respira: true },
+    { id: 'mama', t: '5 minutos para mamá', min: 5, ic: 'corazon', foto: 'cat-fisico', d: 'Estírate y recarga energía en medio del día.', pasos: [
+      ['Para un momento', 'Deja lo que estás haciendo. Párate o siéntate derechita y suelta los hombros.', 30],
+      ['Cuello', 'Inclina la cabeza hacia un lado, luego hacia el otro. Despacito, sin forzar.', 45],
+      ['Hombros', 'Haz círculos con los hombros hacia atrás. Siente cómo se va el cansancio.', 45],
+      ['Brazos al cielo', 'Entrelaza las manos y estira los brazos hacia arriba. Crece como una flor.', 40],
+      ['Espalda', 'Abrázate fuerte y gira suave hacia un lado y hacia el otro.', 45],
+      ['Respira', 'Inhala por la nariz, exhala por la boca. Cinco veces, sin prisa.', 50],
+      ['Un mensaje para ti', 'Pon la mano en tu pecho y dite: «Lo estoy haciendo muy bien».', 45]] },
+    { id: 'mascarilla', t: 'Spa facial en casa', min: 20, ic: 'rostro', foto: 'hero', d: 'Tu mascarilla con pasos y tiempo para relajarte.', pasos: [
+      ['Prepara tu espacio', 'Recógete el cabello, pon música suave y ten a mano tu mascarilla y una toalla.', 60],
+      ['Limpia tu rostro', 'Lávate la cara con agua tibia y tu limpiador, con movimientos circulares suaves.', 90],
+      ['Toalla tibia', 'Ponte una toalla tibia sobre el rostro y respira profundo. Así se abren los poros.', 120],
+      ['Aplica tu mascarilla', 'Extiéndela de forma pareja, sin tocar el contorno de los ojos.', 60],
+      ['Relájate', 'Acuéstate, cierra los ojos y deja que la mascarilla trabaje. Este tiempo es solo tuyo.', 600],
+      ['Retira y tonifica', 'Retírala con agua tibia y aplica tu tónico con palmaditas suaves.', 90],
+      ['Hidrata', 'Aplica tu sérum y tu crema con movimientos hacia arriba. Mírate al espejo y sonríe.', 90]] },
+    { id: 'bano', t: 'Baño relajante', min: 20, ic: 'gota', foto: 'cat-tiempo', d: 'Agua tibia, aroma rico y cero prisa.', pasos: [
+      ['Prepara el ambiente', 'Prende una vela o baja la luz. Deja el teléfono lejos, solo con esta música.', 90],
+      ['Agua tibia', 'Prepara tu baño o ducha tibia. Si tienes sales o aceite, este es el momento.', 120],
+      ['Suelta el día', 'Deja que el agua caiga sobre tus hombros. Imagina que se lleva todo lo pesado.', 300],
+      ['Exfolia con cariño', 'Pasa tu exfoliante o esponja en círculos suaves por brazos y piernas.', 180],
+      ['Respira el vapor', 'Cierra los ojos y respira lento. Inhala calma, exhala cansancio.', 180],
+      ['Hidrata tu piel', 'Al salir, sécate a toquecitos y ponte crema mientras la piel está húmeda.', 150],
+      ['Algo calientito', 'Ponte ropa cómoda y prepárate un té. Te lo ganaste.', 90]] },
+    { id: 'noche', t: 'Ritual de buenas noches', min: 12, ic: 'lunazz', foto: 'cat-descanso', d: 'Prepara tu mente y tu cuerpo para dormir bonito.', pasos: [
+      ['Apaga las pantallas', 'Pon el teléfono en silencio. Lo que falta puede esperar a mañana.', 60],
+      ['Tu rostro', 'Desmaquíllate y aplica tu crema de noche con calma.', 120],
+      ['Un té tibio', 'Prepárate una manzanilla o un té sin cafeína. Tómalo despacito.', 180],
+      ['Suelta en papel', 'Escribe lo que te preocupa o lo que quieres recordar. Ya no tienes que cargarlo.', 120],
+      ['Agradece', 'Piensa en tres cosas bonitas de hoy, aunque sean pequeñas.', 90],
+      ['Respira para dormir', 'Acostada, inhala en 4, sostén en 7 y exhala en 8. Repite cuatro veces.', 150]] },
+    { id: 'cabello', t: 'Masaje capilar con aceite', min: 12, ic: 'cabello', foto: 'cat-tiempo', d: 'Nutre tu cabello y relaja tu cabeza.', pasos: [
+      ['Prepara tu aceite', 'Calienta un poquito de aceite entre las manos (coco, argán o romero).', 45],
+      ['Divide tu cabello', 'Sepáralo en secciones para que el aceite llegue a todo el cuero cabelludo.', 60],
+      ['Masaje circular', 'Con las yemas de los dedos haz círculos suaves por toda la cabeza.', 180],
+      ['Sienes y nuca', 'Presiona suave las sienes y la nuca. Aquí se guarda mucha tensión.', 90],
+      ['Medios y puntas', 'Pasa lo que quede de aceite de medios a puntas.', 60],
+      ['Deja que actúe', 'Cubre tu cabello con una toalla tibia y descansa con los ojos cerrados.', 240],
+      ['Listo', 'Puedes lavarlo después o dejarlo toda la noche con una funda de satín.', 45]] },
+  ];
+  const RITUAL_LIBRE = 'respira';
+  const minTxt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function pintarRituales() {
+    const hoyR = S.rituales[hoyYmd()] || [];
+    $('vista').innerHTML = `${titulo('Rituales guiados', 'Ponte cómoda: yo te acompaño paso a paso.')}
+      <div class="rituales">${RITUALES.map(r => `<button type="button" class="ritual-c" data-ritual="${r.id}">
+        <img src="/planner/img/${r.foto}.webp" alt=""><div class="ritual-info"><b>${r.t}</b><small>${r.d}</small>
+        <span class="chip-min">${ic('reloj')}${r.min} min${hoyR.includes(r.id) ? ' · ' + ic('palomita') + 'Hoy' : ''}</span></div>
+        <span class="play-c">${!completo() && r.id !== RITUAL_LIBRE ? ic('corona') : ic('play')}</span></button>`).join('')}</div>
+      <p class="nota">Sube el volumen para escuchar la música suave y el sonidito de cada paso.</p>`;
+    $('vista').querySelectorAll('[data-ritual]').forEach(b => b.onclick = () => {
+      const r = RITUALES.find(x => x.id === b.dataset.ritual);
+      if (!completo() && r.id !== RITUAL_LIBRE) { LLAVE.bloqueo(); return; }
+      abrirRitual(r);
+    });
+  }
+
+  // sonido suave al cambiar de paso
+  let actx = null;
+  function campanita() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [[659.3, 0], [987.8, .16]].forEach(([fr, t]) => {
+        const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + t;
+        o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.16, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.6);
+        o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 1.7);
+      });
+    } catch (e) { }
+  }
+  let musicaR = null, pistaR = null;
+  async function musicaRitual(on) {
+    if (!on) { if (musicaR) musicaR.pause(); return; }
+    try {
+      if (!pistaR) { const l = await (await fetch('/api/musica')).json(); const p = l.find(x => x.categoria === 'calma') || l.find(x => x.categoria === 'meditar') || l.find(x => x.categoria === 'dormir') || l[0]; pistaR = p ? `/api/musica/${p.id}.mp3` : ''; }
+      if (!pistaR) return;
+      if (!musicaR) { musicaR = new Audio(pistaR); musicaR.loop = true; musicaR.volume = .35; }
+      await musicaR.play();
+    } catch (e) { }
+  }
+
+  function abrirRitual(r) {
+    const RESP = [['Inhala', 4, 'in'], ['Sostén', 4, 'sos'], ['Exhala', 6, 'ex']];
+    const pasos = r.respira ? [['Respira conmigo', 'Sigue el círculo: crece cuando inhalas, se queda quieto cuando sostienes y se hace chiquito cuando exhalas.', 300]] : r.pasos;
+    let i = 0, resta = pasos[0][2], corriendo = true, ult = performance.now(), raf = 0, lock = null, musicaOn = true;
+    try { musicaOn = localStorage.getItem('ef-rit-musica') !== '0'; } catch (e) { }
+    const el = document.createElement('div'); el.className = 'ritual-player'; el.innerHTML = `
+      <div class="rp-fondo"><img src="/planner/img/${r.foto}.webp" alt=""></div>
+      <div class="rp-arriba"><button type="button" class="rp-b" id="rpX" aria-label="Cerrar">${ic('cerrar')}</button><span>${r.t}</span><button type="button" class="rp-b${musicaOn ? ' on' : ''}" id="rpM" aria-label="Música">${ic('musica')}</button></div>
+      <div class="rp-centro">
+        <div class="rp-paso" id="rpN"></div>
+        <div class="rp-reloj">${r.respira ? '<div class="burbuja" id="rpBurbuja"><b id="rpFase">Inhala</b></div>' : ''}
+          <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="rpArco" cx="100" cy="100" r="90" fill="none" stroke="#F3D58E" stroke-width="5" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
+          ${r.respira ? '' : '<b id="rpT"></b>'}</div>
+        ${r.respira ? '<b class="rp-t2" id="rpT"></b>' : ''}
+        <h2 id="rpTit"></h2><p id="rpTx"></p>
+      </div>
+      <div class="rp-puntos" id="rpPuntos">${pasos.length > 1 ? pasos.map(() => '<i></i>').join('') : ''}</div>
+      <div class="rp-ctrl"><button type="button" class="rp-b" id="rpAnt" aria-label="Paso anterior">${ic('atras')}</button><button type="button" class="rp-play" id="rpP" aria-label="Pausa">${ic('pausa')}</button><button type="button" class="rp-b der" id="rpSig" aria-label="Siguiente paso">${ic('atras')}</button></div>`;
+    document.body.appendChild(el); document.body.classList.add('sin-scroll');
+    requestAnimationFrame(() => el.classList.add('abierto'));
+    const q = id => el.querySelector('#' + id);
+    const mostrar = () => {
+      const [t, tx, dur] = pasos[i];
+      q('rpN').textContent = pasos.length > 1 ? `Paso ${i + 1} de ${pasos.length}` : `${r.min} minutos`;
+      q('rpTit').textContent = t; q('rpTx').textContent = tx;
+      el.querySelectorAll('#rpPuntos i').forEach((p, j) => p.className = j < i ? 'ok' : j === i ? 'on' : '');
+      const c = q('rpCentroAnim'); void c;
+      el.querySelector('.rp-centro').classList.remove('cambia'); void el.offsetWidth; el.querySelector('.rp-centro').classList.add('cambia');
+      q('rpAnt').disabled = i === 0;
+      resta = dur;
+    };
+    const fin = () => {
+      cerrar(true);
+      const f = hoyYmd(); S.rituales[f] = S.rituales[f] || []; if (!S.rituales[f].includes(r.id)) S.rituales[f].push(r.id);
+      if (r.id === 'respira' || r.id === 'mama') { const p = (S.pasos.emocional.dia || []).find(x => /respirar/i.test(x.t)); if (p && r.id === 'respira') { const d = S.hecho[f] || (S.hecho[f] = {}), l = d.emocional || (d.emocional = []); if (!l.includes(p.id)) l.push(p.id); } }
+      guardar(); campanita(); fiesta('¡Ritual completado!', `${r.t} · +1 coronita`); revisarRetos();
+      if (vistaActual === 'rituales') pintarRituales();
+    };
+    const tic = now => {
+      const dt = (now - ult) / 1000; ult = now;
+      if (corriendo) {
+        resta -= dt;
+        if (resta <= 0) { if (i < pasos.length - 1) { i++; mostrar(); campanita(); if (navigator.vibrate) navigator.vibrate(30); } else { fin(); return; } }
+      }
+      const dur = pasos[i][2]; q('rpT').textContent = minTxt(Math.max(0, Math.ceil(resta)));
+      q('rpArco').style.strokeDashoffset = 565.5 * (1 - Math.max(0, resta) / dur);
+      if (r.respira) {
+        const ciclo = RESP.reduce((s, x) => s + x[1], 0), pas = (dur - resta) % ciclo; let acc = 0;
+        for (const [n, s, k] of RESP) { if (pas < acc + s) { const p = (pas - acc) / s, esc2 = k === 'in' ? .55 + .45 * p : k === 'sos' ? 1 : 1 - .45 * p; q('rpFase').textContent = n; q('rpBurbuja').style.transform = `scale(${esc2.toFixed(3)})`; break; } acc += s; }
+      }
+      raf = requestAnimationFrame(tic);
+    };
+    function cerrar(terminado) {
+      cancelAnimationFrame(raf); musicaRitual(false); if (lock) lock.release().catch(() => { });
+      el.classList.remove('abierto'); setTimeout(() => el.remove(), 350); document.body.classList.remove('sin-scroll');
+      document.removeEventListener('visibilitychange', vis);
+      if (!terminado && i > 0) aviso('Lo que hiciste también cuenta. Vuelve cuando quieras');
+    }
+    const vis = () => { ult = performance.now(); if (!document.hidden && lock === null && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => { }); };
+    document.addEventListener('visibilitychange', vis);
+    q('rpX').onclick = () => cerrar(false);
+    q('rpP').onclick = () => { corriendo = !corriendo; q('rpP').innerHTML = ic(corriendo ? 'pausa' : 'play'); el.classList.toggle('pausado', !corriendo); if (musicaOn) musicaRitual(corriendo); };
+    q('rpSig').onclick = () => { if (i < pasos.length - 1) { i++; mostrar(); campanita(); } else fin(); };
+    q('rpAnt').onclick = () => { if (i > 0) { i--; mostrar(); } };
+    q('rpM').onclick = () => { musicaOn = !musicaOn; q('rpM').classList.toggle('on', musicaOn); try { localStorage.setItem('ef-rit-musica', musicaOn ? '1' : '0'); } catch (e) { } musicaRitual(musicaOn && corriendo); };
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => { });
+    mostrar(); campanita(); if (musicaOn) musicaRitual(true);
+    raf = requestAnimationFrame(t => { ult = t; tic(t); });
   }
 
   // ---------- hojas ----------
