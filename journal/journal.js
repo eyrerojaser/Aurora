@@ -254,6 +254,8 @@ function crearPagina(idx, clase, viva = true) {
   const p = P[idx]; if (!p) { el.classList.add('vacia'); return el; }
   el.dataset.idx = idx;
   el.innerHTML = R[p.tipo](p) + (['portada', 'lamina', 'final'].includes(p.tipo) ? '' : `<div class="num">${idx + 1}</div>`) + '<div class="capa"></div>';
+  const fo = ['portada', 'lamina', 'final'].includes(p.tipo) ? '' : val(p.id + ':fondo');
+  if (fo && window.EF_FONDOS) { el.insertAdjacentHTML('afterbegin', `<div class="fondo-pg" style="${EF_FONDOS.estilo(fo)}"></div>`); el.classList.add('con-fondo'); }
   el.querySelectorAll('[data-k]').forEach(c => { c.value = val(c.dataset.k); if (modoTel) c.readOnly = true; });
   el.querySelectorAll('[data-chk]').forEach(c => { if (val(c.dataset.chk)) { c.classList.add('si'); if (c.classList.contains('chk')) c.textContent = '✓'; } });
   el.querySelectorAll('[data-sello]').forEach(c => c.classList.toggle('si', !!val(c.dataset.sello)));
@@ -582,6 +584,12 @@ function pintarBandeja() {
   $('#band-grupos').innerHTML = STK.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
   $('#band-lista').innerHTML = STK[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
 }
+$('#b-fondo').onclick = () => {
+  const el = paginaActiva(); if (!el || !window.EF_FONDOS) return;
+  const p = P[+el.dataset.idx];
+  if (['portada', 'lamina', 'final'].includes(p.tipo)) { aviso('Pasa a una hoja para ponerle fondo'); return; }
+  EF_FONDOS.abrir(val(p.id + ':fondo'), id => { guardar(p.id + ':fondo', id); mostrar(); });
+};
 $('#b-stickers').onclick = () => { pintarBandeja(); $('#bandeja').classList.toggle('oculto'); };
 $('#band-cerrar').onclick = () => $('#bandeja').classList.add('oculto');
 $('#band-grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { grupo = +b.dataset.g; pintarBandeja(); } };
