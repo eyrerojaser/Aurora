@@ -288,3 +288,7 @@ input.campo { height: var(--lh); }
 .tel #escena { touch-action: none; }
 
 .item .h-marco { bottom: -22px; left: -22px; font-size: 14px; line-height: 27px; cursor: pointer; }
+
+[data-tx] { cursor: text; }
+.tx-borrado { color: transparent !important; text-shadow: none !important; }
+.lienzo.lleno, .con-fondo .lienzo { border-color: transparent; }

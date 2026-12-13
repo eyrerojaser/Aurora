@@ -255,6 +255,11 @@ function crearPagina(idx, clase, viva = true) {
   el.dataset.idx = idx;
   el.innerHTML = R[p.tipo](p) + (['portada', 'lamina', 'final'].includes(p.tipo) ? '' : `<div class="num">${idx + 1}</div>`) + '<div class="capa"></div>';
   const fo = ['portada', 'lamina', 'final'].includes(p.tipo) ? '' : val(p.id + ':fondo');
+  el.querySelectorAll('.pg > .sup, .pg > .tit, .pg > .sub').forEach((h, i) => {   // títulos que ella puede cambiar o borrar
+    if (h.querySelector('input,textarea,button,[data-k],[data-chk]')) return;
+    const k = p.id + ':tx' + i; h.dataset.tx = k; h.dataset.orig = h.textContent;
+    const v = val(k); if (v === BORRADO) h.classList.add('tx-borrado'); else if (v) h.textContent = v;
+  });
   if (fo && window.EF_FONDOS) { el.insertAdjacentHTML('afterbegin', `<div class="fondo-pg" style="${EF_FONDOS.estilo(fo)}"></div>`); el.classList.add('con-fondo'); }
   el.querySelectorAll('[data-k]').forEach(c => { c.value = val(c.dataset.k); if (modoTel) c.readOnly = true; });
   el.querySelectorAll('[data-chk]').forEach(c => { if (val(c.dataset.chk)) { c.classList.add('si'); if (c.classList.contains('chk')) c.textContent = '✓'; } });
@@ -283,7 +288,7 @@ const capaDe = p => val(p.id + ':capa', []);
 function pintarCapa(el, p) {
   const capa = el.querySelector('.capa'); capa.innerHTML = '';
   const items = capaDe(p);
-  const hint = el.querySelector('.lienzo'); if (hint) hint.style.visibility = items.length ? 'hidden' : '';
+  const hint = el.querySelector('.lienzo'); if (hint) { hint.style.visibility = items.length ? 'hidden' : ''; hint.classList.toggle('lleno', items.length > 0); }
   items.forEach((it, i) => {
     const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto mf-caja' : ''); d.dataset.i = i;
     d.style.cssText = `left:${it.x - it.w / 2}px;top:${it.y}px;width:${it.w}px;transform:translateY(-50%) rotate(${it.r}deg)`;
@@ -492,6 +497,7 @@ libro.addEventListener('click', async e => {
   const t = e.target;
   const ir = t.closest('[data-ir]'); if (ir && !decorando) return irA(+ir.dataset.ir);
   if (decorando) return;
+  const tx = t.closest('[data-tx]'); if (tx) return editarTitulo(tx);
   if (modoTel && t.dataset && t.dataset.k) return abrirEditor(t);
   const c = t.closest('[data-chk]');
   if (c) { const v = !val(c.dataset.chk); guardar(c.dataset.chk, v); c.classList.toggle('si', v); if (c.classList.contains('chk')) c.textContent = v ? '✓' : ''; return; }
@@ -556,18 +562,28 @@ document.addEventListener('keydown', e => {
 });
 tabs.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) irA(+b.dataset.ir); });
 
+/* títulos fijos que ella puede cambiar o borrar */
+const BORRADO = '\u2063';
+function editarTitulo(h) {
+  const k = h.dataset.tx, orig = h.dataset.orig;
+  abrirEditor({
+    dataset: { k, lbl: 'Cambia este título o bórralo' },
+    get value() { const t = h.classList.contains('tx-borrado') ? '' : h.textContent; return t.trim() === '' ? BORRADO : t === orig ? '' : t; },
+    set value(t) { const borrar = !t.trim(); h.classList.toggle('tx-borrado', borrar); h.textContent = borrar ? orig : t; }
+  }, h.classList.contains('tx-borrado') ? '' : h.textContent);
+}
 /* editor grande para el teléfono */
 let edCampo = null;
-function abrirEditor(c) {
+function abrirEditor(c, inicial) {
   edCampo = c; $('#ed-titulo').textContent = c.dataset.lbl || 'Escribe aquí';
-  const t = $('#ed-texto'); t.value = c.value; $('#editor').classList.remove('oculto'); t.focus();
+  const t = $('#ed-texto'); t.value = inicial !== undefined ? inicial : c.value; $('#editor').classList.remove('oculto'); t.focus();
 }
 function cerrarEditor() {
   if (edCampo) { edCampo.value = $('#ed-texto').value; guardar(edCampo.dataset.k, edCampo.value); }
   edCampo = null; $('#editor').classList.add('oculto'); vaciar();
 }
 $('#ed-listo').onclick = cerrarEditor;
-$('#ed-texto').addEventListener('input', e => { if (edCampo) guardar(edCampo.dataset.k, e.target.value); });
+$('#ed-texto').addEventListener('input', e => { if (edCampo) { if (edCampo.dataset.k.includes(':tx')) { edCampo.value = e.target.value; guardar(edCampo.dataset.k, edCampo.value); } else guardar(edCampo.dataset.k, e.target.value); } });
 
 /* barra */
 $('#b-sig').onclick = siguiente; $('#b-ant').onclick = anterior;
