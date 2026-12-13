@@ -211,10 +211,12 @@ input.campo { height: var(--lh); }
 .sello input.campo { width: 84px; text-align: center; font-size: 11px; --lh: 20px; }
 
 /* lecturas */
-.libro-fila { display: grid; grid-template-columns: 34px 1fr auto; gap: 0 8px; align-items: end; padding: 2px 10px 3px; border-radius: 10px; }
-.libro-fila:nth-child(odd) { background: var(--rosa3); }
+.libro-fila { display: grid; grid-template-columns: 34px 1fr 1.25fr; gap: 0 12px; align-items: end; padding: 4px 10px 5px; border-radius: 10px; }
+.libro-fila:nth-child(even) { background: var(--rosa3); }
+.libro-fila.libro-cab { padding-bottom: 0; background: none; }
+.libro-cab span { font: 500 9.5px 'Pop'; letter-spacing: 2px; text-transform: uppercase; color: var(--oroT); }
 .libro-fila .ms { font: 500 9.5px 'Pop'; letter-spacing: 1px; color: var(--oroT); line-height: 22px; }
-.libro-fila input.campo { --lh: 21px; font-size: 12px; }
+.libro-fila input.campo { --lh: 38px; font-size: 12.5px; }
 .corazones { display: flex; gap: 1px; }
 .corazones button { border: 0; background: transparent; font-size: 15px; padding: 0 1px; color: #DDA9C0; line-height: 22px; }
 .corazones button.si { color: var(--rosa); }
