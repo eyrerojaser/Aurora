@@ -526,7 +526,10 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         try:
             cur.execute("SELECT llave, app, dispositivos, activa FROM tienda_llaves WHERE llave = %s FOR UPDATE", (llave,))
             k = cur.fetchone()
-            if not k or not k['activa'] or (k['app'] != app_ and not (k['app'] == 'ambos' and app_ in ('journal', 'diario'))):
+            if k and k['activa'] and k['app'] != app_ and not (k['app'] == 'ambos' and app_ in ('journal', 'diario')):
+                otra = 'journal' if k['app'] == 'ambos' else k['app']   # la llave es buena, pero de otro producto
+                return jsonify({'ok': False, 'motivo': 'otra_app', 'de': k['app'], 'enlace': url_app(otra, llave)})
+            if not k or not k['activa']:
                 return jsonify({'ok': False, 'motivo': 'no_vale'})
             lista = json.loads(k['dispositivos'] or '[]')
             if disp not in lista:

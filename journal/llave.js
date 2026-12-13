@@ -4,6 +4,8 @@
   const APP = location.pathname.startsWith('/diario') ? 'diario' : location.pathname.startsWith('/planner') ? 'planner' : 'journal';
   const NOMBRE = { diario: 'Mi Diario 2027', planner: 'Mi Planner 2027', journal: 'Mi Journal de Amor Propio 2027' }[APP];
   const CORTO = { diario: 'diario', planner: 'planner', journal: 'journal' }[APP];
+  const NOMBRES = { diario: 'Mi Diario', journal: 'Mi Journal de Amor Propio', planner: 'Mi Planner de Autocuidado', catalogo: 'el Armador de catálogo', ambos: 'el Journal y el Diario' };
+  const otraApp = j => `Esta llave es de ${NOMBRES[j.de] || 'otro producto'}, no de este. Ábrela aquí: ${location.host}${new URL(j.enlace, location.href).pathname}`;
   const K = 'ef-llave-' + APP, OK = 'ef-llave-ok-' + APP;
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
   let disp = ls.get('ef-aparato'); if (!disp) { disp = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 36); ls.set('ef-aparato', disp); }
@@ -28,14 +30,14 @@
   const q = new URLSearchParams(location.search), deUrl = q.get('llave');
   if (deUrl) {
     history.replaceState(null, '', location.pathname);
-    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + CORTO + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos.' : 'Esa llave no es válida.'));
+    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + CORTO + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida.'));
   } else {
     // 2) revisa en silencio la llave guardada (o si es la administradora)
     verificar(ls.get(K) || '');
   }
   function aviso(t) {
     const d = document.createElement('div'); d.className = 'llave-aviso'; d.textContent = t; document.body.appendChild(d);
-    setTimeout(() => d.remove(), 4200);
+    setTimeout(() => d.remove(), t.length > 60 ? 8000 : 4200);
   }
   function bloqueo() {
     if (document.getElementById('llaveVelo')) return;
@@ -59,7 +61,7 @@
       const t = v.querySelector('#llaveTxt').value.trim().toUpperCase(); if (!t) return;
       const j = await verificar(t);
       if (j.ok) { v.remove(); aviso('¡Listo! Ya tienes todo abierto 💗'); }
-      else v.querySelector('#llaveErr').textContent = j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos. Escríbenos si cambiaste de teléfono.' : j.sinRed ? 'Necesitas internet para abrirlo la primera vez.' : 'Esa llave no es válida. Revisa el correo de tu compra.';
+      else v.querySelector('#llaveErr').textContent = j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos. Escríbenos si cambiaste de teléfono.' : j.sinRed ? 'Necesitas internet para abrirlo la primera vez.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida. Revisa el correo de tu compra.';
     };
   }
   const css = document.createElement('style');
