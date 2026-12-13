@@ -519,7 +519,9 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'catalogo', 'planner') else None
         if not app_: return jsonify({'ok': False}), 400
         if es_admin(): return jsonify({'ok': True, 'admin': True})
-        llave = re.sub(r'[^A-Z0-9-]', '', str(d.get('llave') or '').upper())[:24]
+        bruto = str(d.get('llave') or '').upper()
+        m = re.search(r'EF[\s-]*([A-Z0-9]{4})[\s-]*([A-Z0-9]{4})', bruto.split('LLAVE=')[-1])   # aunque peguen el enlace completo o sin guiones
+        llave = f'EF-{m.group(1)}-{m.group(2)}' if m else re.sub(r'[^A-Z0-9-]', '', bruto)[:24]
         disp = re.sub(r'[^A-Za-z0-9-]', '', str(d.get('disp') or ''))[:40]
         if not llave or not disp: return jsonify({'ok': False, 'motivo': 'sin_llave'})
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
