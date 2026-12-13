@@ -402,7 +402,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cuerpo = f'''<p style="font-size:16px">{'¡Tienes un regalo! 🎁' if regalo else '¡Gracias por tu compra! 💗'}</p>
           <p>Ya puedes abrir tu <b>{producto}</b>. Toca el botón desde el teléfono, la tablet o la computadora donde lo quieras usar:</p>
           {botones}
-          <p style="color:#7A6372;font-size:14px">Tu llave personal es <b style="font-size:16px;letter-spacing:1px;color:#4E3446">{llave}</b>. Guárdala: sirve en hasta 3 aparatos.
+          <p style="color:#7A6372;font-size:14px">Tu llave personal es <b style="font-size:16px;letter-spacing:1px;color:#4E3446">{llave}</b>. Guárdala: sirve en hasta 5 aparatos.
           Si algún día cambias de teléfono, abre el mismo botón otra vez.</p>
           <p style="color:#7A6372;font-size:14px">Consejo: al abrirlo, en el menú del navegador toca <b>«Agregar a la pantalla de inicio»</b> para tenerlo como una app.</p>'''
         return enviar_correo(correo, f'Tu {producto} está listo 🌸', html_correo('¡Un regalo para ti!' if regalo else '¡Ya es tuyo!', cuerpo))
@@ -511,7 +511,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             cur.execute('UPDATE tienda_llaves SET activa = FALSE WHERE pedido_id = %s', (pid,))
 
     # ---------- llave del Journal / Mi Diario ----------
-    MAX_APARATOS = 3
+    MAX_APARATOS = 5   # en iPhone, Safari y la app de la pantalla de inicio cuentan como dos
     @app.route('/api/llave', methods=['POST'])
     @limiter.limit("60 per hour")
     def llave_verificar():
@@ -543,6 +543,20 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             return jsonify({'ok': True})
         finally:
             cur.close(); conn.close()
+
+    @app.route('/api/admin/llaves/liberar', methods=['POST'])
+    def llave_liberar():   # por si una clienta cambió de teléfono: borra los aparatos y la llave vuelve a servir
+        no = admin_o_401()
+        if no: return no
+        bruto = str((request.get_json(silent=True) or {}).get('llave') or '').upper()
+        m = re.search(r'EF[\s-]*([A-Z0-9]{4})[\s-]*([A-Z0-9]{4})', bruto.split('LLAVE=')[-1])
+        if not m: return jsonify({'ok': False, 'error': 'Escribe la llave (EF-XXXX-XXXX)'}), 400
+        llave = f'EF-{m.group(1)}-{m.group(2)}'
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("UPDATE tienda_llaves SET dispositivos = '[]' WHERE llave = %s RETURNING app, email", (llave,))
+        f = cur.fetchone(); conn.commit(); cur.close(); conn.close()
+        if not f: return jsonify({'ok': False, 'error': 'No encontré esa llave'}), 404
+        return jsonify({'ok': True, 'llave': llave, 'app': f[0], 'email': f[1]})
 
     @app.route('/api/admin/llaves', methods=['POST'])
     def llave_regalar():

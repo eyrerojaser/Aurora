@@ -180,7 +180,7 @@ function abrir(id, quieto) {
       <option value="catalogo" ${p.acceso === 'catalogo' ? 'selected' : ''}>El Armador de catálogo (revista Bella)</option>
       <option value="planner" ${p.acceso === 'planner' ? 'selected' : ''}>Mi Planner 2027 (app con avisos)</option>
     </select>
-    <div class="ayuda">Al pagar, a la clienta le llega su llave personal para abrir la app completa (hasta 3 aparatos). No hace falta subir archivo.</div>
+    <div class="ayuda">Al pagar, a la clienta le llega su llave personal para abrir la app completa (hasta 5 aparatos). No hace falta subir archivo.</div>
     <label style="margin-top:14px">🎨 Enlaces de plantilla de Canva <span style="text-transform:none;font-weight:400;color:#8E7A87">(opcional · uno por línea)</span></label>
     <textarea id="e-canva" rows="3" placeholder="Revista Bella: https://www.canva.com/design/…&#10;Historias de Instagram: https://www.canva.com/design/…">${esc(p.enlace_canva || '')}</textarea>
     <div class="ayuda">En Canva: <b>Compartir → Más → Enlace de plantilla</b>. Si son varias, pon una por línea y, si quieres, su nombre antes: <b>Revista Bella: https://…</b> A la clienta le sale un botón por cada una al pagar.</div></div>

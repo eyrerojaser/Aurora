@@ -1,6 +1,6 @@
 // Mi Diario 2027: funciona sin internet una vez abierto
-const V = 'ella-diario-v31';
-const BASE = ['/diario/', '/journal/journal.css?v=15', '/diario/diario.css?v=1', '/diario/diario.js?v=23', '/journal/datos.js?v=1', '/journal/llave.js?v=4', '/journal/candado-libro.js?v=1', '/candado.js?v=4', '/static/marcos.js?v=1', '/journal/stickers.js?v=1', '/static/fondos.js?v=3', '/journal/deco.js?v=1',
+const V = 'ella-diario-v32';
+const BASE = ['/diario/', '/journal/journal.css?v=15', '/diario/diario.css?v=1', '/diario/diario.js?v=23', '/journal/datos.js?v=1', '/journal/llave.js?v=5', '/journal/candado-libro.js?v=1', '/candado.js?v=4', '/static/marcos.js?v=1', '/journal/stickers.js?v=1', '/static/fondos.js?v=3', '/journal/deco.js?v=1',
   '/journal/Poppins-Regular.ttf', '/journal/Poppins-Medium.ttf', '/static/fonts/GreatVibes-Regular.woff2', '/static/fonts/Lora-Regular.woff2',
   '/static/fonts/Lora-Italic.woff2', '/static/fonts/Lora-SemiBold.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });

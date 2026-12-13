@@ -1,5 +1,5 @@
 // Llave del Journal / Mi Diario: sin comprar se ve un adelanto (enero); con la llave, todo.
-// La llave llega por correo al comprar («…/journal/?llave=EF-XXXX-XXXX») y sirve en hasta 3 aparatos.
+// La llave llega por correo al comprar («…/journal/?llave=EF-XXXX-XXXX») y sirve en hasta 5 aparatos.
 (() => {
   const APP = location.pathname.startsWith('/diario') ? 'diario' : location.pathname.startsWith('/planner') ? 'planner' : 'journal';
   const NOMBRE = { diario: 'Mi Diario 2027', planner: 'Mi Planner 2027', journal: 'Mi Journal de Amor Propio 2027' }[APP];
@@ -30,7 +30,7 @@
   const q = new URLSearchParams(location.search), deUrl = q.get('llave');
   if (deUrl) {
     history.replaceState(null, '', location.pathname);
-    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + CORTO + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida.'));
+    verificar(deUrl.toUpperCase()).then(j => aviso(j.ok ? '¡Listo! Tu ' + CORTO + ' completo ya es tuyo 💗' : j.motivo === 'limite' ? 'Esta llave ya se usa en 5 aparatos. Escríbenos y te la liberamos.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida.'));
   } else {
     // 2) revisa en silencio la llave guardada (o si es la administradora)
     verificar(ls.get(K) || '');
@@ -61,7 +61,7 @@
       const t = v.querySelector('#llaveTxt').value.trim().toUpperCase(); if (!t) return;
       const j = await verificar(t);
       if (j.ok) { v.remove(); aviso('¡Listo! Ya tienes todo abierto 💗'); }
-      else v.querySelector('#llaveErr').textContent = j.motivo === 'limite' ? 'Esta llave ya se usa en 3 aparatos. Escríbenos si cambiaste de teléfono.' : j.sinRed ? 'Necesitas internet para abrirlo la primera vez.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida. Revisa el correo de tu compra.';
+      else v.querySelector('#llaveErr').textContent = j.motivo === 'limite' ? 'Esta llave ya se usa en 5 aparatos. Escríbenos y te la liberamos.' : j.sinRed ? 'Necesitas internet para abrirlo la primera vez.' : j.motivo === 'otra_app' ? otraApp(j) : 'Esa llave no es válida. Revisa el correo de tu compra.';
     };
   }
   const css = document.createElement('style');

@@ -120,7 +120,7 @@
         const r = await fetch('/api/llave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: CFG.app, llave: ll, disp }) });
         const j = await r.json();
         if (j.ok) { guardar(null); cerrar(); aviso('Candado quitado. Ya puedes entrar 💗'); listo(true); }
-        else err.textContent = j.motivo === 'limite' ? 'Esa llave ya está en 3 aparatos.' : 'Esa llave no es válida.';
+        else err.textContent = j.motivo === 'limite' ? 'Esa llave ya está en 5 aparatos. Escríbenos y te la liberamos.' : 'Esa llave no es válida.';
       } catch (e) { err.textContent = 'Necesitas internet para esto.'; }
     };
   }

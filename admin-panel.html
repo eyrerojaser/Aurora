@@ -102,13 +102,16 @@
 
     <div class="tarjeta">
       <h2>🎁 Regalar una llave</h2>
-      <p class="ayuda">Para ti, una influencer o un sorteo: crea una llave que abre la app completa (hasta 3 aparatos).</p>
+      <p class="ayuda">Para ti, una influencer o un sorteo: crea una llave que abre la app completa (hasta 5 aparatos).</p>
       <div class="fila" style="gap:8px;flex-wrap:wrap">
         <select id="llApp" style="flex:1;min-width:160px"><option value="journal">Journal</option><option value="diario">Diario</option><option value="ambos">Journal + Diario</option><option value="catalogo">Armador de catálogo</option><option value="planner">Mi Planner 2027</option></select>
         <input id="llEmail" placeholder="Correo (opcional: le llega el enlace por email)" style="flex:2;min-width:180px">
         <button onclick="regalar()">Crear llave</button>
       </div>
       <div id="llRes" class="ayuda" style="margin-top:8px"></div>
+      <p class="ayuda" style="margin-top:16px"><b>¿Le dice «ya se usa en 5 aparatos»?</b> Pega su llave y libérala: vuelve a servir en sus aparatos.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="libLlave" placeholder="EF-XXXX-XXXX" style="flex:2;min-width:160px"><button onclick="liberarLlave()">Liberar aparatos</button></div>
+      <div id="libRes" class="ayuda" style="margin-top:8px"></div>
     </div>
 
     <div class="tarjeta">
@@ -171,6 +174,11 @@ async function regalar() {
   const r = await fetch('/api/admin/llaves', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: $('llApp').value, email: $('llEmail').value }) });
   const j = await r.json();
   $('llRes').innerHTML = j.ok ? `Llave: <b style="font-size:1.1rem;letter-spacing:1px">${j.llave}</b><br>${j.enlaces.map(u => `<a href="${u}" target="_blank">${u}</a>`).join('<br>')}<br>${j.correo ? '✅ Le mandé el correo con el enlace a ' + $('llEmail').value + '. Si no lo ve, que revise Promociones o Spam.' : ($('llEmail').value ? '⚠️ No se pudo mandar el correo: copia el enlace y mándaselo tú.' : 'Manda ese enlace: con un toque se abre todo.')}` : 'No se pudo crear.';
+}
+async function liberarLlave() {
+  const r = await fetch('/api/admin/llaves/liberar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ llave: $('libLlave').value }) });
+  const j = await r.json().catch(() => ({}));
+  $('libRes').innerHTML = j.ok ? `✅ Listo: la llave <b>${j.llave}</b> ya puede abrirse otra vez${j.email ? ' (' + j.email + ')' : ''}.` : '⚠️ ' + (j.error || 'No se pudo');
 }
 async function cambiarRegistro() {
   const abrir = !D.registro_abierto;

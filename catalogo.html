@@ -331,7 +331,7 @@ async function verificar(llave, callado) {
     const r = await fetch('/api/llave', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'catalogo', llave, disp: aparato() }) });
     const j = await r.json();
     if (j.ok) { llaveOk = true; if (llave) localStorage.setItem('cat-llave', llave); pintarEstado(); ultimo = null; dibujarVista(); return true; }
-    if (!callado) $('llaveErr').textContent = j.motivo === 'limite' ? 'Esa llave ya está en 3 aparatos.' : 'Esa llave no es válida.';
+    if (!callado) $('llaveErr').textContent = j.motivo === 'limite' ? 'Esa llave ya está en 5 aparatos. Escríbenos y te la liberamos.' : 'Esa llave no es válida.';
   } catch (e) { if (!callado) $('llaveErr').textContent = 'Revisa tu conexión.'; }
   return false;
 }
