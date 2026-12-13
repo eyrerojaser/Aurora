@@ -124,7 +124,7 @@ const R = {
   portada: () => `<div class="portada"><div class="pt-marco"></div><span class="pt-esq e1">✦</span><span class="pt-esq e2">✦</span><span class="pt-esq e3">✦</span><span class="pt-esq e4">✦</span>
     <div class="pt-sup">MI JOURNAL DE AMOR PROPIO</div>
     <div class="pt-ovalo"><img src="/journal/img/portada-ramo.webp" alt=""><div class="pt-anio">2027</div></div>
-    <div class="gv">Nació la Reina</div><div class="frase">Un año para quererte, cuidarte y florecer</div><div class="firma">Eyre Rojas</div>${window.CANDADO_LIBRO ? CANDADO_LIBRO.portadaExtra() : ''}</div>`,
+    <div class="gv">Nació la Reina</div><div class="frase">Un año para quererte, cuidarte y florecer</div>${linea('pertenece:nombre', 'Toca y escribe tu nombre', 'Mi nombre').replace('class="campo"', 'class="campo firma"')}${window.CANDADO_LIBRO ? CANDADO_LIBRO.portadaExtra() : ''}</div>`,
   bienvenida: () => `<div class="pg"><div class="sup">Bienvenida</div><div class="tit">Querida amiga,</div>
     <p class="carta-txt">Este journal es tu rincón. Un lugar para escribir lo que sientes, guardar tus momentos bonitos y recordarte cada semana que tú también importas. No tienes que llenarlo perfecto ni todos los días. Solo vuelve a él cuando necesites encontrarte.</p>
     <div class="eti" style="margin-top:6px">Cómo usarlo</div>

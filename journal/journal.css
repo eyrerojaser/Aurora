@@ -132,7 +132,9 @@ input.campo { height: var(--lh); }
 .pt-anio { font: 600 30px 'Lora'; color: #8E5466; letter-spacing: 4px; margin-top: -4px; }
 .portada .gv { font-family: 'GV'; font-size: 70px; color: #FFF3E4; line-height: 1; margin-top: 30px; text-shadow: 0 2px 8px rgba(40, 15, 30, .3); }
 .portada .frase { font-style: italic; font-size: 15px; color: #F6E2D3; margin-top: 10px; }
-.portada .firma { font-family: 'GV'; font-size: 28px; color: var(--oro2); position: absolute; bottom: 46px; }
+.portada .firma, .tel .portada input.campo.firma { font-family: 'GV'; font-size: 40px; color: var(--oro2); position: absolute; bottom: 34px; left: 12%; width: 76%; height: 56px; --lh: 56px; text-align: center; background-image: none; text-shadow: 0 2px 6px rgba(40,15,30,.3); z-index: 2; }
+.portada .firma::placeholder, .tel .portada .firma::placeholder { font-family: 'Lora', serif; font-size: 17px; color: #F3D9A0; opacity: 1; font-style: italic; }
+.portada .firma:focus { background-color: rgba(255,255,255,.12); }
 
 /* lámina del mes */
 .lamina { position: absolute; inset: 28px; border-radius: 22px; overflow: hidden; background: var(--c, #FBE0EA); }
