@@ -395,6 +395,18 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         return jsonify({'url': f'/descarga/{token}'})
 
     # ---------- webhook (lo llama el webhook general de Stripe) ----------
+    def correo_llave(correo, acceso, llave, producto, regalo=False):
+        apps = {'journal': [('journal', 'Mi Journal de Amor Propio')], 'diario': [('diario', 'Mi Diario')],
+                'ambos': [('journal', 'Mi Journal de Amor Propio'), ('diario', 'Mi Diario')], 'catalogo': [('catalogo', 'el Armador de catálogo')], 'planner': [('planner', 'Mi Planner de Autocuidado')]}[acceso]
+        botones = ''.join(f'''<p style="text-align:center;margin:18px 0"><a href="{url_app(a, llave)}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir {n}</a></p>''' for a, n in apps)
+        cuerpo = f'''<p style="font-size:16px">{'¡Tienes un regalo! 🎁' if regalo else '¡Gracias por tu compra! 💗'}</p>
+          <p>Ya puedes abrir tu <b>{producto}</b>. Toca el botón desde el teléfono, la tablet o la computadora donde lo quieras usar:</p>
+          {botones}
+          <p style="color:#7A6372;font-size:14px">Tu llave personal es <b style="font-size:16px;letter-spacing:1px;color:#4E3446">{llave}</b>. Guárdala: sirve en hasta 3 aparatos.
+          Si algún día cambias de teléfono, abre el mismo botón otra vez.</p>
+          <p style="color:#7A6372;font-size:14px">Consejo: al abrirlo, en el menú del navegador toca <b>«Agregar a la pantalla de inicio»</b> para tenerlo como una app.</p>'''
+        return enviar_correo(correo, f'Tu {producto} está listo 🌸', html_correo('¡Un regalo para ti!' if regalo else '¡Ya es tuyo!', cuerpo))
+
     def crear_llave(cur, app_, pid, correo):
         abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
         for _ in range(8):
@@ -433,17 +445,8 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if pr[2]:   # da acceso al Journal y/o a Mi Diario: una llave personal
             llave = crear_llave(cur, pr[2], pid, correo)
             if correo:
-                apps = {'journal': [('journal', 'Mi Journal de Amor Propio')], 'diario': [('diario', 'Mi Diario')],
-                        'ambos': [('journal', 'Mi Journal de Amor Propio'), ('diario', 'Mi Diario')], 'catalogo': [('catalogo', 'el Armador de catálogo')], 'planner': [('planner', 'Mi Planner 2027')]}[pr[2]]
-                botones = ''.join(f'''<p style="text-align:center;margin:18px 0"><a href="{url_app(a, llave)}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">Abrir {n}</a></p>''' for a, n in apps)
-                cuerpo = f'''<p style="font-size:16px">¡Gracias por tu compra! 💗</p>
-                  <p>Ya puedes abrir tu <b>{producto}</b>. Toca el botón desde el teléfono, la tablet o la computadora donde lo quieras usar:</p>
-                  {botones}
-                  <p style="color:#7A6372;font-size:14px">Tu llave personal es <b style="font-size:16px;letter-spacing:1px;color:#4E3446">{llave}</b>. Guárdala: sirve en hasta 3 aparatos.
-                  Si algún día cambias de teléfono, abre el mismo botón otra vez.</p>
-                  <p style="color:#7A6372;font-size:14px">Consejo: al abrirlo, en el menú del navegador toca <b>«Agregar a la pantalla de inicio»</b> para tenerlo como una app.</p>'''
                 try:
-                    enviar_correo(correo, f'Tu {producto} está listo 🌸', html_correo('¡Ya es tuyo!', cuerpo))
+                    correo_llave(correo, pr[2], llave, producto)
                 except Exception as e:
                     print(f'⚠️ Tienda: no salió el correo del pedido {pid}: {e}')
             return True
@@ -543,9 +546,15 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         d = request.get_json(silent=True) or {}
         app_ = d.get('app') if d.get('app') in ('journal', 'diario', 'ambos', 'catalogo', 'planner') else 'journal'
         conn = get_db(); cur = conn.cursor()
-        k = crear_llave(cur, app_, None, (str(d.get('email') or '').strip().lower()[:255] or None))
+        correo = str(d.get('email') or '').strip().lower()[:255] or None
+        k = crear_llave(cur, app_, None, correo)
         conn.commit(); cur.close(); conn.close()
-        return jsonify({'ok': True, 'llave': k, 'enlaces': [url_app(a, k) for a in (['journal', 'diario'] if app_ == 'ambos' else [app_])]})
+        enviado = False
+        if correo and '@' in correo:   # antes solo se guardaba el correo: ahora también se le manda
+            nombres = {'journal': 'Mi Journal de Amor Propio 2027', 'diario': 'Mi Diario 2027', 'ambos': 'Journal y Diario 2027', 'catalogo': 'Armador de catálogo', 'planner': 'Mi Planner de Autocuidado'}
+            try: enviado = bool(correo_llave(correo, app_, k, nombres[app_], regalo=True))
+            except Exception as e: print(f'⚠️ Llave regalada: no salió el correo a {correo}: {e}')
+        return jsonify({'ok': True, 'llave': k, 'correo': enviado, 'enlaces': [url_app(a, k) for a in (['journal', 'diario'] if app_ == 'ambos' else [app_])]})
 
     # ---------- panel de administración ----------
     @app.route('/api/admin/tienda/categorias', methods=['GET', 'POST'])
