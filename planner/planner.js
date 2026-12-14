@@ -179,7 +179,7 @@
       <div class="seccion">Más para ti</div>
       <div class="tiles mas">
         <button type="button" class="tile esp" data-ir="mueve">${ic('pesa')}<b>Muévete</b><small>Rutinas en casa</small></button>
-        <button type="button" class="tile esp" data-ir="recetas">${ic('taza')}<b>Recetas</b><small>Smoothies, bowls y más</small></button>
+        <button type="button" class="tile esp" data-ir="recetas">${ic('taza')}<b>Recetas</b><small>${RECETAS.some(esNueva) ? '✨ ¡Receta nueva!' : 'Smoothies, bowls y más'}</small></button>
         <button type="button" class="tile esp" data-ir="diario">${ic('pluma')}<b>Mi diario</b><small>${diarioEscrito(f) ? 'Ya escribiste hoy' : 'Cómo me siento hoy'}</small></button>
         <button type="button" class="tile esp" data-ir="calendario">${ic('calendario')}<b>Mi calendario</b><small>${racha() ? `${racha()} días seguidos` : 'Mi mes de autocuidado'}</small></button>
         <button type="button" class="tile esp" data-ir="retos">${ic('medalla')}<b>Retos</b><small>Gana coronitas</small></button>
@@ -1135,6 +1135,27 @@
     { id: 'r-parfait', g: 'Desayunos', t: 'Parfait en vasito', min: 5, por: 1, c: '#F7D2DD', i: ['1 taza de yogur', '1/2 taza de frutos rojos', '1/4 taza de granola', 'Miel'], p: ['En un vaso de cristal, pon una capa de yogur.', 'Luego una de fruta y otra de granola.', 'Repite las capas y termina con miel.'], tip: 'Pon la granola justo antes de comerlo para que quede crujiente.' },
   ];
   const RECETAS_LIBRES = ['r-fresa', 'r-yogur', 'r-avena'];
+  // fotos y recetas nuevas que Eyre sube desde su panel (se guardan aquí para verlas sin internet)
+  const COLOR_G = { Smoothies: '#F4B6C7', Bowls: '#F9D78A', Desayunos: '#EED9C4' };
+  const esNueva = r => r.creado && Date.now() / 1000 - r.creado < 30 * 86400;
+  const fotoRec = r => r.foto || (r.id.startsWith('n-') ? '/planner/img/loto.webp' : `/planner/img/rec/${r.id}.webp`);
+  function mezclarRecetas(lista) {
+    (lista || []).forEach(x => {
+      const ya = RECETAS.find(r => r.id === x.id);
+      if (x.id.startsWith('n-')) { const r = { id: x.id, g: x.g, t: x.t, min: x.min, por: x.por, c: COLOR_G[x.g] || '#F3DCE4', i: x.i, p: x.p, tip: x.tip, foto: x.foto, creado: x.creado }; if (ya) Object.assign(ya, r); else RECETAS.unshift(r); }
+      else if (ya) ya.foto = x.foto;
+    });
+  }
+  try { mezclarRecetas(JSON.parse(localStorage.getItem('ef-planner-recetas') || '[]')); } catch (e) { }
+  fetch('/api/planner/recetas').then(r => r.json()).then(l => {
+    if (!Array.isArray(l)) return;
+    let antes = null; try { antes = localStorage.getItem('ef-planner-recetas'); } catch (e) { }
+    if (antes === JSON.stringify(l)) return;
+    RECETAS.forEach(r => { if (!r.id.startsWith('n-')) delete r.foto; });
+    for (let i = RECETAS.length - 1; i >= 0; i--) if (RECETAS[i].id.startsWith('n-') && !l.some(x => x.id === RECETAS[i].id)) RECETAS.splice(i, 1);
+    mezclarRecetas(l); try { localStorage.setItem('ef-planner-recetas', JSON.stringify(l)); } catch (e) { }
+    if (['recetas', 'inicio'].includes(vistaActual)) ir(vistaActual);
+  }).catch(() => { });
   let recGrupo = 'Todas';
   function pintarRecetas() {
     const grupos = ['Todas', 'Favoritas', 'Smoothies', 'Bowls', 'Desayunos'];
@@ -1142,7 +1163,7 @@
     $('vista').innerHTML = `${titulo('Recetas para cuidarme', 'Smoothies, bowls y desayunos ricos y fáciles.')}
       <div class="tabs secc">${grupos.map(g => `<button type="button" data-rg="${g}" class="${g === recGrupo ? 'on' : ''}">${g}</button>`).join('')}</div>
       <div class="recetas">${lista.map(r => `<button type="button" class="rec-c" data-rec="${r.id}" style="--c:${r.c}">
-        <span class="rec-dib">${ic(r.g === 'Smoothies' ? 'taza' : r.g === 'Bowls' ? 'bowl' : 'manzana')}</span>
+        <span class="rec-dib"><img src="${fotoRec(r)}" alt="" loading="lazy">${esNueva(r) ? '<em class="nueva">✨ Nueva</em>' : ''}</span>
         <b>${r.t}</b><small>${r.g} · ${r.min} min</small>${S.recetasFav[r.id] ? `<i class="fav">${ic('corazon')}</i>` : ''}${!completo() && !RECETAS_LIBRES.includes(r.id) ? `<i class="cand">${ic('corona')}</i>` : ''}</button>`).join('') || '<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>'}</div>`;
     $('vista').querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { recGrupo = b.dataset.rg; pintarRecetas(); });
     $('vista').querySelectorAll('[data-rec]').forEach(b => b.onclick = () => ir('receta', b.dataset.rec));
@@ -1151,7 +1172,7 @@
     const r = RECETAS.find(x => x.id === id); if (!r) return ir('recetas');
     if (!completo() && !RECETAS_LIBRES.includes(r.id)) { LLAVE.bloqueo(); return ir('recetas'); }
     $('vista').innerHTML = `${titulo(r.t, `${r.g} · ${r.min} minutos · ${r.por === 1 ? '1 porción' : r.por + ' porciones'}`)}
-      <div class="rec-banda" style="--c:${r.c}">${ic(r.g === 'Smoothies' ? 'taza' : r.g === 'Bowls' ? 'bowl' : 'manzana')}<button type="button" class="rec-favb ${S.recetasFav[r.id] ? 'on' : ''}" id="rFav" aria-label="Favorita">${ic('corazon')}</button></div>
+      <div class="rec-banda" style="--c:${r.c}"><img src="${fotoRec(r)}" alt=""><button type="button" class="rec-favb ${S.recetasFav[r.id] ? 'on' : ''}" id="rFav" aria-label="Favorita">${ic('corazon')}</button></div>
       <div class="tarjeta"><h3>${ic('bolsa')}Ingredientes</h3><ul class="ingr">${r.i.map(x => `<li>${x}</li>`).join('')}</ul>
         <button type="button" class="btn mini sec" id="rCompras">${ic('mas')}Pasar a mi lista de compras</button></div>
       <div class="tarjeta"><h3>${ic('pluma')}Cómo se hace</h3><ol class="pasos-m">${r.p.map(x => `<li>${x}</li>`).join('')}</ol></div>

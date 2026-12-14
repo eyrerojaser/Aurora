@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os
 import re
+import base64
 import time
 import tienda
 import uuid
@@ -478,6 +479,20 @@ CREATE TABLE IF NOT EXISTS planner_avisos (
     UNIQUE (disp, cita)
 );
 CREATE INDEX IF NOT EXISTS idx_planner_avisos_cuando ON planner_avisos (cuando) WHERE NOT enviado;
+
+CREATE TABLE IF NOT EXISTS planner_recetas (
+    rid VARCHAR(40) PRIMARY KEY,
+    grupo VARCHAR(20),
+    titulo VARCHAR(80),
+    minutos INTEGER,
+    porciones INTEGER,
+    ingredientes TEXT,
+    pasos TEXT,
+    tip TEXT,
+    foto BYTEA,
+    creado TIMESTAMP DEFAULT NOW(),
+    cambiado TIMESTAMP DEFAULT NOW()
+);
 
 CREATE TABLE IF NOT EXISTS musica_pistas (
     id SERIAL PRIMARY KEY,
@@ -3453,6 +3468,87 @@ def musica_editar(pid):
 @limiter.exempt
 def admin_musica():
     r = send_from_directory('.', 'admin-musica.html')
+    r.headers['Cache-Control'] = 'no-store'
+    return r
+
+
+# ============ RECETAS DEL PLANNER ============
+# Eyre sube fotos para las recetas que ya trae el planner y agrega recetas nuevas desde /admin/recetas.
+# Fila con rid de una receta de fábrica (r-fresa…) = solo cambia la foto; rid «n-…» = receta nueva.
+REC_GRUPOS = ('Smoothies', 'Bowls', 'Desayunos')
+
+def _rec_lineas(v, n=20, largo=200):
+    if isinstance(v, list): v = '\n'.join(str(x) for x in v)
+    return [x.strip()[:largo] for x in str(v or '').splitlines() if x.strip()][:n]
+
+@app.route('/api/planner/recetas', methods=['GET'])
+@limiter.exempt
+def planner_recetas():
+    try:
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("""SELECT rid, grupo, titulo, minutos, porciones, ingredientes, pasos, tip, foto IS NOT NULL,
+                       EXTRACT(EPOCH FROM cambiado)::BIGINT, EXTRACT(EPOCH FROM creado)::BIGINT FROM planner_recetas ORDER BY creado""")
+        filas = cur.fetchall(); cur.close(); conn.close()
+        r = jsonify([{'id': f[0], 'g': f[1], 't': f[2], 'min': f[3], 'por': f[4], 'i': _rec_lineas(f[5]), 'p': _rec_lineas(f[6]), 'tip': f[7] or '',
+                      'foto': f'/api/planner/receta-foto/{f[0]}.jpg?v={f[9]}' if f[8] else None, 'creado': f[10]} for f in filas])
+        r.headers['Cache-Control'] = 'no-store'
+        return r
+    except Exception as e:
+        print(f'recetas lista: {e}'); return jsonify([])
+
+@app.route('/api/planner/receta-foto/<rid>.jpg', methods=['GET'])
+@limiter.exempt
+def planner_receta_foto(rid):
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('SELECT foto FROM planner_recetas WHERE rid = %s AND foto IS NOT NULL', (rid[:40],))
+    f = cur.fetchone(); cur.close(); conn.close()
+    if not f: return jsonify({'error': 'No encontrada'}), 404
+    return Response(bytes(f[0]), mimetype='image/jpeg', headers={'Cache-Control': 'public, max-age=31536000, immutable'})
+
+@app.route('/api/admin/recetas', methods=['POST'])
+def planner_receta_guardar():
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    d = request.get_json(silent=True) or {}
+    if d.get('comprobar'): return jsonify({'ok': True})
+    rid = re.sub(r'[^a-z0-9-]', '', str(d.get('id') or '').lower())[:40]
+    nueva = not rid
+    if nueva: rid = 'n-' + secrets.token_hex(4)
+    foto = None
+    if d.get('foto'):
+        try: foto = base64.b64decode(str(d['foto']).split(',')[-1])
+        except Exception: return jsonify({'error': 'La foto no se pudo leer'}), 400
+        if len(foto) > 900 * 1024 or foto[:3] != b'\xff\xd8\xff': return jsonify({'error': 'La foto debe ser JPG y liviana'}), 400
+    conn = get_db(); cur = conn.cursor()
+    if rid.startswith('n-'):
+        t = str(d.get('t') or '').strip()[:80]
+        ingr, pasos = _rec_lineas(d.get('i')), _rec_lineas(d.get('p'))
+        if not t or not ingr or not pasos: cur.close(); conn.close(); return jsonify({'error': 'Ponle nombre, ingredientes y pasos'}), 400
+        g = d.get('g') if d.get('g') in REC_GRUPOS else 'Desayunos'
+        mins = max(1, min(240, int(d.get('min') or 10))); por = max(1, min(12, int(d.get('por') or 1)))
+        cur.execute("""INSERT INTO planner_recetas (rid, grupo, titulo, minutos, porciones, ingredientes, pasos, tip, foto)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                       ON CONFLICT (rid) DO UPDATE SET grupo=EXCLUDED.grupo, titulo=EXCLUDED.titulo, minutos=EXCLUDED.minutos, porciones=EXCLUDED.porciones,
+                       ingredientes=EXCLUDED.ingredientes, pasos=EXCLUDED.pasos, tip=EXCLUDED.tip, foto=COALESCE(EXCLUDED.foto, planner_recetas.foto), cambiado=NOW()""",
+                    (rid, g, t, mins, por, '\n'.join(ingr), '\n'.join(pasos), str(d.get('tip') or '').strip()[:300], psycopg2.Binary(foto) if foto else None))
+    else:
+        if not foto: cur.close(); conn.close(); return jsonify({'error': 'Escoge una foto'}), 400
+        cur.execute("""INSERT INTO planner_recetas (rid, foto) VALUES (%s,%s)
+                       ON CONFLICT (rid) DO UPDATE SET foto=EXCLUDED.foto, cambiado=NOW()""", (rid, psycopg2.Binary(foto)))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True, 'id': rid})
+
+@app.route('/api/admin/recetas/<rid>', methods=['DELETE'])
+def planner_receta_borrar(rid):
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor()
+    cur.execute('DELETE FROM planner_recetas WHERE rid = %s', (rid[:40],))
+    conn.commit(); cur.close(); conn.close()
+    return jsonify({'ok': True})
+
+@app.route('/admin/recetas')
+@limiter.exempt
+def admin_recetas():
+    r = send_from_directory('.', 'admin-recetas.html')
     r.headers['Cache-Control'] = 'no-store'
     return r
 

@@ -526,3 +526,11 @@ body.sin-scroll { overflow: hidden; }
 .btn.mini { width: auto; box-shadow: none; }
 .stats.fin b { font-size: 1.05rem; font-family: 'Poppins', sans-serif; font-weight: 600; }
 .tarjeta .btn.mini { margin-top: 4px; }
+
+.rec-dib { position: relative; height: auto; aspect-ratio: 10/7; padding: 0; background: var(--c); overflow: hidden; }
+.rec-dib img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rec-dib .nueva { position: absolute; left: 8px; bottom: 8px; font-style: normal; background: #fff; color: var(--vino); font-size: .68rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.rec-c .fav { z-index: 1; background: #fff; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
+.rec-c .fav .ic { width: 18px; height: 18px; }
+.rec-banda { height: auto; aspect-ratio: 10/7; overflow: hidden; padding: 0; }
+.rec-banda > img { width: 100%; height: 100%; object-fit: cover; display: block; }
