@@ -242,7 +242,7 @@ function pintarCapa(el, p) {
       d.insertAdjacentHTML('beforeend', window.efMarcoHTML ? efMarcoHTML('', it.m) : '<img alt="">');
       img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
     }
-    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa">⬆</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span>' : ''));
+    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span>' : ''));
     capa.appendChild(d);
   });
 }
@@ -485,6 +485,7 @@ libro.addEventListener('pointerdown', e => {
     efElegirMarco(it.querySelector('img')?.src, items[i].m).then(m => { if (!m) return; items[i].m = m; guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); });
     return;
   }
+  if (h === 'atras') { items.unshift(items.splice(i, 1)[0]); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector('.item[data-i="0"]')); return; }
   if (h === 'capa') { items.push(items.splice(i, 1)[0]); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${items.length - 1}"]`)); return; }
   seleccionar(it); it.setPointerCapture(e.pointerId);
   const x0 = e.clientX, y0 = e.clientY;
@@ -571,7 +572,7 @@ $('#band-cerrar').onclick = () => $('#bandeja').classList.add('oculto');
 $('#band-grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { grupo = +b.dataset.g; pintarBandeja(); } };
 $('#band-lista').onclick = e => {
   const b = e.target.closest('[data-n]'); if (!b) return; const ar = +b.dataset.ar;
-  agregarItem({ t: 's', n: b.dataset.n, w: b.dataset.n.startsWith('dc-') ? (ar > 4 ? 320 : ar > 1.6 ? 240 : 170) : ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
+  agregarItem({ t: 's', n: b.dataset.n, w: b.dataset.n.startsWith('dc-fon') ? 430 : b.dataset.n.startsWith('dc-mar') ? 230 : b.dataset.n.startsWith('dc-clip') ? (ar > 3 ? 210 : 110) : b.dataset.n.startsWith('dc-') ? (ar > 4 ? 320 : ar > 1.6 ? 240 : 170) : ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
   $('#bandeja').classList.add('oculto');
 };
 

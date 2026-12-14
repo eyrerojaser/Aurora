@@ -309,3 +309,5 @@ input.campo { height: var(--lh); }
 #libro.abriendo > .lado-d, #libro.abriendo > #aros { animation: hojaAparece .8s ease both; }
 @keyframes tapaAbre { from { transform: translateX(100%); } }
 @keyframes hojaAparece { from { opacity: 0; } 40% { opacity: 0; } }
+
+.item .h-atras { top: calc(50% - 15px); right: -22px; font-size: 14px; line-height: 27px; text-align: center; cursor: pointer; }
