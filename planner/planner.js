@@ -50,6 +50,9 @@
     vela: '<path d="M9 11h6v9.5H9Z"/><path d="M12 11V8.8"/><path d="M12 3.5c1.4 1.6 2 2.6 2 3.4a2 2 0 0 1-4 0c0-.8.6-1.8 2-3.4Z"/><path d="M6 20.5h12"/>',
     reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     medalla: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 3.5h7L13.6 9.3M8.5 3.5l1.9 5.8"/><path d="M12 11.8l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
+    foto: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+    bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"/><path d="M8.5 20h7"/><path d="M8 8.5c0-1.7 1.2-3 3-3M13 9c.4-2.2 2-3.5 4-3.5"/>',
+    tablero: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8h4v5H7ZM13.5 8h4M13.5 11h4M7 16h10.5"/>',
     corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
   };
 
@@ -89,7 +92,7 @@
   let S;
   try { S = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { S = null; }
   if (!S) {
-    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [], compras: {}, diario: {}, retos: {}, rituales: {} };
+    S = { nombre: '', pasos: {}, hecho: {}, agua: {}, plan: { ...PLAN_BASE }, planHecho: {}, citas: [], compras: {}, diario: {}, retos: {}, rituales: {}, regalos: {}, cajita: {}, recetasFav: {}, dias: {}, menu: {}, finanzas: {}, metas: [], notas: [], tablero: [] };
     try {   // lo que ya tenía en la versión anterior del planner: sus citas
       const v = JSON.parse(localStorage.getItem('ef-planner') || 'null');
       if (v && v.citas) for (const f in v.citas) (v.citas[f] || []).forEach(c => S.citas.push({ ...c, fecha: f }));
@@ -97,7 +100,7 @@
     } catch (e) { }
   }
   ORDEN.forEach(k => { S.pasos[k] = S.pasos[k] || {}; CATS[k].tabs.forEach(([tk, , base]) => { if (!S.pasos[k][tk]) S.pasos[k][tk] = base.map(t => ({ id: nuevoId(), t })); }); });
-  const normalizar = () => { ['compras', 'diario', 'retos', 'rituales', 'agua', 'hecho', 'planHecho'].forEach(k => { S[k] = S[k] || {}; }); };
+  const normalizar = () => { ['compras', 'diario', 'retos', 'rituales', 'agua', 'hecho', 'planHecho', 'regalos', 'cajita', 'recetasFav', 'dias', 'menu', 'finanzas'].forEach(k => { S[k] = S[k] || {}; }); ['metas', 'notas', 'tablero'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k] : []; }); };
   normalizar();
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { aviso('No se pudo guardar: tu teléfono está sin espacio'); } };
   guardar();
@@ -130,16 +133,16 @@
   let vistaActual = 'inicio';
   function ir(v, arg) {
     vistaActual = v;
-    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (['cat', 'citas', 'compras', 'diario', 'retos', 'rituales'].includes(v) ? 'inicio' : v === 'calendario' ? 'progreso' : v)));
+    document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (['cat', 'citas', 'compras', 'diario', 'retos', 'rituales', 'momento', 'mueve', 'recetas', 'receta', 'dia', 'metas', 'notas', 'nota', 'menu', 'finanzas', 'tablero'].includes(v) ? 'inicio' : v === 'calendario' ? 'progreso' : v)));
     const m = $('vista'); m.className = ''; void m.offsetWidth; m.className = 'entra';
-    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas, compras: pintarCompras, diario: pintarDiario, calendario: pintarCalendario, retos: pintarRetos, rituales: pintarRituales })[v](arg);
+    ({ inicio: pintarInicio, cat: pintarCat, plan: pintarPlan, progreso: pintarProgreso, perfil: pintarPerfil, citas: pintarCitas, compras: pintarCompras, diario: pintarDiario, calendario: pintarCalendario, retos: pintarRetos, rituales: pintarRituales, album: pintarAlbum, momento: pintarMomento, mueve: pintarMueve, recetas: pintarRecetas, receta: pintarReceta, dia: pintarDia, metas: pintarMetas, notas: pintarNotas, nota: pintarNota, menu: pintarMenu, finanzas: pintarFinanzas, tablero: pintarTablero })[v](arg);
     [...m.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 12)));
     m.querySelectorAll('.tile, .ritual-c, .reto-op').forEach((c, i) => c.style.setProperty('--j', i));
     window.scrollTo(0, 0);
   }
   document.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) ir(b.dataset.v); };
   const titulo = (t, sub, atras = true) => `<div class="titulo">${atras ? `<button type="button" class="atras" data-atras aria-label="Volver">${ic('atras')}</button>` : ''}<img class="flor" src="/planner/img/loto.webp" alt=""><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
-  $('vista').addEventListener('click', e => { if (e.target.closest('[data-atras]')) ir(vistaActual === 'calendario' ? 'progreso' : 'inicio'); });
+  $('vista').addEventListener('click', e => { if (e.target.closest('[data-atras]')) ir(({ calendario: 'progreso', receta: 'recetas', nota: 'notas' })[vistaActual] || 'inicio'); });
 
   // ---------- INICIO ----------
   function pintarInicio() {
@@ -156,18 +159,34 @@
         <p class="afirm-hoy">«${afirmDe(f)}»</p>
         <div class="animo-rapido"><span>¿Cómo te sientes hoy?</span><div id="iAnimos">${ANIMOS.map(a => `<button type="button" data-animo="${a[0]}" class="${d.animo === a[0] ? 'on' : ''}" aria-label="${a[1]}">${cara(a)}</button>`).join('')}</div></div>
       </div>
+      ${cajitaHTML(f)}
       ${act ? `<button type="button" class="reto-mini" data-ir="retos">${ic(act.ic)}<div><small>Tu reto</small><b>${act.t}</b><span class="barra"><i style="width:${Math.round(hAct / act.n * 100)}%"></i></span></div><em>${hAct}/${act.n}</em></button>` : ''}
+      ${regalosHTML(f)}
+      <button type="button" class="album-mini" data-ir="album" id="iAlbum"><span class="am-fotos"></span><span><b>Mi álbum de autocuidado</b><small>Guarda tus momentos en fotos</small></span>${ic('foto')}</button>
       <div class="seccion">Mis cuidados</div>
       <div class="tiles">${tiles}
         <button type="button" class="tile" data-ir="citas">${ic('calcita')}Citas<br>personales</button>
         <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button>
         <button type="button" class="tile ancho" data-ir="compras">${pendientes() ? `<span class="hoy">${pendientes()} por comprar</span>` : ''}${ic('bolsa')}Lista de compras</button></div>
+      <div class="seccion">Me organizo</div>
+      <div class="tiles mas org">
+        <button type="button" class="tile esp" data-ir="dia">${ic('reloj')}<b>Mi día</b><small>Prioridades y horario</small></button>
+        <button type="button" class="tile esp" data-ir="metas">${ic('meta')}<b>Mis metas</b><small>${S.metas.length ? S.metas.filter(m => !m.lograda).length + ' en camino' : 'Escríbelas aquí'}</small></button>
+        <button type="button" class="tile esp" data-ir="notas">${ic('nota')}<b>Mis notas</b><small>Para escribir libre</small></button>
+        <button type="button" class="tile esp" data-ir="menu">${ic('manzana')}<b>Menú semanal</b><small>Qué voy a comer</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button>
+        <button type="button" class="tile esp" data-ir="finanzas">${ic('dinero')}<b>Mis finanzas</b><small>Entra, sale y queda</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button>
+        <button type="button" class="tile esp" data-ir="tablero">${ic('tablero')}<b>Mi tablero</b><small>Collage de mis sueños</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button></div>
       <div class="seccion">Más para ti</div>
       <div class="tiles mas">
+        <button type="button" class="tile esp" data-ir="mueve">${ic('pesa')}<b>Muévete</b><small>Rutinas en casa</small></button>
+        <button type="button" class="tile esp" data-ir="recetas">${ic('taza')}<b>Recetas</b><small>Smoothies, bowls y más</small></button>
         <button type="button" class="tile esp" data-ir="diario">${ic('pluma')}<b>Mi diario</b><small>${diarioEscrito(f) ? 'Ya escribiste hoy' : 'Cómo me siento hoy'}</small></button>
         <button type="button" class="tile esp" data-ir="calendario">${ic('calendario')}<b>Mi calendario</b><small>${racha() ? `${racha()} días seguidos` : 'Mi mes de autocuidado'}</small></button>
         <button type="button" class="tile esp" data-ir="retos">${ic('medalla')}<b>Retos</b><small>Gana coronitas</small></button>
         <button type="button" class="tile esp" data-ir="rituales">${ic('vela')}<b>Rituales</b><small>Momentos guiados</small></button></div>`;
+    activarCajita(f);
+    $('vista').querySelectorAll('[data-momento]').forEach(b => b.onclick = () => ir('momento', b.dataset.momento));
+    fotosTodas().then(l => { const el = $('iAlbum'); if (!el) return; const ult = l.filter(x => x.que !== 'tablero').slice(0, 3); if (ult.length) { el.querySelector('.am-fotos').innerHTML = ult.map(x => `<img src="${urlDe(x)}" alt="">`).join(''); el.querySelector('small').textContent = `${l.filter(x => x.que !== 'tablero' && x.fecha.startsWith(hoyYmd().slice(0, 7))).length} momentos este mes`; } else el.querySelector('.am-fotos').innerHTML = ic('foto'); }).catch(() => { });
     $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ir('cat', b.dataset.cat));
     $('vista').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     $('iAnimos').onclick = e => {
@@ -788,8 +807,9 @@
       cerrar(true);
       const f = hoyYmd(); S.rituales[f] = S.rituales[f] || []; if (!S.rituales[f].includes(r.id)) S.rituales[f].push(r.id);
       if (r.id === 'respira' || r.id === 'mama') { const p = (S.pasos.emocional.dia || []).find(x => /respirar/i.test(x.t)); if (p && r.id === 'respira') { const d = S.hecho[f] || (S.hecho[f] = {}), l = d.emocional || (d.emocional = []); if (!l.includes(p.id)) l.push(p.id); } }
-      guardar(); campanita(); fiesta('¡Ritual completado!', `${r.t} · +1 coronita`); revisarRetos();
-      if (vistaActual === 'rituales') pintarRituales();
+      guardar(); campanita(); fiesta(r.momento ? '¡Te lo regalaste!' : r.alTexto ? '¡Rutina completada!' : '¡Ritual completado!', `${r.t} · +1 coronita`); revisarRetos();
+      if (vistaActual === 'rituales') pintarRituales(); if (vistaActual === 'mueve') pintarMueve();
+      setTimeout(() => ofrecerFoto(r.t, 'ritual'), 3100);
     };
     const tic = now => {
       const dt = (now - ult) / 1000; ult = now;
@@ -821,6 +841,526 @@
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => { });
     mostrar(); campanita(); if (musicaOn) musicaRitual(true);
     raf = requestAnimationFrame(t => { ult = t; tic(t); });
+  }
+
+
+  // =====================================================================
+  //  EL ALMA DEL PLANNER: fotos de mis momentos, cajita del día,
+  //  «¿qué te regalas hoy?», muévete y recetas para cuidarme
+  // =====================================================================
+
+  // ---------- fotos (en el teléfono, en IndexedDB) ----------
+  let _fdb = null;
+  const fdb = () => _fdb || (_fdb = new Promise((ok, no) => {
+    const r = indexedDB.open('ef-autocuidado-fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+  const tx = async (modo, fn) => { const db = await fdb(); return new Promise((ok, no) => { const t = db.transaction('fotos', modo), st = t.objectStore('fotos'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+  const fotosTodas = async () => ((await tx('readonly', st => st.getAll())) || []).sort((a, b) => b.ts - a.ts);
+  const fotoPoner = rec => tx('readwrite', st => st.put(rec));
+  const fotoQuitar = id => tx('readwrite', st => st.delete(id));
+  const URLS = {};
+  const urlDe = f => URLS[f.id] || (URLS[f.id] = URL.createObjectURL(f.blob));
+  async function comprimir(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return file;
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .82));
+  }
+  async function tomarFoto(texto = '', que = '') {
+    if (!completo() && (await fotosTodas()).length >= 5) { LLAVE.bloqueo(); return; }
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const blob = await comprimir(f), id = nuevoId(), url = URL.createObjectURL(blob);
+      abrirHoja(`<h3>Guardar este momento</h3><img class="foto-prev" src="${url}" alt="">
+        <label class="et">¿Qué hiciste por ti?</label><input class="campo" id="fTexto" maxlength="70" value="${esc(texto)}" placeholder="Ej.: mi mascarilla del domingo">
+        <div class="acciones"><button type="button" class="btn sec" id="fNo">Cancelar</button><button type="button" class="btn" id="fSi">${ic('palomita')}Guardar en mi álbum</button></div>`);
+      $('fNo').onclick = () => { URL.revokeObjectURL(url); cerrarHoja(); };
+      $('fSi').onclick = async () => {
+        try { await fotoPoner({ id, ts: Date.now(), fecha: hoyYmd(), texto: $('fTexto').value.trim(), que, blob }); } catch (e) { aviso('No se pudo guardar la foto: tu teléfono está sin espacio'); return; }
+        URLS[id] = url; cerrarHoja(); fiesta('¡Momento guardado!', 'Ya está en tu álbum');
+        if (vistaActual === 'album' || vistaActual === 'inicio') setTimeout(() => ir(vistaActual), 1200);
+      };
+    };
+    inp.click();
+  }
+  function ofrecerFoto(texto, que) {
+    abrirHoja(`<div class="ofrece">${ic('foto')}<h3>¿Le tomas una fotico?</h3><p>Guarda este momento en tu álbum. A fin de mes vas a ver todo lo que hiciste por ti.</p></div>
+      <div class="acciones"><button type="button" class="btn sec" id="ofNo">Ahora no</button><button type="button" class="btn" id="ofSi">${ic('foto')}Tomar foto</button></div>`);
+    $('ofNo').onclick = cerrarHoja; $('ofSi').onclick = () => { cerrarHoja(); tomarFoto(texto, que); };
+  }
+
+  // ---------- MI ÁLBUM ----------
+  let albumMes = null;
+  async function pintarAlbum() {
+    if (!albumMes) albumMes = hoyYmd().slice(0, 7);
+    const [y, m] = albumMes.split('-').map(Number), todas = await fotosTodas(), deMes = todas.filter(f => f.fecha.startsWith(albumMes));
+    const esHoy = albumMes === hoyYmd().slice(0, 7);
+    $('vista').innerHTML = `${titulo('Mi álbum de autocuidado', 'Todo lo que haces por ti, mes a mes.', false)}
+      <div class="fechas"><button type="button" class="flecha" id="aAnt" aria-label="Mes anterior">${ic('atras')}</button><b>${cap(MESES[m - 1])} ${y}</b><button type="button" class="flecha der" id="aSig" aria-label="Mes siguiente" ${esHoy ? 'disabled' : ''}>${ic('atras')}</button></div>
+      <button type="button" class="btn grande" id="aFoto">${ic('foto')}Guardar un momento</button>
+      ${deMes.length ? `<p class="album-cuenta">${deMes.length === 1 ? 'Un momento para ti' : deMes.length + ' momentos para ti'} en ${MESES[m - 1]}</p>
+        <div class="album">${deMes.map((f, i) => `<button type="button" class="pola" data-foto="${f.id}" style="--r:${[-2.5, 2, -1, 2.5, -2, 1.5][i % 6]}deg"><i class="cinta"></i><img src="${urlDe(f)}" alt=""><span>${esc(f.texto || 'Un momento para mí')}</span><small>${fechaCorta(f.fecha)}</small></button>`).join('')}</div>
+        ${deMes.length >= 2 ? `<button type="button" class="btn sec" id="aCollage">${ic('bajar')}Mi collage de ${MESES[m - 1]}</button>` : ''}`
+      : `<div class="album-vacio"><img src="/planner/img/loto.webp" alt=""><p>${esHoy ? 'Tu álbum de este mes está esperando tu primer momento.' : 'Este mes no guardaste momentos.'}</p><small>Cuando hagas algo por ti —tu mascarilla, tu café tranquila, tu caminata— tómale una fotico.</small></div>`}`;
+    $('aAnt').onclick = () => { albumMes = ymd(new Date(y, m - 2, 1)).slice(0, 7); ir('album'); };
+    $('aSig').onclick = () => { albumMes = ymd(new Date(y, m, 1)).slice(0, 7); ir('album'); };
+    $('aFoto').onclick = () => tomarFoto();
+    $('vista').querySelectorAll('[data-foto]').forEach(b => b.onclick = () => verFoto(deMes.find(f => f.id === b.dataset.foto)));
+    if ($('aCollage')) $('aCollage').onclick = () => hacerCollage(deMes, `${cap(MESES[m - 1])} ${y}`);
+    [...$('vista').children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 12)));
+  }
+  function verFoto(f) {
+    abrirHoja(`<img class="foto-grande" src="${urlDe(f)}" alt=""><p class="foto-fecha">${cap(fechaLarga(f.fecha))}</p>
+      <input class="campo" id="vfTexto" maxlength="70" value="${esc(f.texto || '')}" placeholder="¿Qué hiciste por ti?">
+      <div class="acciones"><button type="button" class="btn sec" id="vfBorrar">Borrar</button><button type="button" class="btn" id="vfOk">Listo</button></div>`);
+    $('vfOk').onclick = async () => { f.texto = $('vfTexto').value.trim(); await fotoPoner(f); cerrarHoja(); ir('album'); };
+    $('vfBorrar').onclick = async () => { if (!confirm('¿Borrar esta foto de tu álbum?')) return; await fotoQuitar(f.id); cerrarHoja(); ir('album'); };
+  }
+  async function hacerCollage(fotos, mes) {
+    aviso('Armando tu collage…');
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#FBEFF1'); fondo.addColorStop(1, '#F6E1E7'); g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+    await document.fonts.ready.catch(() => { });
+    g.fillStyle = '#7E2A4E'; g.textAlign = 'center'; g.font = '500 64px Lora, serif'; g.fillText(`Mi ${mes.split(' ')[0].toLowerCase()} de autocuidado`, W / 2, 120);
+    g.fillStyle = '#B98A2C'; g.font = '500 30px Poppins, sans-serif'; g.fillText(`${fotos.length} momentos para mí · ${mes}`, W / 2, 172);
+    const n = Math.min(9, fotos.length), cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), cw = (W - 120) / cols, ch = (H - 300) / rows;
+    for (let i = 0; i < n; i++) {
+      const bmp = await createImageBitmap(fotos[i].blob).catch(() => null); if (!bmp) continue;
+      const cx = 60 + cw * (i % cols) + cw / 2, cy = 230 + ch * Math.floor(i / cols) + ch / 2, pw = Math.min(cw, ch * .82) - 26, ph = pw * 1.18;
+      g.save(); g.translate(cx, cy); g.rotate(([-2.5, 2, -1, 2.5, -2, 1.5][i % 6]) * Math.PI / 180);
+      g.shadowColor = 'rgba(80,30,50,.22)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.fillStyle = '#fff'; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.shadowColor = 'transparent';
+      const iw = pw - 28, ih = iw, s = Math.max(iw / bmp.width, ih / bmp.height), sw = iw / s, sh = ih / s;
+      g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, -pw / 2 + 14, -ph / 2 + 14, iw, ih);
+      g.fillStyle = '#6B4A60'; g.font = `500 ${Math.round(pw / 14)}px Lora, serif`; g.fillText((fotos[i].texto || 'Un momento para mí').slice(0, 28), 0, ph / 2 - pw * .075);
+      g.fillStyle = 'rgba(232,168,190,.75)'; g.fillRect(-pw * .18, -ph / 2 - 12, pw * .36, 26);
+      g.restore();
+    }
+    g.fillStyle = '#B98A2C'; g.font = '500 26px Poppins, sans-serif'; g.fillText('Mi Planner de Autocuidado', W / 2, H - 48);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), nom = `mi-collage-${mes.replace(' ', '-').toLowerCase()}.jpg`;
+    try { const file = new File([blob], nom, { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); aviso('Tu collage está en tus descargas');
+  }
+
+  // ---------- LA CAJITA DE CADA DÍA ----------
+  const CAJITA = [
+    ['idea', 'Hoy regálate 10 minutos de café o té sin teléfono. Solo tú y tu taza bonita.', 'cafe'],
+    ['reto', 'Toma tus 8 vasos de agua hoy. Tu piel te lo va a agradecer.', null, 'agua'],
+    ['receta', 'Prueba hoy el smoothie de fresa y avena: rico, rápido y te deja llena.', null, 'r-fresa'],
+    ['mueve', 'Empieza el día con 7 minutos de estiramiento. Tu cuerpo despierta feliz.', null, 'm-manana'],
+    ['tip', 'Antes de dormir, aplica tu crema de manos y ponte medias de algodón. Amanecen suavecitas.'],
+    ['idea', 'Hoy arréglate bonita aunque no salgas. Hazlo por ti, no por nadie más.', 'arreglarme'],
+    ['reto', 'Hoy no revises el teléfono en la primera media hora del día.'],
+    ['receta', 'Desayuna hoy un bowl de yogur con frutas y granola. Colorido y delicioso.', null, 'r-yogur'],
+    ['tip', 'Cambia la funda de tu almohada cada 3 o 4 días: tu piel y tu cabello lo notan.'],
+    ['mueve', 'Sal a caminar 20 minutos. Si puedes, sin audífonos: escucha el día.', 'caminar'],
+    ['idea', 'Pon tu canción favorita y báilala completa. Nadie te está mirando.', 'bailar'],
+    ['reto', 'Hoy di que no a algo que no quieres hacer. Tu paz también cuenta.'],
+    ['tip', 'Exfolia tus labios con azúcar y un poquito de miel. Después, tu bálsamo.'],
+    ['receta', 'Hoy prepara tu avena de la noche para mañana. Tu yo de mañana te lo agradece.', null, 'r-avena'],
+    ['idea', 'Regálate una siesta de 20 minutos. Descansar también es productivo.', 'siesta'],
+    ['mueve', 'Haz la rutina de espalda feliz: 10 minutos que se sienten como un masaje.', null, 'm-espalda'],
+    ['tip', 'Pon una toalla tibia en tu cara antes de la mascarilla: rinde mucho más.'],
+    ['reto', 'Escribe tres cosas que te gustan de ti. Léelas en voz alta.'],
+    ['idea', 'Hoy píntate las uñas con calma, con tu color favorito.', 'unas'],
+    ['receta', 'Haz el bowl de smoothie de mango: parece de cafetería y lo hiciste tú.', null, 'r-bowlmango'],
+    ['tip', 'Duerme con el cabello en una trenza suelta o un moño con scrunchie: menos frizz.'],
+    ['mueve', 'Antes de dormir, haz el estiramiento de la noche. Duermes más relajada.', null, 'm-noche'],
+    ['idea', 'Lee 15 minutos de un libro que te guste. Un capítulo para ti.', 'leer'],
+    ['reto', 'Hoy acuéstate 30 minutos más temprano.'],
+    ['tip', 'Ponte protector solar también en las manos y el cuello. Son los que más se notan.'],
+    ['receta', 'Prueba los pancakes de banana y avena: solo 3 ingredientes.', null, 'r-pancakes'],
+    ['idea', 'Prepárate un baño relajante o una ducha larga con tu jabón favorito.', 'bano'],
+    ['reto', 'Hoy come sentada y despacio, sin pantalla. Saborea.'],
+    ['mueve', 'Haz la rutina de piernas y glúteos en casa: 12 minutos y listo.', null, 'm-piernas'],
+    ['tip', 'Masajea tu cuero cabelludo 3 minutos al lavarte el cabello: activa la circulación.'],
+  ];
+  const TIPO_CAJA = { idea: 'Una idea para hoy', reto: 'Tu mini reto', receta: 'Una receta para ti', mueve: 'Muévete hoy', tip: 'Un tip de belleza' };
+  const cajitaDe = f => CAJITA[(diaDelAno(f) + deYmd(f).getFullYear() * 7) % CAJITA.length];
+  function cajitaHTML(f) {
+    const [tipo, t] = cajitaDe(f), abierta = !!S.cajita[f];
+    if (!abierta) return `<button type="button" class="cajita" id="cajita"><span class="caja-dibujo"><i class="tapa"></i><i class="cuerpo"></i><i class="lazo"></i></span><span><b>Tu cajita de hoy</b><small>Tócala para abrirla</small></span></button>`;
+    const c = cajitaDe(f);
+    return `<div class="cajita abierta"><small>${TIPO_CAJA[tipo]}</small><p>${t}</p>${c[2] || c[3] ? `<button type="button" class="btn mini" id="cajitaIr">${tipo === 'receta' ? 'Ver la receta' : tipo === 'mueve' && c[3] ? 'Empezar la rutina' : c[3] === 'agua' ? 'Ir a mis vasos' : 'Hacerlo ahora'}</button>` : ''}</div>`;
+  }
+  function activarCajita(f) {
+    const b = $('cajita');
+    if (b && !b.classList.contains('abierta')) b.onclick = () => {
+      b.classList.add('abriendo'); if (navigator.vibrate) navigator.vibrate([10, 40, 18]);
+      setTimeout(() => { S.cajita[f] = true; guardar(); const div = document.createElement('div'); div.innerHTML = cajitaHTML(f); b.replaceWith(div.firstElementChild); popear('.cajita.abierta'); activarCajita(f); }, 650);
+    };
+    const go = $('cajitaIr'); if (go) go.onclick = () => {
+      const c = cajitaDe(f);
+      if (c[3] === 'agua') ir('cat', 'fisico');
+      else if (c[3] && c[3].startsWith('r-')) ir('receta', c[3]);
+      else if (c[3] && c[3].startsWith('m-')) empezarRutina(RUTINAS.find(r => r.id === c[3]));
+      else if (c[2]) ir('momento', c[2]);
+    };
+  }
+
+  // ---------- ¿QUÉ TE REGALAS HOY? (un momento a la vez) ----------
+  const MOMENTOS = [
+    { id: 'cafe', t: 'Un café tranquila', ic: 'taza', min: 10, pasos: ['Prepárate tu café o tu té favorito en tu taza más bonita.', 'Siéntate en un lugar cómodo, sin teléfono y sin pendientes.', 'Tómatelo despacito. Este ratito es solo tuyo.'] },
+    { id: 'mascarilla', t: 'Mi mascarilla', ic: 'rostro', ritual: 'mascarilla' },
+    { id: 'moverme', t: 'Moverme', ic: 'pesa', ir: 'mueve' },
+    { id: 'desayuno', t: 'Un desayuno rico', ic: 'manzana', ir: 'recetas' },
+    { id: 'bano', t: 'Un baño relajante', ic: 'gota', ritual: 'bano' },
+    { id: 'leer', t: 'Leer un ratito', ic: 'libro', min: 15, pasos: ['Busca tu libro y un rincón cómodo, con buena luz.', 'Pon el teléfono en silencio y lejos de ti.', 'Lee sin prisa. Si una frase te gusta, anótala.'] },
+    { id: 'caminar', t: 'Caminar al aire libre', ic: 'sol', min: 20, pasos: ['Ponte tenis cómodos y toma agua antes de salir.', 'Camina a tu ritmo y respira profundo. Mira el cielo, los árboles, la gente.', 'Al volver, estira tus piernas un minuto y toma agua otra vez.'] },
+    { id: 'respirar', t: 'Respirar y calmarme', ic: 'hoja', ritual: 'respira' },
+    { id: 'unas', t: 'Arreglarme las uñas', ic: 'brillo', min: 30, pasos: ['Retira el esmalte viejo y lima tus uñas en una sola dirección.', 'Remoja tus manos en agua tibia 3 minutos y empuja las cutículas con suavidad.', 'Pon una base, dos capas de tu color favorito y un brillo. Deja secar con calma.', 'Termina con crema de manos y aceite en las cutículas.'] },
+    { id: 'siesta', t: 'Una siesta corta', ic: 'lunazz', min: 20, pasos: ['Pon una alarma de 20 minutos para despertar con energía.', 'Oscurece el cuarto o cúbrete los ojos.', 'Respira lento y suelta el cuerpo, de los pies a la cabeza.'] },
+    { id: 'bailar', t: 'Bailar mi canción', ic: 'musica', min: 5, pasos: ['Pon tu canción favorita, esa que te alegra el día.', 'Súbele el volumen y muévete como quieras.', 'Al terminar, respira profundo y sonríe. Ya cambió tu energía.'] },
+    { id: 'arreglarme', t: 'Arreglarme bonita', ic: 'corona', min: 20, pasos: ['Escoge una ropa que te haga sentir linda, aunque te quedes en casa.', 'Peina tu cabello como más te gusta.', 'Un toque de maquillaje o de perfume. Mírate al espejo y dite algo bonito.'] },
+    { id: 'cabello', t: 'Masaje en mi cabello', ic: 'cabello', ritual: 'cabello' },
+    { id: 'nada', t: 'No hacer nada', ic: 'flor', min: 10, pasos: ['Siéntate o acuéstate en un lugar cómodo.', 'No tienes que producir nada. Solo estar.', 'Mira por la ventana, escucha los sonidos y deja que el tiempo pase.'] },
+  ];
+  function regalosHTML(f) {
+    const hoy = S.regalos[f], m = MOMENTOS.find(x => x.id === hoy);
+    return `<div class="regalo"><div class="seccion" style="margin-top:0">¿Qué te regalas hoy?</div>
+      ${m ? `<p class="regalo-hoy">${ic('palomita')}Hoy te regalaste: <b>${m.t.toLowerCase()}</b></p>` : ''}
+      <div class="regalo-chips">${MOMENTOS.map(x => `<button type="button" data-momento="${x.id}" class="${x.id === hoy ? 'on' : ''}">${ic(x.ic)}<span>${x.t}</span></button>`).join('')}</div></div>`;
+  }
+  function pintarMomento(id) {
+    const m = MOMENTOS.find(x => x.id === id); if (!m) return ir('inicio');
+    if (m.ir) return ir(m.ir);
+    const r = m.ritual && RITUALES.find(x => x.id === m.ritual);
+    const pasos = r ? r.pasos ? r.pasos.map(p => p[1]) : ['Busca un lugar cómodo y tranquilo.', 'Sigue el círculo: inhala, sostén y exhala.', 'Cinco minutos y vas a sentir la calma.'] : m.pasos;
+    $('vista').innerHTML = `${titulo(m.t, `Te regalas ${r ? r.min : m.min} minutos para ti.`)}
+      <div class="momento-ic">${ic(m.ic)}</div>
+      <div class="tarjeta"><h3>${ic('corazon')}Así lo haces</h3><ol class="pasos-m">${pasos.map(p => `<li>${p}</li>`).join('')}</ol></div>
+      <button type="button" class="btn grande" id="mEmpezar">${ic('play')}Empezar mi momento</button>
+      <button type="button" class="btn sec" id="mYa">${ic('palomita')}Ya lo hice</button>`;
+    const marcar = () => { S.regalos[hoyYmd()] = m.id; guardar(); };
+    $('mEmpezar').onclick = () => {
+      if (r && !completo() && r.id !== RITUAL_LIBRE) { LLAVE.bloqueo(); return; }
+      marcar();
+      abrirRitual(r || { id: 'momento-' + m.id, t: m.t, min: m.min, foto: 'cat-tiempo', pasos: m.pasos.map((p, i) => [['Prepárate', 'Tu momento', 'Disfrútalo', 'Para terminar'][i] || 'Tu momento', p, Math.round(m.min * 60 / m.pasos.length)]), momento: m });
+    };
+    $('mYa').onclick = () => { marcar(); fiesta('¡Te lo regalaste!', m.t); setTimeout(() => ofrecerFoto(m.t, 'momento'), 3100); };
+  }
+
+  // ---------- MUÉVETE ----------
+  const RUTINAS = [
+    { id: 'm-manana', t: 'Estiramiento de la mañana', min: 7, foto: 'cat-fisico', d: 'Para despertar el cuerpo con suavidad.', pasos: [
+      ['Respira y despierta', 'De pie, con los pies separados al ancho de la cadera. Inhala subiendo los brazos y exhala bajándolos. Repite despacito.', 45],
+      ['Cuello', 'Inclina la oreja hacia un hombro, luego hacia el otro. Sin forzar, con calma.', 50],
+      ['Hombros', 'Haz círculos grandes con los hombros, hacia atrás y después hacia adelante.', 45],
+      ['Estírate hacia el cielo', 'Entrelaza las manos arriba y estírate como si quisieras tocar el techo. Inclínate un poquito a cada lado.', 60],
+      ['Giro de cintura', 'Con las manos en la cintura, gira suave el torso a un lado y al otro.', 50],
+      ['Hacia el piso', 'Dobla un poco las rodillas y deja caer el torso hacia adelante, con los brazos sueltos. Sube despacito, vértebra por vértebra.', 60],
+      ['Gato y vaca', 'En cuatro apoyos, arquea la espalda hacia arriba como un gatito y luego hacia abajo. Sigue tu respiración.', 60],
+      ['Cierre', 'De pie, respira profundo tres veces. Tu cuerpo ya está despierto.', 40]] },
+    { id: 'm-despierta', t: 'Despierta tu cuerpo', min: 10, foto: 'cat-fisico', d: 'Energía para el día, sin saltar.', pasos: [
+      ['Marcha en tu lugar', 'Marcha subiendo las rodillas y moviendo los brazos.', 60],
+      ['Sentadillas', 'Baja como si te fueras a sentar en una silla, con la espalda derecha. Sube apretando los glúteos.', 60],
+      ['Descansa', 'Respira y toma agua.', 20],
+      ['Brazos en círculos', 'Brazos estirados a los lados, haz círculos pequeños hacia adelante y luego hacia atrás.', 50],
+      ['Zancadas', 'Da un paso largo hacia atrás y baja la rodilla sin tocar el piso. Alterna las piernas.', 60],
+      ['Descansa', 'Respira profundo.', 20],
+      ['Plancha suave', 'Apoya los antebrazos y las rodillas en el piso, con el cuerpo derecho. Aguanta lo que puedas.', 40],
+      ['Puente de glúteos', 'Acostada boca arriba, rodillas dobladas. Sube la cadera apretando los glúteos y baja despacio.', 60],
+      ['Estiramiento final', 'Abraza tus rodillas acostada y mécete suave de un lado al otro.', 60]] },
+    { id: 'm-piernas', t: 'Piernas y glúteos en casa', min: 12, foto: 'cat-fisico', d: 'Sin equipo, solo tu cuerpo.', pasos: [
+      ['Calienta', 'Marcha en tu lugar y mueve los brazos.', 60],
+      ['Sentadillas', 'Baja despacio y sube apretando los glúteos.', 60],
+      ['Patada de glúteo', 'En cuatro apoyos, sube una pierna doblada hacia el techo. 30 segundos cada lado.', 60],
+      ['Descansa', 'Respira y toma agua.', 25],
+      ['Puente de glúteos', 'Sube la cadera, aprieta arriba dos segundos y baja.', 60],
+      ['Abre las piernas', 'Acostada de lado, sube la pierna de arriba estirada. 30 segundos cada lado.', 60],
+      ['Sentadilla sostenida', 'Baja a media sentadilla y quédate ahí. Respira.', 40],
+      ['Descansa', 'Sacude las piernas.', 25],
+      ['Zancadas hacia atrás', 'Alterna las piernas con calma.', 60],
+      ['Estira', 'Estira la parte de atrás de las piernas y los glúteos. Respira profundo.', 90]] },
+    { id: 'm-abdomen', t: 'Abdomen suave', min: 8, foto: 'cat-fisico', d: 'Fuerza en el centro, cuidando tu espalda.', pasos: [
+      ['Respira con el abdomen', 'Acostada boca arriba, pon las manos en tu barriga. Al exhalar, mete el ombligo hacia adentro.', 50],
+      ['Marcha acostada', 'Rodillas dobladas en el aire, baja un pie a tocar el piso y vuelve. Alterna.', 60],
+      ['Abdominal corto', 'Sube solo los hombros del piso, mirando al techo. Baja despacio.', 50],
+      ['Descansa', 'Abraza tus rodillas.', 20],
+      ['Bicho muerto', 'Brazos al techo y rodillas dobladas. Estira un brazo y la pierna contraria, despacio. Alterna.', 60],
+      ['Plancha suave', 'Antebrazos y rodillas en el piso, cuerpo derecho. Aguanta.', 40],
+      ['Estiramiento de cobra', 'Boca abajo, apoya las manos y sube el pecho suave. Respira.', 50],
+      ['Postura del niño', 'Siéntate sobre tus talones y estira los brazos adelante. Descansa.', 60]] },
+    { id: 'm-espalda', t: 'Espalda feliz', min: 10, foto: 'cat-emocional', d: 'Para soltar la tensión de estar sentada.', pasos: [
+      ['Respira', 'Sentada derechita, respira profundo tres veces.', 40],
+      ['Gato y vaca', 'En cuatro apoyos, arquea y redondea la espalda siguiendo tu respiración.', 70],
+      ['Hilo en la aguja', 'En cuatro apoyos, pasa un brazo por debajo del otro y apoya el hombro. 30 segundos cada lado.', 70],
+      ['Postura del niño', 'Sentada sobre los talones, estira los brazos adelante y descansa la frente.', 70],
+      ['Giro acostada', 'Boca arriba, deja caer las rodillas a un lado y mira al otro. Cambia de lado.', 80],
+      ['Rodillas al pecho', 'Abrázalas y mécete suave.', 60],
+      ['Cierre', 'Quédate acostada, respira y siente tu espalda más suelta.', 60]] },
+    { id: 'm-noche', t: 'Estiramiento de la noche', min: 8, foto: 'cat-descanso', d: 'Para dormir relajada.', pasos: [
+      ['Respira', 'Sentada en la cama, respira lento: inhala en 4 y exhala en 6.', 50],
+      ['Cuello y hombros', 'Inclina la cabeza a cada lado y baja los hombros lejos de las orejas.', 60],
+      ['Mariposa', 'Junta las plantas de los pies y deja caer las rodillas. Inclínate un poquito hacia adelante.', 60],
+      ['Piernas estiradas', 'Estira las piernas y llévate hacia adelante, sin forzar.', 60],
+      ['Giro suave', 'Acostada, deja caer las rodillas a un lado y luego al otro.', 70],
+      ['Piernas en la pared', 'Si puedes, sube las piernas apoyadas en la pared o en la cabecera. Descansa.', 90],
+      ['Buenas noches', 'Acuéstate, suelta todo el cuerpo y respira. Ya está listo para dormir.', 60]] },
+  ];
+  const RUTINA_LIBRE = 'm-manana';
+  function empezarRutina(r) {
+    if (!r) return; if (!completo() && r.id !== RUTINA_LIBRE) { LLAVE.bloqueo(); return; }
+    abrirRitual({ ...r, alTexto: r.t });
+  }
+  function pintarMueve() {
+    const hechas = S.rituales[hoyYmd()] || [];
+    $('vista').innerHTML = `${titulo('Muévete', 'Rutinas cortas en casa, con reloj y paso a paso.')}
+      <div class="rituales">${RUTINAS.map(r => `<button type="button" class="ritual-c" data-rutina="${r.id}">
+        <img src="/planner/img/${r.foto}.webp" alt=""><div class="ritual-info"><b>${r.t}</b><small>${r.d}</small>
+        <span class="chip-min">${ic('reloj')}${r.min} min${hechas.includes(r.id) ? ' · ' + ic('palomita') + 'Hoy' : ''}</span></div>
+        <span class="play-c">${!completo() && r.id !== RUTINA_LIBRE ? ic('corona') : ic('play')}</span></button>`).join('')}</div>
+      <p class="nota">Muévete a tu ritmo. Si algo te duele, para. Si tienes alguna condición de salud o estás embarazada, consulta antes a tu médico.</p>`;
+    $('vista').querySelectorAll('[data-rutina]').forEach(b => b.onclick = () => empezarRutina(RUTINAS.find(r => r.id === b.dataset.rutina)));
+  }
+
+  // ---------- RECETAS PARA CUIDARME ----------
+  const RECETAS = [
+    { id: 'r-fresa', g: 'Smoothies', t: 'Smoothie de fresa y avena', min: 5, por: 1, c: '#F4B6C7', i: ['1 taza de fresas', '1/2 banana', '2 cucharadas de avena', '1 taza de leche o bebida de almendra', '1 cucharadita de miel (opcional)', 'Hielo al gusto'], p: ['Pon todo en la licuadora.', 'Licúa hasta que quede cremoso.', 'Sírvelo en tu vaso favorito y disfrútalo despacito.'], tip: 'Con fresas congeladas queda más espeso y frío, sin necesidad de hielo.' },
+    { id: 'r-tropical', g: 'Smoothies', t: 'Smoothie tropical', min: 5, por: 1, c: '#F9D78A', i: ['1 taza de mango', '1/2 taza de piña', '1/2 banana', '1 taza de agua de coco o leche', 'Jugo de 1/2 limón'], p: ['Pon todo en la licuadora.', 'Licúa hasta que esté suave.', 'Sírvelo bien frío.'], tip: 'Ponle un toque de jengibre rallado si te gusta con picardía.' },
+    { id: 'r-cacao', g: 'Smoothies', t: 'Smoothie de banana y cacao', min: 5, por: 1, c: '#C9A27E', i: ['1 banana congelada', '1 cucharada de cacao en polvo', '1 cucharada de mantequilla de maní', '1 taza de leche', 'Canela al gusto'], p: ['Pon todo en la licuadora.', 'Licúa hasta que quede cremoso, como un batido.', 'Espolvorea canela por encima.'], tip: 'Sabe a postre, pero te deja llena hasta el mediodía.' },
+    { id: 'r-frutos', g: 'Smoothies', t: 'Smoothie de frutos rojos', min: 5, por: 1, c: '#C9708F', i: ['1 taza de frutos rojos congelados', '1/2 taza de yogur natural', '1/2 taza de leche', '1 cucharada de semillas de chía', '1 cucharadita de miel'], p: ['Pon todo en la licuadora.', 'Licúa hasta que quede liso.', 'Déjalo reposar un minuto para que la chía se hidrate.'], tip: 'Un color precioso para la foto de tu álbum.' },
+    { id: 'r-bowlmango', g: 'Bowls', t: 'Bowl de smoothie de mango', min: 10, por: 1, c: '#F9C77A', i: ['1 taza de mango congelado', '1/2 banana congelada', '1/4 taza de yogur', 'Para decorar: fresas, coco rallado, granola y semillas'], p: ['Licúa el mango, la banana y el yogur. Debe quedar espeso, como helado.', 'Sírvelo en un bowl.', 'Decora por encima con las frutas, el coco, la granola y las semillas en filas bonitas.'], tip: 'Usa poco líquido: así se queda espeso y las frutas no se hunden.' },
+    { id: 'r-acai', g: 'Bowls', t: 'Bowl de açaí', min: 10, por: 1, c: '#8E4A7A', i: ['1 paquete de açaí congelado', '1/2 banana', '1/4 taza de leche', 'Para decorar: banana en rodajas, fresas, granola y miel'], p: ['Licúa el açaí con la banana y un chorrito de leche.', 'Sírvelo en un bowl.', 'Decora con la fruta, la granola y un hilo de miel.'], tip: 'Lo encuentras congelado en el supermercado, junto a las frutas.' },
+    { id: 'r-yogur', g: 'Bowls', t: 'Bowl de yogur con frutas', min: 5, por: 1, c: '#F6E7D8', i: ['1 taza de yogur griego', '1/2 taza de frutas picadas', '2 cucharadas de granola', '1 cucharadita de miel', 'Semillas de chía o almendras'], p: ['Pon el yogur en un bowl.', 'Acomoda encima las frutas, la granola y las semillas.', 'Termina con un hilo de miel.'], tip: 'Prepara las frutas picadas la noche anterior y ahorras tiempo en la mañana.' },
+    { id: 'r-avenabowl', g: 'Bowls', t: 'Bowl de avena caliente', min: 10, por: 1, c: '#E8D3B4', i: ['1/2 taza de avena', '1 taza de leche', '1/2 banana en rodajas', 'Canela', 'Nueces o almendras', '1 cucharadita de miel o sirope'], p: ['Cocina la avena con la leche a fuego medio, moviendo, unos 5 minutos.', 'Sírvela en un bowl con canela.', 'Decora con la banana, las nueces y la miel.'], tip: 'Perfecto para las mañanas frías: calientito y reconfortante.' },
+    { id: 'r-avena', g: 'Desayunos', t: 'Avena de la noche', min: 5, por: 1, c: '#EED9C4', i: ['1/2 taza de avena', '1/2 taza de leche', '1/4 taza de yogur', '1 cucharada de chía', '1 cucharadita de miel', 'Fruta para la mañana'], p: ['En un frasco, mezcla la avena, la leche, el yogur, la chía y la miel.', 'Tápalo y déjalo en la nevera toda la noche.', 'En la mañana, ponle fruta encima y listo.'], tip: 'Haz 3 frascos el domingo y tienes desayuno para media semana.' },
+    { id: 'r-tostada', g: 'Desayunos', t: 'Tostada de aguacate y huevo', min: 10, por: 1, c: '#B7CFA0', i: ['1 rebanada de pan integral', '1/2 aguacate', '1 huevo', 'Sal, pimienta y un toque de limón', 'Hojuelas de chile (opcional)'], p: ['Tuesta el pan.', 'Machaca el aguacate con sal, pimienta y limón, y úntalo en el pan.', 'Cocina el huevo como más te guste y ponlo encima.'], tip: 'Un huevo con la yema suavecita la hace digna de cafetería.' },
+    { id: 'r-pancakes', g: 'Desayunos', t: 'Pancakes de banana y avena', min: 15, por: 2, c: '#F2CE9B', i: ['1 banana madura', '2 huevos', '1/2 taza de avena', 'Canela', 'Para servir: fruta y miel'], p: ['Licúa la banana, los huevos, la avena y la canela.', 'En un sartén caliente con un poquito de aceite, cocina pancakes pequeños, 2 minutos por lado.', 'Sírvelos con fruta y un hilo de miel.'], tip: 'Mientras más madura la banana, más dulces quedan.' },
+    { id: 'r-espinaca', g: 'Desayunos', t: 'Huevos revueltos con espinaca', min: 10, por: 1, c: '#CFE2B8', i: ['2 huevos', '1 puñado de espinaca', '1/4 de cebolla picada', 'Queso fresco', 'Sal y pimienta'], p: ['Sofríe la cebolla un minuto en un sartén.', 'Agrega la espinaca hasta que se marchite.', 'Añade los huevos batidos y mueve suave. Termina con queso fresco.'], tip: 'Acompáñalos con una tostada o con aguacate.' },
+    { id: 'r-chia', g: 'Desayunos', t: 'Pudín de chía', min: 5, por: 1, c: '#F3DCE4', i: ['3 cucharadas de semillas de chía', '3/4 de taza de leche de coco o almendra', '1 cucharadita de vainilla', '1 cucharadita de miel', 'Frutas para decorar'], p: ['Mezcla la chía, la leche, la vainilla y la miel en un vaso.', 'Revuelve otra vez a los 5 minutos para que no se hagan grumos.', 'Déjalo en la nevera mínimo 2 horas o toda la noche. Decora con frutas.'], tip: 'Sírvelo en un vasito de cristal: queda precioso.' },
+    { id: 'r-parfait', g: 'Desayunos', t: 'Parfait en vasito', min: 5, por: 1, c: '#F7D2DD', i: ['1 taza de yogur', '1/2 taza de frutos rojos', '1/4 taza de granola', 'Miel'], p: ['En un vaso de cristal, pon una capa de yogur.', 'Luego una de fruta y otra de granola.', 'Repite las capas y termina con miel.'], tip: 'Pon la granola justo antes de comerlo para que quede crujiente.' },
+  ];
+  const RECETAS_LIBRES = ['r-fresa', 'r-yogur', 'r-avena'];
+  let recGrupo = 'Todas';
+  function pintarRecetas() {
+    const grupos = ['Todas', 'Favoritas', 'Smoothies', 'Bowls', 'Desayunos'];
+    const lista = RECETAS.filter(r => recGrupo === 'Todas' || (recGrupo === 'Favoritas' ? S.recetasFav[r.id] : r.g === recGrupo));
+    $('vista').innerHTML = `${titulo('Recetas para cuidarme', 'Smoothies, bowls y desayunos ricos y fáciles.')}
+      <div class="tabs secc">${grupos.map(g => `<button type="button" data-rg="${g}" class="${g === recGrupo ? 'on' : ''}">${g}</button>`).join('')}</div>
+      <div class="recetas">${lista.map(r => `<button type="button" class="rec-c" data-rec="${r.id}" style="--c:${r.c}">
+        <span class="rec-dib">${ic(r.g === 'Smoothies' ? 'taza' : r.g === 'Bowls' ? 'bowl' : 'manzana')}</span>
+        <b>${r.t}</b><small>${r.g} · ${r.min} min</small>${S.recetasFav[r.id] ? `<i class="fav">${ic('corazon')}</i>` : ''}${!completo() && !RECETAS_LIBRES.includes(r.id) ? `<i class="cand">${ic('corona')}</i>` : ''}</button>`).join('') || '<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>'}</div>`;
+    $('vista').querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { recGrupo = b.dataset.rg; pintarRecetas(); });
+    $('vista').querySelectorAll('[data-rec]').forEach(b => b.onclick = () => ir('receta', b.dataset.rec));
+  }
+  function pintarReceta(id) {
+    const r = RECETAS.find(x => x.id === id); if (!r) return ir('recetas');
+    if (!completo() && !RECETAS_LIBRES.includes(r.id)) { LLAVE.bloqueo(); return ir('recetas'); }
+    $('vista').innerHTML = `${titulo(r.t, `${r.g} · ${r.min} minutos · ${r.por === 1 ? '1 porción' : r.por + ' porciones'}`)}
+      <div class="rec-banda" style="--c:${r.c}">${ic(r.g === 'Smoothies' ? 'taza' : r.g === 'Bowls' ? 'bowl' : 'manzana')}<button type="button" class="rec-favb ${S.recetasFav[r.id] ? 'on' : ''}" id="rFav" aria-label="Favorita">${ic('corazon')}</button></div>
+      <div class="tarjeta"><h3>${ic('bolsa')}Ingredientes</h3><ul class="ingr">${r.i.map(x => `<li>${x}</li>`).join('')}</ul>
+        <button type="button" class="btn mini sec" id="rCompras">${ic('mas')}Pasar a mi lista de compras</button></div>
+      <div class="tarjeta"><h3>${ic('pluma')}Cómo se hace</h3><ol class="pasos-m">${r.p.map(x => `<li>${x}</li>`).join('')}</ol></div>
+      <div class="tip">${ic('brillo')}<p><b>Tip:</b> ${r.tip}</p></div>
+      <button type="button" class="btn grande" id="rHecha">${ic('foto')}¡Lo preparé!</button>`;
+    $('rFav').onclick = () => { if (S.recetasFav[r.id]) delete S.recetasFav[r.id]; else S.recetasFav[r.id] = true; guardar(); $('rFav').classList.toggle('on', !!S.recetasFav[r.id]); popear('#rFav'); };
+    $('rCompras').onclick = () => {
+      const l = listaDe('super'), ya = new Set(l.map(x => x.t.toLowerCase())); let n = 0;
+      r.i.forEach(t => { const lim = t.replace(/^[\d/½¼¾ ]+(tazas?|cucharadas?|cucharaditas?|rebanadas?|paquetes?|puñados?|de)?\s*(de\s+)?/i, '').replace(/\s*\(.*\)$/, '').replace(/^Para (decorar|servir):\s*/i, ''); const t2 = lim.charAt(0).toUpperCase() + lim.slice(1); if (t2 && !ya.has(t2.toLowerCase())) { l.push({ id: nuevoId(), t: t2.slice(0, 50), ok: false }); ya.add(t2.toLowerCase()); n++; } });
+      guardar(); aviso(n ? `Agregué ${n} cositas a tu lista de compras` : 'Ya estaba todo en tu lista');
+    };
+    $('rHecha').onclick = () => { S.regalos[hoyYmd()] = 'desayuno'; guardar(); fiesta('¡Qué rico!', r.t); setTimeout(() => ofrecerFoto(r.t, 'receta'), 3100); };
+  }
+
+  // ---------- ESCRIBIR Y ORGANIZAR ----------
+  const BLOQ = ['menu', 'finanzas', 'tablero'];
+  const autoGuardar = (() => { let t = 0; return () => { clearTimeout(t); t = setTimeout(guardar, 400); }; })();
+  const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+  const dinero = n => (n < 0 ? '–' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // --- Mi día ---
+  let diaVer = null;
+  function pintarDia() {
+    const hoy = hoyYmd(), f = diaVer && diaVer <= masDias(hoy, 30) ? diaVer : hoy, d = S.dias[f] || {}, prio = d.prio || ['', '', ''], hs = d.horas || {};
+    const horas = []; for (let h = 6; h <= 22; h++) horas.push(h);
+    const citas = S.citas.filter(c => c.fecha === f);
+    $('vista').innerHTML = `${titulo('Mi día', 'Organiza tu día con calma.')}
+      <div class="fechas"><button type="button" class="flecha" id="dyAnt" aria-label="Día anterior">${ic('atras')}</button><b>${f === hoy ? 'Hoy, ' : ''}${fechaLarga(f)}</b><button type="button" class="flecha der" id="dySig" aria-label="Día siguiente">${ic('atras')}</button></div>
+      <div class="tarjeta"><h3>${ic('estrella')}Mis 3 prioridades</h3>${prio.map((p, i) => `<div class="grat"><span>${i + 1}</span><input class="campo" data-prio="${i}" maxlength="80" value="${esc(p)}" placeholder="${['Lo más importante de hoy', 'Si me da tiempo', 'Algo para mí'][i]}"></div>`).join('')}</div>
+      ${citas.length ? `<div class="tarjeta"><h3>${ic('calcita')}Mis citas de hoy</h3>${citas.map(c => `<p class="cita-l"><b>${horaTexto(c.h, c.m)} ${ampm(c.h)}</b> ${esc(c.titulo)}</p>`).join('')}</div>` : ''}
+      <div class="tarjeta"><h3>${ic('reloj')}Mi horario</h3><div class="horario">${horas.map(h => `<label><span>${h > 12 ? h - 12 : h}${h < 12 ? 'am' : 'pm'}</span><input class="campo" data-h="${h}" maxlength="80" value="${esc(hs[h] || '')}"></label>`).join('')}</div></div>
+      <div class="tarjeta"><h3>${ic('pluma')}Notas del día</h3><textarea class="campo nota-d" id="dyNota" rows="4" maxlength="2000" placeholder="Lo que no quiero olvidar…">${esc(d.notas || '')}</textarea></div>`;
+    $('dyAnt').onclick = () => { diaVer = masDias(f, -1); pintarDia(); };
+    $('dySig').onclick = () => { diaVer = masDias(f, 1); pintarDia(); };
+    const leer = () => { const x = S.dias[f] || (S.dias[f] = {}); x.prio = [...$('vista').querySelectorAll('[data-prio]')].map(i => i.value); x.horas = {}; $('vista').querySelectorAll('[data-h]').forEach(i => { if (i.value.trim()) x.horas[i.dataset.h] = i.value; }); x.notas = $('dyNota').value; autoGuardar(); };
+    $('vista').querySelectorAll('[data-prio], [data-h], #dyNota').forEach(i => i.oninput = leer);
+  }
+
+  // --- Mis metas ---
+  function pintarMetas() {
+    $('vista').innerHTML = `${titulo('Mis metas', 'Escríbelas, mira tu avance y celebra.')}
+      <button type="button" class="btn grande" id="mtNueva">${ic('mas')}Nueva meta</button>
+      ${S.metas.length ? S.metas.map(m => {
+        const ult = m.reg && m.reg.length ? m.reg[m.reg.length - 1].v : m.inicio, tiene = m.meta != null && m.inicio != null && m.meta !== m.inicio;
+        const pct = tiene ? Math.max(0, Math.min(1, (ult - m.inicio) / (m.meta - m.inicio))) : (m.lograda ? 1 : 0);
+        return `<button type="button" class="tarjeta meta-c" data-meta="${m.id}"><h3>${ic(m.lograda ? 'medalla' : 'meta')}${esc(m.t)}</h3>
+          ${m.porque ? `<p class="meta-porque">«${esc(m.porque)}»</p>` : ''}
+          ${tiene ? `<div class="meta-nums"><span>Empecé: <b>${m.inicio} ${esc(m.unidad || '')}</b></span><span>Voy: <b>${ult} ${esc(m.unidad || '')}</b></span><span>Meta: <b>${m.meta} ${esc(m.unidad || '')}</b></span></div>` : ''}
+          <div class="barra"><i style="width:${Math.round(pct * 100)}%"></i></div><small>${m.lograda ? '¡Lograda!' : Math.round(pct * 100) + '%'}${m.fecha ? ' · para el ' + fechaCorta(m.fecha) : ''}</small></button>`;
+      }).join('') : '<p class="vacio">Escribe tu primera meta: bajar unas libras, ahorrar, leer más, dormir mejor… lo que tú quieras.</p>'}`;
+    $('mtNueva').onclick = () => { if (!completo() && S.metas.length >= 1) { LLAVE.bloqueo(); return; } hojaMeta(); };
+    $('vista').querySelectorAll('[data-meta]').forEach(b => b.onclick = () => hojaMeta(S.metas.find(m => m.id === b.dataset.meta)));
+  }
+  function hojaMeta(m) {
+    const nueva = !m; m = m || { id: nuevoId(), t: '', porque: '', fecha: '', unidad: '', inicio: null, meta: null, reg: [] };
+    abrirHoja(`<h3>${nueva ? 'Nueva meta' : 'Mi meta'}</h3>
+      <label class="et">Mi meta</label><input class="campo" id="mT" maxlength="80" value="${esc(m.t)}" placeholder="Ej.: Bajar 8 libras">
+      <label class="et">¿Por qué la quiero?</label><textarea class="campo" id="mP" rows="2" maxlength="300" placeholder="Ej.: para sentirme ligera y con energía">${esc(m.porque || '')}</textarea>
+      <label class="et">¿Para cuándo?</label><input class="campo" id="mF" type="date" value="${m.fecha || ''}">
+      <label class="et">Si se mide con números (opcional)</label>
+      <div class="tres"><input class="campo" id="mI" inputmode="decimal" placeholder="Empiezo" value="${m.inicio ?? ''}"><input class="campo" id="mM" inputmode="decimal" placeholder="Meta" value="${m.meta ?? ''}"><input class="campo" id="mU" maxlength="12" placeholder="libras, $…" value="${esc(m.unidad || '')}"></div>
+      ${!nueva && m.meta != null ? `<label class="et">Anotar cómo voy hoy</label><div class="tres"><input class="campo" id="mV" inputmode="decimal" placeholder="Hoy voy en…"><button type="button" class="btn" id="mAnotar">Anotar</button></div>
+        ${m.reg.length ? `<div class="meta-reg">${m.reg.slice(-6).reverse().map(r => `<span>${fechaCorta(r.f)}: <b>${r.v} ${esc(m.unidad || '')}</b></span>`).join('')}</div>` : ''}` : ''}
+      ${!nueva ? `<label class="check-l"><input type="checkbox" id="mL" ${m.lograda ? 'checked' : ''}> ¡La logré!</label>` : ''}
+      <div class="acciones">${nueva ? '<button type="button" class="btn sec" id="mNo">Cancelar</button>' : '<button type="button" class="btn sec" id="mBorrar">Borrar</button>'}<button type="button" class="btn" id="mOk">Guardar</button></div>`);
+    const tomar = () => { m.t = $('mT').value.trim(); m.porque = $('mP').value.trim(); m.fecha = $('mF').value; m.inicio = num($('mI').value); m.meta = num($('mM').value); m.unidad = $('mU').value.trim(); };
+    $('mOk').onclick = () => {
+      tomar(); if (!m.t) { aviso('Escribe tu meta'); return; }
+      const antes = m.lograda; if ($('mL')) m.lograda = $('mL').checked;
+      if (nueva) S.metas.push(m); guardar(); cerrarHoja(); pintarMetas();
+      if (m.lograda && !antes) fiesta('¡Meta lograda!', m.t);
+    };
+    if ($('mNo')) $('mNo').onclick = cerrarHoja;
+    if ($('mBorrar')) $('mBorrar').onclick = () => { if (!confirm('¿Borrar esta meta?')) return; S.metas = S.metas.filter(x => x.id !== m.id); guardar(); cerrarHoja(); pintarMetas(); };
+    if ($('mAnotar')) $('mAnotar').onclick = () => {
+      const v = num($('mV').value); if (v == null) { aviso('Escribe un número'); return; }
+      tomar(); const f = hoyYmd(); m.reg = (m.reg || []).filter(r => r.f !== f); m.reg.push({ f, v }); guardar(); cerrarHoja(); pintarMetas();
+      const ok = m.meta > m.inicio ? v >= m.meta : v <= m.meta; if (ok) fiesta('¡Llegaste a tu meta!', m.t); else aviso('Anotado. ¡Vas muy bien!');
+    };
+  }
+
+  // --- Mis notas ---
+  function pintarNotas() {
+    const ls = S.notas.slice().sort((a, b) => b.ts - a.ts);
+    $('vista').innerHTML = `${titulo('Mis notas', 'Un lugar para escribir lo que quieras.')}
+      <button type="button" class="btn grande" id="ntNueva">${ic('pluma')}Escribir una nota</button>
+      ${ls.length ? `<div class="notas">${ls.map(n => `<button type="button" class="nota-c" data-nota="${n.id}"><b>${esc(n.t || 'Sin título')}</b><p>${esc((n.txt || '').slice(0, 110))}</p><small>${fechaCorta(ymd(new Date(n.ts)))}</small></button>`).join('')}</div>` : '<p class="vacio">Tus ideas, tus listas, lo que sientes… todo cabe aquí.</p>'}`;
+    $('ntNueva').onclick = () => { if (!completo() && S.notas.length >= 3) { LLAVE.bloqueo(); return; } ir('nota'); };
+    $('vista').querySelectorAll('[data-nota]').forEach(b => b.onclick = () => ir('nota', b.dataset.nota));
+  }
+  function pintarNota(id) {
+    let n = S.notas.find(x => x.id === id);
+    $('vista').innerHTML = `${titulo(n ? 'Mi nota' : 'Nota nueva', '')}
+      <div class="tarjeta hoja-nota"><input class="campo nota-t" id="nT" maxlength="80" placeholder="Título" value="${esc(n ? n.t : '')}">
+      <textarea class="campo nota-d" id="nX" rows="14" maxlength="8000" placeholder="Escribe aquí…">${esc(n ? n.txt : '')}</textarea>
+      <p class="guardado" id="nG">${ic('palomita')}Guardado</p></div>
+      ${n ? `<button type="button" class="dejar" id="nB">Borrar esta nota</button>` : ''}`;
+    const escribir = () => {
+      if (!n) { n = { id: nuevoId(), t: '', txt: '', ts: Date.now() }; S.notas.push(n); }
+      n.t = $('nT').value; n.txt = $('nX').value; n.ts = Date.now(); autoGuardar();
+      const g = $('nG'); g.classList.remove('ver'); void g.offsetWidth; g.classList.add('ver');
+    };
+    $('nT').oninput = escribir; $('nX').oninput = escribir;
+    if ($('nB')) $('nB').onclick = () => { if (!confirm('¿Borrar esta nota?')) return; S.notas = S.notas.filter(x => x.id !== n.id); guardar(); ir('notas'); };
+    if (!n) setTimeout(() => $('nT').focus(), 300);
+  }
+
+  // --- Menú de la semana ---
+  const COMIDAS = [['des', 'Desayuno'], ['alm', 'Almuerzo'], ['cen', 'Cena'], ['mer', 'Merienda']];
+  const DIAS_SEM = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  let menuSem = 0;
+  function lunesDe(off) { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return ymd(d); }
+  function pintarMenu() {
+    if (!completo()) { LLAVE.bloqueo(); return ir('inicio'); }
+    const lun = lunesDe(menuSem), sem = S.menu[lun] || {};
+    $('vista').innerHTML = `${titulo('Menú de la semana', 'Organiza lo que vas a comer y compra solo lo que necesitas.')}
+      <div class="fechas"><button type="button" class="flecha" id="muAnt">${ic('atras')}</button><b>Semana del ${fechaCorta(lun)}</b><button type="button" class="flecha der" id="muSig">${ic('atras')}</button></div>
+      ${DIAS_SEM.map((dn, i) => `<div class="tarjeta menu-dia"><h3>${dn}</h3>${COMIDAS.map(([k, t]) => `<label class="menu-f"><span>${t}</span><input class="campo" list="recLista" data-d="${i}" data-c="${k}" maxlength="80" value="${esc((sem[i] || {})[k] || '')}"></label>`).join('')}</div>`).join('')}
+      <datalist id="recLista">${RECETAS.map(r => `<option value="${r.t}">`).join('')}</datalist>
+      <button type="button" class="btn grande" id="muCompras">${ic('bolsa')}Pasar las recetas a mi lista de compras</button>`;
+    $('muAnt').onclick = () => { menuSem--; pintarMenu(); }; $('muSig').onclick = () => { menuSem++; pintarMenu(); };
+    $('vista').querySelectorAll('[data-d]').forEach(i => i.oninput = () => { const s = S.menu[lun] || (S.menu[lun] = {}); const d = s[i.dataset.d] || (s[i.dataset.d] = {}); d[i.dataset.c] = i.value; autoGuardar(); });
+    $('muCompras').onclick = () => {
+      const s = S.menu[lun] || {}, usadas = RECETAS.filter(r => Object.values(s).some(d => Object.values(d || {}).some(v => v && v.toLowerCase() === r.t.toLowerCase())));
+      if (!usadas.length) { aviso('Escoge recetas de la lista al escribir tu menú'); return; }
+      const l = listaDe('super'), ya = new Set(l.map(x => x.t.toLowerCase())); let n = 0;
+      usadas.forEach(r => r.i.forEach(t => { const lim = t.replace(/^[\d/½¼¾ ]+(tazas?|cucharadas?|cucharaditas?|rebanadas?|paquetes?|puñados?|de)?\s*(de\s+)?/i, '').replace(/\s*\(.*\)$/, '').replace(/^Para (decorar|servir):\s*/i, ''); const t2 = lim.charAt(0).toUpperCase() + lim.slice(1); if (t2 && !ya.has(t2.toLowerCase())) { l.push({ id: nuevoId(), t: t2.slice(0, 50), ok: false }); ya.add(t2.toLowerCase()); n++; } }));
+      guardar(); aviso(n ? `Agregué ${n} cositas a tu lista de compras` : 'Ya estaba todo en tu lista');
+    };
+  }
+
+  // --- Mis finanzas ---
+  const CATS_G = ['Casa', 'Comida', 'Transporte', 'Cuidado personal', 'Salud', 'Niños', 'Ropa', 'Salidas', 'Deudas', 'Ahorro', 'Otros'];
+  let finMes = null;
+  function pintarFinanzas() {
+    if (!completo()) { LLAVE.bloqueo(); return ir('inicio'); }
+    if (!finMes) finMes = hoyYmd().slice(0, 7);
+    const [y, m] = finMes.split('-').map(Number), F = S.finanzas[finMes] || { ing: [], gas: [] };
+    const ti = F.ing.reduce((a, x) => a + (x.v || 0), 0), tg = F.gas.reduce((a, x) => a + (x.v || 0), 0);
+    const porCat = {}; F.gas.forEach(x => { porCat[x.cat] = (porCat[x.cat] || 0) + (x.v || 0); });
+    $('vista').innerHTML = `${titulo('Mis finanzas', 'Lo que entra, lo que sale y lo que te queda.')}
+      <div class="fechas"><button type="button" class="flecha" id="fiAnt">${ic('atras')}</button><b>${cap(MESES[m - 1])} ${y}</b><button type="button" class="flecha der" id="fiSig">${ic('atras')}</button></div>
+      <div class="stats fin"><div><b>${dinero(ti)}</b><small>me entró</small></div><div><b>${dinero(tg)}</b><small>gasté</small></div><div class="${ti - tg < 0 ? 'neg' : ''}"><b>${dinero(ti - tg)}</b><small>me queda</small></div></div>
+      ${tg ? `<div class="tarjeta"><h3>${ic('barras')}¿En qué se me va?</h3>${Object.entries(porCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="barra-fila"><div class="info"><div><span>${c}</span><span>${dinero(v)}</span></div><div class="barra"><i style="width:${Math.round(v / tg * 100)}%"></i></div></div></div>`).join('')}</div>` : ''}
+      ${[['ing', 'Lo que me entra', 'dinero'], ['gas', 'Lo que gasto', 'bolsa']].map(([k, t, i]) => `<div class="tarjeta"><h3>${ic(i)}${t}</h3>
+        ${F[k].map(x => `<div class="fin-l"><span>${esc(x.t)}${x.cat ? `<small>${x.cat}</small>` : ''}</span><b>${dinero(x.v)}</b><button type="button" class="x" data-quitar="${k}:${x.id}" aria-label="Quitar">×</button></div>`).join('') || '<p class="vacio">Nada todavía.</p>'}
+        <form class="fin-f" data-f="${k}"><input class="campo" name="t" maxlength="50" placeholder="${k === 'ing' ? 'Ej.: Mi sueldo' : 'Ej.: Supermercado'}" required><input class="campo" name="v" inputmode="decimal" placeholder="$" required>${k === 'gas' ? `<select class="campo" name="c">${CATS_G.map(c => `<option>${c}</option>`).join('')}</select>` : ''}<button type="submit" class="btn mini">${ic('mas')}</button></form></div>`).join('')}`;
+    $('fiAnt').onclick = () => { finMes = ymd(new Date(y, m - 2, 1)).slice(0, 7); pintarFinanzas(); };
+    $('fiSig').onclick = () => { finMes = ymd(new Date(y, m, 1)).slice(0, 7); pintarFinanzas(); };
+    $('vista').querySelectorAll('.fin-f').forEach(f => f.onsubmit = e => {
+      e.preventDefault(); const v = num(f.v.value); if (v == null) { aviso('Escribe la cantidad'); return; }
+      const X = S.finanzas[finMes] || (S.finanzas[finMes] = { ing: [], gas: [] }); X[f.dataset.f].push({ id: nuevoId(), t: f.t.value.trim(), v, cat: f.c ? f.c.value : '' }); guardar(); pintarFinanzas();
+    });
+    $('vista').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.quitar.split(':'); S.finanzas[finMes][k] = S.finanzas[finMes][k].filter(x => x.id !== id); guardar(); pintarFinanzas(); });
+  }
+
+  // --- Mi tablero (collage para visualizar lo que quiero) ---
+  const FONDOS_T = [['corcho', 'Corcho'], ['rasgado-rosa', 'Rasgado'], ['lunares', 'Lunares'], ['marco-rosas', 'Rosas'], ['cuadros-rosa', 'Cuadritos'], ['kraft', 'Kraft']];
+  let tSel = null;
+  async function pintarTablero() {
+    if (!completo()) { LLAVE.bloqueo(); return ir('inicio'); }
+    S.tableroFondo = S.tableroFondo || 'corcho';
+    const fotos = await fotosTodas(), porId = Object.fromEntries(fotos.map(f => [f.id, f]));
+    S.tablero = S.tablero.filter(it => it.tipo !== 'foto' || porId[it.fid]);
+    $('vista').innerHTML = `${titulo('Mi tablero', 'Pon tus fotos y frases: visualiza lo que quieres lograr.')}
+      <div class="tablero" id="tab" style="background-image:url(/static/fondos/${S.tableroFondo}.webp)">${S.tablero.map((it, i) => `<div class="t-item ${it.tipo}${it.id === tSel ? ' sel' : ''}" data-t="${it.id}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;transform:translate(-50%,-50%) rotate(${it.r || 0}deg);z-index:${i + 1}">${it.tipo === 'foto' ? `<img src="${urlDe(porId[it.fid])}" alt="" draggable="false">` : `<span>${esc(it.txt)}</span>`}</div>`).join('')}
+        ${S.tablero.length ? '' : '<p class="tab-vacio">Toca «Foto» o «Frase» para empezar tu tablero</p>'}</div>
+      <div class="t-ctrl" id="tCtrl" ${tSel ? '' : 'hidden'}><button type="button" data-a="menos">Achicar</button><button type="button" data-a="mas">Agrandar</button><button type="button" data-a="girar">Girar</button><button type="button" data-a="frente">Al frente</button><button type="button" data-a="quitar">Quitar</button></div>
+      <div class="t-agregar"><button type="button" class="btn" id="tFoto">${ic('foto')}Foto</button><button type="button" class="btn" id="tAlbum">${ic('carpeta')}Del álbum</button><button type="button" class="btn" id="tFrase">${ic('pluma')}Frase</button></div>
+      <label class="et-lista">Fondo del tablero</label><div class="t-fondos">${FONDOS_T.map(([k, n]) => `<button type="button" data-fondo="${k}" class="${k === S.tableroFondo ? 'on' : ''}" style="background-image:url(/static/fondos/${k}_t.webp)" aria-label="${n}"></button>`).join('')}</div>`;
+    const tab = $('tab');
+    const poner = it => { it.id = nuevoId(); const k = S.tablero.length; it.x = [32, 68, 30, 70, 50, 34, 66][k % 7] + (Math.random() * 6 - 3); it.y = [26, 30, 64, 68, 48, 84, 86][k % 7] + (Math.random() * 6 - 3); it.r = Math.round(Math.random() * 8 - 4); S.tablero.push(it); tSel = it.id; guardar(); pintarTablero(); };
+    $('tFoto').onclick = () => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const blob = await comprimir(f), id = nuevoId(); await fotoPoner({ id, ts: Date.now(), fecha: hoyYmd(), texto: '', que: 'tablero', blob }); poner({ tipo: 'foto', fid: id, w: 38 }); };
+      inp.click();
+    };
+    $('tAlbum').onclick = () => {
+      const deAlbum = fotos.filter(f => f.que !== 'tablero');
+      if (!deAlbum.length) { aviso('Tu álbum todavía no tiene fotos'); return; }
+      abrirHoja(`<h3>Escoge una foto de tu álbum</h3><div class="t-escoger">${deAlbum.slice(0, 60).map(f => `<button type="button" data-fe="${f.id}"><img src="${urlDe(f)}" alt=""></button>`).join('')}</div>`);
+      $('hoja').querySelectorAll('[data-fe]').forEach(b => b.onclick = () => { cerrarHoja(); poner({ tipo: 'foto', fid: b.dataset.fe, w: 38 }); });
+    };
+    $('tFrase').onclick = () => {
+      abrirHoja(`<h3>Una frase para tu tablero</h3><input class="campo" id="tfT" maxlength="60" placeholder="Ej.: Este año me elijo a mí">
+        <div class="chips">${['Me elijo a mí', 'Salud y paz', 'Mi casa soñada', 'Viajar más', 'Ahorrar', 'Brillar', '2027 es mi año'].map(t => `<button type="button">${t}</button>`).join('')}</div>
+        <div class="acciones"><button type="button" class="btn sec" id="tfNo">Cancelar</button><button type="button" class="btn" id="tfOk">Poner</button></div>`);
+      $('hoja').querySelectorAll('.chips button').forEach(b => b.onclick = () => { $('tfT').value = b.textContent; });
+      $('tfNo').onclick = cerrarHoja;
+      $('tfOk').onclick = () => { const t = $('tfT').value.trim(); if (!t) return; cerrarHoja(); poner({ tipo: 'frase', txt: t, w: 40 }); };
+    };
+    $('vista').querySelectorAll('[data-fondo]').forEach(b => b.onclick = () => { S.tableroFondo = b.dataset.fondo; guardar(); pintarTablero(); });
+    $('tCtrl').onclick = e => {
+      const a = e.target.closest('[data-a]'); if (!a || !tSel) return; const i = S.tablero.findIndex(x => x.id === tSel); if (i < 0) return; const it = S.tablero[i];
+      if (a.dataset.a === 'mas') it.w = Math.min(95, it.w * 1.15); if (a.dataset.a === 'menos') it.w = Math.max(10, it.w / 1.15);
+      if (a.dataset.a === 'girar') it.r = ((it.r || 0) + 8 + 180) % 360 - 180;
+      if (a.dataset.a === 'frente') S.tablero.push(S.tablero.splice(i, 1)[0]);
+      if (a.dataset.a === 'quitar') { S.tablero.splice(i, 1); tSel = null; }
+      guardar(); pintarTablero();
+    };
+    tab.onpointerdown = e => {
+      const el = e.target.closest('[data-t]');
+      if (!el) { if (tSel) { tSel = null; pintarTablero(); } return; }
+      e.preventDefault(); const it = S.tablero.find(x => x.id === el.dataset.t); if (!it) return;
+      if (tSel !== it.id) { tSel = it.id; tab.querySelectorAll('.t-item').forEach(x => x.classList.toggle('sel', x === el)); $('tCtrl').hidden = false; }
+      const rc = tab.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, ox = it.x, oy = it.y; el.setPointerCapture(e.pointerId);
+      el.onpointermove = ev => { it.x = Math.max(0, Math.min(100, ox + (ev.clientX - x0) / rc.width * 100)); it.y = Math.max(0, Math.min(100, oy + (ev.clientY - y0) / rc.height * 100)); el.style.left = it.x + '%'; el.style.top = it.y + '%'; };
+      el.onpointerup = () => { el.onpointermove = null; guardar(); };
+    };
   }
 
   // ---------- hojas ----------
