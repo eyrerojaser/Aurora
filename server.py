@@ -1804,7 +1804,9 @@ def obtener_cartas_reveladas():
 # ===== PREMIUM: se comprueba en el servidor, no solo en la pantalla =====
 def _emails_premium_gratis():
     """Emails con Premium sin pagar (la dueña, pruebas). Variable PREMIUM_EMAILS, separados por coma."""
-    return {e.strip().lower() for e in (os.environ.get('PREMIUM_EMAILS') or os.environ.get('PREMIUN_EMAILS') or '').split(',') if e.strip()}
+    lista = {e.strip().lower() for e in (os.environ.get('PREMIUM_EMAILS') or os.environ.get('PREMIUN_EMAILS') or '').split(',') if e.strip()}
+    lista.add(ADMIN_EMAIL.lower())   # la dueña siempre entra a todo
+    return lista
 
 # Mientras la app se prepara, todo está abierto para todas (sin candados ni pagos).
 # Para activar las suscripciones al lanzar: en Render poner PREMIUM_ACTIVO = 1
