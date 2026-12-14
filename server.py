@@ -1906,8 +1906,8 @@ def verificar_premium():
 
 # Planes de Aurora Premium. Los precios los fija el servidor (en centavos de dólar).
 PLANES_PREMIUM = {
-    'mensual': {'monto': 699, 'intervalo': 'month', 'descripcion': 'Suscripción mensual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
-    'anual': {'monto': 6999, 'intervalo': 'year', 'descripcion': 'Suscripción anual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
+    'mensual': {'monto': 999, 'intervalo': 'month', 'descripcion': 'Suscripción mensual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
+    'anual': {'monto': 9999, 'intervalo': 'year', 'descripcion': 'Suscripción anual a Nació la Reina Premium - Tu Guía de Empoderamiento'},
 }
 DIAS_PRUEBA_GRATIS = 7   # solo la primera vez que alguien se suscribe
 

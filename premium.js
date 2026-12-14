@@ -49,7 +49,7 @@ async function verificarEstadoPremium() {
     }
 }
 
-// plan: 'mensual' ($6.99 al mes) o 'anual' ($69.99 al año). La primera vez incluye 7 días gratis.
+// plan: 'mensual' ($9.99 al mes) o 'anual' ($99.99 al año). La primera vez incluye 7 días gratis.
 async function iniciarCheckout(plan, boton) {
     if (plan !== 'anual') plan = 'mensual';
     const botones = document.querySelectorAll('.btn-plan-premium');
