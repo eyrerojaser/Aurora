@@ -5,7 +5,7 @@
 .portada.pd .pt-ovalo { box-shadow: 0 0 0 3px var(--oro2), 0 0 0 9px #F9ECEE, 0 0 0 10.5px var(--oro2), 0 10px 26px rgba(142, 84, 102, .18); }
 .portada.pd .pt-ovalo img { width: auto; height: 330px; margin-top: 0; }
 .portada.pd .pt-anio { color: #A87F2E; margin-top: 2px; }
-.portada.pd .gv { background: linear-gradient(180deg, #E2BE6A 0%, #B98A2C 55%, #9C7424 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; padding: 0 .15em; }
+.portada.pd .gv { background: linear-gradient(180deg, #E2BE6A 0%, #B98A2C 55%, #9C7424 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; padding: .18em .55em .26em; margin: 12px -.4em -.26em; }
 .portada.pd .frase { color: #7A4E66; }
 .portada.pd .firma { color: #B98A2C; }
 
