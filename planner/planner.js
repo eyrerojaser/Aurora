@@ -51,6 +51,8 @@
     reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     medalla: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 3.5h7L13.6 9.3M8.5 3.5l1.9 5.8"/><path d="M12 11.8l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
     foto: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+    menos: '<path d="M6 12h12"/>',
+    agrandar: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
     bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"/><path d="M8.5 20h7"/><path d="M8 8.5c0-1.7 1.2-3 3-3M13 9c.4-2.2 2-3.5 4-3.5"/>',
     tablero: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8h4v5H7ZM13.5 8h4M13.5 11h4M7 16h10.5"/>',
     corona: '<path d="M4 17.5 5 8l4.5 4 2.5-6 2.5 6L19 8l1 9.5Z"/><path d="M4.5 20h15"/>',
@@ -132,6 +134,7 @@
   // ---------- navegación ----------
   let vistaActual = 'inicio';
   function ir(v, arg) {
+    if (vent) { const w = vent; vent = null; w.remove(); }
     vistaActual = v;
     document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.v === (['cat', 'citas', 'compras', 'diario', 'retos', 'rituales', 'momento', 'mueve', 'recetas', 'receta', 'dia', 'metas', 'notas', 'nota', 'menu', 'finanzas', 'tablero'].includes(v) ? 'inicio' : v === 'calendario' ? 'progreso' : v)));
     const m = $('vista'); m.className = ''; void m.offsetWidth; m.className = 'entra';
@@ -147,13 +150,14 @@
   // ---------- INICIO ----------
   function pintarInicio() {
     const f = hoyYmd(), n = nombre(), d = S.diario[f] || {};
-    const tiles = ORDEN.map(k => {
-      const fr = fraccion(k, f), tx = fr >= 1 ? 'Listo' : fr > 0 ? Math.round(fr * 100) + '%' : '';
-      return `<button type="button" class="tile${fr >= 1 ? ' completo' : ''}" data-cat="${k}">${tx ? `<span class="hoy">${tx}</span>` : ''}${fr > 0 && fr < 1 ? `<span class="tile-barra"><i style="width:${Math.round(fr * 100)}%"></i></span>` : ''}${ic(CATS[k].ic)}${CATS[k].t.replace(' ', '<br>')}</button>`;
+    const iconosCats = ORDEN.map(k => {
+      const fr = fraccion(k, f);
+      return `<button type="button" class="icono${fr >= 1 ? ' listo' : ''}" data-cat="${k}" style="--p:${Math.round(fr * 100)}">${ic(CATS[k].ic)}<span>${CATS[k].t.replace('Cuidado ', '').replace('Bienestar ', '').replace(/^./, c => c.toUpperCase())}</span></button>`;
     }).join('');
+    const cand = completo() ? '' : `<i class="cand">${ic('corona')}</i>`;
     const act = retoActivo()[0], hAct = act ? hechosReto(act).length : 0;
     $('vista').innerHTML = `
-      <div class="hero"><img src="/planner/img/hero.webp" alt=""><div><h1>Mi Planner<br>de Autocuidado</h1><p>Tu espacio para cuidar de ti,<br>por dentro y por fuera.</p></div></div>
+      <div class="hero corto"><img src="/planner/img/hero.webp" alt=""><div><h1>Mi Planner de Autocuidado</h1></div></div>
       <div class="hoy-card">
         <div class="hoy-arriba"><div><small>${cap(fechaLarga(f))}</small><b>${n ? `Hola, ${esc(n)}` : 'Hola, reina'}</b></div><button type="button" class="coronas" data-ir="retos" aria-label="Mis coronitas">${CORONA_SVG}<span>${coronas()}</span></button></div>
         <p class="afirm-hoy">«${afirmDe(f)}»</p>
@@ -162,32 +166,32 @@
       ${cajitaHTML(f)}
       ${act ? `<button type="button" class="reto-mini" data-ir="retos">${ic(act.ic)}<div><small>Tu reto</small><b>${act.t}</b><span class="barra"><i style="width:${Math.round(hAct / act.n * 100)}%"></i></span></div><em>${hAct}/${act.n}</em></button>` : ''}
       ${regalosHTML(f)}
-      <button type="button" class="album-mini" data-ir="album" id="iAlbum"><span class="am-fotos"></span><span><b>Mi álbum de autocuidado</b><small>Guarda tus momentos en fotos</small></span>${ic('foto')}</button>
-      <div class="seccion">Mis cuidados</div>
-      <div class="tiles">${tiles}
-        <button type="button" class="tile" data-ir="citas">${ic('calcita')}Citas<br>personales</button>
-        <button type="button" class="tile" data-ir="plan">${ic('plan')}Plan semanal<br>de autocuidado</button>
-        <button type="button" class="tile ancho" data-ir="compras">${pendientes() ? `<span class="hoy">${pendientes()} por comprar</span>` : ''}${ic('bolsa')}Lista de compras</button></div>
+      <div class="seccion">Mis cuidados<small>Toca y se abre en una ventanita</small></div>
+      <div class="iconos">${iconosCats}
+        <button type="button" class="icono" data-ir="plan">${ic('plan')}<span>Mi plan<br>semanal</span></button>
+        <button type="button" class="icono" data-ir="citas">${ic('calcita')}<span>Citas</span></button></div>
       <div class="seccion">Me organizo</div>
-      <div class="tiles mas org">
-        <button type="button" class="tile esp" data-ir="dia">${ic('reloj')}<b>Mi día</b><small>Prioridades y horario</small></button>
-        <button type="button" class="tile esp" data-ir="metas">${ic('meta')}<b>Mis metas</b><small>${S.metas.length ? S.metas.filter(m => !m.lograda).length + ' en camino' : 'Escríbelas aquí'}</small></button>
-        <button type="button" class="tile esp" data-ir="notas">${ic('nota')}<b>Mis notas</b><small>Para escribir libre</small></button>
-        <button type="button" class="tile esp" data-ir="menu">${ic('manzana')}<b>Menú semanal</b><small>Qué voy a comer</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button>
-        <button type="button" class="tile esp" data-ir="finanzas">${ic('dinero')}<b>Mis finanzas</b><small>Entra, sale y queda</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button>
-        <button type="button" class="tile esp" data-ir="tablero">${ic('tablero')}<b>Mi tablero</b><small>Collage de mis sueños</small>${completo() ? '' : `<i class="cand">${ic('corona')}</i>`}</button></div>
+      <div class="iconos">
+        <button type="button" class="icono" data-ir="dia">${ic('reloj')}<span>Mi día</span></button>
+        <button type="button" class="icono" data-ir="metas">${ic('meta')}<span>Metas</span></button>
+        <button type="button" class="icono" data-ir="notas">${ic('nota')}<span>Notas</span></button>
+        <button type="button" class="icono" data-ir="compras">${pendientes() ? `<i class="num">${pendientes()}</i>` : ''}${ic('bolsa')}<span>Compras</span></button>
+        <button type="button" class="icono" data-ir="menu">${cand}${ic('manzana')}<span>Menú</span></button>
+        <button type="button" class="icono" data-ir="finanzas">${cand}${ic('dinero')}<span>Finanzas</span></button>
+        <button type="button" class="icono" data-ir="tablero">${cand}${ic('tablero')}<span>Tablero</span></button>
+        <button type="button" class="icono" data-ir="calendario">${ic('calendario')}<span>Calendario</span></button></div>
       <div class="seccion">Más para ti</div>
-      <div class="tiles mas">
-        <button type="button" class="tile esp" data-ir="mueve">${ic('pesa')}<b>Muévete</b><small>Rutinas en casa</small></button>
-        <button type="button" class="tile esp" data-ir="recetas">${ic('taza')}<b>Recetas</b><small>${RECETAS.some(esNueva) ? '✨ ¡Receta nueva!' : 'Smoothies, bowls y más'}</small></button>
-        <button type="button" class="tile esp" data-ir="diario">${ic('pluma')}<b>Mi diario</b><small>${diarioEscrito(f) ? 'Ya escribiste hoy' : 'Cómo me siento hoy'}</small></button>
-        <button type="button" class="tile esp" data-ir="calendario">${ic('calendario')}<b>Mi calendario</b><small>${racha() ? `${racha()} días seguidos` : 'Mi mes de autocuidado'}</small></button>
-        <button type="button" class="tile esp" data-ir="retos">${ic('medalla')}<b>Retos</b><small>Gana coronitas</small></button>
-        <button type="button" class="tile esp" data-ir="rituales">${ic('vela')}<b>Rituales</b><small>Momentos guiados</small></button></div>`;
+      <div class="iconos">
+        <button type="button" class="icono" data-ir="mueve">${ic('pesa')}<span>Muévete</span></button>
+        <button type="button" class="icono" data-ir="recetas">${RECETAS.some(esNueva) ? '<i class="num">✨</i>' : ''}${ic('taza')}<span>Recetas</span></button>
+        <button type="button" class="icono" data-ir="rituales">${ic('vela')}<span>Rituales</span></button>
+        <button type="button" class="icono" data-ir="diario">${ic('pluma')}<span>Diario</span></button>
+        <button type="button" class="icono" data-ir="retos">${ic('medalla')}<span>Retos</span></button>
+        <button type="button" class="icono" data-ir="album">${ic('foto')}<span>Álbum</span></button></div>`;
     activarCajita(f);
     $('vista').querySelectorAll('[data-momento]').forEach(b => b.onclick = () => ir('momento', b.dataset.momento));
     fotosTodas().then(l => { const el = $('iAlbum'); if (!el) return; const ult = l.filter(x => x.que !== 'tablero').slice(0, 3); if (ult.length) { el.querySelector('.am-fotos').innerHTML = ult.map(x => `<img src="${urlDe(x)}" alt="">`).join(''); el.querySelector('small').textContent = `${l.filter(x => x.que !== 'tablero' && x.fecha.startsWith(hoyYmd().slice(0, 7))).length} momentos este mes`; } else el.querySelector('.am-fotos').innerHTML = ic('foto'); }).catch(() => { });
-    $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => ir('cat', b.dataset.cat));
+    $('vista').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => abrirVentana(b.dataset.cat));
     $('vista').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
     $('iAnimos').onclick = e => {
       const b = e.target.closest('[data-animo]'); if (!b) return; const x = diarioDe(f);
@@ -200,65 +204,127 @@
   // ---------- un cuidado ----------
   let tabActual = {};
   const VASO = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><clipPath id="cv"><path d="M5 4h30l-4 44H9z"/></clipPath></defs><g clip-path="url(#cv)"><rect class="agua-l" x="0" y="14" width="40" height="40"/><path class="ola" d="M0 14q5-3 10 0t10 0 10 0 10 0v6H0z"/></g><path d="M5 4h30l-4 44H9z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
-  function pintarCat(k) {
+  function pintarCat(k, el) {
+    const enV = !!el; el = el || $('vista'); const q = x => el.querySelector(x), re = () => pintarCat(k, enV ? el : undefined);
     const C = CATS[k], f = hoyYmd(), tk = tabActual[k] || C.tabs[0][0], pasos = S.pasos[k][tk], h = new Set(hechosDe(k, f));
     const n = Math.floor((deYmd(f) - new Date(deYmd(f).getFullYear(), 0, 0)) / 864e5), tip = C.tips[n % C.tips.length];
     const aguaN = (S.agua || {})[f] || 0;
-    $('vista').innerHTML = `${titulo(C.t)}
-      ${C.foto ? `<div class="foto"><img src="/planner/img/${C.foto}.webp" alt=""></div>` : `<div class="banda">${ic(C.ic)}<img src="/planner/img/loto.webp" alt=""></div>`}
-      ${C.agua ? `<div class="tarjeta"><h3>${ic('gota')}Hidratación<span class="cuenta">${aguaN >= 8 ? '¡Lo lograste!' : `${aguaN} de 8 vasos`}</span></h3><div class="vasos" id="vasos">${Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < aguaN ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('')}</div></div>` : ''}
+    el.innerHTML = `${enV ? '' : titulo(C.t)}
+      ${enV ? '' : C.foto ? `<div class="foto"><img src="/planner/img/${C.foto}.webp" alt=""></div>` : `<div class="banda">${ic(C.ic)}<img src="/planner/img/loto.webp" alt=""></div>`}
+      ${C.agua ? `<div class="tarjeta"><h3>${ic('gota')}Hidratación<span class="cuenta">${aguaN >= 8 ? '¡Lo lograste!' : `${aguaN} de 8 vasos`}</span></h3><div class="vasos" data-k="vasos">${Array.from({ length: 8 }, (_, i) => `<button type="button" class="vaso${i < aguaN ? ' lleno' : ''}" data-v="${i + 1}" aria-label="Vaso ${i + 1}">${VASO}</button>`).join('')}</div></div>` : ''}
       ${C.tabs.length > 1 ? `<div class="tabs">${C.tabs.map(([t, nom]) => `<button type="button" data-tab="${t}" class="${t === tk ? 'on' : ''}">${nom}</button>`).join('')}</div>` : ''}
-      <div class="tarjeta"><div id="pasos">${pasos.map(p => `<div class="paso${h.has(p.id) ? ' ok' : ''}" data-p="${p.id}"><span class="caja">${h.has(p.id) ? ic('palomita') : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar este paso">×</button></div>`).join('') || '<p class="vacio">Agrega tu primer paso.</p>'}</div>
-        <button type="button" class="agregar" id="bAgregar">${ic('mas')}Agregar paso</button>
-        <form class="nuevo" id="fNuevo" hidden><input id="iNuevo" maxlength="60" placeholder="Escribe tu paso" autocomplete="off"><button type="submit">Agregar</button></form></div>
+      <div class="tarjeta"><div data-k="pasos">${pasos.map(p => `<div class="paso${h.has(p.id) ? ' ok' : ''}" data-p="${p.id}"><span class="caja">${h.has(p.id) ? ic('palomita') : ''}</span><span class="tx">${esc(p.t)}</span><button type="button" class="x" data-quitar="${p.id}" aria-label="Quitar este paso">×</button></div>`).join('') || '<p class="vacio">Agrega tu primer paso.</p>'}</div>
+        <button type="button" class="agregar" data-k="bAgregar">${ic('mas')}Agregar paso</button>
+        <form class="nuevo" data-k="fNuevo" hidden><input data-k="iNuevo" maxlength="60" placeholder="Escribe tu paso" autocomplete="off"><button type="submit">Agregar</button></form></div>
       <div class="tarjeta tip">${ic('foco')}<div><b>Tip de la Reina</b><p>${tip}</p></div></div>`;
     const libre = () => { if (completo() || LIBRES.includes(k)) return true; LLAVE.bloqueo(); return false; };
-    $('vista').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabActual[k] = b.dataset.tab; pintarCat(k); });
-    $('pasos').onclick = e => {
-      const q = e.target.closest('[data-quitar]');
-      if (q) { if (!confirm('¿Quitar este paso de tu rutina?')) return; S.pasos[k][tk] = pasos.filter(p => p.id !== q.dataset.quitar); guardar(); pintarCat(k); return; }
+    el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabActual[k] = b.dataset.tab; re(); });
+    q('[data-k="pasos"]').onclick = e => {
+      const qq = e.target.closest('[data-quitar]');
+      if (qq) { if (!confirm('¿Quitar este paso de tu rutina?')) return; S.pasos[k][tk] = pasos.filter(p => p.id !== qq.dataset.quitar); guardar(); re(); return; }
       const el = e.target.closest('[data-p]'); if (!el || !libre()) return;
       const d = S.hecho[f] || (S.hecho[f] = {}), l = d[k] || (d[k] = []), i = l.indexOf(el.dataset.p);
       if (i >= 0) l.splice(i, 1); else { l.push(el.dataset.p); if (navigator.vibrate) navigator.vibrate(12); }
-      guardar(); pintarCat(k); if (i < 0) popear(`[data-p="${el.dataset.p}"]`);
+      guardar(); re(); if (i < 0) popear(`${enV ? '.ventana ' : ''}[data-p="${el.dataset.p}"]`);
       if (fraccion(k, f) >= 1 && i < 0) fiesta('¡Lo lograste!', `Completaste tu ${C.t.toLowerCase()} de hoy`);
       revisarRetos();
     };
-    $('bAgregar').onclick = () => { $('bAgregar').hidden = true; $('fNuevo').hidden = false; $('iNuevo').focus(); };
-    $('fNuevo').onsubmit = e => { e.preventDefault(); const t = $('iNuevo').value.trim(); if (!t) return; pasos.push({ id: nuevoId(), t }); guardar(); pintarCat(k); };
-    if ($('vasos')) $('vasos').onclick = e => {
+    q('[data-k="bAgregar"]').onclick = () => { q('[data-k="bAgregar"]').hidden = true; q('[data-k="fNuevo"]').hidden = false; q('[data-k="iNuevo"]').focus(); };
+    q('[data-k="fNuevo"]').onsubmit = e => { e.preventDefault(); const t = q('[data-k="iNuevo"]').value.trim(); if (!t) return; pasos.push({ id: nuevoId(), t }); guardar(); re(); };
+    if (q('[data-k="vasos"]')) q('[data-k="vasos"]').onclick = e => {
       const b = e.target.closest('[data-v]'); if (!b || !libre()) return; S.agua = S.agua || {};
-      const v = +b.dataset.v, cur = S.agua[f] || 0; S.agua[f] = v === cur ? v - 1 : v; guardar(); pintarCat(k);
-      if (S.agua[f] >= cur) popear(`.vaso[data-v="${S.agua[f]}"]`);
+      const v = +b.dataset.v, cur = S.agua[f] || 0; S.agua[f] = v === cur ? v - 1 : v; guardar(); re();
+      if (S.agua[f] >= cur) popear(`${enV ? '.ventana ' : ''}.vaso[data-v="${S.agua[f]}"]`);
       if (S.agua[f] === 8 && cur < 8) fiesta('¡Tus 8 vasos!', 'Qué bien te cuidas'); revisarRetos();
     };
   }
 
-  // ---------- MI PLAN ----------
+  // ventanita flotante: se mueve, se agranda o se achica, sin salir de donde estás
+  const TAM_V = ['chica', 'media', 'grande'];
+  let vent = null;
+  function abrirVentana(k) {
+    cerrarVentana();
+    const C = CATS[k], v = document.createElement('div'); v.className = 'ventana media'; v.dataset.k = k;
+    v.innerHTML = `<div class="v-barra"><span class="v-asa"></span>${ic(C.ic)}<b>${C.t}</b><button type="button" data-va="menos" aria-label="Achicar">${ic('menos')}</button><button type="button" data-va="mas" aria-label="Agrandar">${ic('agrandar')}</button><button type="button" data-va="x" aria-label="Cerrar">×</button></div><div class="v-cuerpo"></div>`;
+    document.body.appendChild(v); vent = v;
+    pintarCat(k, v.querySelector('.v-cuerpo'));
+    requestAnimationFrame(() => v.classList.add('abierta'));
+    v.querySelector('.v-barra').onclick = e => {
+      const a = e.target.closest('[data-va]'); if (!a) return;
+      if (a.dataset.va === 'x') return cerrarVentana();
+      const t = TAM_V.findIndex(x => v.classList.contains(x)), n = Math.max(0, Math.min(2, t + (a.dataset.va === 'mas' ? 1 : -1)));
+      v.classList.remove(TAM_V[t]); v.classList.add(TAM_V[n]); v.style.left = v.style.top = ''; v.style.transform = '';
+    };
+    const barra = v.querySelector('.v-barra');
+    barra.onpointerdown = e => {
+      if (e.target.closest('[data-va]')) return;
+      const r = v.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top; barra.setPointerCapture(e.pointerId); v.classList.add('moviendo');
+      barra.onpointermove = ev => {
+        const x = Math.max(0, Math.min(innerWidth - 80, ev.clientX - x0)), y = Math.max(0, Math.min(innerHeight - 60, ev.clientY - y0));
+        v.style.left = x + 'px'; v.style.top = y + 'px'; v.style.transform = 'none';
+      };
+      barra.onpointerup = () => { barra.onpointermove = null; v.classList.remove('moviendo'); };
+    };
+  }
+  function cerrarVentana() {
+    if (!vent) return; const v = vent; vent = null; v.classList.remove('abierta'); setTimeout(() => v.remove(), 250);
+    if (vistaActual === 'inicio') { const y = scrollY; pintarInicio(); scrollTo(0, y); }
+  }
+
+  // ---------- MI PLAN (cada quien escribe lo que hace cada día) ----------
+  const NOM_DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  function planListas() {
+    if (!S.planL) {   // la primera vez: lo que ella ya había cambiado se queda; los ejemplos no
+      S.planL = {};
+      for (let w = 0; w < 7; w++) { const t = (S.plan || {})[w]; S.planL[w] = t && t !== PLAN_BASE[w] ? [{ id: nuevoId(), t }] : []; }
+    }
+    S.planOk = S.planOk || {};
+    return S.planL;
+  }
+  function marcarDiaPlan(f, w) {   // el día cuenta como cumplido cuando hizo todo lo de ese día
+    const L = S.planL[w] || [], ok = S.planOk[f] || [];
+    if (L.length && L.every(x => ok.includes(x.id))) S.planHecho[f] = true; else delete S.planHecho[f];
+  }
   function pintarPlan() {
-    const d = new Date(), dow = (d.getDay() + 6) % 7, lunes = new Date(d); lunes.setDate(d.getDate() - dow);
+    const L = planListas(), d = new Date(), dow = (d.getDay() + 6) % 7, lunes = new Date(d); lunes.setDate(d.getDate() - dow);
+    const vacio = Object.values(L).every(l => !l.length);
     const filas = Array.from({ length: 7 }, (_, i) => { const x = new Date(lunes); x.setDate(lunes.getDate() + i); return x; }).map(x => {
-      const f = ymd(x), w = x.getDay(), ok = !!S.planHecho[f];
-      return `<div class="dia${f === hoyYmd() ? ' hoy' : ''}${ok ? ' ok' : ''}"><span class="d">${DIAS_C[w]}</span><button type="button" class="t" data-editar="${w}">${esc(S.plan[w] || 'Toca para escribir')}</button><button type="button" class="caja" data-f="${f}" aria-label="Hecho">${ok ? ic('palomita') : ''}</button></div>`;
+      const f = ymd(x), w = x.getDay(), items = L[w] || [], ok = S.planOk[f] || [], todo = items.length && items.every(t => ok.includes(t.id));
+      return `<div class="pdia${f === hoyYmd() ? ' hoy' : ''}${todo ? ' ok' : ''}"><div class="pdia-c"><span class="d">${DIAS_C[w]}</span><b>${NOM_DIA[w]}</b>${todo ? `<em>${ic('palomita')}¡Cumplido!</em>` : ''}<button type="button" class="pmas" data-mas="${w}" aria-label="Agregar a ${NOM_DIA[w]}">${ic('mas')}</button></div>
+        ${items.map(t => `<div class="pitem${ok.includes(t.id) ? ' ok' : ''}"><button type="button" class="caja" data-ok="${f}|${w}|${t.id}" aria-label="Hecho">${ok.includes(t.id) ? ic('palomita') : ''}</button><button type="button" class="ptx" data-ed="${w}|${t.id}">${esc(t.t)}</button></div>`).join('') || `<button type="button" class="pvacio" data-mas="${w}">+ ¿Qué haces por ti este día?</button>`}</div>`;
     }).join('');
-    $('vista').innerHTML = `${titulo('Plan semanal<br>de autocuidado', 'Toca un día para cambiarlo.', false)}${filas}
-      <button type="button" class="btn" id="bGuardarPlan" style="margin-top:18px">${ic('loto')}Guardar mi plan</button>
+    $('vista').innerHTML = `${titulo('Plan semanal<br>de autocuidado', 'Escribe lo que tú haces cada día. Puedes poner varias cosas.', false)}
+      ${vacio ? `<div class="tarjeta plan-intro"><p>Tu semana es tuya: si te arreglas el cabello los viernes, ponlo el viernes. Toca <b>+</b> en el día que quieras.</p><button type="button" class="btn mini sec" id="pEjemplo">${ic('brillo')}Llenarlo con ideas de ejemplo</button></div>` : ''}
+      ${filas}
       <div class="seccion">Mis citas<button type="button" class="mini" id="bCitas">Ver todas</button></div><div id="proxCitas"></div>`;
-    $('vista').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; if (S.planHecho[f]) delete S.planHecho[f]; else S.planHecho[f] = true; guardar(); pintarPlan(); if (S.planHecho[f]) { popear(`[data-f="${f}"]`); if (navigator.vibrate) navigator.vibrate(12); } });
-    $('vista').querySelectorAll('[data-editar]').forEach(b => b.onclick = () => hojaPlan(+b.dataset.editar));
-    $('bGuardarPlan').onclick = () => { guardar(); aviso('Tu plan quedó guardado'); };
+    $('vista').querySelectorAll('[data-mas]').forEach(b => b.onclick = () => hojaPlan(+b.dataset.mas));
+    $('vista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const [w, id] = b.dataset.ed.split('|'); hojaPlan(+w, id); });
+    $('vista').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
+      const [f, w, id] = b.dataset.ok.split('|'), l = S.planOk[f] || (S.planOk[f] = []), i = l.indexOf(id);
+      if (i >= 0) l.splice(i, 1); else { l.push(id); if (navigator.vibrate) navigator.vibrate(12); }
+      const antes = !!S.planHecho[f]; marcarDiaPlan(f, +w); guardar(); pintarPlan();
+      if (i < 0) popear(`[data-ok="${b.dataset.ok}"]`);
+      if (!antes && S.planHecho[f]) fiesta('¡Día cumplido!', `Hiciste todo lo de tu ${NOM_DIA[+w].toLowerCase()}`);
+    });
+    if ($('pEjemplo')) $('pEjemplo').onclick = () => { for (let w = 0; w < 7; w++) S.planL[w] = [{ id: nuevoId(), t: PLAN_BASE[w] }]; guardar(); pintarPlan(); };
     $('bCitas').onclick = () => ir('citas');
     $('proxCitas').innerHTML = listaCitas(proximas().slice(0, 3)) || '<p class="vacio">No tienes citas próximas.</p>';
     $('proxCitas').onclick = e => { const c = e.target.closest('[data-cita]'); if (c) hojaCita(c.dataset.cita); };
   }
-  function hojaPlan(w) {
-    const nomDia = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][w];
-    abrirHoja(`<h3>${nomDia}</h3><input class="campo" id="pTxt" maxlength="50" value="${esc(S.plan[w] || '')}" placeholder="¿Cómo te vas a cuidar este día?">
+  function hojaPlan(w, id) {
+    const L = planListas(), lista = L[w] || (L[w] = []), it = id && lista.find(x => x.id === id);
+    abrirHoja(`<h3>${NOM_DIA[w]}</h3><input class="campo" id="pTxt" maxlength="60" value="${esc(it ? it.t : '')}" placeholder="Ej.: Tratamiento de cabello">
       <label class="et">Ideas</label><div class="chips" id="pIdeas">${IDEAS_PLAN.map(t => `<button type="button">${t}</button>`).join('')}</div>
-      <div class="acciones"><button type="button" class="btn sec" id="pNo">Cancelar</button><button type="button" class="btn" id="pSi">Guardar</button></div>`);
+      <div class="acciones">${it ? '<button type="button" class="btn sec" id="pBorrar">Quitar</button>' : '<button type="button" class="btn sec" id="pNo">Cancelar</button>'}<button type="button" class="btn" id="pSi">${it ? 'Guardar' : 'Agregar'}</button></div>`);
     $('pIdeas').onclick = e => { const b = e.target.closest('button'); if (b) $('pTxt').value = b.textContent; };
-    $('pNo').onclick = cerrarHoja;
-    $('pSi').onclick = () => { S.plan[w] = $('pTxt').value.trim(); guardar(); cerrarHoja(); pintarPlan(); };
+    if ($('pNo')) $('pNo').onclick = cerrarHoja;
+    if ($('pBorrar')) $('pBorrar').onclick = () => { L[w] = lista.filter(x => x.id !== id); guardar(); cerrarHoja(); pintarPlan(); };
+    $('pSi').onclick = () => {
+      const t = $('pTxt').value.trim(); if (!t) { aviso('Escribe qué vas a hacer'); return; }
+      if (it) it.t = t; else lista.push({ id: nuevoId(), t });
+      guardar(); cerrarHoja(); pintarPlan();
+    };
+    if (!it) setTimeout(() => $('pTxt').focus(), 250);
   }
 
   // ---------- CITAS ----------
