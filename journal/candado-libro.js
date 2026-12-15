@@ -69,7 +69,7 @@
       if (c) { c.classList.add('llave'); sonLlave(); await espera(950); c.classList.add('suelta'); await espera(480); }
       abierto = true;
       const E = window.EJ; if (!E) return;
-      const destino = (n <= 2 && guardada > 2) ? guardada : n;
+      const destino = n <= 2 ? 1 : n;   // al abrir desde la portada, siempre la primera hoja: la que explica cómo usarlo
       E.irA(destino);
     } finally { ocupado = false; }
   }
