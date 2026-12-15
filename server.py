@@ -2675,7 +2675,7 @@ _PLANNER_PROX = {'cuando': None}   # None = hay que mirar la base; así el reloj
 # ---------- 📲 Pasar el journal o el diario a otro aparato con un código ----------
 # La copia vive aquí solo 15 minutos y se borra en cuanto el otro aparato la recibe: no se acumula nada.
 _LETRAS_PASE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-_APPS_PASE = ('journal', 'diario')
+_APPS_PASE = ('journal', 'diario', 'planner')
 
 @app.route('/api/pase', methods=['POST'])
 @limiter.limit("12 per hour")

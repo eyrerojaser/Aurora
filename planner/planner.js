@@ -469,21 +469,26 @@
       <div class="tarjeta"><label class="et" style="display:block;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--suave);margin-bottom:8px">Mi nombre</label><input class="campo" id="pNombre" maxlength="24" placeholder="¿Cómo te llamas?" value="${esc(S.nombre || '')}"></div>
       <div class="opciones">
         <button type="button" id="oAvisos">${ic('campana')}Activar los avisos de mis citas</button>
+        <button type="button" id="oPasar">${ic('telefono')}Pasar mi planner a otro aparato</button>
+        <button type="button" id="oRecibir">${ic('carpeta')}Recibir de otro aparato</button>
         <button type="button" id="oCopia">${ic('bajar')}Guardar una copia</button>
         <button type="button" id="oRecuperar">${ic('carpeta')}Recuperar una copia</button>
         <button type="button" id="oPantalla">${ic('telefono')}Ponerlo en mi pantalla de inicio</button>
         ${completo() ? '' : `<button type="button" id="oComprar">${ic('corona')}Conseguir mi planner completo</button>`}</div>
-      <p class="nota">Tu planner se guarda en este teléfono. Guarda una copia de vez en cuando para no perder nada.</p>`;
+      <p class="nota">Tu planner se guarda en cada aparato por separado. Para tenerlo igual en el teléfono y en la computadora, usa «Pasar mi planner a otro aparato». Guarda una copia de vez en cuando para no perder nada.</p>`;
     let t = 0; $('pNombre').oninput = () => { clearTimeout(t); t = setTimeout(() => { S.nombre = $('pNombre').value; guardar(); }, 400); };
     $('oAvisos').onclick = async () => { const s = await suscripcion(true).catch(() => ({ error: 'x' })); if (s.error) explicarAviso(s.error); else aviso('¡Listo! Te aviso de tus citas'); };
-    $('oCopia').onclick = () => {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
+    $('oPasar').onclick = pasarPlanner;
+    $('oRecibir').onclick = recibirPlanner;
+    $('oCopia').onclick = async () => {
+      aviso('Preparando tu copia…');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(await armarCopiaP())], { type: 'application/json' }));
       a.download = `mi-autocuidado-copia-${hoyYmd()}.json`; document.body.appendChild(a); a.click(); a.remove(); aviso('Copia guardada en tus descargas');
     };
     $('oRecuperar').onclick = () => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
       i.onchange = async () => {
-        try { const d = JSON.parse(await i.files[0].text()); if (!d || !d.pasos) throw 0; S = d; normalizar(); guardar(); ir('inicio'); aviso('¡Tu planner volvió!'); }
+        try { const d = JSON.parse(await i.files[0].text()); if (!d || !(d.pasos || (d.S && d.S.pasos))) throw 0; await aplicarCopiaP(d.S ? d : { S: d }); ir('inicio'); aviso('¡Tu planner volvió!'); }
         catch (e) { aviso('Ese archivo no es una copia del planner'); }
       };
       i.click();
@@ -1447,6 +1452,55 @@
       const rc = tab.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, ox = it.x, oy = it.y; el.setPointerCapture(e.pointerId);
       el.onpointermove = ev => { it.x = Math.max(0, Math.min(100, ox + (ev.clientX - x0) / rc.width * 100)); it.y = Math.max(0, Math.min(100, oy + (ev.clientY - y0) / rc.height * 100)); el.style.left = it.x + '%'; el.style.top = it.y + '%'; };
       el.onpointerup = () => { el.onpointermove = null; guardar(); };
+    };
+  }
+
+  // ---------- pasar el planner (con sus fotos) a otro aparato con un código ----------
+  const leerComo = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(b); });
+  async function armarCopiaP() {
+    const fotos = [];
+    for (const f of await fotosTodas().catch(() => [])) { const u = await leerComo(f.blob); if (u) fotos.push({ ...f, blob: u }); }
+    return { app: 'ef-autocuidado', fecha: new Date().toISOString(), S, fotos };
+  }
+  async function aplicarCopiaP(d) {
+    S = d.S; normalizar(); guardar();
+    if (Array.isArray(d.fotos)) {
+      for (const f of await fotosTodas().catch(() => [])) await fotoQuitar(f.id);
+      for (const k in URLS) { URL.revokeObjectURL(URLS[k]); delete URLS[k]; }
+      for (const f of d.fotos) { try { await fotoPoner({ ...f, blob: await (await fetch(f.blob)).blob() }); } catch (e) { } }
+    }
+  }
+  async function gz(txt) { return window.CompressionStream ? await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).blob() : new Blob([txt]); }
+  async function desGz(buf) { const u = new Uint8Array(buf); return u[0] === 0x1f && u[1] === 0x8b ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(u); }
+  async function pasarPlanner() {
+    abrirHoja('<div class="ofrece">' + ic('telefono') + '<h3>Preparando tu planner…</h3><p>Con tus fotos y todo lo que escribiste.</p></div>');
+    try {
+      const cuerpo = await gz(JSON.stringify(await armarCopiaP()));
+      if (cuerpo.size > 19.5 * 1024 * 1024) { abrirHoja('<h3>Es muy grande</h3><p class="nota" style="text-align:left">Tu planner tiene muchas fotos para pasarlo con código. Usa «Guardar una copia» y ábrela en el otro aparato con «Recuperar una copia».</p><div class="acciones"><button type="button" class="btn" id="psOk">Entendido</button></div>'); $('psOk').onclick = cerrarHoja; return; }
+      const r = await fetch('/api/pase?app=planner', { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'application/octet-stream' } });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'error');
+      abrirHoja(`<h3>Tu código</h3><div class="pase-cod">${j.codigo.slice(0, 3)} ${j.codigo.slice(3)}</div>
+        <p class="nota" style="text-align:left">En tu otro aparato abre tu planner, ve a <b>Perfil → Recibir de otro aparato</b> y escribe este código.<br><br>Sirve por 15 minutos y una sola vez. Después se borra solo.</p>
+        <div class="acciones"><button type="button" class="btn" id="psOk">Listo</button></div>`);
+      $('psOk').onclick = cerrarHoja;
+    } catch (e) { abrirHoja('<h3>No se pudo</h3><p class="nota">Revisa que tengas internet e inténtalo otra vez.</p><div class="acciones"><button type="button" class="btn" id="psOk">Cerrar</button></div>'); $('psOk').onclick = cerrarHoja; }
+  }
+  function recibirPlanner() {
+    abrirHoja(`<h3>Recibir de otro aparato</h3><p class="nota" style="text-align:left">Escribe el código que te salió en el otro aparato.</p>
+      <input class="campo pase-in" id="rcCod" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC 123">
+      <p class="nota" style="text-align:left">Lo que tienes en este aparato se cambia por lo que viene del otro, con sus fotos.</p>
+      <div class="acciones"><button type="button" class="btn sec" id="rcNo">Cancelar</button><button type="button" class="btn" id="rcSi">Recibir</button></div>`);
+    $('rcNo').onclick = cerrarHoja; setTimeout(() => $('rcCod').focus(), 200);
+    $('rcCod').onkeydown = e => { if (e.key === 'Enter') $('rcSi').click(); };
+    $('rcSi').onclick = async () => {
+      const cod = $('rcCod').value.replace(/[^a-z0-9]/gi, '').toUpperCase(); if (cod.length !== 6) { aviso('El código tiene 6 letras y números'); return; }
+      const b = $('rcSi'); b.disabled = true; b.textContent = 'Recibiendo…';
+      try {
+        const r = await fetch('/api/pase/' + cod + '?app=planner');
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'error'); }
+        const d = JSON.parse(await desGz(await r.arrayBuffer())); if (d.app !== 'ef-autocuidado') throw new Error('Ese código no es de un planner');
+        await aplicarCopiaP(d); cerrarHoja(); ir('inicio'); fiesta('¡Listo!', 'Ya tienes aquí tu planner con tus fotos');
+      } catch (e) { b.disabled = false; b.textContent = 'Recibir'; aviso(e.message && e.message !== 'error' ? e.message : 'No se pudo. Revisa el código y tu internet'); }
     };
   }
 

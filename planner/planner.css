@@ -584,3 +584,6 @@ body.sin-scroll { overflow: hidden; }
 .ptx { flex: 1; border: 0; background: none; text-align: left; padding: 6px 0; font-size: .92rem; color: var(--tx); }
 .pvacio { display: block; width: 100%; margin-top: 6px; border: 1.5px dashed #E6C9D2; background: none; border-radius: 12px; padding: 9px; color: var(--suave); font-size: .84rem; }
 .pdia.ok { background: linear-gradient(150deg, #FFF8F6, #F4FAF2); }
+
+.pase-cod { text-align: center; font: 600 2.4rem 'Poppins', sans-serif; letter-spacing: .12em; color: var(--vino); background: var(--rosa); border-radius: 18px; padding: 14px; margin: 6px 0 12px; }
+.pase-in { text-align: center; font-size: 1.4rem; letter-spacing: .15em; text-transform: uppercase; }
