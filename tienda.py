@@ -130,9 +130,44 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
     # ---------- páginas ----------
     @app.route('/tienda')
     @app.route('/papeleria')
+    @app.route('/tienda/<slug>')
     @limiter.exempt
-    def tienda_pagina():
-        return pagina('tienda.html')
+    def tienda_pagina(slug=None):
+        # enlace directo a un producto (/tienda/<slug> o /tienda?p=<slug>): la vista previa en
+        # Facebook, Pinterest o WhatsApp sale con la foto, el nombre y el precio de ESE producto
+        slug = (slug or request.args.get('p') or '').strip()[:160]
+        if not slug:
+            return pagina('tienda.html')
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT p.slug, p.nombre, p.descripcion, p.precio_cents,
+                              (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
+                       FROM tienda_productos p WHERE p.slug = %s AND p.activo''', (slug,))
+        pr = cur.fetchone(); cur.close(); conn.close()
+        if not pr:
+            return redirect('/tienda')
+        import html as _h
+        base = base_url().rstrip('/')
+        t = _h.escape(pr['nombre'], quote=True)
+        d = _h.escape(' '.join((pr['descripcion'] or '').split())[:200], quote=True)
+        img = f"{base}/api/tienda/foto/{pr['foto']}" if pr['foto'] else f'{base}/static/images/papeleria/portada-journal.webp?v=3'
+        url = f"{base}/tienda/{pr['slug']}"
+        precio = f"{pr['precio_cents'] / 100:.2f}"
+        doc = open('tienda.html', encoding='utf-8').read()
+        doc = re.sub(r'<title>.*?</title>', f'<title>{t} · Nació la Reina</title>', doc, count=1, flags=re.S)
+        doc = re.sub(r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{t}">', doc, count=1)
+        doc = re.sub(r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{d}">', doc, count=1)
+        doc = re.sub(r'<meta property="og:image"[^>]*>', f'''<meta property="og:image" content="{img}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Nació la Reina">
+  <meta property="product:price:amount" content="{precio}">
+  <meta property="product:price:currency" content="USD">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{url}">
+  <script>window.EF_PRODUCTO = {json.dumps(pr['slug'])};</script>''', doc, count=1)
+        r = Response(doc, mimetype='text/html')
+        r.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return r
 
     @app.route('/tienda/gracias')
     @limiter.exempt

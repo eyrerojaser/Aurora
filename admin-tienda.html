@@ -136,9 +136,14 @@ function pintarLista() {
       ${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}">` : '<div class="sinfoto"></div>'}
       <div class="info"><b>${esc(p.nombre)}</b><small>${dinero(p.precio_cents)} · ${p.tipo === 'fisico' ? `📦 impreso · ${p.stock} en inventario` : esc(p.formato) + ' · ' + (p.archivo_nombre ? '📎 ' + esc(p.archivo_nombre) : (p.enlace_canva || p.acceso ? '' : '⚠️ sin archivo')) + (p.enlace_canva ? ' 🎨 Canva' : '') + (p.acceso ? ' 📖 ' + ({ journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario', catalogo: 'Armador de catálogo', planner: 'Mi Planner' })[p.acceso] : '')} · ${p.ventas} ${p.ventas == 1 ? 'venta' : 'ventas'} (${dinero(p.total)})</small></div>
       <span class="estado ${p.activo ? 'si' : 'no'}">${p.activo ? 'ACTIVO' : 'OCULTO'}</span>
+      ${p.activo && p.slug ? `<button class="sec" onclick="copiarEnlace(this, '${p.slug}')">🔗 Enlace</button>` : ''}
       <button class="sec" onclick="abrir(${p.id})">Editar</button>
       <button class="sec" onclick="activar(${p.id}, ${!p.activo})">${p.activo ? 'Ocultar' : 'Activar'}</button></div>`).join('')
     || '<p class="ayuda">Todavía no tienes productos. Toca «+ Producto nuevo».</p>';
+}
+async function copiarEnlace(b, slug) {
+  const url = location.origin + '/tienda/' + slug;
+  try { await navigator.clipboard.writeText(url); const t = b.textContent; b.textContent = '✓ Copiado'; setTimeout(() => b.textContent = t, 2000); } catch (e) { prompt('Copia el enlace de este producto:', url); }
 }
 async function nuevo() { const p = await api('/api/admin/tienda/productos', { json: { nombre: 'Producto nuevo' } }); await cargarProductos(); abrir(p.id); }
 // Si el producto está abierto en el editor, «Activar» guarda también lo escrito (precio, archivo, Canva…)

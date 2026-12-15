@@ -118,7 +118,8 @@
     footer { text-align: center; padding: 2.4rem 1rem calc(2.4rem + env(safe-area-inset-bottom)); color: var(--suave); font-size: .9rem; }
     footer .gv { font-size: 2.2rem; color: var(--ciruela); display: block; }
     footer a { margin: 0 .4rem; }
-  </style>
+  .btn-compartir { align-self: flex-start; margin-top: 10px; background: none; border: 1.5px solid #EBC9DA; color: #8B4789; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .85rem; font-family: inherit; cursor: pointer; }
+</style>
 </head>
 <body>
   <header class="hero">
@@ -210,7 +211,7 @@
     async function cargar() {
       try { CAT = await (await fetch('/api/tienda/catalogo')).json(); } catch (e) { $('productos').innerHTML = '<p class="vacio">No se pudo cargar la tienda. Revisa tu conexión.</p>'; return; }
       pintar();
-      const p = new URLSearchParams(location.search).get('p'); if (p) { const x = CAT.productos.find(y => y.slug === p); if (x) abrir(x.id); }
+      const p = window.EF_PRODUCTO || new URLSearchParams(location.search).get('p'); if (p) { const x = CAT.productos.find(y => y.slug === p); if (x) abrir(x.id); }
     }
     function pintar() {
       $('chips').innerHTML = CAT.categorias.length > 1 ? [{ id: 0, nombre: 'Todo' }, ...CAT.categorias].map(c => `<button class="${c.id === filtro ? 'activo' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('') : '';
@@ -235,9 +236,15 @@
             : p.tipo === 'fisico'
             ? `Producto impreso: te lo enviamos a tu casa. Envío: ${p.envio_cents ? dinero(p.envio_cents) : 'gratis'}. Al pagar pones tu dirección y te avisamos por correo cuando salga.`
             : 'Producto digital: no se envía nada por correo postal. Al pagar lo descargas al instante y te llega el enlace a tu correo (dura 3 días y hasta 5 descargas).'}</p>
-          <button class="btn" id="b-comprar" style="align-self:flex-start" ${p.agotado ? 'disabled' : ''}>${p.agotado ? 'Agotado por ahora' : !CAT.cobros ? 'Muy pronto a la venta' : p.tipo === 'fisico' || p.acceso || p.canva ? '💗 Comprar' : 'Comprar y descargar'}</button><div class="error-compra" id="err"></div></div>`;
-      $('modal').hidden = false; history.replaceState(null, '', '?p=' + p.slug);
+          <button class="btn" id="b-comprar" style="align-self:flex-start" ${p.agotado ? 'disabled' : ''}>${p.agotado ? 'Agotado por ahora' : !CAT.cobros ? 'Muy pronto a la venta' : p.tipo === 'fisico' || p.acceso || p.canva ? '💗 Comprar' : 'Comprar y descargar'}</button><div class="error-compra" id="err"></div>
+          <button class="btn-compartir" id="b-compartir" type="button">🔗 Compartir este producto</button></div>`;
+      $('modal').hidden = false; history.replaceState(null, '', '/tienda/' + p.slug);
       $('ficha').querySelectorAll('.minis img').forEach(m => m.onclick = () => { $('grande').src = m.src; $('ficha').querySelectorAll('.minis img').forEach(x => x.classList.toggle('activo', x === m)); });
+      $('b-compartir').onclick = async () => {
+        const url = location.origin + '/tienda/' + p.slug;
+        try { if (navigator.share) { await navigator.share({ title: p.nombre, text: p.nombre + ' 💗', url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(url); $('b-compartir').textContent = '✓ Enlace copiado'; setTimeout(() => { const b = $('b-compartir'); if (b) b.textContent = '🔗 Compartir este producto'; }, 2200); } catch (e) { prompt('Copia este enlace:', url); }
+      };
       $('b-comprar').onclick = async () => {
         if (!CAT.cobros || p.agotado) return;
         const b = $('b-comprar'); b.disabled = true; b.textContent = 'Abriendo el pago seguro…'; $('err').textContent = '';
@@ -248,7 +255,7 @@
         b.disabled = false; b.textContent = p.tipo === 'fisico' || p.acceso || p.canva ? '💗 Comprar' : 'Comprar y descargar';
       };
     }
-    function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', location.pathname); }
+    function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', '/tienda'); }
     $('modal').onclick = e => { if (e.target.id === 'modal') cerrarModal(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
     $('productos').onclick = e => { const a = e.target.closest('[data-id]'); if (a) abrir(+a.dataset.id); };
