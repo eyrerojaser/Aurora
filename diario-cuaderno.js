@@ -222,7 +222,29 @@ function dcPrepararBandeja() {
     b.dataset.ilustrados = '1';
     const { base, grupos } = window.EF_STK;
     const html = Object.entries(grupos).map(([g, ns]) => `<p>${g}</p><div class="dc-stk-ilus">${ns.map(n => `<button type="button" onclick="dcPonerImagen('${base}${n}.webp')"><img src="${base}${n}_t.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
-    b.insertAdjacentHTML('afterbegin', html + '<p class="dc-stk-emojis">Emojis</p>');
+    b.insertAdjacentHTML('afterbegin', (window.MIS_STK ? '<p>⭐ Mis stickers</p><div class="dc-stk-ilus dc-mis" id="dcMis"></div>' : '') + html + '<p class="dc-stk-emojis">Emojis</p>');
+    dcPintarMios();
+}
+
+// «Mis stickers»: los que cada quien sube (PNG o ZIP). Son los mismos del Journal y de Mi Diario.
+async function dcPintarMios() {
+    const caja = document.getElementById('dcMis'); if (!caja || !window.MIS_STK) return;
+    const l = await MIS_STK.listar();
+    caja.innerHTML = '<button type="button" class="dc-mis-subir" data-subir="1">+<small>Subir</small></button>' +
+        l.map(x => `<button type="button" data-mio="${x.id}"><img alt="" data-u="${x.id}"><i data-quitar="${x.id}">×</i></button>`).join('');
+    caja.querySelectorAll('img[data-u]').forEach(i => MIS_STK.url(i.dataset.u).then(u => { i.src = u; }));
+    caja.onclick = async (e) => {
+        e.stopPropagation();
+        if (e.target.closest('[data-subir]')) {
+            const n = await MIS_STK.subir();
+            if (n) alert(n === 1 ? '¡Tu sticker está listo!' : `¡${n} stickers listos para usar!`);
+            dcPintarMios(); return;
+        }
+        const q = e.target.closest('[data-quitar]');
+        if (q) { if (confirm('¿Quitar este sticker de tu colección? Donde ya lo pegaste se queda.')) { await MIS_STK.quitar(q.dataset.quitar); dcPintarMios(); } return; }
+        const b = e.target.closest('[data-mio]');
+        if (b) { const d = await MIS_STK.dataURL(b.dataset.mio); if (d) dcPonerImagen(d); }
+    };
 }
 
 function dcPonerImagen(src) {

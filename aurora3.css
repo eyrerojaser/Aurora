@@ -536,3 +536,7 @@ body { background: linear-gradient(180deg, #FFFBFC 0%, #FDF1F5 55%, #FBE9F0 100%
 .rt-noches span { grid-row: span 2; font-size: 1.8rem; }
 .rt-noches b { font: 400 1.6rem 'Great Vibes', cursive; color: #F3DFA6; line-height: 1.1; }
 .rt-noches small { font: .82rem system-ui, sans-serif; color: #E2D3B5; }
+/* mis stickers en el diario de la app */
+.dc-bandeja .dc-mis .dc-mis-subir { padding: 0; height: auto; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(150deg, #FBE3EE, #F6E7F4); border: 1.5px dashed #D9A6C3; color: #8B4789; font-size: 1.5rem; line-height: 1; }
+.dc-bandeja .dc-mis .dc-mis-subir small { font-size: .62rem; font-weight: 600; margin-top: 2px; }
+.dc-bandeja .dc-mis button i { position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,.95); color: #9A4D79; font: 700 12px/17px sans-serif; font-style: normal; text-align: center; z-index: 1; }

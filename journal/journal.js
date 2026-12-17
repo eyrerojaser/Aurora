@@ -298,7 +298,7 @@ function pintarCapa(el, p) {
     const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto mf-caja' : ''); d.dataset.i = i;
     d.style.cssText = `left:${it.x - it.w / 2}px;top:${it.y}px;width:${it.w}px;transform:translateY(-50%) rotate(${it.r}deg)`;
     let img;
-    if (it.t === 's') { img = document.createElement('img'); img.alt = ''; img.src = `/journal/stk/${it.n}.webp`; d.appendChild(img); }
+    if (it.t === 's') { img = document.createElement('img'); img.alt = ''; if (it.n.startsWith('u:')) { if (window.MIS_STK) MIS_STK.url(it.n.slice(2)).then(u => { img.src = u || '/journal/stk/rosa-01_t.webp'; }); } else img.src = `/journal/stk/${it.n}.webp`; d.appendChild(img); }
     else {   // foto con su marco (polaroid, vintage, óvalo…)
       d.insertAdjacentHTML('beforeend', window.efMarcoHTML ? efMarcoHTML('', it.m) : '<img alt="">');
       img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
@@ -618,9 +618,20 @@ $('#b-foto').onclick = async () => {
   agregarItem({ t: 'f', n: f.id, w: f.ar > 1 ? 250 : 190, m: m || 'polaroid' });
 };
 let grupo = 0, fuente = STK;
+const MIS = ['⭐ Mis stickers', null];   // los que cada quien sube (se guardan en este aparato)
+const gruposDe = () => fuente === STK && window.MIS_STK ? [MIS, ...STK] : fuente;
+async function pintarMios() {
+  const l = await MIS_STK.listar();
+  $('#band-lista').innerHTML = `<button class="mis-subir" data-subir="1"><b>+</b><span>Subir mis stickers</span></button>` +
+    (l.length ? l.map(x => `<button class="mio" data-n="u:${x.id}" data-ar="${x.ar}"><img alt="" data-u="${x.id}"><i data-quitar="${x.id}" title="Quitar">×</i></button>`).join('')
+      : '<p class="mis-ayuda">Sube aquí los stickers que compraste: en PNG o en un ZIP con muchos. Si es una hoja con varios stickers, los separo solos. Quedan en el journal, en tu diario y en la app.</p>');
+  $('#band-lista').querySelectorAll('img[data-u]').forEach(i => MIS_STK.url(i.dataset.u).then(u => { i.src = u; }));
+}
 function pintarBandeja() {
-  $('#band-grupos').innerHTML = fuente.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
-  $('#band-lista').innerHTML = fuente[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
+  const G = gruposDe(); if (grupo >= G.length) grupo = 0;
+  $('#band-grupos').innerHTML = G.map(([g], i) => `<button data-g="${i}" class="${i === grupo ? 'activo' : ''}">${g}</button>`).join('');
+  if (G[grupo] === MIS) { pintarMios(); return; }
+  $('#band-lista').innerHTML = G[grupo][1].map(([n, ar]) => `<button data-n="${n}" data-ar="${ar}"><img src="/journal/stk/${n}_t.webp" alt="" loading="lazy"></button>`).join('');
 }
 $('#b-fondo').onclick = () => {
   const el = paginaActiva(); if (!el || !window.EF_FONDOS) return;
@@ -631,8 +642,16 @@ $('#b-fondo').onclick = () => {
 $('#b-stickers').onclick = () => { if (fuente !== STK) { fuente = STK; grupo = 0; } pintarBandeja(); $('#bandeja').classList.toggle('oculto'); };
 $('#band-cerrar').onclick = () => $('#bandeja').classList.add('oculto');
 $('#band-grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { grupo = +b.dataset.g; pintarBandeja(); } };
-$('#band-lista').onclick = e => {
+$('#band-lista').onclick = async e => {
+  if (e.target.closest('[data-subir]')) {
+    const n = await MIS_STK.subir(t => aviso(t, 4000));
+    if (n) aviso(n === 1 ? '¡Tu sticker está listo!' : `¡${n} stickers listos para usar!`, 3000);
+    pintarMios(); return;
+  }
+  const q = e.target.closest('[data-quitar]');
+  if (q) { if (confirm('¿Quitar este sticker de tu colección? Donde ya lo pegaste se queda.')) { await MIS_STK.quitar(q.dataset.quitar).catch(() => { }); pintarMios(); } return; }
   const b = e.target.closest('[data-n]'); if (!b) return; const ar = +b.dataset.ar;
+  if (b.dataset.n.startsWith('u:')) { agregarItem({ t: 's', n: b.dataset.n, w: ar > 2.5 ? 240 : ar > 1.5 ? 190 : 140 }); $('#bandeja').classList.add('oculto'); return; }
   agregarItem({ t: 's', n: b.dataset.n, w: b.dataset.n.startsWith('dc-fon') ? 430 : b.dataset.n.startsWith('dc-mar') ? 230 : b.dataset.n.startsWith('dc-clip') ? (ar > 3 ? 210 : 110) : b.dataset.n.startsWith('dc-') ? (ar > 4 ? 320 : ar > 1.6 ? 240 : 170) : ar > 3 ? 280 : ar > 1.6 ? 200 : b.dataset.n.startsWith('rosa') ? 190 : 110 });
   $('#bandeja').classList.add('oculto');
 };
@@ -648,7 +667,8 @@ async function armarCopia() {
     cur.onsuccess = () => { const c = cur.result; if (c) { const k = c.key; lect.push(new Promise(r => { const fr = new FileReader(); fr.onload = () => { fotos[k] = fr.result; r(); }; fr.readAsDataURL(c.value); })); c.continue(); } else Promise.all(lect).then(ok); };
     cur.onerror = ok;
   });
-  return { app: 'ella-journal-2027', fecha: new Date().toISOString(), kv: KV, fotos };
+  const misStk = window.MIS_STK ? await MIS_STK.exportar().catch(() => []) : [];
+  return { app: 'ella-journal-2027', fecha: new Date().toISOString(), kv: KV, fotos, misStk };
 }
 async function aplicarCopia(d) {
   const t = DB.transaction(['kv', 'fotos'], 'readwrite'); t.objectStore('kv').clear(); t.objectStore('fotos').clear();
@@ -657,6 +677,7 @@ async function aplicarCopia(d) {
   for (const k in d.kv) t2.objectStore('kv').put(d.kv[k], k);
   for (const k in blobs) t2.objectStore('fotos').put(blobs[k], k);
   await new Promise(ok => { t2.oncomplete = ok; });
+  if (d.misStk && window.MIS_STK) await MIS_STK.importarDatos(d.misStk);
   for (const k in KV) delete KV[k]; Object.assign(KV, d.kv); for (const k in URLS) delete URLS[k];
   mostrar();
 }

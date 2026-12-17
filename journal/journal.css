@@ -311,3 +311,10 @@ input.campo { height: var(--lh); }
 @keyframes hojaAparece { from { opacity: 0; } 40% { opacity: 0; } }
 
 .item .h-atras { top: calc(50% - 15px); right: -22px; font-size: 14px; line-height: 27px; text-align: center; cursor: pointer; }
+
+/* mis stickers */
+#band-lista .mis-subir { flex-direction: column; gap: 2px; background: linear-gradient(150deg, #FBE3EE, #F6E7F4); border: 1.5px dashed #D9A6C3; color: #8B4789; font: 600 .74rem 'Poppins', sans-serif; }
+#band-lista .mis-subir b { font-size: 1.7rem; line-height: 1; font-weight: 400; }
+#band-lista .mio { position: relative; }
+#band-lista .mio i { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.95); color: #9A4D79; font: 700 14px/20px sans-serif; font-style: normal; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+#band-lista .mis-ayuda { grid-column: 1 / -1; margin: 4px 4px 0; color: #8E6B7E; font-size: .86rem; line-height: 1.5; }
