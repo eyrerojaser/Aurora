@@ -624,7 +624,7 @@ async function pintarMios() {
   const l = await MIS_STK.listar();
   $('#band-lista').innerHTML = `<button class="mis-subir" data-subir="1"><b>+</b><span>Subir mis stickers</span></button>` +
     (l.length ? l.map(x => `<button class="mio" data-n="u:${x.id}" data-ar="${x.ar}"><img alt="" data-u="${x.id}"><i data-quitar="${x.id}" title="Quitar">×</i></button>`).join('')
-      : '<p class="mis-ayuda">Sube aquí los stickers que compraste: en PNG o en un ZIP con muchos. Si es una hoja con varios stickers, los separo solos. Quedan en el journal, en tu diario y en la app.</p>');
+      : '<p class="mis-ayuda">Sube aquí tus stickers en PNG o en un ZIP.</p>');
   $('#band-lista').querySelectorAll('img[data-u]').forEach(i => MIS_STK.url(i.dataset.u).then(u => { i.src = u; }));
 }
 function pintarBandeja() {
