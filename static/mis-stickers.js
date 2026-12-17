@@ -49,34 +49,49 @@ window.MIS_STK = (() => {
     c.getContext('2d').drawImage(a, x0, y0, cw, ch, 0, 0, c.width, c.height);
     return { blob: await aBlob(c), ar: +(c.width / c.height).toFixed(3) };
   }
-  // busca los stickers sueltos dentro de una hoja transparente (manchas separadas)
+  // busca los stickers sueltos dentro de una hoja transparente (manchas separadas, aunque estén muy pegaditas)
   function buscarPiezas(bmp) {
-    const W = Math.min(480, bmp.width), k = W / bmp.width, H = Math.max(1, Math.round(bmp.height * k));
+    const W = Math.min(900, bmp.width), k = W / bmp.width, H = Math.max(1, Math.round(bmp.height * k)), N = W * H;
     const c = lienzo(W, H), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, W, H);
-    const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
-    let opacos = 0, transp = 0;
-    for (let i = 0; i < W * H; i++) { const al = d[i * 4 + 3]; if (al > 24) { m[i] = 1; opacos++; } else if (al < 8) transp++; }
-    if (transp < W * H * .08) return [];   // sin transparencia: es una sola imagen
-    const R = Math.max(2, Math.round(W / 110)), u = new Uint8Array(W * H);   // une letras y pedacitos de un mismo sticker
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x])
-      for (let yy = Math.max(0, y - R); yy <= Math.min(H - 1, y + R); yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(W - 1, x + R); xx++) u[yy * W + xx] = 1;
-    const vis = new Int32Array(W * H), piezas = [], cola = new Int32Array(W * H); let etiqueta = 0;
-    for (let i = 0; i < W * H; i++) {
-      if (!u[i] || vis[i]) continue;
-      const id = ++etiqueta;
-      let a = 0, b = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, area = 0; cola[b++] = i; vis[i] = id;
+    const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(N);
+    let transp = 0;
+    for (let i = 0; i < N; i++) { const al = d[i * 4 + 3]; if (al > 24) m[i] = 1; else if (al < 8) transp++; }
+    if (transp < N * .08) return [];   // sin transparencia: es una sola imagen
+    const lab = new Int32Array(N), cola = new Int32Array(N), comps = [];
+    for (let i = 0; i < N; i++) {
+      if (!m[i] || lab[i]) continue;
+      const id = comps.length + 1; let a = 0, b = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, area = 0; cola[b++] = i; lab[i] = id;
       while (a < b) {
         const p = cola[a++], x = p % W, y = (p / W) | 0; area++;
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-        const vec = [p - 1, p + 1, p - W, p + W];
-        for (let j = 0; j < 4; j++) { const q = vec[j]; if (q < 0 || q >= W * H || vis[q] || !u[q]) continue; if ((j === 0 && x === 0) || (j === 1 && x === W - 1)) continue; vis[q] = id; cola[b++] = q; }
+        if (x > 0 && m[p - 1] && !lab[p - 1]) { lab[p - 1] = id; cola[b++] = p - 1; }
+        if (x < W - 1 && m[p + 1] && !lab[p + 1]) { lab[p + 1] = id; cola[b++] = p + 1; }
+        if (y > 0 && m[p - W] && !lab[p - W]) { lab[p - W] = id; cola[b++] = p - W; }
+        if (y < H - 1 && m[p + W] && !lab[p + W]) { lab[p + W] = id; cola[b++] = p + W; }
       }
-      if (area <= W * H * .0015) continue;
-      const mw = x1 - x0 + 1, mh = y1 - y0 + 1, mc = lienzo(mw, mh), mg = mc.getContext('2d'), md = mg.createImageData(mw, mh);
-      for (let yy = 0; yy < mh; yy++) for (let xx = 0; xx < mw; xx++) if (vis[(y0 + yy) * W + x0 + xx] === id) md.data[(yy * mw + xx) * 4 + 3] = 255;
-      mg.putImageData(md, 0, 0);
-      piezas.push({ x: x0 / k, y: y0 / k, w: Math.min(bmp.width - x0 / k, mw / k), h: Math.min(bmp.height - y0 / k, mh / k), mascara: mc });
+      comps.push({ id, x0, y0, x1, y1, area, de: id });
     }
+    if (!comps.length) return [];
+    const maxA = Math.max(...comps.map(q => q.area)), grandes = comps.filter(q => q.area >= Math.max(maxA * .02, N * .0008));
+    const cerca = Math.max(6, W * .035);
+    for (const q of comps) {   // los pedacitos (letras, puntitos) se juntan con el sticker que tienen al lado
+      if (grandes.includes(q)) continue;
+      let mejor = null, dm = Infinity;
+      for (const G of grandes) {
+        const dx = Math.max(0, G.x0 - q.x1, q.x0 - G.x1), dy = Math.max(0, G.y0 - q.y1, q.y0 - G.y1), dd = Math.hypot(dx, dy);
+        if (dd < dm) { dm = dd; mejor = G; }
+      }
+      if (mejor && dm <= cerca) { q.de = mejor.id; mejor.x0 = Math.min(mejor.x0, q.x0); mejor.y0 = Math.min(mejor.y0, q.y0); mejor.x1 = Math.max(mejor.x1, q.x1); mejor.y1 = Math.max(mejor.y1, q.y1); }
+      else q.de = 0;
+    }
+    const dueno = new Int32Array(comps.length + 1); comps.forEach(q => { dueno[q.id] = q.de; });
+    const piezas = grandes.map(G => {
+      const x0 = Math.max(0, G.x0 - 2), y0 = Math.max(0, G.y0 - 2), x1 = Math.min(W - 1, G.x1 + 2), y1 = Math.min(H - 1, G.y1 + 2);
+      const mw = x1 - x0 + 1, mh = y1 - y0 + 1, mc = lienzo(mw, mh), mg = mc.getContext('2d'), md = mg.createImageData(mw, mh);
+      for (let yy = 0; yy < mh; yy++) for (let xx = 0; xx < mw; xx++) { const l = lab[(y0 + yy) * W + x0 + xx]; if (l && dueno[l] === G.id) md.data[(yy * mw + xx) * 4 + 3] = 255; }
+      mg.putImageData(md, 0, 0);
+      return { x: x0 / k, y: y0 / k, w: Math.min(bmp.width - x0 / k, mw / k), h: Math.min(bmp.height - y0 / k, mh / k), mascara: mc };
+    });
     piezas.sort((p, q) => Math.round(p.y / (bmp.height / 12)) - Math.round(q.y / (bmp.height / 12)) || p.x - q.x);
     return piezas;
   }
