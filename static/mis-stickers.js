@@ -34,9 +34,13 @@ window.MIS_STK = (() => {
     return b;
   }
   // recorta lo transparente de los bordes y lo deja de un tamaño liviano
-  async function preparar(fuente, sx = 0, sy = 0, sw = fuente.width, sh = fuente.height) {
+  async function preparar(fuente, sx = 0, sy = 0, sw = fuente.width, sh = fuente.height, mascara = null) {
     const k0 = Math.min(1, 900 / Math.max(sw, sh)), a = lienzo(sw * k0, sh * k0), g = a.getContext('2d', { willReadFrequently: true });
     g.drawImage(fuente, sx, sy, sw, sh, 0, 0, a.width, a.height);
+    if (mascara) {   // solo lo que es de este sticker: nada de pedacitos de los vecinos
+      g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true;
+      g.drawImage(mascara, 0, 0, a.width, a.height); g.globalCompositeOperation = 'source-over';
+    }
     const px = g.getImageData(0, 0, a.width, a.height).data;
     let x0 = a.width, y0 = a.height, x1 = -1, y1 = -1;
     for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) if (px[(y * a.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -56,17 +60,22 @@ window.MIS_STK = (() => {
     const R = Math.max(2, Math.round(W / 110)), u = new Uint8Array(W * H);   // une letras y pedacitos de un mismo sticker
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x])
       for (let yy = Math.max(0, y - R); yy <= Math.min(H - 1, y + R); yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(W - 1, x + R); xx++) u[yy * W + xx] = 1;
-    const vis = new Uint8Array(W * H), piezas = [], cola = new Int32Array(W * H);
+    const vis = new Int32Array(W * H), piezas = [], cola = new Int32Array(W * H); let etiqueta = 0;
     for (let i = 0; i < W * H; i++) {
       if (!u[i] || vis[i]) continue;
-      let a = 0, b = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, area = 0; cola[b++] = i; vis[i] = 1;
+      const id = ++etiqueta;
+      let a = 0, b = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, area = 0; cola[b++] = i; vis[i] = id;
       while (a < b) {
         const p = cola[a++], x = p % W, y = (p / W) | 0; area++;
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         const vec = [p - 1, p + 1, p - W, p + W];
-        for (let j = 0; j < 4; j++) { const q = vec[j]; if (q < 0 || q >= W * H || vis[q] || !u[q]) continue; if ((j === 0 && x === 0) || (j === 1 && x === W - 1)) continue; vis[q] = 1; cola[b++] = q; }
+        for (let j = 0; j < 4; j++) { const q = vec[j]; if (q < 0 || q >= W * H || vis[q] || !u[q]) continue; if ((j === 0 && x === 0) || (j === 1 && x === W - 1)) continue; vis[q] = id; cola[b++] = q; }
       }
-      if (area > W * H * .0015) piezas.push({ x: Math.max(0, (x0 - 2) / k), y: Math.max(0, (y0 - 2) / k), w: Math.min(bmp.width, (x1 - x0 + 5) / k), h: Math.min(bmp.height, (y1 - y0 + 5) / k) });
+      if (area <= W * H * .0015) continue;
+      const mw = x1 - x0 + 1, mh = y1 - y0 + 1, mc = lienzo(mw, mh), mg = mc.getContext('2d'), md = mg.createImageData(mw, mh);
+      for (let yy = 0; yy < mh; yy++) for (let xx = 0; xx < mw; xx++) if (vis[(y0 + yy) * W + x0 + xx] === id) md.data[(yy * mw + xx) * 4 + 3] = 255;
+      mg.putImageData(md, 0, 0);
+      piezas.push({ x: x0 / k, y: y0 / k, w: Math.min(bmp.width - x0 / k, mw / k), h: Math.min(bmp.height - y0 / k, mh / k), mascara: mc });
     }
     piezas.sort((p, q) => Math.round(p.y / (bmp.height / 12)) - Math.round(q.y / (bmp.height / 12)) || p.x - q.x);
     return piezas;
@@ -112,7 +121,7 @@ window.MIS_STK = (() => {
       const bmp = await createImageBitmap(imgs[i]).catch(() => null); if (!bmp) continue;
       const piezas = imgs.length <= 3 ? buscarPiezas(bmp) : [];
       if (piezas.length >= 2 && confirm(`Esta imagen tiene ${piezas.length} stickers. ¿Los separo para que los uses sueltos?`)) {
-        for (const q of piezas) n += await guardarUno(await preparar(bmp, q.x, q.y, q.w, q.h));
+        for (const q of piezas) n += await guardarUno(await preparar(bmp, q.x, q.y, q.w, q.h, q.mascara));
       } else n += await guardarUno(await preparar(bmp));
     }
     return n;
