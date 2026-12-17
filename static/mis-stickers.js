@@ -119,9 +119,19 @@ window.MIS_STK = (() => {
   }
   function subir(avisar) {
     return new Promise(ok => {
+      // en iPhone el selector tiene que estar dentro de la página o nunca avisa que escogiste algo
       const i = document.createElement('input'); i.type = 'file'; i.multiple = true;
-      i.accept = 'image/png,image/webp,image/jpeg,.zip,application/zip';
-      i.onchange = async () => { const n = await procesar([...i.files], avisar).catch(() => 0); ok(n); };
+      i.accept = 'image/*,.zip,application/zip';
+      i.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(i);
+      i.addEventListener('change', async () => {
+        const files = [...(i.files || [])]; i.remove();
+        if (!files.length) { ok(0); return; }
+        avisar && avisar('Guardando tus stickers…');
+        const n = await procesar(files, avisar).catch(() => 0);
+        if (!n && avisar) avisar('No pude leer ese archivo. Prueba con un PNG o un ZIP');
+        ok(n);
+      }, { once: true });
       i.click();
     });
   }

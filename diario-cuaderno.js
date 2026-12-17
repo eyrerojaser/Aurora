@@ -236,7 +236,9 @@ async function dcPintarMios() {
     caja.onclick = async (e) => {
         e.stopPropagation();
         if (e.target.closest('[data-subir]')) {
-            const n = await MIS_STK.subir();
+            const ayuda = caja.previousElementSibling, txt = ayuda ? ayuda.textContent : '';
+            const n = await MIS_STK.subir(t => { if (ayuda) ayuda.textContent = '⭐ ' + t; });
+            if (ayuda) ayuda.textContent = txt;
             if (n) alert(n === 1 ? '¡Tu sticker está listo!' : `¡${n} stickers listos para usar!`);
             dcPintarMios(); return;
         }
