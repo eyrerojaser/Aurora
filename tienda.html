@@ -153,13 +153,13 @@
     <div class="env">
       <div class="titulo"><div class="sup">También</div><h2>Más de Nació la Reina</h2></div>
       <div class="productos rejilla-tienda">
-        <article class="prod">
+        <article class="prod" data-app="journal">
           <div class="foto contener" style="background:#F7E6EE"><img src="/static/images/papeleria/journal-con-llave.webp?v=3" alt="Mi Journal de Amor Propio 2027 con su cerradura dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
           <div class="cuerpo"><div class="tipo">Journal digital</div><h3>Mi Journal de Amor Propio 2027</h3>
             <p>Tu journal de amor propio en una mini app: pasas las hojas como en un cuaderno de espiral, escribes, pegas stickers y tus fotos.</p>
             <div class="botones"><a class="btn" href="/tienda/llevar/journal">💗 Comprar</a><a class="btn sec" href="/journal/">Ver un adelanto</a></div></div>
         </article>
-        <article class="prod">
+        <article class="prod" data-app="diario">
           <div class="foto contener" style="background:#FBF0F2"><img src="/static/images/papeleria/diario-con-llave.webp?v=3" alt="Mi Diario 2027 con su cerradura dorada" loading="lazy"><span class="etq nuevo">NUEVO</span></div>
           <div class="cuerpo"><div class="tipo">Diario digital</div><h3>Mi Diario 2027</h3>
             <p>Un diario libre con fecha: una página para cada día, tu plan de cada mes, metas, vision board, collage, fotos y stickers.</p>
@@ -221,15 +221,18 @@
       pintar();
       const p = window.EF_PRODUCTO || new URLSearchParams(location.search).get('p'); if (p) { const x = CAT.productos.find(y => y.slug === p); if (x) abrir(x.id); }
     }
+    // si el diario o el journal todavía no tienen fotos subidas, usan la foto bonita de siempre
+    const FOTO_APP = { journal: '/static/images/papeleria/journal-con-llave.webp?v=3', diario: '/static/images/papeleria/diario-con-llave.webp?v=3', ambos: '/static/images/papeleria/journal-con-llave.webp?v=3' };
     function tarjeta(p) {
       return `<article class="prod clic" data-id="${p.id}">
-        <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${p.tipo === 'fisico' ? '<span class="etq">📦 Te llega a casa</span>' : ''}</div>
+        <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : FOTO_APP[p.acceso] ? `<img src="${FOTO_APP[p.acceso]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${p.tipo === 'fisico' ? '<span class="etq">📦 Te llega a casa</span>' : ''}</div>
         <div class="cuerpo"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion.split('\n')[0].slice(0, 140))}</p>
         <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${p.agotado ? 'AGOTADO' : p.tipo === 'fisico' ? 'IMPRESO' : p.acceso ? '📖 APP' : p.canva ? '🎨 CANVA' : esc(p.formato)}</span></div>
         <span class="btn btn-prod">${p.agotado ? 'Ver detalles' : '💗 Comprar'}</span></div></article>`;
     }
     function pintar() {
       // solo las categorías que tienen productos, en el orden de tu panel
+      document.querySelectorAll('[data-app]').forEach(a => { a.hidden = CAT.productos.some(p => p.acceso === a.dataset.app); });
       const conProd = CAT.categorias.filter(c => CAT.productos.some(p => p.categoria_id === c.id));
       const sueltos = CAT.productos.filter(p => !conProd.some(c => c.id === p.categoria_id));
       if (filtro && !conProd.some(c => c.id === filtro)) filtro = 0;
@@ -249,7 +252,7 @@
       const p = CAT.productos.find(x => x.id === id); if (!p) return;
       const fotos = p.fotos.length ? p.fotos : [];
       $('ficha').innerHTML = `<button class="cerrar" onclick="cerrarModal()" aria-label="Cerrar">×</button>
-        <div class="galeria">${fotos.length ? `<img class="grande" id="grande" src="/api/tienda/foto/${fotos[0]}" alt="">` : ''}
+        <div class="galeria">${fotos.length ? `<img class="grande" id="grande" src="/api/tienda/foto/${fotos[0]}" alt="">` : FOTO_APP[p.acceso] ? `<img class="grande" id="grande" src="${FOTO_APP[p.acceso]}" alt="">` : ''}
           <div class="minis">${fotos.length > 1 ? fotos.map((f, i) => `<img src="/api/tienda/foto/${f}" class="${i ? '' : 'activo'}" data-f="${f}" alt="">`).join('') : ''}</div></div>
         <div class="info"><span class="formato" style="align-self:flex-start">${p.tipo === 'fisico' ? 'Producto impreso' : p.acceso ? '📖 App en tu teléfono, tablet y compu' : p.canva ? '🎨 Plantilla editable en Canva' : 'Archivo ' + esc(p.formato)}</span><h3>${esc(p.nombre)}</h3>
           <div class="precio" style="font-size:1.6rem">${dinero(p.precio_cents)}</div><div class="desc">${esc(p.descripcion)}</div>
