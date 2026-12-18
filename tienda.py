@@ -156,9 +156,19 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cur.execute('''SELECT p.slug, p.nombre, p.descripcion, p.precio_cents,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.id ORDER BY orden, id LIMIT 1) AS foto
                        FROM tienda_productos p WHERE p.slug = %s AND p.activo''', (slug,))
-        pr = cur.fetchone(); cur.close(); conn.close()
+        pr = cur.fetchone()
         if not pr:
+            # enlace viejo (el producto cambió de nombre): el número del final sigue siendo el mismo
+            m = re.search(r'-(\d+)$', slug)
+            if m:
+                cur.execute('SELECT slug FROM tienda_productos WHERE id = %s AND activo', (int(m.group(1)),))
+                nuevo = cur.fetchone()
+                if nuevo and nuevo['slug'] != slug:
+                    cur.close(); conn.close()
+                    return redirect(f"/tienda/{nuevo['slug']}", code=301)
+            cur.close(); conn.close()
             return redirect('/tienda')
+        cur.close(); conn.close()
         import html as _h
         base = base_url().rstrip('/')
         t = _h.escape(pr['nombre'], quote=True)
