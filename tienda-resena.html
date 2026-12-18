@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8E5466">
+<link rel="icon" href="/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="/icon-180.png?v=2">
+<style>
+  @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Lora'; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Pop'; font-weight: 500; src: url('/journal/Poppins-Medium.ttf') format('truetype'); font-display: swap; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lora', Georgia, serif; color: #4E3B49; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.2rem;
+    background: radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(40, 15, 30, .3) 100%), repeating-linear-gradient(90deg, #8E5466 0 18px, #9A6072 18px 36px); }
+  .caja { background: #FFF9F2; border-radius: 24px; max-width: 480px; width: 100%; padding: 2.2rem 1.8rem; text-align: center; box-shadow: 0 0 0 3px #D9B86A, 0 0 0 9px #8E5466, 0 0 0 10.5px #D9B86A, 0 20px 40px rgba(40, 15, 30, .35); }
+  .gv { font-family: 'GV', cursive; color: #7A3E7E; font-size: 3rem; line-height: 1.1; }
+  .sup { font: 500 .72rem 'Pop', sans-serif; letter-spacing: .24em; color: #9C7424; text-transform: uppercase; }
+  p { margin: .7rem 0; line-height: 1.6; }
+  .suave { color: #7A6372; font-size: .92rem; }
+  .btn { display: inline-block; margin-top: 1rem; padding: .95rem 1.7rem; border-radius: 999px; background: #8E5466; color: #fff; text-decoration: none; font: 500 1rem 'Pop', sans-serif; border: 0; cursor: pointer; box-shadow: 0 8px 18px rgba(142, 84, 102, .3); }
+  .btn.sec { background: #F7ECF1; color: #8E5466; box-shadow: none; }
+  .giro { width: 38px; height: 38px; border: 3px solid #F1DCE6; border-top-color: #8E5466; border-radius: 50%; margin: 1.2rem auto; animation: g 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .prod { font-weight: 600; color: #7A3E7E; font-size: 1.15rem; }
+</style>
+<style>
+  .foto { width: 110px; height: 110px; object-fit: cover; border-radius: 18px; margin: .6rem auto 0; display: block; box-shadow: 0 6px 16px rgba(40,15,30,.15); }
+  .estrellas { display: flex; justify-content: center; gap: .3rem; margin: 1rem 0 .4rem; }
+  .estrellas button { background: none; border: 0; font-size: 2.3rem; line-height: 1; color: #E6D3DC; cursor: pointer; padding: 0 .1rem; transition: transform .15s; }
+  .estrellas button.on { color: #D9A43A; }
+  .estrellas button:active { transform: scale(1.2); }
+  label { display: block; text-align: left; font: 500 .8rem 'Pop', sans-serif; color: #8E5466; margin: 1rem 0 .35rem; letter-spacing: .04em; }
+  input, textarea { width: 100%; font: 1rem 'Lora', Georgia, serif; color: #4E3B49; border: 1.5px solid #EAD6DF; border-radius: 14px; padding: .8rem 1rem; background: #fff; }
+  textarea { min-height: 130px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #8E5466; }
+  .err { color: #B0414F; font-size: .9rem; min-height: 1.2em; margin-top: .6rem; }
+</style>
+<title>Tu reseña · Nació la Reina</title>
+</head>
+<body>
+<div class="caja" id="caja"><div class="giro"></div></div>
+<script>
+const tok = location.pathname.split('/')[3] || '';
+const caja = document.getElementById('caja');
+const txt = { 1: 'No me gustó', 2: 'Podría mejorar', 3: 'Está bien', 4: 'Me gustó mucho', 5: '¡Me encantó!' };
+let nota = 0;
+function pintar() {
+  caja.querySelectorAll('.estrellas button').forEach((b, i) => b.classList.toggle('on', i < nota));
+  caja.querySelector('#nota').textContent = nota ? txt[nota] : 'Toca las estrellas';
+}
+function gracias() {
+  caja.innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">¡Gracias, reina!</div>
+    <p>Tu reseña nos llena el corazón 💗</p><p class="suave">La vamos a revisar y muy pronto aparecerá en la tienda para ayudar a otras mujeres a elegir.</p>
+    <a class="btn" href="/tienda">Volver a la tienda</a>`;
+}
+(async () => {
+  let j;
+  try { const r = await fetch('/api/tienda/resena/' + encodeURIComponent(tok)); j = await r.json(); if (!r.ok) throw 0; }
+  catch (e) {
+    caja.innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">Ups</div><p class="suave">No encontramos este enlace de reseña. Revisa que lo hayas copiado completo.</p><a class="btn" href="/tienda">Ir a la tienda</a>`;
+    return;
+  }
+  const r = j.resena || {};
+  nota = r.estrellas || 0;
+  caja.innerHTML = `<div class="sup">Papelería Nació la Reina</div><div class="gv">¿Qué te pareció?</div>
+    ${j.foto ? `<img class="foto" src="/api/tienda/foto/${j.foto}" alt="">` : ''}
+    <p class="prod"></p>
+    <div class="estrellas">${[1,2,3,4,5].map(n => `<button type="button" aria-label="${n} estrellas" data-n="${n}">★</button>`).join('')}</div>
+    <p class="suave" id="nota"></p>
+    <label for="nombre">Tu nombre (así sale en la reseña)</label>
+    <input id="nombre" maxlength="60" placeholder="Ej.: María G." autocomplete="given-name">
+    <label for="texto">Cuéntanos tu experiencia</label>
+    <textarea id="texto" maxlength="1500" placeholder="¿Qué fue lo que más te gustó? ¿Cómo lo estás usando?"></textarea>
+    <div class="err" id="err"></div>
+    <button class="btn" id="enviar" type="button">${j.resena ? 'Actualizar mi reseña' : 'Enviar mi reseña'} 💗</button>
+    <p class="suave" style="font-size:.8rem;margin-top:1rem">Tu correo no se publica. Solo tu nombre, las estrellas y lo que escribas.</p>`;
+  caja.querySelector('.prod').textContent = j.producto;
+  caja.querySelector('#nombre').value = r.nombre || '';
+  caja.querySelector('#texto').value = r.texto || '';
+  caja.querySelectorAll('.estrellas button').forEach(b => b.onclick = () => { nota = +b.dataset.n; pintar(); });
+  pintar();
+  caja.querySelector('#enviar').onclick = async (ev) => {
+    const b = ev.currentTarget, err = caja.querySelector('#err');
+    const nombre = caja.querySelector('#nombre').value.trim(), texto = caja.querySelector('#texto').value.trim();
+    if (!nota) { err.textContent = 'Elige cuántas estrellas le das ⭐'; return; }
+    if (!nombre) { err.textContent = 'Escribe tu nombre'; return; }
+    b.disabled = true; err.textContent = '';
+    try {
+      const x = await fetch('/api/tienda/resena/' + encodeURIComponent(tok), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, texto, estrellas: nota }) });
+      const y = await x.json();
+      if (!x.ok) throw new Error(y.error || '');
+      gracias();
+    } catch (e) { err.textContent = e.message || 'No se pudo enviar. Inténtalo otra vez.'; b.disabled = false; }
+  };
+})();
+</script>
+</body>
+</html>

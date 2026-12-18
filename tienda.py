@@ -102,6 +102,20 @@ ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS envio_cents INTEGER NOT NULL
 ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS direccion TEXT;
 ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS enviado_en TIMESTAMP;
 ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS rastreo VARCHAR(200);
+-- reseñas: solo quien compró puede dejar una (una por pedido) y Eyre la aprueba antes de que se vea
+ALTER TABLE tienda_pedidos ADD COLUMN IF NOT EXISTS resena_token VARCHAR(40);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tienda_pedidos_resena ON tienda_pedidos (resena_token);
+CREATE TABLE IF NOT EXISTS tienda_resenas (
+    id SERIAL PRIMARY KEY,
+    pedido_id INTEGER UNIQUE REFERENCES tienda_pedidos(id) ON DELETE CASCADE,
+    producto_id INTEGER REFERENCES tienda_productos(id) ON DELETE CASCADE,
+    nombre VARCHAR(60) NOT NULL,
+    estrellas SMALLINT NOT NULL,
+    texto TEXT NOT NULL DEFAULT '',
+    aprobada BOOLEAN NOT NULL DEFAULT FALSE,
+    creado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_tienda_resenas_prod ON tienda_resenas (producto_id) WHERE aprobada;
 '''
 
 
@@ -169,6 +183,16 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         r.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
         return r
 
+    @app.route('/tienda/politicas')
+    @limiter.exempt
+    def tienda_politicas_pagina():
+        return pagina('tienda-politicas.html')
+
+    @app.route('/tienda/resena/<tok>')
+    @limiter.exempt
+    def tienda_resena_pagina(tok):
+        return pagina('tienda-resena.html')
+
     @app.route('/tienda/gracias')
     @limiter.exempt
     def tienda_gracias_pagina():
@@ -188,7 +212,9 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         cats = cur.fetchall()
         cur.execute('''SELECT p.id, p.slug, p.nombre, p.descripcion, p.precio_cents, p.formato, p.categoria_id,
                               p.tipo, p.envio_cents, (p.tipo = 'fisico' AND p.stock <= 0) AS agotado, (p.enlace_canva IS NOT NULL) AS canva, p.acceso,
-                              COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos
+                              COALESCE(array_agg(f.id ORDER BY f.orden, f.id) FILTER (WHERE f.id IS NOT NULL), '{}') AS fotos,
+                              (SELECT count(*) FROM tienda_resenas r WHERE r.producto_id = p.id AND r.aprobada) AS resenas,
+                              (SELECT round(avg(estrellas)::numeric, 1)::float FROM tienda_resenas r WHERE r.producto_id = p.id AND r.aprobada) AS estrellas
                        FROM tienda_productos p LEFT JOIN tienda_fotos f ON f.producto_id = p.id
                        LEFT JOIN tienda_categorias c ON c.id = p.categoria_id
                        WHERE p.activo AND (p.archivo_id IS NOT NULL OR p.tipo = 'fisico' OR p.enlace_canva IS NOT NULL OR p.acceso IS NOT NULL) AND (c.id IS NULL OR c.activa)
@@ -315,7 +341,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         return token
 
     def info_enlace(cur, token):
-        cur.execute('''SELECT d.token, d.expira, d.max_descargas, d.usadas, p.estado, p.producto_nombre, p.archivo_id,
+        cur.execute('''SELECT d.token, d.pedido_id, d.expira, d.max_descargas, d.usadas, p.estado, p.producto_nombre, p.archivo_id,
                               a.nombre AS archivo, a.tamano, a.mime, a.partes, a.listo, pr.enlace_canva, pr.acceso,
                               (SELECT llave FROM tienda_llaves l WHERE l.pedido_id = p.id AND l.activa LIMIT 1) AS llave
                        FROM tienda_descargas d JOIN tienda_pedidos p ON p.id = d.pedido_id
@@ -333,7 +359,11 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
     @limiter.limit('200 per hour')
     def tienda_descarga_info(token):
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        e = info_enlace(cur, token); cur.close(); conn.close()
+        e = info_enlace(cur, token)
+        resena = None
+        if e and e['estado'] == 'pagado':
+            resena = f"/tienda/resena/{token_resena(cur, e['pedido_id'])}"; conn.commit()
+        cur.close(); conn.close()
         if not e or e['estado'] != 'pagado':
             return jsonify({'ok': False, 'motivo': 'invalido'}), 404
         quedan = max(0, e['max_descargas'] - e['usadas'])
@@ -356,7 +386,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         return jsonify({'ok': ok, 'motivo': '' if ok else ('vencido' if (e['expira'] < datetime.utcnow() or quedan == 0) else 'archivo'),
                         'producto': e['producto_nombre'], 'archivo': e['archivo'] if tiene_archivo else None, 'tamano': e['tamano'],
                         'canva': canva, 'canvas': canvas, 'accesos': accesos, 'llave': e.get('llave') if accesos else None,
-                        'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z'})
+                        'quedan': quedan, 'expira': e['expira'].isoformat() + 'Z', 'resena': resena})
 
     @app.route('/descarga/<token>/archivo')
     @limiter.limit('60 per hour')
@@ -396,6 +426,97 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         r.headers['Cache-Control'] = 'no-store'
         return r
 
+    # ---------- reseñas ----------
+    def token_resena(cur, pedido_id):
+        cur.execute('SELECT resena_token FROM tienda_pedidos WHERE id = %s', (pedido_id,))
+        f = cur.fetchone()
+        tok = f and (f['resena_token'] if isinstance(f, dict) else f[0])
+        if not tok:
+            tok = secrets.token_urlsafe(18)
+            cur.execute('UPDATE tienda_pedidos SET resena_token = %s WHERE id = %s', (tok, pedido_id))
+        return tok
+
+    def pedido_de_resena(cur, tok):
+        cur.execute('''SELECT p.id, p.producto_id, p.producto_nombre,
+                              (SELECT id FROM tienda_fotos WHERE producto_id = p.producto_id ORDER BY orden, id LIMIT 1) AS foto
+                       FROM tienda_pedidos p WHERE p.resena_token = %s AND p.estado = 'pagado' AND p.producto_id IS NOT NULL''', (tok,))
+        return cur.fetchone()
+
+    @app.route('/api/tienda/resena/<tok>', methods=['GET', 'POST'])
+    @limiter.limit('60 per hour')
+    def tienda_resena(tok):
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        p = pedido_de_resena(cur, (tok or '')[:40])
+        if not p:
+            cur.close(); conn.close()
+            return jsonify({'error': 'Este enlace de reseña no es válido'}), 404
+        if request.method == 'GET':
+            cur.execute('SELECT nombre, estrellas, texto, aprobada FROM tienda_resenas WHERE pedido_id = %s', (p['id'],))
+            r = cur.fetchone(); cur.close(); conn.close()
+            return jsonify({'producto': p['producto_nombre'], 'foto': p['foto'], 'resena': r})
+        d = request.get_json(silent=True) or {}
+        nombre = ' '.join(str(d.get('nombre') or '').split())[:60]
+        texto = str(d.get('texto') or '').strip()[:1500]
+        try: estrellas = int(d.get('estrellas'))
+        except (TypeError, ValueError): estrellas = 0
+        if not nombre or not 1 <= estrellas <= 5:
+            cur.close(); conn.close()
+            return jsonify({'error': 'Escribe tu nombre y elige las estrellas'}), 400
+        cur.execute('''INSERT INTO tienda_resenas (pedido_id, producto_id, nombre, estrellas, texto)
+                       VALUES (%s, %s, %s, %s, %s)
+                       ON CONFLICT (pedido_id) DO UPDATE SET nombre = EXCLUDED.nombre, estrellas = EXCLUDED.estrellas,
+                           texto = EXCLUDED.texto, aprobada = FALSE, creado = CURRENT_TIMESTAMP''',
+                    (p['id'], p['producto_id'], nombre, estrellas, texto))
+        conn.commit(); cur.close(); conn.close()
+        aviso = os.environ.get('TIENDA_AVISOS_EMAIL', '').strip()
+        if aviso:
+            import html as _h
+            try:
+                enviar_correo(aviso, f"⭐ Nueva reseña de {p['producto_nombre']}", html_correo('Tienes una reseña nueva',
+                              f"<p><b>{_h.escape(nombre)}</b> · {'★' * estrellas}{'☆' * (5 - estrellas)}</p><p>{_h.escape(texto)}</p>"
+                              f"<p>Apruébala en tu panel de la tienda, pestaña Reseñas, para que se vea.</p>"))
+            except Exception as e:
+                print(f'⚠️ Tienda: no salió el aviso de reseña: {e}')
+        return jsonify({'ok': True})
+
+    @app.route('/api/tienda/resenas/<int:pid>')
+    @limiter.exempt
+    def tienda_resenas_producto(pid):
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT nombre, estrellas, texto, creado FROM tienda_resenas
+                       WHERE producto_id = %s AND aprobada ORDER BY creado DESC LIMIT 100''', (pid,))
+        filas = cur.fetchall(); cur.close(); conn.close()
+        for f in filas:
+            f['creado'] = f['creado'].isoformat()
+        return jsonify(filas)
+
+    @app.route('/api/admin/tienda/resenas')
+    def tienda_admin_resenas():
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT r.id, r.nombre, r.estrellas, r.texto, r.aprobada, r.creado, pr.nombre AS producto, p.email
+                       FROM tienda_resenas r LEFT JOIN tienda_productos pr ON pr.id = r.producto_id
+                       LEFT JOIN tienda_pedidos p ON p.id = r.pedido_id
+                       ORDER BY r.aprobada, r.creado DESC LIMIT 500''')
+        filas = cur.fetchall(); cur.close(); conn.close()
+        for f in filas:
+            f['creado'] = f['creado'].isoformat()
+        return jsonify(filas)
+
+    @app.route('/api/admin/tienda/resenas/<int:rid>', methods=['PATCH', 'DELETE'])
+    def tienda_admin_resena(rid):
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor()
+        if request.method == 'DELETE':
+            cur.execute('DELETE FROM tienda_resenas WHERE id = %s', (rid,))
+        else:
+            cur.execute('UPDATE tienda_resenas SET aprobada = %s WHERE id = %s',
+                        (bool((request.get_json(silent=True) or {}).get('aprobada')), rid))
+        conn.commit(); cur.close(); conn.close()
+        return jsonify({'ok': True})
+
     # ---------- mis compras ----------
     @app.route('/api/tienda/mis-compras')
     def tienda_mis_compras():
@@ -403,12 +524,15 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if not uid:
             return jsonify({'error': 'No autenticado'}), 401
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT p.id, p.producto_nombre, p.monto_cents, p.pagado_en, pr.formato, p.tipo, p.enviado_en, p.rastreo,
+        cur.execute('''SELECT p.id, p.producto_id, p.producto_nombre, p.monto_cents, p.pagado_en, pr.formato, p.tipo, p.enviado_en, p.rastreo,
                               (SELECT id FROM tienda_fotos WHERE producto_id = p.producto_id ORDER BY orden, id LIMIT 1) AS foto
                        FROM tienda_pedidos p LEFT JOIN tienda_productos pr ON pr.id = p.producto_id
                        WHERE p.estado = 'pagado' AND (p.usuario_id = %s OR lower(p.email) = (SELECT lower(email) FROM usuarios WHERE id = %s))
                        ORDER BY p.pagado_en DESC''', (uid, uid))
-        filas = cur.fetchall(); cur.close(); conn.close()
+        filas = cur.fetchall()
+        for f in filas:   # enlace para dejar su reseña (lo físico, cuando ya salió)
+            f['resena'] = f"/tienda/resena/{token_resena(cur, f['id'])}" if (f['tipo'] != 'fisico' or f['enviado_en']) and f.get('producto_id') else None
+        conn.commit(); cur.close(); conn.close()
         for f in filas:
             f['pagado_en'] = f['pagado_en'].isoformat() if f['pagado_en'] else None
             f['enviado_en'] = f['enviado_en'].isoformat() if f['enviado_en'] else None
@@ -840,14 +964,17 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute('''UPDATE tienda_pedidos SET enviado_en = CURRENT_TIMESTAMP, rastreo = %s
                        WHERE id = %s AND tipo = 'fisico' AND estado = 'pagado' AND enviado_en IS NULL RETURNING email, producto_nombre''', (rastreo or None, pid))
-        p = cur.fetchone(); conn.commit(); cur.close(); conn.close()
+        p = cur.fetchone()
+        tok = token_resena(cur, pid) if p else None
+        conn.commit(); cur.close(); conn.close()
         if not p:
             return jsonify({'error': 'Ese pedido ya estaba marcado o no existe'}), 400
         if p['email']:
             seg = f'<p>Tu número de rastreo es: <b>{rastreo}</b></p>' if rastreo else ''
             try:
                 enviar_correo(p['email'], f"¡Tu {p['producto_nombre']} va en camino! 📦", html_correo('Tu pedido va en camino',
-                              f"<p>¡Buenas noticias! 💗 Tu <b>{p['producto_nombre']}</b> ya salió hacia tu casa.</p>{seg}<p>Gracias por apoyar a Nació la Reina. ¡Que lo disfrutes mucho!</p>"))
+                              f"<p>¡Buenas noticias! 💗 Tu <b>{p['producto_nombre']}</b> ya salió hacia tu casa.</p>{seg}<p>Gracias por apoyar a Nació la Reina. ¡Que lo disfrutes mucho!</p>"
+                              f"<p>Cuando lo tengas en tus manos, nos encantaría saber qué te pareció: <a href=\"{base_url()}/tienda/resena/{tok}\">deja tu reseña aquí ⭐</a></p>"))
             except Exception as e:
                 print(f'⚠️ Tienda: no salió el correo de envío del pedido {pid}: {e}')
         return jsonify({'ok': True})

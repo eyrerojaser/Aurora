@@ -2049,10 +2049,11 @@ def stripe_webhook():
             subscription = event['data']['object']
             estado_stripe = subscription.get('status')
             if estado_stripe in ('active', 'trialing'):
+                fin = subscription.get('cancel_at') if subscription.get('cancel_at_period_end') or subscription.get('cancel_at') else None
                 cur.execute('''
-                    UPDATE premium_usuarios SET estado = 'activo', fecha_fin = NULL
+                    UPDATE premium_usuarios SET estado = 'activo', fecha_fin = CASE WHEN %s::bigint IS NULL THEN NULL ELSE to_timestamp(%s::bigint) END
                     WHERE stripe_subscription_id = %s
-                ''', (subscription['id'],))
+                ''', (fin, fin, subscription['id']))
             elif estado_stripe in ('unpaid', 'canceled', 'incomplete_expired'):
                 cur.execute('''
                     UPDATE premium_usuarios SET estado = 'cancelado', fecha_fin = CURRENT_TIMESTAMP
@@ -2088,14 +2089,14 @@ def cancelar_premium():
         premium = cur.fetchone()
         
         if premium and premium['stripe_subscription_id']:
-            stripe.Subscription.delete(premium['stripe_subscription_id'])
-            
-            cur.execute('''
-                UPDATE premium_usuarios 
-                SET estado = 'cancelado', fecha_fin = CURRENT_TIMESTAMP
-                WHERE usuario_id = %s
-            ''', (session['usuario_id'],))
-            
+            # Se cancela al final del período ya pagado (o de la prueba): sigue siendo Premium hasta ese día
+            # y no se le vuelve a cobrar. Cuando llega la fecha, Stripe avisa (customer.subscription.deleted)
+            # y ahí se marca como cancelado.
+            sub = stripe.Subscription.modify(premium['stripe_subscription_id'], cancel_at_period_end=True)
+            fin = sub.get('cancel_at') or sub.get('current_period_end')
+            if fin:
+                cur.execute('UPDATE premium_usuarios SET fecha_fin = to_timestamp(%s) WHERE usuario_id = %s AND estado = %s',
+                            (fin, session['usuario_id'], 'activo'))
             conn.commit()
         
         cur.close()

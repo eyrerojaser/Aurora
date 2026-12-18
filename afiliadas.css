@@ -46,6 +46,7 @@
 .mc-info b { display: block; color: #7A3E7E; font-size: .95rem; }
 .mc-info small { color: #8E7A87; font-size: .8rem; }
 
+.mc-resena { display: inline-block; margin-top: 4px; font-size: .8rem; color: #9C7424; font-weight: 600; text-decoration: none; }
 .mc-envio { font-size: .78rem; color: #8E5466; text-align: right; flex: none; max-width: 120px; }
 .mc-envio small { color: #8E7A87; word-break: break-all; }
 /* Música para el alma */

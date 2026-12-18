@@ -47,6 +47,13 @@
   .barra i { display: block; height: 100%; width: 0; background: #8E5466; transition: width .2s; }
   .ayuda { font-size: 13px; color: #8E7A87; }
   .ok { color: #2F7A4F; font-size: 13px; } .err { color: #B03A5B; font-size: 13px; }
+  .res { border: 1.5px solid #F1E1E8; border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+  .res.pend { border-color: #E9C46A; background: #FFFBF0; }
+  .res-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+  .res .est { color: #D9A43A; }
+  .res-est { margin-left: auto; font-size: 12px; color: #8E5466; }
+  .res small { color: #8E7A87; font-size: 12px; }
+  .res p { margin: 6px 0; white-space: pre-line; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th { text-align: left; color: #8E7A87; font-weight: 600; padding: 8px 6px; }
   td { border-top: 1px solid #F3E1EA; padding: 9px 6px; }
@@ -68,7 +75,7 @@
 
   <div id="panel" hidden>
     <div class="pestanas">
-      <button data-t="productos" class="activo">Productos</button><button data-t="categorias">Categorías</button><button data-t="ventas">Ventas</button>
+      <button data-t="productos" class="activo">Productos</button><button data-t="categorias">Categorías</button><button data-t="ventas">Ventas</button><button data-t="resenas">Reseñas <span id="pendRes"></span></button>
     </div>
 
     <section id="t-productos">
@@ -85,6 +92,14 @@
         <b>Categorías</b>
         <div style="display:flex;gap:8px;margin:12px 0"><input id="nuevaCat" placeholder="Ej.: Stickers, Tarjetas, Planners, Imprimibles"><button onclick="crearCat()">Agregar</button></div>
         <div id="cats"></div>
+      </div>
+    </section>
+
+    <section id="t-resenas" hidden>
+      <div class="tarjeta">
+        <b>Reseñas de tus clientas</b>
+        <p class="ayuda">Solo pueden dejar reseña quienes compraron (les llega el enlace en su descarga, en «Mis compras» y en el correo de envío). Una reseña nueva no se ve en la tienda hasta que tú la apruebes.</p>
+        <div id="listaRes"></div>
       </div>
     </section>
 
@@ -109,7 +124,7 @@ let PRODS = [], CATS = [], abierto = null;
 async function inicio() {
   try { CATS = await api('/api/admin/tienda/categorias'); } catch (e) { if (e.message === '401') return; }
   $('login').hidden = true; $('panel').hidden = false;
-  await cargarProductos(); pintarCats();
+  await cargarProductos(); pintarCats(); cargarResenas();
 }
 async function entrar() {
   const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('clave').value }) });
@@ -119,8 +134,9 @@ async function entrar() {
 document.querySelector('.pestanas').onclick = e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
   document.querySelectorAll('.pestanas button').forEach(x => x.classList.toggle('activo', x === b));
-  ['productos', 'categorias', 'ventas'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+  ['productos', 'categorias', 'ventas', 'resenas'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
   if (b.dataset.t === 'ventas') cargarVentas();
+  if (b.dataset.t === 'resenas') cargarResenas();
 };
 
 /* ---------- productos ---------- */
@@ -282,6 +298,22 @@ async function marcarEnviado(id) {
   if (rastreo === null) return;
   try { await api(`/api/admin/tienda/pedidos/${id}/enviado`, { json: { rastreo } }); cargarVentas(); } catch (e) { alert(e.message); }
 }
+/* ---------- reseñas ---------- */
+async function cargarResenas() {
+  let l = [];
+  try { l = await api('/api/admin/tienda/resenas'); } catch (e) { return; }
+  const pend = l.filter(r => !r.aprobada).length;
+  $('pendRes').textContent = pend ? `(${pend})` : '';
+  $('listaRes').innerHTML = l.map(r => `<div class="res ${r.aprobada ? '' : 'pend'}">
+      <div class="res-cab"><b>${esc(r.nombre)}</b><span class="est">${'★'.repeat(r.estrellas)}${'☆'.repeat(5 - r.estrellas)}</span><span class="res-est">${r.aprobada ? '✓ Publicada' : '⏳ Esperando tu aprobación'}</span></div>
+      <small>${esc(r.producto || '')} · ${new Date(r.creado + 'Z').toLocaleDateString('es')} · ${esc(r.email || '')}</small>
+      ${r.texto ? `<p>${esc(r.texto)}</p>` : ''}
+      <div class="botones">${r.aprobada ? `<button class="sec" onclick="aprobarRes(${r.id}, false)">Ocultar</button>` : `<button onclick="aprobarRes(${r.id}, true)">✓ Aprobar y publicar</button>`}
+        <button class="sec" onclick="borrarRes(${r.id})">Borrar</button></div></div>`).join('')
+    || '<p class="ayuda">Todavía no hay reseñas. Cuando alguien deje una, aparece aquí 🌸</p>';
+}
+async function aprobarRes(id, si) { try { await api('/api/admin/tienda/resenas/' + id, { method: 'PATCH', json: { aprobada: si } }); cargarResenas(); } catch (e) { alert(e.message); } }
+async function borrarRes(id) { if (!confirm('¿Borrar esta reseña para siempre?')) return; try { await api('/api/admin/tienda/resenas/' + id, { method: 'DELETE' }); cargarResenas(); } catch (e) { alert(e.message); } }
 inicio();
 </script>
 </body>

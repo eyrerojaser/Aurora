@@ -52,7 +52,8 @@ const peso = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, M
             <li>Cambia fotos, textos, colores y logo a tu gusto.</li>
             <li>Toca <b>Compartir → Descargar → PDF</b>.</li>
             <li>¿La quieres como libro que pasa las páginas? Sube ese PDF a tu Google Drive y pega el enlace en <a href="/flipbook">nuestro flipbook</a>.</li>
-          </ol></div>` : ''}`;
+          </ol></div>` : ''}
+        ${j.resena ? `<p class="suave" style="margin-top:1.4rem;border-top:1px solid #F1DCE6;padding-top:1rem">¿Te gustó? Nos ayudas muchísimo con tu opinión 💗<br><a href="${j.resena}" style="color:#9C7424;font-weight:600">⭐ Dejar mi reseña</a></p>` : ''}`;
       caja.querySelector('.prod').textContent = j.producto;
       if (j.archivo) caja.querySelector('#arch').textContent = j.archivo + ' · ' + peso(j.tamano);
       if (j.canva) {

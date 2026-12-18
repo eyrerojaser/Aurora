@@ -13,7 +13,7 @@
         if (!filas) { h.innerHTML = cerrar + '<p class="af-cargando">No se pudo cargar. Revisa tu conexión.</p>'; return; }
         h.innerHTML = `${cerrar}<p class="af-etq">Papelería Nació la Reina</p><h2 class="af-titulo">Mis compras</h2>` + (filas.length
             ? filas.map(f => `<div class="mc-fila">${f.foto ? `<img src="/api/tienda/foto/${f.foto}" alt="">` : '<span class="mc-sin">🌸</span>'}
-                <div class="mc-info"><b>${esc(f.producto_nombre)}</b><small>${f.pagado_en ? new Date(f.pagado_en + 'Z').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''} · ${dinero(f.monto_cents)}${f.formato ? ' · ' + esc(f.formato) : ''}</small></div>
+                <div class="mc-info"><b>${esc(f.producto_nombre)}</b><small>${f.pagado_en ? new Date(f.pagado_en + 'Z').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : ''} · ${dinero(f.monto_cents)}${f.formato ? ' · ' + esc(f.formato) : ''}</small>${f.resena ? `<a class="mc-resena" href="${f.resena}" target="_blank" rel="noopener">⭐ Dejar mi reseña</a>` : ''}</div>
                 ${f.tipo === 'fisico' ? `<span class="mc-envio">${f.enviado_en ? '📦 Enviado' + (f.rastreo ? '<br><small>' + esc(f.rastreo) + '</small>' : '') : '💗 Preparando tu envío'}</span>` : `<button type="button" class="af-btn-sec" onclick="mcDescargar(${f.id}, this)">⬇ Descargar</button>`}</div>`).join('')
               + (filas.some(f => f.tipo !== 'fisico') ? '<p class="af-letra">Cada vez que tocas «Descargar» se crea un enlace nuevo que dura 3 días y hasta 5 descargas.</p>' : '')
             : '<p class="af-intro">Todavía no tienes compras. En la papelería hay planners impresos, stickers, tarjetas e imprimibles para ti.</p>')
