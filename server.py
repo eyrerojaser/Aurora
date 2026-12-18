@@ -11,7 +11,7 @@ import hashlib
 import secrets
 from datetime import datetime, date, timedelta
 from werkzeug.middleware.proxy_fix import ProxyFix
-from flask import Flask, request, jsonify, send_from_directory, session, Response, redirect
+from flask import Flask, request, jsonify, send_from_directory, session, Response, redirect, make_response
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -75,6 +75,7 @@ def contar_visita(pagina):
     try:
         ua = request.headers.get('User-Agent', '')
         if not ua or _BOTS.search(ua) or request.args.get('ping'): return
+        if es_yo(): return   # la dueña no cuenta en sus propias visitas
         hoy_d = datetime.utcnow().date()
         h = hashlib.sha256(f'{ip_real()}|{ua}|{hoy_d}|{os.environ.get("SESSION_SECRET", "")}'.encode()).hexdigest()[:16]
         conn = get_db(); cur = conn.cursor()
@@ -100,6 +101,41 @@ def contar_visita(pagina):
         conn.commit(); cur.close(); conn.close()
     except Exception as e:
         print(f'visita: {e}')
+
+# ---- La dueña no cuenta en las visitas: en sus aparatos queda una marquita (cookie) ----
+COOKIE_YO = 'nlr_soy_yo'
+def es_yo():
+    try:
+        if request.cookies.get(COOKIE_YO) == '1' or es_admin():
+            return True
+        correo = (session.get('email') or '').strip().lower()
+        return bool(correo) and correo in _emails_premium_gratis()
+    except Exception:
+        return False
+
+def marcar_yo(resp, si=True):
+    if si:
+        resp.set_cookie(COOKIE_YO, '1', max_age=2 * 365 * 86400, secure=True, httponly=True, samesite='Lax')
+    else:
+        resp.delete_cookie(COOKIE_YO)
+    return resp
+
+@app.route('/no-contarme')
+def no_contarme():
+    quitar = request.args.get('quitar') == '1'
+    estado = ('Listo. Desde ahora <b>este aparato vuelve a contar</b> en las visitas.' if quitar else
+              'Listo, reina 👑 <b>Tus visitas desde este aparato ya no se cuentan.</b><br>Así las visitas que ves en tu panel son solo de otras personas.')
+    otro = ('<a href="/no-contarme">Volver a no contarme</a>' if quitar else
+            '<a href="/no-contarme?quitar=1" style="color:#9C8796">Deshacer (que este aparato vuelva a contar)</a>')
+    html = f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Mis visitas · Nació la Reina</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4F7;font-family:Georgia,serif;color:#4E3B49">
+<div style="max-width:420px;margin:20px;background:#fff;border-radius:24px;padding:32px 26px;text-align:center;box-shadow:0 10px 30px rgba(122,62,126,.12)">
+<div style="font-size:42px">👑</div><p style="line-height:1.6;font-size:17px">{estado}</p>
+<p style="font-size:14px;color:#8E7A87;line-height:1.5">Abre este mismo enlace una vez en cada aparato que uses: tu teléfono, tu iPad y tu computadora.</p>
+<p style="margin-top:22px"><a href="/tienda" style="display:inline-block;background:#8E5466;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px">Ir a la tienda</a></p>
+<p style="font-size:13px;margin-top:16px">{otro}</p></div></body></html>'''
+    return marcar_yo(make_response(html), not quitar)
 
 # ---- ¿Se pueden crear cuentas nuevas? (cerrado hasta el lanzamiento; se cambia en /admin) ----
 def registro_abierto():
@@ -2939,7 +2975,7 @@ def admin_login():
         if hmac.compare_digest(password.encode(), ADMIN_PASSWORD.encode()):
             session['admin_verified'] = True
             session['admin_time'] = datetime.now().isoformat()
-            return jsonify({'success': True, 'message': '✅ Acceso Admin concedido'})
+            return marcar_yo(jsonify({'success': True, 'message': '✅ Acceso Admin concedido'}))
         else:
             return jsonify({'success': False, 'message': '❌ Contraseña incorrecta'}), 401
     except Exception as e:
