@@ -249,10 +249,17 @@ async function subirArchivo(file) {
 
 /* ---------- categorías ---------- */
 function pintarCats() {
-  $('cats').innerHTML = CATS.map(c => `<div class="fila-prod"><div class="info"><input value="${esc(c.nombre)}" onchange="cambiarCat(${c.id}, { nombre: this.value })"><small>${c.productos} ${c.productos == 1 ? 'producto' : 'productos'}</small></div>
+  $('cats').innerHTML = CATS.map((c, i) => `<div class="fila-prod"><div class="info"><input value="${esc(c.nombre)}" onchange="cambiarCat(${c.id}, { nombre: this.value })"><small>${c.productos} ${c.productos == 1 ? 'producto' : 'productos'}</small></div>
+      <button class="sec" title="Subir" onclick="moverCat(${c.id}, -1)" ${i ? '' : 'disabled'}>↑</button><button class="sec" title="Bajar" onclick="moverCat(${c.id}, 1)" ${i < CATS.length - 1 ? '' : 'disabled'}>↓</button>
       <span class="estado ${c.activa ? 'si' : 'no'}">${c.activa ? 'VISIBLE' : 'OCULTA'}</span>
       <button class="sec" onclick="cambiarCat(${c.id}, { activa: ${!c.activa} })">${c.activa ? 'Ocultar' : 'Mostrar'}</button>
       <button class="peligro" onclick="borrarCat(${c.id})">Borrar</button></div>`).join('') || '<p class="ayuda">Crea tu primera categoría.</p>';
+}
+async function moverCat(id, d) {   // cambia el orden en que salen en la tienda
+  const i = CATS.findIndex(c => c.id === id), j = i + d; if (j < 0 || j >= CATS.length) return;
+  const l = CATS.slice(); [l[i], l[j]] = [l[j], l[i]];
+  await Promise.all(l.map((c, k) => api('/api/admin/tienda/categorias/' + c.id, { method: 'PATCH', json: { orden: k + 1 } })));
+  CATS = await api('/api/admin/tienda/categorias'); pintarCats();
 }
 async function crearCat() { const n = $('nuevaCat').value.trim(); if (!n) return; CATS = await api('/api/admin/tienda/categorias', { json: { nombre: n } }); $('nuevaCat').value = ''; pintarCats(); }
 async function cambiarCat(id, d) { await api('/api/admin/tienda/categorias/' + id, { method: 'PATCH', json: d }); CATS = await api('/api/admin/tienda/categorias'); pintarCats(); }
