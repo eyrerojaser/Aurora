@@ -318,7 +318,8 @@
                 <span class="ti-sobre"><span class="ti-solapa"></span><span class="ti-sello">♥</span></span>
                 <span class="ti-txt"><small>Te llegó una carta</small><b>Hay algo para ti, ${esc(nombreCorto() || 'reina')} 💌</b><em>Tócala para abrirla</em></span>
               </button>`
-            : `<div class="ti-espera"><span>💌</span><p>Ya leíste tu carta de esta semana.<br><b>${n >= CARTAS_PARA_TI.length ? 'Pronto llegarán más cartas para ti.' : `La próxima llega en ${faltan} ${faltan === 1 ? 'día' : 'días'}.`}</b></p></div>`}
+            : `<div class="ti-espera"><span>💌</span><p>Ya leíste tu carta de esta semana.<br><b>${n >= CARTAS_PARA_TI.length ? 'Pronto llegarán más cartas para ti.' : `La próxima llega en ${faltan} ${faltan === 1 ? 'día' : 'días'}.`}</b></p></div>
+               ${recibidas.length ? `<button type="button" class="ti-releer" onclick="apAbrirCartaTi(${recibidas[0]})">💌 Volver a leer mi carta</button>` : ''}`}
             ${recibidas.length ? `<p class="ti-recibidas-t">Tus cartas</p><div class="ti-recibidas">${recibidas.map(i => `<button type="button" onclick="apAbrirCartaTi(${i})"><span>${CARTAS_PARA_TI[i][1]}</span>${esc(CARTAS_PARA_TI[i][0])}${t.fav.includes(i) ? ' <i>♥</i>' : ''}</button>`).join('')}</div>` : ''}`;
     }
     const nombreCorto = () => { let n = ''; try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; n = (u.nombre || '').trim().split(' ')[0]; } catch (e) { } return n ? n[0].toUpperCase() + n.slice(1) : ''; };
@@ -339,7 +340,7 @@
         if (!v) { v = document.createElement('div'); v.id = 'tiLector'; document.body.appendChild(v); }
         const n = nombreCorto();
         v.innerHTML = `
-          <div class="ti-fondo" onclick="apCerrarCartaTi()"></div>
+          <div class="ti-fondo"></div>
           <div class="ti-escena${primera ? ' ti-anim' : ' ti-ya'}">
             <div class="ti-sobre-grande"><span class="ti-solapa"></span><span class="ti-sello">♥</span></div>
             <article class="ti-papel" role="dialog" aria-modal="true" aria-label="${esc(c[0])}">
@@ -347,7 +348,7 @@
               <small class="ti-tema">${c[1]} ${esc(c[0])}</small>
               <div class="ti-cuerpo">${c[2].map((p, i) => `<p class="ti-p${i === 0 ? ' ti-saludo' : ''}${i === c[2].length - 1 ? ' ti-firma' : ''}" data-i="${i}">${esc(conNombre(p, n))}</p>`).join('')}</div>
               <div class="ti-botones">
-                <button type="button" class="ti-oir" id="tiOir" onclick="apOirCartaTi()">▶ Escuchar mi carta</button>
+                ${conVoz(c) ? '<button type="button" class="ti-oir" id="tiOir" onclick="apOirCartaTi()">▶ Escuchar mi carta</button>' : ''}
                 <button type="button" class="ti-fav${t.fav.includes(k) ? ' on' : ''}" id="tiFav" onclick="apFavCartaTi(this)">${t.fav.includes(k) ? '♥ Guardada en mi corazón' : '♡ Guardar en mi corazón'}</button>
               </div>
             </article>
@@ -356,6 +357,8 @@
         if (primera) setTimeout(() => { const p = v.querySelector('.ti-papel'); if (p) corazones(p); }, 1500);
         pintar();
     };
+    // la voz solo se ofrece si la carta ya tiene sus audios hechos en el panel de voz
+    const conVoz = c => !!window.ellaTieneVoz && c[2].slice(1).every(t => ellaTieneVoz(paraVoz(t)));
     window.apFavCartaTi = function (b) {
         const t = ti(), k = lec.k, on = !t.fav.includes(k);
         t.fav = on ? [...t.fav, k] : t.fav.filter(x => x !== k); guardar();

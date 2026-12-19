@@ -140,3 +140,5 @@
 @keyframes ti-sello-va { to { opacity: 0; transform: translateX(-50%) scale(.3); } }
 @keyframes ti-papel-sale { from { opacity: 0; transform: translateY(70px) scale(.55); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ti-anim .ti-sobre-grande, .ti-anim .ti-papel, .ti-sobre { animation: none !important; } .ti-anim .ti-papel { opacity: 1; } }
+
+.ti-releer { display: block; width: 100%; margin-top: .55rem; border: 0; border-radius: 999px; padding: .8rem 1rem; background: linear-gradient(135deg, #F3A9C4, #C9708F); color: #fff; font: 600 .95rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 16px rgba(194,87,126,.22); }
