@@ -144,6 +144,13 @@ async function cargarMensajes() {
     const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
     LN.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-noc${String.fromCharCode(97 + k)}-${i}`, grupo: 'Noches para crecer · ' + x[0], texto: gen(t) })));
   } catch (e) { console.warn('noches', e); }
+  // Una carta para ti (amorpropio.js): las cartas de cada semana, párrafo por párrafo
+  try {
+    const aps = await (await fetch('/amorpropio.js?x=' + Date.now())).text();
+    const CT = Function('return ' + aps.match(/const CARTAS_PARA_TI = (\[[\s\S]*?\n    \]);\n/)[1])();
+    const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    CT.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-cti${String.fromCharCode(97 + k)}-${i}`, grupo: 'Una carta para ti · ' + x[0], texto: gen(t) })));
+  } catch (e) { console.warn('cartas para ti', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {

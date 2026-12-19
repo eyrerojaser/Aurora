@@ -1,7 +1,7 @@
 // ============================================================
 // AMOR PROPIO · tratarte con el amor que das a los demás
-// Corazón de la semana, pausa de amor guiada, menú de mimos,
-// «hoy me celebro por…» y cartas «Querida yo».
+// Una carta para ti (cada semana le llega una, con voz), corazón de la semana,
+// pausa de amor guiada, menú de mimos, «hoy me celebro por…» y cartas «Querida yo».
 // Se guarda en /api/seccion/amorpropio.
 // ============================================================
 (function () {
@@ -27,7 +27,117 @@
         'Dite en silencio: estoy aquí para mí. Me cuido. Me quiero.',
         'Respira una vez más. Te mereces tu propio amor.',
     ];
-    let d = { v: 1, mimos: {}, propios: [], celebro: [], cartas: [], pausas: 0, migrado: 0 };
+    const CARTAS_PARA_TI = [
+        ["Mereces descansar", "🌙", [
+            "Querida {n}:",
+            "Hoy quiero empezar por algo que casi nadie te dice: mereces descansar.",
+            "No cuando termines todo. No cuando la casa esté recogida, los mensajes contestados y todos los demás estén bien. Ahora. Así como estás.",
+            "Sé que a veces sientes culpa cuando te sientas un ratito. Como si descansar fuera perder el tiempo. Pero tu cuerpo no es una máquina, y tu corazón tampoco.",
+            "Una mujer descansada ama mejor, piensa mejor y se ríe más. Descansar no te quita nada: te devuelve a ti.",
+            "Así que hoy, aunque sea por diez minutos, siéntate, respira y no hagas nada. Y si aparece la culpa, dile con cariño: hoy no, hoy me toca a mí.",
+            "Con amor, Eyre."
+        ]],
+        ["No tienes que ser perfecta", "🌸", [
+            "Querida {n}:",
+            "Te escribo para quitarte un peso de encima: no tienes que ser perfecta.",
+            "No tienes que tener la casa impecable, el cuerpo de revista ni todas las respuestas. Nadie las tiene, aunque en las redes parezca que sí.",
+            "Las personas que te quieren no te quieren por perfecta. Te quieren por tu forma de reír, por cómo cuidas, por cómo estás cuando más se te necesita.",
+            "Cada vez que te equivoques, en vez de regañarte, háblate como le hablarías a tu mejor amiga. Ella también se equivoca, y no por eso la quieres menos.",
+            "Hoy te doy permiso de hacerlo a medias, de hacerlo a tu manera y de hacerlo con calma. Eso también es hacerlo bien.",
+            "Con amor, Eyre."
+        ]],
+        ["Gracias a tu cuerpo", "🤍", [
+            "Querida {n}:",
+            "Hoy quiero que mires tu cuerpo con otros ojos.",
+            "Ese cuerpo que a veces criticas frente al espejo es el mismo que te ha cargado por cada día difícil. El que ha abrazado, el que ha trabajado, el que se ha levantado aunque estaba cansado.",
+            "Tus manos han consolado. Tus piernas te han llevado a donde tenías que ir. Tu corazón no ha dejado de latir ni un solo segundo por ti.",
+            "No tienes que amar cada parte de tu cuerpo hoy. Pero sí puedes empezar a agradecerle. Pon una mano sobre tu pecho y dile en voz bajita: gracias por todo lo que haces por mí.",
+            "Hoy cuídalo un poquito: toma agua, estírate, ponte crema con cariño. Tu cuerpo es tu casa, y merece que lo trates con amor.",
+            "Con amor, Eyre."
+        ]],
+        ["Eres suficiente", "👑", [
+            "Querida {n}:",
+            "Esta carta tiene un solo mensaje, y quiero que te lo creas: eres suficiente.",
+            "No tienes que ganarte el derecho a ser querida. No tienes que demostrar nada para merecer respeto, cariño o un lugar en la mesa.",
+            "Muchas crecimos pensando que valíamos por lo que hacíamos por los demás. Por lo útiles que éramos. Pero tu valor no depende de cuánto das ni de cuánto produces.",
+            "Vales porque existes. Vales en tus días buenos y en tus días grises. Vales cuando lo logras y cuando todavía estás intentándolo.",
+            "Hoy, cuando te mires al espejo, quédate un momento y dite: soy suficiente. Al principio puede sonar raro. Con el tiempo, se vuelve verdad.",
+            "Con amor, Eyre."
+        ]],
+        ["A la niña que fuiste", "🎀", [
+            "Querida {n}:",
+            "Hoy quiero que pienses en la niña que fuiste.",
+            "Esa niña que soñaba, que se reía por cualquier cosa, que bailaba sin importar quién la miraba. Esa niña sigue viviendo dentro de ti.",
+            "Tal vez a ella le tocaron cosas difíciles. Tal vez nadie le dijo lo valiosa que era. Pero hoy tú puedes decírselo.",
+            "Cierra los ojos un momento e imagínala. Abrázala. Dile: ya no estás sola. Ahora yo te cuido.",
+            "Y hoy, haz algo que a ella le hubiera encantado: un helado, una canción a todo volumen, colorear, jugar. Ella se lo merece, y tú también.",
+            "Con amor, Eyre."
+        ]],
+        ["Para tus días grises", "☁️", [
+            "Querida {n}:",
+            "Esta carta es para los días en que te levantas sin ganas. Para cuando todo pesa un poquito más.",
+            "Quiero que sepas que está bien no estar bien. No tienes que fingir una sonrisa ni ser fuerte todo el tiempo.",
+            "Los días grises no dicen nada malo de ti. Son como la lluvia: llegan, mojan, y después pasan. Siempre pasan.",
+            "Hoy no te exijas tanto. Haz solo lo necesario. Abrígate, toma algo calientito, y si puedes, habla con alguien que te quiera.",
+            "Y recuerda: has salido de todos tus días difíciles hasta hoy. De este también vas a salir. Yo creo en ti.",
+            "Con amor, Eyre."
+        ]],
+        ["Tus sueños siguen vivos", "✨", [
+            "Querida {n}:",
+            "¿Te acuerdas de ese sueño que guardaste en un cajón porque no era el momento?",
+            "Quiero decirte que tus sueños no tienen fecha de vencimiento. No es tarde. Nunca es tarde para empezar algo que te hace brillar los ojos.",
+            "Tal vez la vida te llevó por otros caminos. Tal vez tuviste que poner primero a otros. Eso no fue un error: fue amor. Pero ahora también te toca a ti.",
+            "No necesitas el plan completo. Solo el primer pasito. Una llamada, una búsqueda, una hora a la semana para eso que amas.",
+            "Hoy saca ese sueño del cajón, aunque sea para mirarlo. Escríbelo. Dilo en voz alta. Lo que se nombra empieza a existir.",
+            "Con amor, Eyre."
+        ]],
+        ["Decir que no también es amor", "🌷", [
+            "Querida {n}:",
+            "Hoy quiero hablarte de una palabra pequeñita que cuesta mucho: no.",
+            "Muchas veces decimos que sí cuando por dentro estamos gritando que no. Por no quedar mal. Por no molestar. Por miedo a que nos dejen de querer.",
+            "Pero cada sí que das sin ganas es un no que te estás diciendo a ti misma. A tu descanso, a tu paz, a tu tiempo.",
+            "Decir que no no te hace mala persona. Te hace una persona que se respeta. Y quien de verdad te quiere va a entenderlo.",
+            "Esta semana practica un no pequeñito, con cariño y sin dar mil explicaciones. Vas a ver qué ligera te sientes.",
+            "Con amor, Eyre."
+        ]],
+        ["Deja de compararte", "🌻", [
+            "Querida {n}:",
+            "Hoy te pido algo con todo mi cariño: deja de compararte.",
+            "Las redes te enseñan los mejores momentos de las demás: la foto bonita, el viaje, el logro. Pero no te enseñan sus lágrimas, sus dudas ni sus noches difíciles.",
+            "Estás comparando tu vida completa con un pedacito de la vida de otra persona. Y eso no es justo contigo.",
+            "Las flores no compiten entre ellas. Cada una florece a su tiempo, con su color y su forma. Tú también.",
+            "Hoy, cada vez que te descubras comparándote, cambia la pregunta: en vez de qué tiene ella que yo no tengo, pregúntate qué tengo yo que agradecer hoy.",
+            "Con amor, Eyre."
+        ]],
+        ["Tu risa", "😊", [
+            "Querida {n}:",
+            "¿Cuándo fue la última vez que te reíste hasta que te dolió la barriga?",
+            "A veces la vida se pone tan seria que se nos olvida reír. Vamos de una responsabilidad a otra, y la alegría se queda esperando en la puerta.",
+            "Pero tu risa es medicina. Para ti y para los que te rodean. Cuando te ríes, todo se vuelve un poquito más liviano.",
+            "Esta semana busca la risa a propósito. Una película cómica, una amiga que te hace reír, un video tonto, un recuerdo gracioso.",
+            "Mereces una vida que no solo se cumpla, sino que también se disfrute. Y la alegría también es una forma de quererte.",
+            "Con amor, Eyre."
+        ]],
+        ["Puedes empezar de nuevo", "🌱", [
+            "Querida {n}:",
+            "Si sientes que te equivocaste, que perdiste tiempo o que el camino se torció, esta carta es para ti.",
+            "Puedes empezar de nuevo. Hoy, mañana, el lunes, o a mitad de un martes cualquiera. No necesitas un año nuevo para darte una nueva oportunidad.",
+            "Y no empiezas de cero: empiezas con todo lo que aprendiste. Con más sabiduría, con más fuerza, con más claridad de lo que sí quieres y de lo que ya no.",
+            "Suelta la culpa de lo que no salió como esperabas. Hiciste lo mejor que pudiste con lo que sabías en ese momento.",
+            "Hoy respira hondo y dite: empiezo otra vez, y esta vez me trato con más amor.",
+            "Con amor, Eyre."
+        ]],
+        ["Estoy orgullosa de ti", "💖", [
+            "Querida {n}:",
+            "Hoy solo quiero decirte una cosa: estoy orgullosa de ti.",
+            "Por cada día que te levantaste aunque estabas cansada. Por cada vez que elegiste cuidarte. Por seguir aquí, intentándolo, creciendo.",
+            "Sé que a veces no ves todo lo que has avanzado. Estás tan cerca de tu propia vida que no notas lo lejos que has llegado.",
+            "Mira hacia atrás un momento. Mira a la mujer que eras hace un año. Has aprendido, has soltado, has florecido.",
+            "Hoy celébrate. Con algo pequeño o con algo grande, pero celébrate. Te lo has ganado, reina.",
+            "Con amor, Eyre."
+        ]]
+    ];
+    let d = { v: 1, mimos: {}, propios: [], celebro: [], cartas: [], pausas: 0, migrado: 0, ti: null };
     let cargado = false, tG = null, pausaT = null, pausando = false;
     const $ = id => document.getElementById(id);
     const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -187,7 +297,123 @@
               <button type="button" class="ap-sobre ap-sobre-nuevo" onclick="apHoja('nueva')"><span>✍️</span><b>Escribir una carta</b></button></div>`;
     }
 
-    function pintar() { if (!$('apCorazon')) return; pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+
+    // ---------- 💌 una carta para ti: cada semana llega una nueva ----------
+    const dias = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+    function ti() {
+        if (!d.ti || !d.ti.ini) { d.ti = { ini: hoy(), leidas: [], fav: [] }; guardar(); }
+        d.ti.leidas = d.ti.leidas || []; d.ti.fav = d.ti.fav || [];
+        return d.ti;
+    }
+    const llegadas = () => Math.min(CARTAS_PARA_TI.length, Math.floor(Math.max(0, dias(ti().ini, hoy())) / 7) + 1);
+    const nueva = () => { const n = llegadas(); for (let k = 0; k < n; k++) if (!ti().leidas.includes(k)) return k; return -1; };
+    function pintarCartaTi() {
+        const caja = $('apCartaTi'); if (!caja) return;
+        const n = llegadas(), k = nueva(), t = ti();
+        const faltan = 7 - (Math.max(0, dias(t.ini, hoy())) % 7);
+        const recibidas = [...Array(n).keys()].filter(i => t.leidas.includes(i)).reverse();
+        caja.innerHTML = `
+            ${k >= 0 ? `<button type="button" class="ti-sobre-btn" onclick="apAbrirCartaTi(${k})" aria-label="Abrir mi carta">
+                <span class="ti-sobre"><span class="ti-solapa"></span><span class="ti-sello">♥</span></span>
+                <span class="ti-txt"><small>Te llegó una carta</small><b>Hay algo para ti, ${esc(nombreCorto() || 'reina')} 💌</b><em>Tócala para abrirla</em></span>
+              </button>`
+            : `<div class="ti-espera"><span>💌</span><p>Ya leíste tu carta de esta semana.<br><b>${n >= CARTAS_PARA_TI.length ? 'Pronto llegarán más cartas para ti.' : `La próxima llega en ${faltan} ${faltan === 1 ? 'día' : 'días'}.`}</b></p></div>`}
+            ${recibidas.length ? `<p class="ti-recibidas-t">Tus cartas</p><div class="ti-recibidas">${recibidas.map(i => `<button type="button" onclick="apAbrirCartaTi(${i})"><span>${CARTAS_PARA_TI[i][1]}</span>${esc(CARTAS_PARA_TI[i][0])}${t.fav.includes(i) ? ' <i>♥</i>' : ''}</button>`).join('')}</div>` : ''}`;
+    }
+    const nombreCorto = () => { let n = ''; try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; n = (u.nombre || '').trim().split(' ')[0]; } catch (e) { } return n ? n[0].toUpperCase() + n.slice(1) : ''; };
+    const conNombre = (t, n) => t.replace('{n}', n || 'reina');
+    const paraVoz = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
+    const lec = { k: -1, sesion: 0, sonando: false, linea: -1, audio: false };
+    window.apAbrirCartaTi = function (k) {
+        const c = CARTAS_PARA_TI[k]; if (!c) return;
+        const t = ti(), primera = !t.leidas.includes(k);
+        if (primera) {
+            t.leidas.push(k);
+            const f = hoy(); d.mimos[f] = d.mimos[f] || [];
+            if (!d.mimos[f].includes('Leí mi carta')) { const antes = actos(f); d.mimos[f].push('Leí mi carta'); if (!antes) regar(); }
+            guardar();
+        }
+        lec.k = k; lec.linea = -1;
+        let v = $('tiLector');
+        if (!v) { v = document.createElement('div'); v.id = 'tiLector'; document.body.appendChild(v); }
+        const n = nombreCorto();
+        v.innerHTML = `
+          <div class="ti-fondo" onclick="apCerrarCartaTi()"></div>
+          <div class="ti-escena${primera ? ' ti-anim' : ' ti-ya'}">
+            <div class="ti-sobre-grande"><span class="ti-solapa"></span><span class="ti-sello">♥</span></div>
+            <article class="ti-papel" role="dialog" aria-modal="true" aria-label="${esc(c[0])}">
+              <button type="button" class="ti-x" onclick="apCerrarCartaTi()" aria-label="Cerrar">×</button>
+              <small class="ti-tema">${c[1]} ${esc(c[0])}</small>
+              <div class="ti-cuerpo">${c[2].map((p, i) => `<p class="ti-p${i === 0 ? ' ti-saludo' : ''}${i === c[2].length - 1 ? ' ti-firma' : ''}" data-i="${i}">${esc(conNombre(p, n))}</p>`).join('')}</div>
+              <div class="ti-botones">
+                <button type="button" class="ti-oir" id="tiOir" onclick="apOirCartaTi()">▶ Escuchar mi carta</button>
+                <button type="button" class="ti-fav${t.fav.includes(k) ? ' on' : ''}" id="tiFav" onclick="apFavCartaTi(this)">${t.fav.includes(k) ? '♥ Guardada en mi corazón' : '♡ Guardar en mi corazón'}</button>
+              </div>
+            </article>
+          </div>`;
+        v.hidden = false; document.body.classList.add('mt-sin-scroll');
+        if (primera) setTimeout(() => { const p = v.querySelector('.ti-papel'); if (p) corazones(p); }, 1500);
+        pintar();
+    };
+    window.apFavCartaTi = function (b) {
+        const t = ti(), k = lec.k, on = !t.fav.includes(k);
+        t.fav = on ? [...t.fav, k] : t.fav.filter(x => x !== k); guardar();
+        b.classList.toggle('on', on); b.textContent = on ? '♥ Guardada en mi corazón' : '♡ Guardar en mi corazón';
+        if (on) { corazones(b); aviso('Guardada en tu corazón 💗'); }
+    };
+    function tiCallar() {
+        lec.sesion++; lec.sonando = false; lec.linea = -1;
+        if (lec.audio && window.ellaPausar) ellaPausar();
+        if (window.ellaCallar) ellaCallar();
+        if (window.ellaFondo) ellaFondo.parar();
+        document.querySelectorAll('#tiLector .ti-p').forEach(p => p.classList.remove('on'));
+        const b = $('tiOir'); if (b) b.textContent = '▶ Escuchar mi carta';
+    }
+    window.apCerrarCartaTi = function () {
+        tiCallar(); const v = $('tiLector'); if (v) { v.hidden = true; v.innerHTML = ''; }
+        document.body.classList.remove('mt-sin-scroll'); pintar();
+    };
+    const sonarUrl = (url, s) => new Promise(ok => {
+        if (s !== lec.sesion || !window.ellaSonar) return ok(false);
+        lec.audio = true; ellaSonar(url).then(b => { lec.audio = false; ok(b); });
+    });
+    const hablar = (t, s) => new Promise(ok => {
+        if (s !== lec.sesion || !window.ellaHabla) return ok(false);
+        ellaHabla(t, { rapidez: 0.88, alTerminar: b => ok(b !== false) });
+    });
+    const espera = (ms, s) => new Promise(ok => setTimeout(() => ok(s === lec.sesion), ms));
+    async function musica() {
+        if (!window.ellaFondo || ellaFondo.activo() || document.getElementById('muBarra')) return;
+        ellaFondo.despertar();
+        try {
+            const l = await (await fetch('/api/musica')).json();
+            const p = l.find(x => x.categoria === 'amor') || l.find(x => x.categoria === 'calma') || l[0];
+            if (p && lec.sonando) ellaFondo.iniciar(`/api/musica/${p.id}.mp3`);
+        } catch (e) { }
+    }
+    window.apOirCartaTi = async function () {
+        if (lec.sonando) { tiCallar(); return; }
+        const c = CARTAS_PARA_TI[lec.k]; if (!c) return;
+        if (window.ellaCallar) ellaCallar();
+        const s = ++lec.sesion; lec.sonando = true;
+        const b = $('tiOir'); if (b) b.textContent = '■ Detener';
+        musica();
+        const n = nombreCorto();
+        for (let i = 0; i < c[2].length; i++) {
+            if (s !== lec.sesion) return;
+            lec.linea = i;
+            document.querySelectorAll('#tiLector .ti-p').forEach(p => p.classList.toggle('on', +p.dataset.i === i));
+            const p = document.querySelector(`#tiLector .ti-p[data-i="${i}"]`); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const t = c[2][i];
+            let ok = false;
+            if (t.includes('{n}') && n) ok = await sonarUrl(`/api/locutora/saludo/carta/0.mp3?n=${encodeURIComponent(n)}`, s);   // con su nombre
+            if (!ok) ok = await hablar(paraVoz(t), s);
+            if (!ok) await espera(1500 + conNombre(t, n).length * 55, s);   // sin audio todavía: el tiempo de leerla
+            if (!await espera(650, s)) return;
+        }
+        if (s === lec.sesion) { tiCallar(); const pp = document.querySelector('#tiLector .ti-firma'); if (pp) corazones(pp); }
+    };
 
     // ---------- hojas ----------
     function abrir(h) { $('apHojaCuerpo').innerHTML = h; $('apVelo').hidden = false; document.body.classList.add('mt-sin-scroll'); }

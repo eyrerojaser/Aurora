@@ -78,3 +78,65 @@
 .ap-carta-leer p { margin: .6rem 0 0; font-family: 'Lora', Georgia, serif; font-size: 1.05rem; line-height: 1.7; color: #5E3A57; }
 .ap-carta-btns { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: .9rem; }
 .ap-borrar { color: #C0476A !important; }
+
+/* ============ 💌 una carta para ti ============ */
+.ap-cartati { margin-bottom: 1.2rem; }
+.ti-sobre-btn { width: 100%; display: flex; align-items: center; gap: 1rem; border: 0; cursor: pointer; text-align: left; border-radius: 26px; padding: 1.05rem 1.1rem;
+    background: linear-gradient(135deg, #FFF8F1 0%, #FCE6EE 60%, #F8D6E3 100%); border: 1px solid #F2CFDD; box-shadow: 0 12px 26px rgba(194,87,126,.16); font: inherit; color: inherit; }
+.ti-sobre { position: relative; flex: 0 0 86px; height: 60px; border-radius: 8px; background: linear-gradient(160deg, #FFFDF8, #F6E7D8); box-shadow: 0 6px 14px rgba(140,70,100,.22); overflow: hidden; animation: ti-flota 3.2s ease-in-out infinite; }
+.ti-sobre::before, .ti-sobre::after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-bottom: 34px solid #F1DCC8; }
+.ti-sobre::before { left: 0; border-right: 46px solid transparent; }
+.ti-sobre::after { right: 0; border-left: 46px solid transparent; }
+.ti-solapa { position: absolute; left: 0; right: 0; top: 0; height: 0; border-left: 43px solid transparent; border-right: 43px solid transparent; border-top: 34px solid #EBCFB6; z-index: 2; }
+.ti-sello { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; z-index: 3;
+    background: radial-gradient(circle at 35% 30%, #E58AAE, #A0457A 70%); color: #FFE6EF; font-size: .78rem; line-height: 24px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+@keyframes ti-flota { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.ti-txt small { display: block; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.ti-txt b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.12rem; color: #A0457A; margin: .15rem 0; line-height: 1.25; }
+.ti-txt em { font-style: normal; font-size: .82rem; color: #8F7D84; }
+.ti-espera { display: flex; align-items: center; gap: .8rem; border-radius: 22px; padding: .85rem 1rem; background: #FFF7F9; border: 1px dashed #F0C9D8; }
+.ti-espera span { font-size: 1.8rem; }
+.ti-espera p { margin: 0; font-size: .86rem; color: #8F7D84; line-height: 1.4; }
+.ti-espera b { color: #A0457A; font-weight: 600; }
+.ti-recibidas-t { margin: .8rem 0 .4rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.ti-recibidas { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: none; }
+.ti-recibidas::-webkit-scrollbar { display: none; }
+.ti-recibidas button { flex: none; display: flex; align-items: center; gap: .35rem; border: 1px solid #F2D5E1; background: #fff; border-radius: 999px; padding: .45rem .85rem; font: 500 .8rem system-ui, sans-serif; color: #7A4A63; cursor: pointer; }
+.ti-recibidas i { font-style: normal; color: #D45A8A; }
+
+/* la carta abierta */
+#tiLector { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+#tiLector[hidden] { display: none; }
+.ti-fondo { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 20%, rgba(255,236,243,.97), rgba(235,196,214,.97)); backdrop-filter: blur(6px); }
+.ti-escena { position: relative; width: min(92vw, 460px); height: min(86vh, 760px); display: flex; align-items: center; justify-content: center; }
+.ti-sobre-grande { position: absolute; width: 230px; height: 150px; border-radius: 12px; background: linear-gradient(160deg, #FFFDF8, #F3E2D0); box-shadow: 0 18px 40px rgba(140,70,100,.3); overflow: visible; opacity: 0; pointer-events: none; }
+.ti-sobre-grande::before, .ti-sobre-grande::after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-bottom: 84px solid #EFD7C1; }
+.ti-sobre-grande::before { left: 0; border-right: 118px solid transparent; }
+.ti-sobre-grande::after { right: 0; border-left: 118px solid transparent; }
+.ti-sobre-grande .ti-solapa { border-left-width: 115px; border-right-width: 115px; border-top-width: 86px; transform-origin: top center; }
+.ti-sobre-grande .ti-sello { top: 64px; width: 42px; height: 42px; line-height: 42px; font-size: 1.2rem; }
+.ti-papel { position: relative; width: 100%; max-height: 100%; overflow-y: auto; border-radius: 18px; padding: 2.2rem 1.6rem 1.4rem;
+    background: linear-gradient(180deg, #FFFDF9, #FFF8F2); box-shadow: 0 24px 50px rgba(122,62,126,.25), inset 0 0 0 1px #F3E3D6;
+    background-image: repeating-linear-gradient(180deg, transparent 0 33px, rgba(214,169,190,.18) 33px 34px); }
+.ti-x { position: absolute; top: .6rem; right: .7rem; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #FBEAF1; color: #A0457A; font-size: 1.4rem; cursor: pointer; }
+.ti-tema { display: block; text-align: center; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; margin-bottom: 1rem; }
+.ti-cuerpo { font-family: 'Lora', Georgia, serif; color: #5A3E4E; }
+.ti-p { font-size: 1.05rem; line-height: 1.75; margin: 0 0 1rem; padding: .1rem .35rem; border-radius: 8px; transition: background .4s, color .4s; }
+.ti-p.on { background: rgba(250,214,228,.55); color: #7A2F5E; }
+.ti-saludo { font-family: 'Great Vibes', 'GV', cursive; font-size: 2.1rem; line-height: 1.2; color: #A0457A; }
+.ti-firma { font-family: 'Great Vibes', 'GV', cursive; font-size: 1.9rem; text-align: right; color: #A0457A; margin-top: 1.4rem; }
+.ti-botones { display: flex; flex-direction: column; gap: .55rem; margin-top: 1rem; position: sticky; bottom: -1.4rem; padding: .8rem 0 1rem; background: linear-gradient(180deg, rgba(255,248,242,0), #FFF8F2 30%); }
+.ti-oir { border: 0; border-radius: 999px; padding: .9rem 1rem; background: linear-gradient(135deg, #C9708F, #8E4A73); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(142,74,115,.3); }
+.ti-fav { border: 1.5px solid #EFC4D5; border-radius: 999px; padding: .75rem 1rem; background: #fff; color: #A0457A; font: 600 .92rem system-ui, sans-serif; cursor: pointer; }
+.ti-fav.on { background: #FCE6EE; }
+
+/* la animación de abrir el sobre (solo la primera vez que se abre) */
+.ti-anim .ti-sobre-grande { animation: ti-sobre-ve 1.7s ease forwards; }
+.ti-anim .ti-sobre-grande .ti-solapa { animation: ti-solapa-abre .6s .45s ease forwards; }
+.ti-anim .ti-sobre-grande .ti-sello { animation: ti-sello-va .35s .3s ease forwards; }
+.ti-anim .ti-papel { animation: ti-papel-sale 1s 1.05s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes ti-sobre-ve { 0% { opacity: 0; transform: scale(.6) translateY(40px); } 18% { opacity: 1; transform: scale(1) translateY(0); } 70% { opacity: 1; transform: scale(1) translateY(60px); } 100% { opacity: 0; transform: scale(1.1) translateY(120px); } }
+@keyframes ti-solapa-abre { to { transform: rotateX(180deg); } }
+@keyframes ti-sello-va { to { opacity: 0; transform: translateX(-50%) scale(.3); } }
+@keyframes ti-papel-sale { from { opacity: 0; transform: translateY(70px) scale(.55); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ti-anim .ti-sobre-grande, .ti-anim .ti-papel, .ti-sobre { animation: none !important; } .ti-anim .ti-papel { opacity: 1; } }
