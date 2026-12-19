@@ -130,7 +130,7 @@ def _nombre_archivo_seguro(nombre):
     return base[:150]
 
 
-def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, html_correo, avisar_venta=None):
+def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, html_correo, avisar_venta=None, avisar_duena=None):
     """Registra todas las rutas de la tienda en la app."""
 
     def admin_o_401():
@@ -695,7 +695,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         if not llave or not disp: return jsonify({'ok': False, 'motivo': 'sin_llave'})
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT llave, app, dispositivos, activa FROM tienda_llaves WHERE llave = %s FOR UPDATE", (llave,))
+            cur.execute("SELECT llave, app, dispositivos, activa, pedido_id, email FROM tienda_llaves WHERE llave = %s FOR UPDATE", (llave,))
             k = cur.fetchone()
             if k and k['activa'] and k['app'] != app_ and not (k['app'] == 'ambos' and app_ in ('journal', 'diario')):
                 otra = 'journal' if k['app'] == 'ambos' else k['app']   # la llave es buena, pero de otro producto
@@ -706,9 +706,21 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
             if disp not in lista:
                 if len(lista) >= MAX_APARATOS:
                     return jsonify({'ok': False, 'motivo': 'limite'})
+                primera = not lista
                 lista.append(disp)
                 cur.execute('UPDATE tienda_llaves SET dispositivos = %s WHERE llave = %s', (json.dumps(lista), llave))
                 conn.commit()
+                if primera and k['pedido_id'] is None and avisar_duena:   # una llave regalada se abre por primera vez
+                    quien = k['email'] or llave
+                    nombres = {'journal': 'el Journal', 'diario': 'Mi Diario', 'ambos': 'el Journal y Mi Diario', 'catalogo': 'el Armador de catálogo', 'planner': 'el Planner'}
+                    que = nombres.get(app_, app_)
+                    try:
+                        import html as _h
+                        avisar_duena(f'🎁 {quien} ya abrió su regalo', '¡Abrieron tu regalo! 🎁',
+                                     f'<p><b>{_h.escape(quien)}</b> acaba de abrir {que} con la llave <b>{llave}</b>.</p><p style="color:#7A6372">Le funcionó sin pagar nada. Es buen momento para escribirle y preguntarle qué le parece.</p>',
+                                     '🎁 ¡Abrieron tu regalo!', f'{quien} ya abrió {que}', '/admin')
+                    except Exception as e:
+                        print(f'⚠️ Aviso de llave regalada: {e}')
             return jsonify({'ok': True})
         finally:
             cur.close(); conn.close()
@@ -726,6 +738,19 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         f = cur.fetchone(); conn.commit(); cur.close(); conn.close()
         if not f: return jsonify({'ok': False, 'error': 'No encontré esa llave'}), 404
         return jsonify({'ok': True, 'llave': llave, 'app': f[0], 'email': f[1]})
+
+    @app.route('/api/admin/llaves', methods=['GET'])
+    def llaves_regaladas():   # las llaves que Eyre regaló y si ya las abrieron
+        no = admin_o_401()
+        if no: return no
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute('''SELECT llave, app, email, dispositivos, activa, creado FROM tienda_llaves
+                       WHERE pedido_id IS NULL ORDER BY creado DESC LIMIT 100''')
+        filas = cur.fetchall(); cur.close(); conn.close()
+        for f in filas:
+            f['aparatos'] = len(json.loads(f.pop('dispositivos') or '[]'))
+            f['creado'] = f['creado'].isoformat() if f['creado'] else None
+        return jsonify(filas)
 
     @app.route('/api/admin/llaves', methods=['POST'])
     def llave_regalar():

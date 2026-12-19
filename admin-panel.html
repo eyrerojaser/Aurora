@@ -109,6 +109,8 @@
         <button onclick="regalar()">Crear llave</button>
       </div>
       <div id="llRes" class="ayuda" style="margin-top:8px"></div>
+      <p class="ayuda" style="margin-top:14px"><b>Llaves que regalaste</b> · cuando alguien abre su regalo por primera vez te llega un aviso.</p>
+      <div id="llLista" class="ayuda"></div>
       <p class="ayuda" style="margin-top:16px"><b>¿Le dice «ya se usa en 5 aparatos»?</b> Pega su llave y libérala: vuelve a servir en sus aparatos.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="libLlave" placeholder="EF-XXXX-XXXX" style="flex:2;min-width:160px"><button onclick="liberarLlave()">Liberar aparatos</button></div>
       <div id="libRes" class="ayuda" style="margin-top:8px"></div>
@@ -137,7 +139,7 @@ async function inicio() {
   const r = await fetch('/api/admin/panel', { credentials: 'include' });
   if (r.status === 401) { $('login').hidden = false; $('panel').hidden = true; return; }
   $('login').hidden = true; $('panel').hidden = false;
-  D = await r.json();
+  D = await r.json(); cargarLlaves();
   const ab = D.registro_abierto;
   $('estReg').className = 'estado ' + (ab ? 'abierto' : 'cerrado');
   $('estReg').textContent = ab ? 'Abierta' : 'Cerrada';
@@ -174,7 +176,17 @@ async function inicio() {
 async function regalar() {
   const r = await fetch('/api/admin/llaves', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: $('llApp').value, email: $('llEmail').value }) });
   const j = await r.json();
+  cargarLlaves();
   $('llRes').innerHTML = j.ok ? `Llave: <b style="font-size:1.1rem;letter-spacing:1px">${j.llave}</b><br>${j.enlaces.map(u => `<a href="${u}" target="_blank">${u}</a>`).join('<br>')}<br>${j.correo ? '✅ Le mandé el correo con el enlace a ' + $('llEmail').value + '. Si no lo ve, que revise Promociones o Spam.' : ($('llEmail').value ? '⚠️ No se pudo mandar el correo: copia el enlace y mándaselo tú.' : 'Manda ese enlace: con un toque se abre todo.')}` : 'No se pudo crear.';
+}
+async function cargarLlaves() {
+  const r = await fetch('/api/admin/llaves', { credentials: 'include' }); if (!r.ok) return;
+  const l = await r.json();
+  const n = { journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario', catalogo: 'Catálogo', planner: 'Planner' };
+  $('llLista').innerHTML = l.length ? l.map(k => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #F1E1E8">
+      <span><b>${esc(k.email || 'Sin correo')}</b><br><small>${esc(k.llave)} · ${n[k.app] || esc(k.app)} · ${fecha(k.creado)}</small></span>
+      <span style="white-space:nowrap">${k.aparatos ? '✅ La abrió' + (k.aparatos > 1 ? ` (${k.aparatos} aparatos)` : '') : '⏳ Todavía no'}</span></div>`).join('')
+    : 'Todavía no has regalado ninguna.';
 }
 async function liberarLlave() {
   const r = await fetch('/api/admin/llaves/liberar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ llave: $('libLlave').value }) });

@@ -719,9 +719,29 @@ def _avisar_venta(producto, monto_cents, correo_clienta):
     import threading
     threading.Thread(target=trabajo, daemon=True).start()
 
+def _avisar_duena(asunto, titulo, cuerpo_html, push_titulo, push_texto, url='/admin'):
+    """Aviso general para la dueña: correo + notificación a su teléfono (en segundo plano)."""
+    def trabajo():
+        try:
+            _enviar_correo(ADMIN_EMAIL, asunto, _html_correo(titulo, cuerpo_html), 'Nació la Reina')
+        except Exception as e:
+            print(f'⚠️ Aviso a la dueña (correo): {e}')
+        try:
+            duenas = {ADMIN_EMAIL.lower()} | _emails_premium_gratis()
+            conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute('''SELECT p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN usuarios u ON u.id = p.usuario_id
+                           WHERE lower(u.email) = ANY(%s)''', (list(duenas),))
+            subs = cur.fetchall(); cur.close(); conn.close()
+            if subs:
+                _enviar_push(subs, push_titulo, push_texto, url)
+        except Exception as e:
+            print(f'⚠️ Aviso a la dueña (notificación): {e}')
+    import threading
+    threading.Thread(target=trabajo, daemon=True).start()
+
 tienda_confirmar_pago, tienda_anular_reembolso = tienda.instalar(
     app, get_db, es_admin, _enviar_correo, limiter, stripe,
-    lambda: APP_URL or request.host_url.rstrip('/'), _html_correo, _avisar_venta)
+    lambda: APP_URL or request.host_url.rstrip('/'), _html_correo, _avisar_venta, _avisar_duena)
 
 @app.route('/health')
 def health():
