@@ -131,7 +131,7 @@ const R = {
     ${[['✏️', 'Escribe', 'Toca cualquier línea y escribe. Todo se guarda solito.'], ['🌸', 'Decora', 'Con «Stickers» y «Foto» pon lo que quieras. En «Decorar» los mueves, los agrandas y los giras.'],
        ['📖', 'Pasa las hojas', 'Desliza el dedo o usa las flechas. Las pestañas te llevan a cada mes.'], ['💾', 'Cuídalo', 'En «Más» guarda una copia de vez en cuando.']]
       .map(([i, t, d]) => `<div class="paso"><span style="font-size:20px">${i}</span><div><b style="font-weight:600;color:var(--osc)">${t}</b><br>${d}</div></div>`).join('')}
-    <div style="margin-top:auto" class="firma-eyre">Con amor, Eyre</div></div>`,
+    <div style="margin-top:auto" class="firma-eyre">Con amor, E.R.</div></div>`,
   pertenece: p => `<div class="pg cen" style="align-items:center"><img src="/journal/img/ramo-0.webp" style="width:330px;margin-top:6px" alt="">
     <div class="sup" style="margin-top:6px">Este journal pertenece a</div>${linea(p.id + ':nombre', 'tu nombre', 'Mi nombre', "font-family:GV;font-size:38px;height:58px;--lh:58px;text-align:center;color:var(--ciruela);width:380px")}
     <div class="eti" style="margin-top:26px">Empecé a escribirlo el</div>${linea(p.id + ':inicio', '', 'Empecé a escribirlo el', 'width:260px;text-align:center')}
@@ -223,7 +223,7 @@ const R = {
   final: () => `<div class="pg cen" style="align-items:center;justify-content:center"><img src="/journal/img/ramo-9.webp" style="width:380px" alt="">
     <div class="tit" style="font-size:46px;margin-top:10px">Gracias por florecer conmigo</div>
     <p class="carta-txt" style="max-width:420px">Este año te elegiste muchas veces. Ojalá cada página te recuerde lo valiosa que eres y todo lo que todavía está por florecer en ti.</p>
-    <div class="firma-eyre">Eyre</div><div class="sup" style="margin-top:20px">naciolareina.com</div></div>`,
+    <div class="firma-eyre">E.R.</div><div class="sup" style="margin-top:20px">naciolareina.com</div></div>`,
 };
 
 function semana(p, dias, primera) {

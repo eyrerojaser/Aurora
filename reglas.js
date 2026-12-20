@@ -84,7 +84,7 @@
           <div class="rg-libro">
             <img src="/static/images/libro-17-reglas.jpg" alt="Portada del libro Ella Florece" loading="lazy">
             <div><small>El libro</small><b>Ella Florece: 17 reglas de oro para cultivar el amor propio</b>
-              <p>Un libro guiado de amor propio, con historias, ejercicios y espacio para escribir. Por Eyre Rojas.</p>
+              <p>Un libro guiado de amor propio, con historias, ejercicios y espacio para escribir.</p>
               ${LIBRO_URL ? `<a href="${LIBRO_URL}" target="_blank" rel="noopener">📖 Comprar en Amazon</a>`
                 : d.avisar ? `<span class="rg-avisada">✓ Te avisaremos cuando salga, en ${LIBRO_FECHA}</span>`
                 : `<button type="button" onclick="rgAvisar()">🔔 Avísame cuando salga</button><em>Disponible en ${LIBRO_FECHA}</em>`}

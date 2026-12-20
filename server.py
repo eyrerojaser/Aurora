@@ -314,7 +314,7 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo='', enlace_diar
                   <p style="font-size: 13px; color: #8F7D84; margin: 10px 0 0;">Ábrelo desde el teléfono o la computadora donde lo quieras usar. Sirve en hasta 5 aparatos.</p>
                 </div>''' if enlace_diario else ''}
                 <p style="font-size: 16px; line-height: 1.6; margin: 0 0 6px;">Con amor,</p>
-                <p style="font-size: 22px; color: #8B4789; font-style: italic; margin: 0;">Eyre</p>
+                <p style="font-size: 22px; color: #8B4789; font-style: italic; margin: 0;">E.R.</p>
               </div>
               <div style="background: #FCE8EF; padding: 16px; text-align: center; font: 13px Arial, sans-serif; color: #8F7D84;">
                 Síguenos en Instagram: <a href="https://instagram.com/naciolareina_app" style="color: #8B4789; font-weight: bold; text-decoration: none;">@naciolareina_app</a>
@@ -699,7 +699,7 @@ def _html_correo(titulo, cuerpo):
           <div style="font-size:30px;color:#FFF3E4;font-style:italic">Nació la Reina</div>
           <div style="font-size:11px;letter-spacing:3px;color:#D9B86A;margin-top:4px">PAPELERÍA DE AMOR PROPIO</div></div>
         <div style="padding:26px 26px 30px;line-height:1.6"><h2 style="color:#7A3E7E;font-weight:normal;margin:0 0 12px">{titulo}</h2>{cuerpo}</div></div>
-      <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Nació la Reina · Eyre Rojas</p></div>'''
+      <p style="text-align:center;color:#9C8796;font-size:12px;margin-top:16px">Nació la Reina · naciolareina.com</p></div>'''
 
 def _avisar_venta(producto, monto_cents, correo_clienta):
     """Cuando alguien compra en la tienda: correo a la dueña y notificación a su teléfono (sin hacer esperar a Stripe)."""
@@ -2378,7 +2378,7 @@ def regalar_lista_espera():
                       f'<p>Gracias por estar en la lista de espera de Nació la Reina. Por ser de las primeras, te tengo un regalo: tu propio <b>Diario 2027</b>, completo y gratis.</p>'
                       f'<p style="text-align:center;margin:24px 0"><a href="{base}/diario/?llave={k}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">📖 Abrir mi Diario</a></p>'
                       f'<p style="color:#7A6372;font-size:14px">Tu llave personal es <b>{k}</b>. Sirve en hasta 5 aparatos. Consejo: al abrirlo, toca «Agregar a la pantalla de inicio» para tenerlo como una app.</p>'
-                      f'<p>Con amor,<br><i>Eyre</i></p>')
+                      f'<p>Con amor,<br><i>E.R.</i></p>')
             if _enviar_correo(f['email'], f'🎁 {n}, tu Diario 2027 de regalo', _html_correo('¡Un regalo para ti!', cuerpo)):
                 enviadas.append(f['email'])
             else:   # si el correo no salió, la llave se borra para poder intentarlo otra vez

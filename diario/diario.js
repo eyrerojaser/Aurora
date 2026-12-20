@@ -123,7 +123,7 @@ const R = {
     ${[['✏️', 'Escribe', 'Toca las líneas de cualquier día y escribe. Todo se guarda solito.'], ['🌸', 'Decora', 'Con «Stickers» y «Foto» pon lo que quieras. En «Decorar» los mueves, los agrandas y los giras.'],
        ['📖', 'Pasa las hojas', 'Desliza el dedo o usa las flechas. Las pestañas te llevan a cada mes y el calendario a cada día.'], ['💾', 'Cuídalo', 'En «Más» guarda una copia de vez en cuando.']]
       .map(([i, t, d]) => `<div class="paso"><span style="font-size:20px">${i}</span><div><b style="font-weight:600;color:var(--osc)">${t}</b><br>${d}</div></div>`).join('')}
-    <div style="margin-top:auto" class="firma-eyre">Con amor, Eyre</div></div>`,
+    <div style="margin-top:auto" class="firma-eyre">Con amor, E.R.</div></div>`,
   pertenece: p => `<div class="pg cen" style="align-items:center"><img src="/static/images/papeleria/rosa-3.webp" style="height:300px;margin-top:6px" alt="">
     <div class="sup" style="margin-top:14px">Este diario pertenece a</div>${linea(p.id + ':nombre', 'tu nombre', 'Mi nombre', "font-family:GV;font-size:38px;height:58px;--lh:58px;text-align:center;color:var(--ciruela);width:380px")}
     <div class="eti" style="margin-top:26px">Empecé a escribirlo el</div>${linea(p.id + ':inicio', '', 'Empecé a escribirlo el', 'width:260px;text-align:center')}
@@ -184,7 +184,7 @@ const R = {
   final: () => `<div class="pg cen" style="align-items:center;justify-content:center"><img src="/static/images/papeleria/rosa-4.webp" style="height:340px" alt="">
     <div class="tit" style="font-size:46px;margin-top:10px">Qué bonito año escribiste</div>
     <p class="carta-txt" style="max-width:420px">Cada página guarda un pedacito de ti. Vuelve a leerlas cuando necesites recordar todo lo que has vivido y todo lo que eres.</p>
-    <div class="firma-eyre">Eyre</div><div class="sup" style="margin-top:20px">naciolareina.com</div></div>`,
+    <div class="firma-eyre">E.R.</div><div class="sup" style="margin-top:20px">naciolareina.com</div></div>`,
 };
 
 /* ---------- construir una página ---------- */

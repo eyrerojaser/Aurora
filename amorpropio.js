@@ -35,7 +35,7 @@
             "Sé que a veces sientes culpa cuando te sientas un ratito. Como si descansar fuera perder el tiempo. Pero tu cuerpo no es una máquina, y tu corazón tampoco.",
             "Una mujer descansada ama mejor, piensa mejor y se ríe más. Descansar no te quita nada: te devuelve a ti.",
             "Así que hoy, aunque sea por diez minutos, siéntate, respira y no hagas nada. Y si aparece la culpa, dile con cariño: hoy no, hoy me toca a mí.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["No tienes que ser perfecta", "🌸", [
             "Querida {n}:",
@@ -44,7 +44,7 @@
             "Las personas que te quieren no te quieren por perfecta. Te quieren por tu forma de reír, por cómo cuidas, por cómo estás cuando más se te necesita.",
             "Cada vez que te equivoques, en vez de regañarte, háblate como le hablarías a tu mejor amiga. Ella también se equivoca, y no por eso la quieres menos.",
             "Hoy te doy permiso de hacerlo a medias, de hacerlo a tu manera y de hacerlo con calma. Eso también es hacerlo bien.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Gracias a tu cuerpo", "🤍", [
             "Querida {n}:",
@@ -53,7 +53,7 @@
             "Tus manos han consolado. Tus piernas te han llevado a donde tenías que ir. Tu corazón no ha dejado de latir ni un solo segundo por ti.",
             "No tienes que amar cada parte de tu cuerpo hoy. Pero sí puedes empezar a agradecerle. Pon una mano sobre tu pecho y dile en voz bajita: gracias por todo lo que haces por mí.",
             "Hoy cuídalo un poquito: toma agua, estírate, ponte crema con cariño. Tu cuerpo es tu casa, y merece que lo trates con amor.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Eres suficiente", "👑", [
             "Querida {n}:",
@@ -62,7 +62,7 @@
             "Muchas crecimos pensando que valíamos por lo que hacíamos por los demás. Por lo útiles que éramos. Pero tu valor no depende de cuánto das ni de cuánto produces.",
             "Vales porque existes. Vales en tus días buenos y en tus días grises. Vales cuando lo logras y cuando todavía estás intentándolo.",
             "Hoy, cuando te mires al espejo, quédate un momento y dite: soy suficiente. Al principio puede sonar raro. Con el tiempo, se vuelve verdad.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["A la niña que fuiste", "🎀", [
             "Querida {n}:",
@@ -71,7 +71,7 @@
             "Tal vez a ella le tocaron cosas difíciles. Tal vez nadie le dijo lo valiosa que era. Pero hoy tú puedes decírselo.",
             "Cierra los ojos un momento e imagínala. Abrázala. Dile: ya no estás sola. Ahora yo te cuido.",
             "Y hoy, haz algo que a ella le hubiera encantado: un helado, una canción a todo volumen, colorear, jugar. Ella se lo merece, y tú también.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Para tus días grises", "☁️", [
             "Querida {n}:",
@@ -80,7 +80,7 @@
             "Los días grises no dicen nada malo de ti. Son como la lluvia: llegan, mojan, y después pasan. Siempre pasan.",
             "Hoy no te exijas tanto. Haz solo lo necesario. Abrígate, toma algo calientito, y si puedes, habla con alguien que te quiera.",
             "Y recuerda: has salido de todos tus días difíciles hasta hoy. De este también vas a salir. Yo creo en ti.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Tus sueños siguen vivos", "✨", [
             "Querida {n}:",
@@ -89,7 +89,7 @@
             "Tal vez la vida te llevó por otros caminos. Tal vez tuviste que poner primero a otros. Eso no fue un error: fue amor. Pero ahora también te toca a ti.",
             "No necesitas el plan completo. Solo el primer pasito. Una llamada, una búsqueda, una hora a la semana para eso que amas.",
             "Hoy saca ese sueño del cajón, aunque sea para mirarlo. Escríbelo. Dilo en voz alta. Lo que se nombra empieza a existir.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Decir que no también es amor", "🌷", [
             "Querida {n}:",
@@ -98,7 +98,7 @@
             "Pero cada sí que das sin ganas es un no que te estás diciendo a ti misma. A tu descanso, a tu paz, a tu tiempo.",
             "Decir que no no te hace mala persona. Te hace una persona que se respeta. Y quien de verdad te quiere va a entenderlo.",
             "Esta semana practica un no pequeñito, con cariño y sin dar mil explicaciones. Vas a ver qué ligera te sientes.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Deja de compararte", "🌻", [
             "Querida {n}:",
@@ -107,7 +107,7 @@
             "Estás comparando tu vida completa con un pedacito de la vida de otra persona. Y eso no es justo contigo.",
             "Las flores no compiten entre ellas. Cada una florece a su tiempo, con su color y su forma. Tú también.",
             "Hoy, cada vez que te descubras comparándote, cambia la pregunta: en vez de qué tiene ella que yo no tengo, pregúntate qué tengo yo que agradecer hoy.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Tu risa", "😊", [
             "Querida {n}:",
@@ -116,7 +116,7 @@
             "Pero tu risa es medicina. Para ti y para los que te rodean. Cuando te ríes, todo se vuelve un poquito más liviano.",
             "Esta semana busca la risa a propósito. Una película cómica, una amiga que te hace reír, un video tonto, un recuerdo gracioso.",
             "Mereces una vida que no solo se cumpla, sino que también se disfrute. Y la alegría también es una forma de quererte.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Puedes empezar de nuevo", "🌱", [
             "Querida {n}:",
@@ -125,7 +125,7 @@
             "Y no empiezas de cero: empiezas con todo lo que aprendiste. Con más sabiduría, con más fuerza, con más claridad de lo que sí quieres y de lo que ya no.",
             "Suelta la culpa de lo que no salió como esperabas. Hiciste lo mejor que pudiste con lo que sabías en ese momento.",
             "Hoy respira hondo y dite: empiezo otra vez, y esta vez me trato con más amor.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]],
         ["Estoy orgullosa de ti", "💖", [
             "Querida {n}:",
@@ -134,7 +134,7 @@
             "Sé que a veces no ves todo lo que has avanzado. Estás tan cerca de tu propia vida que no notas lo lejos que has llegado.",
             "Mira hacia atrás un momento. Mira a la mujer que eras hace un año. Has aprendido, has soltado, has florecido.",
             "Hoy celébrate. Con algo pequeño o con algo grande, pero celébrate. Te lo has ganado, reina.",
-            "Con amor, Eyre."
+            "Con amor, E.R."
         ]]
     ];
     // 🫂 «Hoy no estoy bien»: un acompañamiento suave para los días difíciles (el panel de voz lee este bloque)
