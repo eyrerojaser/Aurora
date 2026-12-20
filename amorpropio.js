@@ -476,7 +476,7 @@
                 <em>${x.e || ''} ${Number(x.f.slice(8))}</em></button>`).join('')}</div>`).join('')
             : '<p class="evo-vacio">Aquí van a ir apareciendo tus momentos. El primero es el más especial 💗</p>'}
           <div class="evo-avisos" id="evoAvisos"></div>
-          <p class="evo-priv">🔒 Tus fotos se guardan solo en este teléfono. Nadie más las ve, ni siquiera nosotras.</p>`);
+          <p class="evo-priv">🔒 Tus fotos se guardan solo en tu teléfono. Son solo tuyas.</p>`);
         document.querySelectorAll('#evoVista .evo-item[data-f]').forEach(async b => { const id = b.dataset.f; if (!id) return; const u = await urlFoto(id); if (u) b.style.backgroundImage = `url(${u})`; });
         pintarAvisos();
     };
