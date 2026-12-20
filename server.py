@@ -3883,7 +3883,8 @@ def afi_conectar():
         return jsonify({'url': enlace})
     except Exception as e:
         cur.close(); conn.close(); print(f'afi conectar: {e}')
-        return jsonify({'error': 'No se pudo abrir Stripe. Intenta de nuevo en un rato.'}), 500
+        detalle = (getattr(e, 'user_message', None) or str(e) or '').strip()
+        return jsonify({'error': 'No se pudo abrir Stripe. Intenta de nuevo en un rato.' + (f'\n\nStripe dice: {detalle[:300]}' if detalle else '')}), 500
 
 def afi_registrar_cobro(cur, invoice):
     """Llamado desde el webhook cuando Stripe cobra una factura de Premium."""
