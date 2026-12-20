@@ -770,5 +770,5 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   medir(); mostrar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/journal/sw.js', { scope: '/journal/' }).catch(() => {});
 })();
-window.EJ = { P, IR, irA, KV, mostrar };
+window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur };
 })();

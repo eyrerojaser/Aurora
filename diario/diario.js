@@ -709,5 +709,5 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   medir(); mostrar();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/diario/sw.js', { scope: '/diario/' }).catch(() => {});
 })();
-window.EJ = { P, IR, irA, KV };
+window.EJ = { P, IR, irA, KV, cur: () => cur };
 })();
