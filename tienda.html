@@ -107,6 +107,8 @@
     .precio { font: 600 1.25rem 'Lora', serif; color: var(--vino); }
     .formato { font: 500 .7rem 'Pop', sans-serif; letter-spacing: .1em; background: #F3EAD7; color: var(--oroT); padding: .3rem .7rem; border-radius: 999px; }
     .btn-prod { display: block; text-align: center; margin-top: .9rem; }
+    .btns-prod { display: flex; gap: .5rem; margin-top: .9rem; } .btns-prod .btn { flex: 1; text-align: center; padding-left: .5rem; padding-right: .5rem; white-space: nowrap; font-size: .9rem; }
+    .prod[hidden] { display: none; }
     .pie-prod { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
     .modal { position: fixed; inset: 0; background: rgba(60, 30, 50, .45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .modal[hidden] { display: none; }
@@ -246,12 +248,13 @@
     }
     // si el diario o el journal todavía no tienen fotos subidas, usan la foto bonita de siempre
     const FOTO_APP = { journal: '/static/images/papeleria/journal-con-llave.webp?v=3', diario: '/static/images/papeleria/diario-con-llave.webp?v=3', ambos: '/static/images/papeleria/journal-con-llave.webp?v=3' };
+    const ADELANTO = { journal: '/journal/', diario: '/diario/' };
     function tarjeta(p) {
       return `<article class="prod clic" data-id="${p.id}">
         <div class="foto contener">${p.fotos[0] ? `<img src="/api/tienda/foto/${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy">` : FOTO_APP[p.acceso] ? `<img src="${FOTO_APP[p.acceso]}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${p.tipo === 'fisico' ? '<span class="etq">📦 Te llega a casa</span>' : ''}</div>
         <div class="cuerpo"><h3>${esc(p.nombre)}</h3>${notaProd(p)}<p>${esc(p.descripcion.split('\n')[0].slice(0, 140))}</p>
         <div class="pie-prod"><span class="precio">${dinero(p.precio_cents)}</span><span class="formato">${p.agotado ? 'AGOTADO' : p.tipo === 'fisico' ? 'IMPRESO' : p.acceso ? '📖 APP' : p.canva ? '🎨 CANVA' : esc(p.formato)}</span></div>
-        <span class="btn btn-prod">${p.agotado ? 'Ver detalles' : '💗 Comprar'}</span></div></article>`;
+        ${ADELANTO[p.acceso] && !p.agotado ? `<div class="btns-prod"><span class="btn">💗 Comprar</span><a class="btn sec" href="${ADELANTO[p.acceso]}">👀 Adelanto</a></div>` : `<span class="btn btn-prod">${p.agotado ? 'Ver detalles' : '💗 Comprar'}</span>`}</div></article>`;
     }
     function pintar() {
       // solo las categorías que tienen productos, en el orden de tu panel
@@ -318,7 +321,7 @@
     function cerrarModal() { $('modal').hidden = true; history.replaceState(null, '', '/tienda'); }
     $('modal').onclick = e => { if (e.target.id === 'modal') cerrarModal(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
-    $('productos').onclick = e => { const a = e.target.closest('[data-id]'); if (a) abrir(+a.dataset.id); };
+    $('productos').onclick = e => { if (e.target.closest('a')) return; const a = e.target.closest('[data-id]'); if (a) abrir(+a.dataset.id); };
     const elegir = id => { filtro = id; pintar(); const t = $('chips').getBoundingClientRect().top + scrollY - 10; if (scrollY > t) scrollTo({ top: t, behavior: 'smooth' }); };
     $('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (b) elegir(+b.dataset.c); };
     $('productos').addEventListener('click', e => { const b = e.target.closest('.ver-todo'); if (b) { e.stopPropagation(); elegir(+b.dataset.c); } }, true);
