@@ -652,6 +652,12 @@ CREATE TABLE IF NOT EXISTS habitos_config (
     enviados JSONB NOT NULL DEFAULT '{}'::jsonb,
     actualizado TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS mimos_push (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    zona VARCHAR(64) DEFAULT 'America/Chicago',
+    proximo TIMESTAMPTZ
+);
 CREATE TABLE IF NOT EXISTS push_subscriptions (
     id SERIAL PRIMARY KEY,
     usuario_id INTEGER REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -2874,6 +2880,84 @@ def _planner_avisar_ahora():
         cur.close(); conn.close()
 
 # Render (plan gratis) no lo duerma y el reloj siga andando.
+# ---------- 💌 Mensajitos de cariño (Mi evolución): llegan solos, cada 2 a 4 días, a una hora distinta ----------
+MIMOS_PUSH = [
+    '¿Ya te arreglaste el cabello hoy, {n}? 💇‍♀️',
+    'Hoy es un buen día para mimarte 🌸',
+    'Ponte bonita para ti. No necesitas una ocasión especial 💄',
+    'Mírate en el espejo, sonríe y captura ese momento 📸',
+    '{n}, ¿ya tomaste agua hoy? Tu piel te lo va a agradecer 💧',
+    'Hoy te toca tu día de spa en casa, hermosa 🛁',
+    'Ponte tu perfume favorito, aunque no salgas ✨',
+    '¿Hace cuánto no te pintas las uñas? Hoy es buen día 💅',
+    'Una foto tuya de hoy, para tu evolución 💗',
+    'Sal a caminar un ratito y mira el cielo, {n} ☁️',
+    'Hoy regálate 10 minutos solo para ti 🕯️',
+    'Te ves más bonita cuando te sientes bien. ¿Qué te regalas hoy? 🎀',
+]
+
+def _mimos_proximo(zona, desde=None):
+    """Próximo mensajito: dentro de 2 a 4 días, entre las 10 de la mañana y las 7 de la noche (hora de ella)."""
+    from datetime import timedelta, timezone as _tz
+    from zoneinfo import ZoneInfo
+    try: z = ZoneInfo(zona or 'America/Chicago')
+    except Exception: z = ZoneInfo('America/Chicago')
+    base = (desde or datetime.now(_tz.utc)).astimezone(z)
+    dia = base + timedelta(days=random.randint(2, 4))
+    hora = dia.replace(hour=random.randint(10, 18), minute=random.randint(0, 59), second=0, microsecond=0)
+    return hora.astimezone(_tz.utc)
+
+@app.route('/api/mimos-push', methods=['GET', 'POST'])
+@limiter.limit('60 per hour')
+def mimos_push_config():
+    uid = session.get('usuario_id')
+    if not uid: return jsonify({'error': 'Entra a tu cuenta'}), 401
+    conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        if request.method == 'GET':
+            cur.execute('SELECT activo FROM mimos_push WHERE usuario_id = %s', (uid,))
+            f = cur.fetchone()
+            return jsonify({'activo': bool(f and f['activo'])})
+        d = request.get_json(silent=True) or {}
+        activo = bool(d.get('activo')); zona = str(d.get('zona') or 'America/Chicago')[:64]
+        from datetime import timedelta, timezone as _tz
+        # el primero llega mañana o pasado, para que se sienta espontáneo
+        prox = _mimos_proximo(zona, datetime.now(_tz.utc) - timedelta(days=1)) if activo else None
+        cur.execute('''INSERT INTO mimos_push (usuario_id, activo, zona, proximo) VALUES (%s, %s, %s, %s)
+                       ON CONFLICT (usuario_id) DO UPDATE SET activo = EXCLUDED.activo, zona = EXCLUDED.zona,
+                         proximo = CASE WHEN EXCLUDED.activo AND (mimos_push.proximo IS NULL OR NOT mimos_push.activo) THEN EXCLUDED.proximo
+                                        WHEN EXCLUDED.activo THEN mimos_push.proximo ELSE NULL END''', (uid, activo, zona, prox))
+        conn.commit()
+        return jsonify({'ok': True, 'activo': activo})
+    finally:
+        cur.close(); conn.close()
+
+def _mimos_push_ahora():
+    """Manda los mensajitos que ya tocan. Cada uno se marca antes de mandarse, así nunca sale dos veces."""
+    if not os.environ.get('VAPID_PRIVATE_KEY'): return
+    conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute('''SELECT m.usuario_id, m.zona, u.nombre FROM mimos_push m JOIN usuarios u ON u.id = m.usuario_id
+                       WHERE m.activo AND m.proximo IS NOT NULL AND m.proximo <= NOW()
+                       ORDER BY m.proximo LIMIT 200 FOR UPDATE OF m SKIP LOCKED''')
+        filas = cur.fetchall()
+        for f in filas:
+            cur.execute('UPDATE mimos_push SET proximo = %s WHERE usuario_id = %s', (_mimos_proximo(f['zona']), f['usuario_id']))
+        conn.commit()
+        for f in filas:
+            cur.execute('SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE usuario_id = %s', (f['usuario_id'],))
+            subs = cur.fetchall()
+            if not subs: continue
+            n = re.sub(r'[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', '', ((f['nombre'] or '').strip().split(' ') or [''])[0])[:20] or 'hermosa'
+            n = n[0].upper() + n[1:].lower()
+            texto = random.choice(MIMOS_PUSH).replace('{n}', n)
+            _, vencidas = _enviar_push(subs, 'Nació la Reina 💗', texto, '/app?ir=evolucion')
+            for ep in vencidas:
+                cur.execute('DELETE FROM push_subscriptions WHERE usuario_id = %s AND endpoint = %s', (f['usuario_id'], ep))
+        conn.commit()
+    finally:
+        cur.close(); conn.close()
+
 def _reloj_recordatorios():
     import threading, urllib.request
     def ciclo():
@@ -2887,6 +2971,11 @@ def _reloj_recordatorios():
                     _planner_avisar_ahora()
                 except Exception as e:
                     print(f'Avisos del planner: {e}')
+                if vueltas % 10 == 5:   # los mensajitos de cariño no son a la hora exacta: se revisan cada 10 minutos
+                    try:
+                        _mimos_push_ahora()
+                    except Exception as e:
+                        print(f'Mensajitos de cariño: {e}')
             except Exception as e:
                 print(f'Reloj de recordatorios: {e}')
                 from datetime import timedelta, timezone as _tz

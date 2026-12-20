@@ -343,7 +343,7 @@
               <button type="button" class="ap-sobre ap-sobre-nuevo" onclick="apHoja('nueva')"><span>✍️</span><b>Escribir una carta</b></button></div>`;
     }
 
-    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarEvo(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
 
 
 
@@ -413,6 +413,181 @@
         mirParar(); const v = $('mirVista'); if (v) { v.hidden = true; v.innerHTML = ''; }
         document.body.classList.remove('mt-sin-scroll'); pintar();
     };
+
+
+    // ---------- 📸 mi evolución: su álbum privado (las fotos se quedan en su teléfono) ----------
+    const EVO_ANIMOS = [['🌸', 'Feliz'], ['🥰', 'Bonita'], ['😌', 'En paz'], ['💪', 'Fuerte'], ['😴', 'Cansada'], ['🌧️', 'Un día difícil']];
+    const fotosDB = (() => {
+        let db = null;
+        const abrirDB = () => db ? Promise.resolve(db) : new Promise((ok, mal) => {
+            const r = indexedDB.open('nlr-evolucion', 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('fotos');
+            r.onsuccess = () => { db = r.result; ok(db); }; r.onerror = () => mal(r.error);
+        });
+        const tx = (modo, fn) => abrirDB().then(d => new Promise((ok, mal) => { const t = d.transaction('fotos', modo); const st = t.objectStore('fotos'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
+        return { poner: (id, blob) => tx('readwrite', st => st.put(blob, id)), sacar: id => tx('readonly', st => st.get(id)), quitar: id => tx('readwrite', st => st.delete(id)) };
+    })();
+    const urlsFoto = {};
+    async function urlFoto(id) {
+        if (urlsFoto[id]) return urlsFoto[id];
+        try { const b = await fotosDB.sacar(id); if (b) return (urlsFoto[id] = URL.createObjectURL(b)); } catch (e) { }
+        return null;
+    }
+    async function achicar(file) {   // la foto se guarda liviana: 1280 px como mucho
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+            const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.86));
+        } finally { URL.revokeObjectURL(url); }
+    }
+    const evo = () => { d.evol = d.evol || []; return d.evol; };
+    const fechaLarga = f => { const [a, m, dd] = f.split('-').map(Number); return new Date(a, m - 1, dd).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    const mesDe = f => { const [a, m] = f.split('-').map(Number); const t = new Date(a, m - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
+    async function pintarEvo() {
+        const c = $('apEvo'); if (!c) return;
+        const l = evo().slice().sort((a, b) => a.f < b.f ? 1 : -1), conFoto = l.filter(x => x.foto).slice(0, 4);
+        c.innerHTML = `<button type="button" class="evo-btn" onclick="apEvo()">
+            <span class="evo-txt"><small>Mi evolución</small><b>${l.length ? `${l.length} ${l.length === 1 ? 'momento' : 'momentos'} de tu florecer` : 'Tu álbum de florecer'}</b>
+              <em>${l.length ? 'Mira cómo vas reconectándote contigo' : 'Tómate una foto el día que te consientas y cuéntale a tu álbum cómo te sientes'}</em></span>
+            <span class="evo-mini">${conFoto.length ? conFoto.map(x => `<i data-f="${x.id}"></i>`).join('') : '<i class="vacia">📸</i>'}</span></button>`;
+        for (const x of conFoto) { const u = await urlFoto(x.id); const i = c.querySelector(`i[data-f="${x.id}"]`); if (u && i) i.style.backgroundImage = `url(${u})`; }
+    }
+    function evoVista(html) {
+        let v = $('evoVista');
+        if (!v) { v = document.createElement('div'); v.id = 'evoVista'; document.body.appendChild(v); }
+        v.innerHTML = `<div class="evo-cab"><button type="button" class="evo-volver" onclick="apEvoCerrar()" aria-label="Cerrar">‹</button><b>Mi evolución</b><span></span></div><div class="evo-cuerpo">${html}</div>`;
+        v.hidden = false; document.body.classList.add('mt-sin-scroll'); v.scrollTop = 0;
+    }
+    window.apEvo = async function () {
+        const l = evo().slice().sort((a, b) => a.f < b.f ? 1 : -1);
+        const meses = {}; l.forEach(x => { (meses[x.f.slice(0, 7)] = meses[x.f.slice(0, 7)] || []).push(x); });
+        const fotos = l.filter(x => x.foto);
+        evoVista(`
+          <p class="evo-intro">Tu álbum privado. Un lugar para verte con amor y recordar cómo te ibas sintiendo, etapa por etapa.</p>
+          <label class="evo-nueva"><input type="file" accept="image/*" hidden onchange="apEvoFoto(this)"><span>📸</span><b>Agregar un momento</b><small>Tómate una foto o escógela de tu galería</small></label>
+          <button type="button" class="evo-sinfoto" onclick="apEvoNuevo(null)">✍️ Solo escribir cómo me siento hoy</button>
+          ${fotos.length >= 2 ? `<button type="button" class="evo-comparar" onclick="apEvoComparar()">✨ Ver mi antes y después</button>` : ''}
+          ${l.length ? Object.entries(meses).map(([m, xs]) => `<h3 class="evo-mes">${mesDe(m + '-01')}</h3>
+              <div class="evo-grilla">${xs.map(x => `<button type="button" class="evo-item${x.foto ? '' : ' sin'}" onclick="apEvoVer('${x.id}')" data-f="${x.foto ? x.id : ''}">
+                ${x.foto ? '' : `<span class="evo-solo">${x.e || '💗'}<small>${esc((x.t || '').slice(0, 60))}</small></span>`}
+                <em>${x.e || ''} ${Number(x.f.slice(8))}</em></button>`).join('')}</div>`).join('')
+            : '<p class="evo-vacio">Aquí van a ir apareciendo tus momentos. El primero es el más especial 💗</p>'}
+          <div class="evo-avisos" id="evoAvisos"></div>
+          <p class="evo-priv">🔒 Tus fotos se guardan solo en este teléfono. Nadie más las ve, ni siquiera nosotras.</p>`);
+        document.querySelectorAll('#evoVista .evo-item[data-f]').forEach(async b => { const id = b.dataset.f; if (!id) return; const u = await urlFoto(id); if (u) b.style.backgroundImage = `url(${u})`; });
+        pintarAvisos();
+    };
+    let evoBorrador = null;
+    window.apEvoFoto = async function (inp) {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        aviso('Preparando tu foto…');
+        try { evoBorrador = await achicar(f); } catch (e) { aviso('No pude abrir esa foto. Prueba con otra.'); return; }
+        apEvoNuevo(evoBorrador);
+    };
+    window.apEvoNuevo = function (blob) {
+        evoBorrador = blob || null;
+        const prev = blob ? URL.createObjectURL(blob) : '';
+        evoVista(`
+          ${blob ? `<div class="evo-prev"><img src="${prev}" alt=""></div>` : ''}
+          <p class="evo-etq">¿Cómo te sientes hoy?</p>
+          <div class="evo-animos" id="evoAnimos">${EVO_ANIMOS.map(([e, n], i) => `<button type="button" data-e="${e}" class="${i === 0 ? 'sel' : ''}" onclick="document.querySelectorAll('#evoAnimos button').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')"><span>${e}</span>${n}</button>`).join('')}</div>
+          <textarea id="evoTxt" class="evo-campo" rows="4" maxlength="1200" placeholder="Escríbele a tu álbum… ¿qué hiciste por ti hoy? ¿cómo te ves y cómo te sientes?"></textarea>
+          <label class="evo-etq" for="evoFecha">Fecha</label>
+          <input id="evoFecha" class="evo-campo" type="date" value="${hoy()}" max="${hoy()}">
+          <button type="button" class="evo-guardar" onclick="apEvoGuardar(this)">Guardar en mi evolución 💗</button>
+          <button type="button" class="evo-cancelar" onclick="apEvo()">Cancelar</button>`);
+    };
+    window.apEvoGuardar = async function (b) {
+        const sel = document.querySelector('#evoAnimos .sel'), t = ($('evoTxt').value || '').trim(), f = $('evoFecha').value || hoy();
+        if (!evoBorrador && !t) { aviso('Escribe aunque sea una frase de cómo te sientes 💗'); return; }
+        b.disabled = true;
+        const id = nid();
+        if (evoBorrador) { try { await fotosDB.poner(id, evoBorrador); } catch (e) { b.disabled = false; aviso('No se pudo guardar la foto en este teléfono.'); return; } }
+        evo().push({ id, f, e: sel ? sel.dataset.e : '', t: t.slice(0, 1200), foto: !!evoBorrador });
+        if (evo().length > 500) evo().splice(0, evo().length - 500);
+        const fh = hoy(); d.mimos[fh] = d.mimos[fh] || [];
+        if (!d.mimos[fh].includes('Mi evolución')) { const antes = actos(fh); d.mimos[fh].push('Mi evolución'); if (!antes) regar(); }
+        evoBorrador = null; guardar(); aviso('Guardado en tu evolución 💗'); apEvo();
+    };
+    window.apEvoVer = async function (id) {
+        const x = evo().find(y => y.id === id); if (!x) return;
+        const u = x.foto ? await urlFoto(id) : null;
+        evoVista(`
+          ${x.foto ? (u ? `<div class="evo-grande"><img src="${u}" alt=""></div>` : `<div class="evo-falta">📷 Esta foto está guardada en otro teléfono</div>`) : ''}
+          <p class="evo-fecha">${x.e || ''} ${fechaLarga(x.f)}</p>
+          ${x.t ? `<p class="evo-texto">${esc(x.t).replace(/\n/g, '<br>')}</p>` : ''}
+          <button type="button" class="evo-cancelar" onclick="apEvo()">‹ Volver al álbum</button>
+          <button type="button" class="evo-borrar" onclick="apEvoBorrar('${id}', this)">🗑 Borrar este momento</button>`);
+    };
+    window.apEvoBorrar = async function (id, b) {
+        if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Segura? Toca otra vez'; return; }
+        d.evol = evo().filter(y => y.id !== id); guardar();
+        try { await fotosDB.quitar(id); } catch (e) { }
+        if (urlsFoto[id]) { URL.revokeObjectURL(urlsFoto[id]); delete urlsFoto[id]; }
+        apEvo();
+    };
+    window.apEvoComparar = async function (ia, ib) {
+        const fotos = evo().filter(x => x.foto).sort((a, b) => a.f < b.f ? -1 : 1);
+        const A = fotos.find(x => x.id === ia) || fotos[0], B = fotos.find(x => x.id === ib) || fotos[fotos.length - 1];
+        const [ua, ub] = [await urlFoto(A.id), await urlFoto(B.id)];
+        const opciones = sel => fotos.map(x => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${x.e || ''} ${fechaLarga(x.f)}</option>`).join('');
+        const dias = Math.round((new Date(B.f) - new Date(A.f)) / 864e5);
+        evoVista(`
+          <h2 class="evo-tit">Tu antes y después</h2>
+          <p class="evo-intro">${dias > 0 ? `Pasaron <b>${dias} ${dias === 1 ? 'día' : 'días'}</b> entre estas dos fotos. Mira todo lo que has caminado.` : 'Escoge dos momentos para compararlos.'}</p>
+          <div class="evo-par">
+            <figure><div class="evo-f">${ua ? `<img src="${ua}" alt="">` : '📷'}</div><figcaption><small>Antes</small>
+              <select onchange="apEvoComparar(this.value, '${B.id}')">${opciones(A.id)}</select>${A.t ? `<p>${esc(A.t.slice(0, 140))}</p>` : ''}</figcaption></figure>
+            <figure><div class="evo-f">${ub ? `<img src="${ub}" alt="">` : '📷'}</div><figcaption><small>Ahora</small>
+              <select onchange="apEvoComparar('${A.id}', this.value)">${opciones(B.id)}</select>${B.t ? `<p>${esc(B.t.slice(0, 140))}</p>` : ''}</figcaption></figure>
+          </div>
+          <p class="evo-frase">No solo cambia cómo te ves: cambia cómo te miras. 💗</p>
+          <button type="button" class="evo-cancelar" onclick="apEvo()">‹ Volver al álbum</button>`);
+    };
+    window.apEvoCerrar = function () { const v = $('evoVista'); if (v) { v.hidden = true; v.innerHTML = ''; } document.body.classList.remove('mt-sin-scroll'); pintar(); };
+
+    // mensajitos de cariño: llegan solos, de vez en cuando (usa las notificaciones que ya tiene la app)
+    let avisosOn = null;
+    async function pintarAvisos() {
+        const c = $('evoAvisos'); if (!c) return;
+        if (avisosOn === null) { try { const j = await (await fetch('/api/mimos-push', { credentials: 'include' })).json(); avisosOn = !!j.activo; } catch (e) { avisosOn = false; } }
+        c.innerHTML = `<div class="evo-aviso-caja"><span>💌</span><div><b>Mensajitos de cariño</b><small>De vez en cuando te llega un recordatorio para mimarte, como el de una amiga: «¿Ya te arreglaste el cabello, hermosa?»</small></div>
+          <button type="button" class="evo-switch${avisosOn ? ' on' : ''}" onclick="apEvoAvisos()" aria-pressed="${avisosOn}"><i></i></button></div>`;
+    }
+    window.apEvoAvisos = async function () {
+        const quiere = !avisosOn;
+        if (quiere && typeof suscribirNotificacionesPush === 'function') {
+            const ok = await suscribirNotificacionesPush();
+            if (!ok) return;
+        }
+        let zona = 'America/Chicago'; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || zona; } catch (e) { }
+        try {
+            const r = await fetch('/api/mimos-push', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activo: quiere, zona }) });
+            if (r.ok) { avisosOn = quiere; aviso(quiere ? 'Listo 💌 De vez en cuando te llegará un mensajito' : 'Mensajitos apagados'); }
+        } catch (e) { aviso('No se pudo guardar. Inténtalo con internet.'); }
+        pintarAvisos();
+    };
+    // al tocar un mensajito, se abre directo su evolución
+    function irEvolucion() { if (typeof mostrarSeccion === 'function') { mostrarSeccion('amor-propio'); window.apCargar && apCargar(); setTimeout(() => window.apEvo && apEvo(), 600); } }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'ir' && ev.data.ir === 'evolucion') { try { caches.open('aurora-aviso').then(c => c.delete('/__ir')); } catch (e) { } irEvolucion(); } });
+    async function avisoPendiente() {
+        try {
+            const q = new URLSearchParams(location.search);
+            let ir = q.get('ir');
+            if (ir === 'evolucion') { q.delete('ir'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
+            else if ('caches' in window) {
+                const c = await caches.open('aurora-aviso'); const r = await c.match('/__ir'); if (!r) return;
+                const j = await r.json().catch(() => ({})); if (j.ir !== 'evolucion' || Date.now() - (j.t || 0) > 600000) return;
+                await c.delete('/__ir'); ir = 'evolucion';
+            } else return;
+            let n = 0; const esperar = () => { const u = typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual(); if (u && document.getElementById('seccion-amor-propio')) irEvolucion(); else if (n++ < 25) setTimeout(esperar, 300); }; esperar();
+        } catch (e) { }
+    }
+    window.addEventListener('load', () => setTimeout(avisoPendiente, 1200));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(avisoPendiente, 300); });
 
     // ---------- 🫂 hoy no estoy bien ----------
     function pintarHnb() {

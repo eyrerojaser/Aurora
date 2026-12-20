@@ -209,3 +209,71 @@
 .mir-sig { border: 0; border-radius: 999px; padding: .95rem 2.6rem; background: linear-gradient(135deg, #E58AAE, #A0457A); color: #fff; font: 600 1.05rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 20px rgba(160,69,122,.3); }
 .mir-priv { font-size: .75rem; color: #A8949E; margin: 1rem 0 0; }
 .mir-sin[hidden], .mir-marco video[hidden] { display: none; }
+
+/* ============ 📸 mi evolución ============ */
+.ap-evo { margin-bottom: 1.2rem; }
+.ap-hnb { margin-bottom: .7rem; }
+.evo-btn { width: 100%; display: flex; align-items: center; gap: .8rem; border: 0; border-radius: 26px; padding: 1rem 1.05rem; cursor: pointer; text-align: left; font: inherit; color: #fff;
+    background: radial-gradient(130% 120% at 0% 0%, #F2A6C3 0%, #C9708F 45%, #8E4A73 100%); box-shadow: 0 14px 28px rgba(160,69,122,.26); }
+.evo-txt small { display: block; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #FFE3A3; font-weight: 600; }
+.evo-txt b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.15rem; margin: .15rem 0; }
+.evo-txt em { display: block; font-style: normal; font-size: .82rem; opacity: .88; line-height: 1.35; }
+.evo-mini { margin-left: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex: none; }
+.evo-mini i { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.25) center / cover no-repeat; display: block; }
+.evo-mini i.vacia { grid-column: span 2; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.7rem; }
+#evoVista { position: fixed; inset: 0; z-index: 9000; overflow-y: auto; background: linear-gradient(180deg, #FFF8FA 0%, #FDEFF4 100%); color: #56414A; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+#evoVista[hidden] { display: none; }
+.evo-cab { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(.7rem + env(safe-area-inset-top)) 1rem .7rem; background: rgba(255,248,250,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #F5DDE7; }
+.evo-cab b { font-family: 'Great Vibes', 'GV', cursive; font-weight: 400; font-size: 1.9rem; color: #A0457A; }
+.evo-cab span { width: 40px; }
+.evo-volver { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #FCE6EE; color: #A0457A; font-size: 1.6rem; cursor: pointer; }
+.evo-cuerpo { padding: 1rem 1.1rem calc(2rem + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+.evo-intro { font-size: .95rem; line-height: 1.5; color: #8F7D84; text-align: center; margin: .2rem 0 1rem; }
+.evo-nueva { display: flex; flex-direction: column; align-items: center; gap: .15rem; border: 2px dashed #EDB9CD; border-radius: 24px; padding: 1.2rem; background: #fff; cursor: pointer; text-align: center; }
+.evo-nueva span { font-size: 2.2rem; }
+.evo-nueva b { font-family: 'Lora', Georgia, serif; font-size: 1.15rem; color: #A0457A; }
+.evo-nueva small { color: #8F7D84; font-size: .85rem; }
+.evo-sinfoto, .evo-comparar, .evo-cancelar, .evo-borrar { display: block; width: 100%; margin-top: .6rem; border-radius: 999px; padding: .8rem 1rem; font: 600 .95rem system-ui, sans-serif; cursor: pointer; }
+.evo-sinfoto, .evo-cancelar { border: 1.5px solid #F0CFDD; background: #fff; color: #A0457A; }
+.evo-comparar { border: 0; background: linear-gradient(135deg, #F3C77B, #C9974A); color: #fff; box-shadow: 0 8px 16px rgba(201,151,74,.3); }
+.evo-borrar { border: 0; background: none; color: #B0868F; font-weight: 500; }
+.evo-mes { font-family: 'Lora', Georgia, serif; font-weight: 500; font-size: 1.05rem; color: #A0457A; margin: 1.4rem 0 .6rem; }
+.evo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+.evo-item { position: relative; aspect-ratio: 3 / 4; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; background: #F8DCE7 center / cover no-repeat; box-shadow: 0 4px 10px rgba(160,69,122,.14); padding: 0; }
+.evo-item em { position: absolute; left: 6px; bottom: 6px; font-style: normal; font: 600 .72rem system-ui, sans-serif; color: #fff; background: rgba(90,40,70,.45); border-radius: 999px; padding: .15rem .45rem; }
+.evo-item.sin { background: linear-gradient(160deg, #FFF3F7, #F9DDE8); }
+.evo-solo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .5rem; font-size: 1.6rem; }
+.evo-solo small { font-size: .7rem; line-height: 1.25; color: #7A4A63; text-align: center; }
+.evo-vacio { text-align: center; color: #8F7D84; font-style: italic; margin: 1.6rem 0; }
+.evo-priv { font-size: .78rem; color: #A8949E; text-align: center; margin: 1.4rem 0 0; }
+.evo-aviso-caja { display: flex; align-items: center; gap: .8rem; margin-top: 1.6rem; padding: .9rem 1rem; border-radius: 20px; background: #fff; border: 1px solid #F3DCE6; }
+.evo-aviso-caja > span { font-size: 1.6rem; }
+.evo-aviso-caja b { display: block; color: #A0457A; font-size: .98rem; }
+.evo-aviso-caja small { display: block; color: #8F7D84; font-size: .8rem; line-height: 1.35; margin-top: .15rem; }
+.evo-switch { flex: none; width: 52px; height: 30px; border-radius: 999px; border: 0; background: #E9D8E0; position: relative; cursor: pointer; transition: background .25s; }
+.evo-switch i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .25s; }
+.evo-switch.on { background: #C2577E; }
+.evo-switch.on i { transform: translateX(22px); }
+.evo-prev, .evo-grande { border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 5px #fff, 0 0 0 8px #E3C07D, 0 16px 30px rgba(160,69,122,.2); margin: .6rem auto 1.2rem; max-width: 360px; }
+.evo-prev img, .evo-grande img { display: block; width: 100%; }
+.evo-falta { text-align: center; padding: 2rem 1rem; border-radius: 20px; background: #fff; color: #8F7D84; margin-bottom: 1rem; }
+.evo-etq { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; margin: 1rem 0 .5rem; }
+.evo-animos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+.evo-animos button { border: 1.5px solid #F2D5E1; background: #fff; border-radius: 16px; padding: .6rem .3rem; font: 600 .82rem system-ui, sans-serif; color: #7A4A63; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.evo-animos button span { font-size: 1.4rem; }
+.evo-animos button.sel { border-color: #C2577E; background: #FCE6EE; }
+.evo-campo { width: 100%; box-sizing: border-box; border: 1.5px solid #F0D3DF; border-radius: 16px; padding: .8rem .95rem; font: 1rem 'Lora', Georgia, serif; color: #56414A; background: #fff; }
+textarea.evo-campo { resize: vertical; margin-top: .9rem; }
+.evo-guardar { display: block; width: 100%; margin-top: 1.2rem; border: 0; border-radius: 999px; padding: .95rem 1rem; background: linear-gradient(135deg, #E58AAE, #A0457A); color: #fff; font: 600 1.02rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 20px rgba(160,69,122,.28); }
+.evo-fecha { text-align: center; font-family: 'Lora', Georgia, serif; font-size: 1.1rem; color: #A0457A; margin: 0 0 .7rem; }
+.evo-texto { font-family: 'Lora', Georgia, serif; font-size: 1.05rem; line-height: 1.7; color: #5A3E4E; background: #fff; border-radius: 20px; padding: 1rem 1.1rem; }
+.evo-tit { text-align: center; font-family: 'Great Vibes', 'GV', cursive; font-weight: 400; font-size: 2.3rem; color: #A0457A; margin: .2rem 0 .3rem; }
+.evo-par { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.evo-par figure { margin: 0; }
+.evo-f { aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: #F8DCE7; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #E3C07D; }
+.evo-f img { width: 100%; height: 100%; object-fit: cover; }
+.evo-par figcaption { margin-top: .5rem; }
+.evo-par small { display: block; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; }
+.evo-par select { width: 100%; margin-top: .25rem; border: 1px solid #F0D3DF; border-radius: 10px; padding: .35rem; font: .78rem system-ui, sans-serif; color: #7A4A63; background: #fff; }
+.evo-par p { font-size: .82rem; line-height: 1.4; color: #7A6370; margin: .4rem 0 0; font-style: italic; }
+.evo-frase { text-align: center; font-family: 'Lora', Georgia, serif; font-size: 1.1rem; color: #A0457A; margin: 1.3rem 0 .4rem; }
