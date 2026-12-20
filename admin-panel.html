@@ -96,7 +96,9 @@
     </div>
 
     <div class="dos-col">
-      <div class="tarjeta"><h2>Lista de espera</h2><table id="tLista"></table><p class="ayuda"><a href="/admin/lista-espera">Ver la lista completa ›</a></p></div>
+      <div class="tarjeta"><h2>Lista de espera</h2><table id="tLista"></table><p class="ayuda"><a href="/admin/lista-espera">Ver la lista completa ›</a></p>
+        <p class="ayuda" style="margin-top:12px">Cada persona nueva que se une recibe sola su regalo: la regla 1 del libro y su <b>Diario 2027</b> con su llave. Y a ti te llega un aviso.</p>
+        <button onclick="regalarLista(this)">🎁 Mandar el Diario a las que se unieron antes</button><div id="rlRes" class="ayuda" style="margin-top:8px"></div></div>
       <div class="tarjeta"><h2>Cuentas de la app</h2><table id="tUsu"></table></div>
     </div>
 
@@ -187,6 +189,15 @@ async function cargarLlaves() {
       <span><b>${esc(k.email || 'Sin correo')}</b><br><small>${esc(k.llave)} · ${n[k.app] || esc(k.app)} · ${fecha(k.creado)}</small></span>
       <span style="white-space:nowrap">${k.aparatos ? '✅ La abrió' + (k.aparatos > 1 ? ` (${k.aparatos} aparatos)` : '') : '⏳ Todavía no'}</span></div>`).join('')
     : 'Todavía no has regalado ninguna.';
+}
+async function regalarLista(b) {
+  if (!confirm('¿Mandar el Diario de regalo a todas las de la lista de espera que todavía no lo tienen?')) return;
+  b.disabled = true; $('rlRes').textContent = 'Mandando…';
+  const r = await fetch('/api/admin/lista-espera/regalar', { method: 'POST', credentials: 'include' });
+  const j = await r.json().catch(() => ({}));
+  b.disabled = false;
+  $('rlRes').innerHTML = j.ok ? (j.enviadas.length ? `✅ Le llegó su Diario a: ${j.enviadas.map(esc).join(', ')}` : 'Todas ya tenían su Diario 🌸') : '⚠️ No se pudo';
+  cargarLlaves();
 }
 async function liberarLlave() {
   const r = await fetch('/api/admin/llaves/liberar', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ llave: $('libLlave').value }) });

@@ -282,7 +282,7 @@ def es_admin():
 
 JOURNAL_LINK = "https://drive.google.com/file/d/1xugsU4D5UvwICkxYjhlQIpc_HIoY0TCO/view?usp=sharing"
 
-def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
+def enviar_email_bienvenida_journal(nombre, email, enlace_regalo='', enlace_diario=''):
     """Correo de bienvenida a la lista de espera, con el regalo (introducción y regla 1 del libro)"""
     try:
         if not correo_configurado():
@@ -303,11 +303,16 @@ def enviar_email_bienvenida_journal(nombre, email, enlace_regalo=''):
               </div>
               <div style="padding: 28px 26px;">
                 <p style="font-size: 18px; color: #8B4789; margin: 0 0 14px;">Hola, {n} 💗</p>
-                <p style="font-size: 16px; line-height: 1.6; margin: 0 0 14px;">Gracias por unirte a la lista de espera. Vas a ser de las primeras en saber cuándo salen la app y el libro <em>Ella Florece: 17 reglas de oro para cultivar el amor propio</em>.</p>
+                <p style="font-size: 16px; line-height: 1.6; margin: 0 0 14px;">Gracias por unirte a la lista de espera. Vas a ser de las primeras en saber cuándo salen la app y el libro <em>Florece la Reina: 17 reglas de oro para cultivar el amor propio</em>.</p>
                 <p style="font-size: 16px; line-height: 1.6; margin: 0 0 22px;">Mientras tanto, aquí tienes tu regalo: la introducción y la primera regla del libro, para que empieces hoy.</p>
                 <div style="text-align: center; margin: 0 0 24px;">
                   <a href="{enlace_regalo}" style="display: inline-block; background: #8B4789; color: #ffffff; padding: 15px 28px; border-radius: 30px; text-decoration: none; font: 700 16px Arial, sans-serif;">📥 Descargar mi regalo</a>
                 </div>
+                {f'''<div style="background: #FBF4F7; border-radius: 18px; padding: 18px 16px; margin: 0 0 24px; text-align: center;">
+                  <p style="font-size: 16px; line-height: 1.5; margin: 0 0 12px;">🎁 <b>Y un regalo más:</b> tu propio <b>Diario 2027</b>, completo y gratis, para escribirte cada día.</p>
+                  <a href="{enlace_diario}" style="display: inline-block; background: #C9708F; color: #ffffff; padding: 13px 24px; border-radius: 30px; text-decoration: none; font: 700 15px Arial, sans-serif;">📖 Abrir mi Diario</a>
+                  <p style="font-size: 13px; color: #8F7D84; margin: 10px 0 0;">Ábrelo desde el teléfono o la computadora donde lo quieras usar. Sirve en hasta 5 aparatos.</p>
+                </div>''' if enlace_diario else ''}
                 <p style="font-size: 16px; line-height: 1.6; margin: 0 0 6px;">Con amor,</p>
                 <p style="font-size: 22px; color: #8B4789; font-style: italic; margin: 0;">Eyre</p>
               </div>
@@ -2303,9 +2308,23 @@ def registrar_lista_espera():
         conn.commit()
         conn.close()
 
-        enlace_regalo = request.host_url.rstrip('/') + '/regalo/regla-1.pdf'
-        enviar_email_bienvenida_journal(nombre, email, enlace_regalo)
+        base = (APP_URL or request.host_url).rstrip('/')
+        enlace_regalo = base + '/regalo/regla-1.pdf'
+        enlace_diario = ''
+        try:   # regalo automático: su Diario 2027 con su propia llave (solo le llega a ese correo)
+            k = tienda.instalar.regalar_llave(email, 'diario')
+            if k: enlace_diario = f'{base}/diario/?llave={k}'
+        except Exception as e:
+            print(f'⚠️ Lista de espera: no se pudo crear la llave de regalo: {e}')
+        enviar_email_bienvenida_journal(nombre, email, enlace_regalo, enlace_diario)
         enviar_notificacion_lista_espera(nombre, email, telefono, intereses_txt)
+        try:
+            from html import escape as _e
+            _avisar_duena(f'🌸 Nueva en la lista de espera: {nombre}', '¡Alguien nuevo se unió! 🌸',
+                          f'<p><b>{_e(nombre)}</b><br>{_e(email)}</p><p style="color:#7A6372">{"Ya le llegó su regalo: la regla 1 del libro y su Diario 2027 con su llave." if enlace_diario else "Ya le llegó su regalo: la regla 1 del libro."}</p>',
+                          '🌸 ¡Nueva en tu lista!', f'{nombre} se unió a Nació la Reina', '/admin')
+        except Exception as e:
+            print(f'⚠️ Lista de espera: aviso a la dueña: {e}')
         brevo_agregar_contacto(email, nombre)
 
         return jsonify({'success': True, 'mensaje': 'Registro exitoso'}), 201
@@ -2340,6 +2359,33 @@ def obtener_lista_espera():
     except Exception as e:
         print(f"Error al obtener lista espera: {e}")
         return jsonify({'error': 'Error en el servidor'}), 500
+
+@app.route('/api/admin/lista-espera/regalar', methods=['POST'])
+def regalar_lista_espera():
+    """Manda el Diario de regalo a las de la lista de espera que todavía no lo tienen."""
+    if not es_admin(): return jsonify({'error': 'No autorizado'}), 401
+    conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute('SELECT nombre, email FROM lista_espera ORDER BY id')
+    filas = cur.fetchall(); cur.close(); conn.close()
+    base = (APP_URL or request.host_url).rstrip('/')
+    enviadas = []
+    for f in filas:
+        try:
+            k = tienda.instalar.regalar_llave(f['email'], 'diario')
+            if not k: continue
+            n = (f['nombre'] or '').split(' ')[0]
+            cuerpo = (f'<p style="font-size:16px">Hola, {n} 💗</p>'
+                      f'<p>Gracias por estar en la lista de espera de Nació la Reina. Por ser de las primeras, te tengo un regalo: tu propio <b>Diario 2027</b>, completo y gratis.</p>'
+                      f'<p style="text-align:center;margin:24px 0"><a href="{base}/diario/?llave={k}" style="background:#8E5466;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:bold">📖 Abrir mi Diario</a></p>'
+                      f'<p style="color:#7A6372;font-size:14px">Tu llave personal es <b>{k}</b>. Sirve en hasta 5 aparatos. Consejo: al abrirlo, toca «Agregar a la pantalla de inicio» para tenerlo como una app.</p>'
+                      f'<p>Con amor,<br><i>Eyre</i></p>')
+            if _enviar_correo(f['email'], f'🎁 {n}, tu Diario 2027 de regalo', _html_correo('¡Un regalo para ti!', cuerpo)):
+                enviadas.append(f['email'])
+            else:   # si el correo no salió, la llave se borra para poder intentarlo otra vez
+                c2 = get_db(); k2 = c2.cursor(); k2.execute('DELETE FROM tienda_llaves WHERE llave = %s', (k,)); c2.commit(); k2.close(); c2.close()
+        except Exception as e:
+            print(f'⚠️ Regalo a la lista: {f["email"]}: {e}')
+    return jsonify({'ok': True, 'enviadas': enviadas})
 
 @app.route('/api/admin/lista-espera/<int:rid>', methods=['DELETE'])
 def borrar_lista_espera(rid):

@@ -1014,4 +1014,19 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
                 print(f'⚠️ Tienda: no salió el correo de envío del pedido {pid}: {e}')
         return jsonify({'ok': True})
 
+    def regalar_llave(correo, app_='diario'):
+        """Regalo automático (lista de espera): una llave por correo. Devuelve la llave o None si ya tenía una."""
+        correo = (correo or '').strip().lower()
+        if not correo: return None
+        conn = get_db(); cur = conn.cursor()
+        try:
+            cur.execute('SELECT llave FROM tienda_llaves WHERE lower(email) = %s AND pedido_id IS NULL AND app IN (%s, %s) LIMIT 1', (correo, app_, 'ambos'))
+            if cur.fetchone(): return None
+            k = crear_llave(cur, app_, None, correo); conn.commit()
+            return k
+        finally:
+            cur.close(); conn.close()
+
+    instalar.regalar_llave = regalar_llave
+    instalar.url_app = url_app
     return confirmar_pago, anular_por_reembolso
