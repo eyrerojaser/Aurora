@@ -3882,8 +3882,9 @@ def afi_conectar():
         cur.close(); conn.close()
         return jsonify({'url': enlace})
     except Exception as e:
+        cur.execute('SELECT email FROM usuarios WHERE id = %s', (uid,)); _em = ((cur.fetchone() or [''])[0] or '').lower()
         cur.close(); conn.close(); print(f'afi conectar: {e}')
-        detalle = (getattr(e, 'user_message', None) or str(e) or '').strip()
+        detalle = (getattr(e, 'user_message', None) or str(e) or '').strip() if _em in _emails_premium_gratis() else ''   # el detalle técnico solo lo ve la dueña
         return jsonify({'error': 'No se pudo abrir Stripe. Intenta de nuevo en un rato.' + (f'\n\nStripe dice: {detalle[:300]}' if detalle else '')}), 500
 
 def afi_registrar_cobro(cur, invoice):
