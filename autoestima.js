@@ -217,6 +217,8 @@
               <button type="button" class="${op.repetir ? 'sel' : ''}" onclick="aeEspOp('repetir')">🔁 Repetir ${op.repetir ? 'sí' : 'no'}</button>
             </div>
             ${window.ellaFondo ? `<label class="vol-musica">🎵 Música <input type="range" min="0" max="100" value="${Math.round(ellaFondo.volumen() * 100)}" oninput="ellaFondo.vol(this.value / 100)" aria-label="Volumen de la música"><span>🔊</span></label>` : ''}
+            ${typeof window.apMirate === 'function' ? `<button type="button" class="ae-mirate" onclick="window.ellaCallar && ellaCallar(); apMirate()">
+              <span>💗</span><span><b>Mírate con amor</b><small>Usa tu cámara como espejo y dite 5 frases bonitas mirándote a los ojos</small></span><i>›</i></button>` : ''}
             <button type="button" class="ae-link" onclick="aeEspTodo()">${esp.verTodo ? 'Ocultar el texto' : 'Leer el texto completo'}</button>
             ${esp.verTodo ? `<div class="ae-esp-todo">${ls.map((l, i) => `<p class="${i === esp.linea ? 'ahora' : ''}">${esc(conNombre(l, n))}</p>`).join('')}</div>` : ''}`;
     }

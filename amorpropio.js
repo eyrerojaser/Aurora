@@ -343,7 +343,7 @@
               <button type="button" class="ap-sobre ap-sobre-nuevo" onclick="apHoja('nueva')"><span>✍️</span><b>Escribir una carta</b></button></div>`;
     }
 
-    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarMirate(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
 
 
 

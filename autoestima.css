@@ -117,3 +117,9 @@
 .ae-esp-op { display: flex; gap: .5rem; justify-content: center; margin-top: .7rem; }
 .ae-esp-op button { border: 1.5px solid #EBC9DA; background: #fff; color: #8B4789; border-radius: 999px; padding: .45rem .9rem; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
 .ae-esp-op button.sel { background: #FBEAF1; border-color: #D9A3C1; }
+
+.ae-mirate { width: 100%; display: flex; align-items: center; gap: .8rem; margin: 1rem 0 .4rem; border: 1px solid #F1D9B5; border-radius: 20px; padding: .8rem .95rem; cursor: pointer; text-align: left; font: inherit; color: inherit; background: linear-gradient(135deg, #FFF9EF, #FBEBD3); }
+.ae-mirate > span:first-child { font-size: 1.6rem; }
+.ae-mirate b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1rem; color: #8C6424; }
+.ae-mirate small { display: block; font-size: .8rem; color: #93806A; margin-top: .1rem; line-height: 1.35; }
+.ae-mirate i { margin-left: auto; font-style: normal; font-size: 1.5rem; color: #D2B07A; }
