@@ -137,6 +137,46 @@
             "Con amor, Eyre."
         ]]
     ];
+    // 🫂 «Hoy no estoy bien»: un acompañamiento suave para los días difíciles (el panel de voz lee este bloque)
+    const HOY_MAL = {
+        triste: ['😢', 'Triste', [
+            "Está bien estar triste. La tristeza no es debilidad: es tu corazón diciéndote que algo te importa.",
+            "No tienes que apurarte a sentirte mejor. Puedes llorar si lo necesitas. Las lágrimas también limpian.",
+            "Esta tristeza no es para siempre. Hoy solo te pido que seas muy suave contigo."
+        ], ['Abrazarte fuerte por un minuto', 'Tomar algo calientito', 'Envolverte en una cobija', 'Escuchar una canción que te consuele']],
+        cansada: ['😮‍💨', 'Cansada', [
+            "Estás cansada porque has dado mucho. Eso dice mucho de tu corazón.",
+            "Hoy no tienes que poder con todo. Lo que no se haga hoy, puede esperar.",
+            "Descansar no es rendirse. Es recargarte para seguir. Tu cuerpo te lo está pidiendo, y mereces escucharlo."
+        ], ['Acostarte 20 minutos sin culpa', 'Dejar algo para mañana', 'Tomar agua y estirarte', 'Pedir ayuda con una tarea']],
+        ansiosa: ['😰', 'Ansiosa', [
+            "Lo que sientes es incómodo, pero no es peligroso. Va a pasar, como pasan las olas.",
+            "Tu mente está corriendo hacia el futuro. Vamos a traerla de vuelta al ahora: aquí, en este momento, estás a salvo.",
+            "No tienes que resolverlo todo hoy. Solo el siguiente pasito pequeño."
+        ], ['Mojarte la cara con agua fresca', 'Salir a caminar 10 minutos', 'Escribir lo que te preocupa y soltarlo', 'Poner tus pies descalzos en el piso']],
+        sola: ['🥺', 'Sola', [
+            "Sentirte sola duele, y quiero que sepas que no eres la única que se siente así.",
+            "Aunque hoy no lo parezca, hay personas a las que les importas. Y tú también te tienes a ti.",
+            "Hoy acompáñate con cariño, como acompañarías a una amiga que quieres mucho."
+        ], ['Escribirle a alguien que quieres', 'Llamar a una amiga o a tu mamá', 'Salir a un lugar con gente', 'Escribirte una carta en «Querida yo»']],
+        enojada: ['😤', 'Enojada', [
+            "Tu enojo es válido. Muchas veces nos avisa que alguien cruzó un límite que es importante para ti.",
+            "No tienes que tragártelo ni explotar. Puedes sentirlo, respirarlo y decidir con calma qué hacer con él.",
+            "Mereces que te respeten. Y también mereces paz. Las dos cosas pueden ir juntas."
+        ], ['Mover el cuerpo o caminar rápido', 'Escribir todo lo que sientes, sin filtro', 'Darte un baño largo', 'Esperar antes de contestar']],
+        abrumada: ['🌪️', 'Abrumada', [
+            "Tienes demasiadas cosas encima, y es normal sentirte así. No es que no puedas: es que es mucho.",
+            "Vamos a soltar un poco del peso. No todo es urgente, y no todo te toca a ti.",
+            "Escoge una sola cosa, la más pequeña, y empieza por ahí. Lo demás puede esperar."
+        ], ['Hacer una lista y tachar una cosa', 'Delegar o pedir ayuda', 'Apagar el teléfono 30 minutos', 'Ordenar un solo rincón']],
+    };
+    const HOY_MAL_TXT = [
+        "Estoy aquí contigo.",
+        "No tienes que explicar nada. Solo vamos a cuidarte un ratito.",
+        "Vamos a respirar juntas.",
+        "Hoy, un pequeño mimo para ti:",
+        "Gracias por cuidarte hoy. Aunque el día pese, no estás sola."
+    ];
     let d = { v: 1, mimos: {}, propios: [], celebro: [], cartas: [], pausas: 0, migrado: 0, ti: null };
     let cargado = false, tG = null, pausaT = null, pausando = false;
     const $ = id => document.getElementById(id);
@@ -297,7 +337,98 @@
               <button type="button" class="ap-sobre ap-sobre-nuevo" onclick="apHoja('nueva')"><span>✍️</span><b>Escribir una carta</b></button></div>`;
     }
 
-    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+
+
+    // ---------- 🫂 hoy no estoy bien ----------
+    function pintarHnb() {
+        const c = $('apHnb'); if (!c) return;
+        c.innerHTML = `<button type="button" class="hnb-btn" onclick="apHoyMal()">
+            <span class="hnb-ico">🫂</span><span><b>Hoy no estoy bien</b><small>Tócalo cuando el día pese. Te acompaño paso a paso.</small></span><i>›</i></button>`;
+    }
+    const hnb = { sesion: 0, emo: null };
+    const decir = (t, s) => new Promise(ok => {
+        if (s !== hnb.sesion) return ok(false);
+        if (window.ellaHabla && window.ellaTieneVoz && ellaTieneVoz(t)) ellaHabla(t, { rapidez: 0.86, alTerminar: () => ok(true) });
+        else setTimeout(() => ok(true), 1400 + t.length * 45);
+    });
+    const pausaHnb = (ms, s) => new Promise(ok => setTimeout(() => ok(s === hnb.sesion), ms));
+    function hnbPantalla(html) {
+        let v = $('hnbVista');
+        if (!v) { v = document.createElement('div'); v.id = 'hnbVista'; document.body.appendChild(v); }
+        v.innerHTML = `<div class="hnb-cielo"></div><button type="button" class="hnb-x" onclick="apHoyMalCerrar()" aria-label="Cerrar">×</button><div class="hnb-paso pd-aparece">${html}</div>`;
+        v.hidden = false; document.body.classList.add('mt-sin-scroll');
+    }
+    async function musicaCalma() {
+        if (!window.ellaFondo || ellaFondo.activo() || document.getElementById('muBarra')) return;
+        ellaFondo.despertar();
+        try {
+            const l = await (await fetch('/api/musica')).json();
+            const p = l.find(x => x.categoria === 'calma') || l.find(x => x.categoria === 'amor') || l[0];
+            if (p && $('hnbVista') && !$('hnbVista').hidden) ellaFondo.iniciar(`/api/musica/${p.id}.mp3`);
+        } catch (e) { }
+    }
+    window.apHoyMal = async function () {
+        if (window.ellaCallar) ellaCallar();
+        const s = ++hnb.sesion; hnb.emo = null;
+        musicaCalma();
+        const n = nombreCorto();
+        hnbPantalla(`<p class="hnb-sup">Hoy no estoy bien</p><h2>Estoy aquí contigo${n ? ', ' + esc(n) : ''}.</h2><p class="hnb-txt">No tienes que explicar nada. Solo vamos a cuidarte un ratito.</p>`);
+        await decir(HOY_MAL_TXT[0], s); if (!await decir(HOY_MAL_TXT[1], s)) return;
+        if (!await pausaHnb(600, s)) return;
+        hnbPantalla(`<p class="hnb-sup">Paso 1 de 3</p><h2>¿Cómo te sientes ahora?</h2><p class="hnb-txt">Escoge la que más se parezca. No hay respuesta equivocada.</p>
+          <div class="hnb-emos">${Object.entries(HOY_MAL).map(([k, e]) => `<button type="button" onclick="apHoyMalEmo('${k}')"><span>${e[0]}</span>${e[1]}</button>`).join('')}</div>`);
+    };
+    window.apHoyMalEmo = async function (k) {
+        const s = ++hnb.sesion; hnb.emo = k; if (window.ellaCallar) ellaCallar();
+        // paso 2: respirar juntas (4 inhalar · 4 sostener · 6 soltar, tres veces)
+        hnbPantalla(`<p class="hnb-sup">Paso 2 de 3</p><h2>Vamos a respirar juntas</h2>
+          <div class="hnb-respira"><div class="hnb-burbuja" id="hnbBurbuja"></div><b id="hnbFase">Ponte cómoda</b></div><p class="hnb-txt" id="hnbVuelta">3 respiraciones, despacito</p>`);
+        await decir(HOY_MAL_TXT[2], s);
+        const fases = [['Inhala', 4000, 'grande'], ['Sostén', 4000, 'grande'], ['Exhala', 6000, 'chica']];
+        for (let r = 0; r < 3; r++) {
+            for (const [t, ms, cl] of fases) {
+                if (s !== hnb.sesion) return;
+                const f = $('hnbFase'), b = $('hnbBurbuja'), v = $('hnbVuelta'); if (!f) return;
+                f.textContent = t; b.className = 'hnb-burbuja ' + cl; b.style.transitionDuration = ms + 'ms';
+                v.textContent = `Respiración ${r + 1} de 3`;
+                if (window.ellaHabla && window.ellaTieneVoz && ellaTieneVoz(t)) ellaHabla(t, {});
+                if (!await pausaHnb(ms, s)) return;
+            }
+        }
+        // paso 3: unas palabras para ella
+        const e = HOY_MAL[k];
+        hnbPantalla(`<p class="hnb-sup">Paso 3 de 3 · ${e[0]} ${e[1]}</p><div class="hnb-msjs">${e[2].map((t, i) => `<p class="hnb-msj" data-i="${i}">${esc(t)}</p>`).join('')}</div>`);
+        for (let i = 0; i < e[2].length; i++) {
+            if (s !== hnb.sesion) return;
+            const p = document.querySelector(`#hnbVista .hnb-msj[data-i="${i}"]`); if (p) p.classList.add('ver');
+            if (!await decir(e[2][i], s)) return;
+            if (!await pausaHnb(700, s)) return;
+        }
+        if (!await pausaHnb(500, s)) return;
+        hnbPantalla(`<p class="hnb-sup">Un mimo pequeño para ti</p><h2>¿Cuál te regalas hoy?</h2><p class="hnb-txt">Escoge uno. Algo sencillo, sin esfuerzo.</p>
+          <div class="hnb-mimos">${e[3].map(m => `<button type="button" onclick="apHoyMalMimo(this)" data-m="${esc(m)}">💗 ${esc(m)}</button>`).join('')}</div>
+          <button type="button" class="hnb-saltar" onclick="apHoyMalFin()">Ahora no, gracias</button>`);
+        decir(HOY_MAL_TXT[3], s);
+    };
+    window.apHoyMalMimo = function (b) {
+        const m = b.dataset.m, f = hoy(); d.mimos[f] = d.mimos[f] || [];
+        if (!d.mimos[f].includes(m)) { const antes = actos(f); d.mimos[f].push(m); if (!antes) regar(); guardar(); }
+        corazones(b); setTimeout(apHoyMalFin, 700);
+    };
+    window.apHoyMalFin = function () {
+        const s = ++hnb.sesion; if (window.ellaCallar) ellaCallar();
+        hnbPantalla(`<div class="hnb-fin">💗</div><h2>Gracias por cuidarte hoy.</h2><p class="hnb-txt">Aunque el día pese, no estás sola. Puedes volver aquí cada vez que lo necesites.</p>
+          <p class="hnb-ayuda">Si sientes que no puedes más, habla con alguien de confianza. En Estados Unidos puedes llamar o escribir al <b>988</b>, a cualquier hora.</p>
+          <button type="button" class="hnb-cerrar" onclick="apHoyMalCerrar()">Volver</button>`);
+        decir(HOY_MAL_TXT[4], s);
+        pintarCorazon();
+    };
+    window.apHoyMalCerrar = function () {
+        hnb.sesion++; if (window.ellaCallar) ellaCallar(); if (window.ellaFondo) ellaFondo.parar();
+        const v = $('hnbVista'); if (v) { v.hidden = true; v.innerHTML = ''; }
+        document.body.classList.remove('mt-sin-scroll'); pintar();
+    };
 
     // ---------- 💌 una carta para ti: cada semana llega una nueva ----------
     const dias = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);

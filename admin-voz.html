@@ -151,6 +151,14 @@ async function cargarMensajes() {
     const gen = t => { t = t.replace('{n}', 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú]/); return t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1); };
     CT.forEach((x, k) => x[2].forEach((t, i) => mensajes.push({ clave: `l-cti${String.fromCharCode(97 + k)}-${i}`, grupo: 'Una carta para ti · ' + x[0], texto: gen(t) })));
   } catch (e) { console.warn('cartas para ti', e); }
+  // Hoy no estoy bien (amorpropio.js): el acompañamiento para los días difíciles
+  try {
+    const aps = await (await fetch('/amorpropio.js?x=' + Date.now())).text();
+    const HM = Function('return ' + aps.match(/const HOY_MAL = (\{[\s\S]*?\n    \});\n/)[1])();
+    const HT = Function('return ' + aps.match(/const HOY_MAL_TXT = (\[[\s\S]*?\n    \]);\n/)[1])();
+    HT.forEach((t, i) => mensajes.push({ clave: `l-hnbtx-${i}`, grupo: 'Hoy no estoy bien', texto: t }));
+    Object.entries(HM).forEach(([k, e]) => e[2].forEach((t, i) => mensajes.push({ clave: `l-hnb${k.slice(0, 5)}-${i}`, grupo: 'Hoy no estoy bien · ' + e[1], texto: t })));
+  } catch (e) { console.warn('hoy no estoy bien', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {
