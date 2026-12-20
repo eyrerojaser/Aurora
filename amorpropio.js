@@ -177,6 +177,12 @@
         "Hoy, un pequeño mimo para ti:",
         "Gracias por cuidarte hoy. Aunque el día pese, no estás sola."
     ];
+    // 🪞 «Mírate con amor»: frases para decirse mirándose a los ojos (una tanda distinta cada día)
+    const ESPEJO_AMOR = [
+        ["Soy suficiente, tal como soy.", "Me miro con cariño, no con juicio.", "Mi cuerpo es mi casa, y lo cuido.", "Merezco amor, empezando por el mío.", "Hoy me elijo a mí."],
+        ["Estoy orgullosa de la mujer que soy.", "Mis ojos han visto mucho, y siguen brillando.", "No tengo que ser perfecta para ser valiosa.", "Me perdono y me abrazo.", "Soy una reina, y no lo olvido."],
+        ["Me quiero en mis días buenos y en los difíciles.", "Mi sonrisa es bonita porque es mía.", "Soy fuerte, aunque a veces me canse.", "Me trato como trato a quien más amo.", "Hoy florezco un poquito más."],
+    ];
     let d = { v: 1, mimos: {}, propios: [], celebro: [], cartas: [], pausas: 0, migrado: 0, ti: null };
     let cargado = false, tG = null, pausaT = null, pausando = false;
     const $ = id => document.getElementById(id);
@@ -337,8 +343,76 @@
               <button type="button" class="ap-sobre ap-sobre-nuevo" onclick="apHoja('nueva')"><span>✍️</span><b>Escribir una carta</b></button></div>`;
     }
 
-    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
+    function pintar() { if (!$('apCorazon')) return; pintarCartaTi(); pintarHnb(); pintarMirate(); pintarCorazon(); if (!pausando) pintarPausa(); pintarMimos(); pintarCelebro(); pintarCartas(); }
 
+
+
+    // ---------- 🪞 mírate con amor (la cámara del frente como espejo) ----------
+    function pintarMirate() {
+        const c = $('apMirate'); if (!c) return;
+        const veces = d.espejo || 0;
+        c.innerHTML = `<button type="button" class="mir-btn" onclick="apMirate()">
+            <span class="mir-ico">🪞</span><span><b>Mírate con amor</b><small>Un minuto frente a tu reflejo, diciéndote cosas bonitas.${veces ? ` Llevas ${veces} ${veces === 1 ? 'vez' : 'veces'} 💗` : ''}</small></span><i>›</i></button>`;
+    }
+    const mir = { stream: null, i: -1, set: 0, sesion: 0 };
+    function mirParar() {
+        mir.sesion++;
+        if (mir.stream) { mir.stream.getTracks().forEach(t => t.stop()); mir.stream = null; }
+        if (window.ellaCallar) ellaCallar();
+    }
+    window.apMirate = async function () {
+        mirParar();
+        const s = mir.sesion;
+        mir.set = Math.floor(Date.now() / 864e5) % ESPEJO_AMOR.length; mir.i = -1;
+        let v = $('mirVista');
+        if (!v) { v = document.createElement('div'); v.id = 'mirVista'; document.body.appendChild(v); }
+        v.innerHTML = `
+          <button type="button" class="mir-x" onclick="apMirateCerrar()" aria-label="Cerrar">×</button>
+          <div class="mir-marco"><video id="mirVideo" playsinline muted autoplay></video><div class="mir-sin" id="mirSin" hidden><span>🪞</span><p>No pude abrir la cámara.<br>Busca un espejo de verdad y hazlo igual: funciona igual de bonito.</p></div></div>
+          <div class="mir-abajo" id="mirAbajo">
+            <p class="mir-sup">Mírate con amor</p>
+            <h2 class="mir-frase pd-aparece">Mírate a los ojos.<br>Respira despacio.</h2>
+            <p class="mir-ayuda">Vas a leer 5 frases. Dilas en voz alta (o bajito), mirándote a los ojos.</p>
+            <button type="button" class="mir-sig" onclick="apMirateSig()">Empezar</button>
+            <p class="mir-priv">🔒 La cámara solo se usa aquí. No se graba ni se guarda nada.</p>
+          </div>`;
+        v.hidden = false; document.body.classList.add('mt-sin-scroll');
+        try {
+            const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+            if (s !== mir.sesion) { st.getTracks().forEach(t => t.stop()); return; }
+            mir.stream = st; const vid = $('mirVideo'); vid.srcObject = st; vid.play().catch(() => { });
+        } catch (e) {
+            const sin = $('mirSin'), vid = $('mirVideo'); if (sin) sin.hidden = false; if (vid) vid.hidden = true;
+        }
+    };
+    window.apMirateSig = function () {
+        const L = ESPEJO_AMOR[mir.set]; mir.i++;
+        const ab = $('mirAbajo'); if (!ab) return;
+        if (mir.i < L.length) {
+            ab.innerHTML = `
+              <p class="mir-sup">Frase ${mir.i + 1} de ${L.length} · dila mirándote a los ojos</p>
+              <h2 class="mir-frase pd-aparece">${esc(L[mir.i])}</h2>
+              <div class="mir-puntos">${L.map((_, k) => `<i class="${k <= mir.i ? 'on' : ''}"></i>`).join('')}</div>
+              <button type="button" class="mir-sig" onclick="apMirateSig()">Lo dije 💗</button>`;
+            if (window.ellaHabla && window.ellaTieneVoz && ellaTieneVoz(L[mir.i])) ellaHabla(L[mir.i], { rapidez: 0.88 });
+            return;
+        }
+        // final
+        d.espejo = (d.espejo || 0) + 1;
+        const f = hoy(); d.mimos[f] = d.mimos[f] || [];
+        if (!d.mimos[f].includes('Me miré con amor')) { const antes = actos(f); d.mimos[f].push('Me miré con amor'); if (!antes) regar(); }
+        guardar();
+        ab.innerHTML = `
+          <h2 class="mir-frase pd-aparece">Así se hace, reina 👑</h2>
+          <p class="mir-ayuda">Lo que te dices todos los días, poco a poco, te lo empiezas a creer. Vuelve mañana: habrá frases nuevas para ti.</p>
+          <button type="button" class="mir-sig" onclick="apMirateCerrar()">Terminar</button>`;
+        corazones(ab);
+        setTimeout(() => { const a = $('mirAbajo'); if (a) corazones(a); }, 500);
+    };
+    window.apMirateCerrar = function () {
+        mirParar(); const v = $('mirVista'); if (v) { v.hidden = true; v.innerHTML = ''; }
+        document.body.classList.remove('mt-sin-scroll'); pintar();
+    };
 
     // ---------- 🫂 hoy no estoy bien ----------
     function pintarHnb() {

@@ -178,3 +178,34 @@
 .hnb-ayuda b { color: #6E4A8E; }
 .hnb-cerrar { border: 0; border-radius: 999px; padding: .9rem 2.4rem; background: linear-gradient(135deg, #B597D4, #7E5AA3); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(126,90,163,.3); }
 @media (prefers-reduced-motion: reduce) { .hnb-burbuja { transition: none; } }
+
+/* ============ 🪞 mírate con amor ============ */
+.ap-hnb { margin-bottom: .7rem; }
+.ap-mirate { margin-bottom: 1.2rem; }
+.mir-btn { width: 100%; display: flex; align-items: center; gap: .9rem; border: 1px solid #F1D9B5; border-radius: 22px; padding: .9rem 1rem; cursor: pointer; text-align: left; font: inherit; color: inherit;
+    background: linear-gradient(135deg, #FFF9EF, #FBEBD3); box-shadow: 0 8px 18px rgba(176,140,74,.14); }
+.mir-ico { font-size: 1.9rem; }
+.mir-btn b { display: block; font-family: 'Lora', Georgia, serif; font-size: 1.08rem; color: #8C6424; }
+.mir-btn small { display: block; font-size: .82rem; color: #93806A; margin-top: .1rem; }
+.mir-btn i { margin-left: auto; font-style: normal; font-size: 1.6rem; color: #D2B07A; }
+#mirVista { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1rem;
+    padding: calc(1.2rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom)); overflow-y: auto;
+    background: radial-gradient(120% 80% at 50% 0%, #FFF8F0 0%, #FBE6EE 55%, #F2D3E1 100%); }
+#mirVista[hidden] { display: none; }
+.mir-x { position: fixed; top: calc(.8rem + env(safe-area-inset-top)); right: .9rem; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); color: #A0457A; font-size: 1.5rem; cursor: pointer; }
+.mir-marco { position: relative; flex: none; width: min(68vw, 280px); aspect-ratio: 3 / 4; border-radius: 50% / 42%; overflow: hidden; margin-top: 1.4rem;
+    box-shadow: 0 0 0 6px #fff, 0 0 0 10px #E3C07D, 0 0 0 13px #fff, 0 18px 40px rgba(160,69,122,.28); background: linear-gradient(160deg, #FDEFF4, #F6DCE7); }
+.mir-marco video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.mir-sin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.4rem; color: #8F6E7E; }
+.mir-sin span { font-size: 2.6rem; }
+.mir-sin p { font-size: .9rem; line-height: 1.45; margin: .5rem 0 0; }
+.mir-abajo { width: min(100%, 420px); text-align: center; }
+.mir-sup { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #C39A3B; font-weight: 600; margin: 0 0 .5rem; }
+.mir-frase { font-family: 'Lora', Georgia, serif; font-weight: 500; font-size: 1.65rem; line-height: 1.3; color: #8E3A6C; margin: 0 0 .8rem; }
+.mir-ayuda { font-size: .95rem; line-height: 1.5; color: #8F7D84; margin: 0 0 1rem; }
+.mir-puntos { display: flex; justify-content: center; gap: .4rem; margin: 0 0 1rem; }
+.mir-puntos i { width: 9px; height: 9px; border-radius: 50%; background: #EFCFDC; }
+.mir-puntos i.on { background: #C2577E; }
+.mir-sig { border: 0; border-radius: 999px; padding: .95rem 2.6rem; background: linear-gradient(135deg, #E58AAE, #A0457A); color: #fff; font: 600 1.05rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 20px rgba(160,69,122,.3); }
+.mir-priv { font-size: .75rem; color: #A8949E; margin: 1rem 0 0; }
+.mir-sin[hidden], .mir-marco video[hidden] { display: none; }

@@ -159,6 +159,12 @@ async function cargarMensajes() {
     HT.forEach((t, i) => mensajes.push({ clave: `l-hnbtx-${i}`, grupo: 'Hoy no estoy bien', texto: t }));
     Object.entries(HM).forEach(([k, e]) => e[2].forEach((t, i) => mensajes.push({ clave: `l-hnb${k.slice(0, 5)}-${i}`, grupo: 'Hoy no estoy bien · ' + e[1], texto: t })));
   } catch (e) { console.warn('hoy no estoy bien', e); }
+  // Mírate con amor (amorpropio.js): las frases del espejo
+  try {
+    const aps = await (await fetch('/amorpropio.js?x=' + Date.now())).text();
+    const EA = Function('return ' + aps.match(/const ESPEJO_AMOR = (\[[\s\S]*?\n    \]);\n/)[1])();
+    EA.forEach((l, k) => l.forEach((t, i) => mensajes.push({ clave: `l-mira${k}-${i}`.replace(/\d-/, m => 'abc'[+m[0]] + '-'), grupo: 'Mírate con amor', texto: t })));
+  } catch (e) { console.warn('mírate con amor', e); }
   $('msjPrueba').innerHTML = mensajes.map((m, i) => `<option value="${i}">${esc(m.grupo)} · ${esc(m.texto.slice(0, 70))}…</option>`).join('');
 }
 function pintarVoces() {
