@@ -264,7 +264,7 @@ def brevo_agregar_contacto(email, nombre):
         print(f"⚠️ Brevo no guardó el contacto {email}: {e}")
         return False
 
-ADMIN_EMAIL = (os.environ.get('ADMIN_EMAIL') or 'auroraempowerment26@gmail.com').strip()
+ADMIN_EMAIL = (os.environ.get('ADMIN_EMAIL') or 'naciolareina@gmail.com').strip()
 # La contraseña del admin SOLO vive en los Secrets de Replit (ADMIN_PASSWORD).
 # Si no está configurada, el panel admin queda cerrado.
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
@@ -2648,7 +2648,7 @@ def _enviar_push(subs, titulo, cuerpo, url='/app'):
     privada = os.environ.get('VAPID_PRIVATE_KEY')
     if not privada:
         return 0, []
-    email = os.environ.get('VAPID_EMAIL', 'mailto:auroraempowerment26@gmail.com')
+    email = os.environ.get('VAPID_EMAIL', 'mailto:naciolareina@gmail.com')
     if not email.startswith('mailto:'):
         email = 'mailto:' + email
     mensaje = json.dumps({'title': titulo, 'body': cuerpo, 'icon': '/icon-512.png?v=2', 'url': url})

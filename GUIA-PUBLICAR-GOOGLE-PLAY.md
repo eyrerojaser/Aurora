@@ -5,7 +5,7 @@
 ### 1. Política de Privacidad ✅
 - **URL**: `u-guia-de-empoderamiento.digital/privacidad`
 - **Estado**: Completa y lista
-- **Email de contacto**: Eyre.rojas.er@gmail.com
+- **Email de contacto**: naciolareina@gmail.com
 
 ### 2. Manifest.json Optimizado ✅
 - Idioma configurado: Español
@@ -305,4 +305,4 @@ Tu app aparecerá cuando la gente busque:
 ---
 
 _Creado para Aurora – Tu Guía de Empoderamiento_
-_Email: Eyre.rojas.er@gmail.com_
+_Email: naciolareina@gmail.com_
