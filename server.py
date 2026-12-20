@@ -832,8 +832,8 @@ def journal_app():
 @limiter.exempt
 def regalo_regla_1():
     # Regalo de la lista de espera: introducción y regla 1 del libro
-    return send_from_directory('static/regalo', 'Ella-Florece-regalo-regla-1.pdf', mimetype='application/pdf',
-                               download_name='Ella-Florece-regalo-regla-1.pdf')
+    return send_from_directory('static/regalo', 'Florece-la-Reina-regalo-regla-1.pdf', mimetype='application/pdf',
+                               download_name='Florece-la-Reina-regalo-regla-1.pdf')
 
 @app.route('/admin')
 @limiter.exempt
