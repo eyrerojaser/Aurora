@@ -750,6 +750,7 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         for f in filas:
             f['aparatos'] = len(json.loads(f.pop('dispositivos') or '[]'))
             f['creado'] = f['creado'].isoformat() if f['creado'] else None
+            f['enlace'] = url_app(f['app'] if f['app'] in ('journal', 'diario', 'catalogo') else 'journal', f['llave'])
         return jsonify(filas)
 
     @app.route('/api/admin/llaves', methods=['POST'])

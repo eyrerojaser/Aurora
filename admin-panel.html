@@ -185,11 +185,18 @@ async function cargarLlaves() {
   const r = await fetch('/api/admin/llaves', { credentials: 'include' }); if (!r.ok) return;
   const l = await r.json();
   const n = { journal: 'Journal', diario: 'Diario', ambos: 'Journal + Diario', catalogo: 'Catálogo', planner: 'Planner' };
-  $('llLista').innerHTML = l.length ? l.map(k => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #F1E1E8">
-      <span><b>${esc(k.email || 'Sin correo')}</b><br><small>${esc(k.llave)} · ${n[k.app] || esc(k.app)} · ${fecha(k.creado)}</small></span>
-      <span style="white-space:nowrap">${k.aparatos ? '✅ La abrió' + (k.aparatos > 1 ? ` (${k.aparatos} aparatos)` : '') : '⏳ Todavía no'}</span></div>`).join('')
+  $('llLista').innerHTML = l.length ? l.map(k => `<div style="padding:9px 0;border-bottom:1px solid #F1E1E8">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(k.email || 'Sin correo')}</b><br><small>${esc(k.llave)} · ${n[k.app] || esc(k.app)} · ${fecha(k.creado)}</small></span>
+      <span style="white-space:nowrap;font-size:.85rem">${k.aparatos ? '✅ La abrió' + (k.aparatos > 1 ? ` (${k.aparatos})` : '') : '⏳ Todavía no'}</span></div>
+      ${k.enlace ? `<div style="display:flex;gap:8px;margin-top:7px;flex-wrap:wrap"><button type="button" style="border:1.5px solid #E8CFDB;background:#fff;color:#8B4789;border-radius:999px;padding:6px 12px;font:600 .8rem system-ui;cursor:pointer" onclick="copiarLlave('${esc(k.enlace)}', this)">📋 Copiar enlace</button>
+        <a style="border:1.5px solid #BFE3CE;background:#F1FBF5;color:#2E7D52;border-radius:999px;padding:6px 12px;font:600 .8rem system-ui;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(textoLlave(k))}">💬 Mandar por WhatsApp</a></div>` : ''}</div>`).join('')
     : 'Todavía no has regalado ninguna.';
 }
+function textoLlave(k) {
+  const que = k.app === 'journal' ? 'tu Journal de Amor Propio 2027' : k.app === 'diario' ? 'tu Diario Digital 2027' : 'tu regalo';
+  return `¡Hola! 💗 Soy E.R. de Nació la Reina. Te escribo porque te mandé de regalo ${que} y quería asegurarme de que te llegara. Lo abres desde aquí (ya trae tu llave dorada):\n${k.enlace}\n\nSi no te llegó el correo, revisa en Spam o Promociones. Cualquier cosita me escribes. 🌸`;
+}
+async function copiarLlave(u, b) { try { await navigator.clipboard.writeText(u); b.textContent = '✅ Copiado'; } catch (e) { prompt('Copia el enlace:', u); } setTimeout(() => { b.textContent = '📋 Copiar enlace'; }, 2000); }
 async function regalarLista(b) {
   if (!confirm('¿Mandar el Diario de regalo a todas las de la lista de espera que todavía no lo tienen?')) return;
   b.disabled = true; $('rlRes').textContent = 'Mandando…';
