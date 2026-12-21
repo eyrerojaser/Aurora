@@ -243,8 +243,10 @@ function pintarCapa(el, p) {
       img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
     }
     d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span>' : ''));
+    if (img && window.dfFluir) img.addEventListener('load', () => dfFluir(el), { once: true });
     capa.appendChild(d);
   });
+  if (window.dfFluir) dfFluir(el, items);
 }
 function agregarItem(it) {
   const el = paginaActiva(); if (!el) return;
@@ -497,6 +499,7 @@ libro.addEventListener('pointerdown', e => {
       items[i].w = Math.max(40, Math.min(PW * 1.2, o.w * d / d0)); items[i].r = Math.round(o.r + (a - a0) * 180 / Math.PI);
     } else { items[i].x = o.x + (ev.clientX - x0) / esc_; items[i].y = o.y + (ev.clientY - y0) / esc_; }
     const n = items[i]; it.style.left = (n.x - n.w / 2) + 'px'; it.style.top = n.y + 'px'; it.style.width = n.w + 'px'; it.style.transform = `translateY(-50%) rotate(${n.r}deg)`;
+    if (window.dfFluir) dfFluir(pg, items);
   };
   const soltar = () => { it.removeEventListener('pointermove', mover); it.removeEventListener('pointerup', soltar); it.removeEventListener('pointercancel', soltar); guardar(p.id + ':capa', items); };
   it.addEventListener('pointermove', mover); it.addEventListener('pointerup', soltar); it.addEventListener('pointercancel', soltar);
@@ -536,7 +539,7 @@ function abrirEditor(c, inicial) {
   const t = $('#ed-texto'); t.value = inicial !== undefined ? inicial : c.value; $('#editor').classList.remove('oculto'); t.focus();
 }
 function cerrarEditor() {
-  if (edCampo) { edCampo.value = $('#ed-texto').value; guardar(edCampo.dataset.k, edCampo.value); }
+  if (edCampo) { edCampo.value = $('#ed-texto').value; guardar(edCampo.dataset.k, edCampo.value); const pgE = edCampo.closest('.pagina'); if (pgE && window.dfFluir) setTimeout(() => dfFluir(pgE), 60); }
   edCampo = null; $('#editor').classList.add('oculto'); vaciar();
 }
 $('#ed-listo').onclick = cerrarEditor;
