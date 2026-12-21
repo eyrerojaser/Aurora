@@ -744,12 +744,16 @@ def instalar(app, get_db, es_admin, enviar_correo, limiter, stripe, base_url, ht
         no = admin_o_401()
         if no: return no
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute('''SELECT llave, app, email, dispositivos, activa, creado FROM tienda_llaves
-                       WHERE pedido_id IS NULL ORDER BY creado DESC LIMIT 100''')
+        cur.execute('''SELECT k.llave, k.app, k.email, k.dispositivos, k.activa, k.creado, le.telefono, le.nombre
+                       FROM tienda_llaves k LEFT JOIN lista_espera le ON lower(le.email) = lower(k.email)
+                       WHERE k.pedido_id IS NULL ORDER BY k.creado DESC LIMIT 100''')
         filas = cur.fetchall(); cur.close(); conn.close()
         for f in filas:
             f['aparatos'] = len(json.loads(f.pop('dispositivos') or '[]'))
             f['creado'] = f['creado'].isoformat() if f['creado'] else None
+            tel = re.sub(r'\D', '', f.get('telefono') or '')
+            if len(tel) == 10: tel = '1' + tel   # número de EE. UU. sin el 1
+            f['wa'] = tel if len(tel) >= 10 else ''
             f['enlace'] = url_app(f['app'] if f['app'] in ('journal', 'diario', 'catalogo') else 'journal', f['llave'])
         return jsonify(filas)
 
