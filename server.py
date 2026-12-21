@@ -3275,7 +3275,7 @@ SALUDOS_RITUAL = {
 # El espejo del alma: las líneas del diálogo que llevan el nombre (las demás van en null)
 SALUDOS_RITUAL.update({"esp0": ["Buenos días, {n}.", None, None, None, None, None, None, None, None, None, None, None], "esp1": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, "Ve y brilla, {n}.", None], "esp2": ["Buen día, {n}.", None, None, None, None, None, None, None, None, None, "Disfruta esta calma, {n}.", None], "esp3": ["Hola, {n}.", None, None, None, None, None, None, None, None, None, None, "Llévate este amor todo el día, {n}."], "esp4": ["¡Arriba, {n}!", None, None, None, None, None, None, None, None, None, None, "Sal y conquista tu día, {n}.", None]})
 
-SALUDOS_RITUAL['noche'] = ['Hola, {n}.', 'Buenas noches, {n}.']   # lecturas para la noche (noche-libro.js)
+SALUDOS_RITUAL['noche'] = ['Hola, {n}.', 'Buenas noches, {n}.', 'Sueña bonito, {n}.', 'Que tengas una linda noche, {n}.', 'Dulces sueños, {n}.', 'Que descanses, {n}.', 'Hasta mañana, {n}.']   # lecturas para la noche (noche-libro.js)
 SALUDOS_RITUAL['carta'] = ['Querida {n}:']   # «Una carta para ti» (amorpropio.js)
 
 def _saludo_audio(uid, e, v):

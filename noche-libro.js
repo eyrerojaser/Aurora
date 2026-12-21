@@ -242,7 +242,7 @@
             "Y si algún día miras hacia atrás, deseo que puedas reconocer este momento como aquella etapa en la que decidiste dejar de vivir pendiente de lo que pudo haber sido y comenzaste a construir lo que todavía podía ser.",
             "Descansa, hermosa.",
             "No necesitas tener toda tu vida resuelta para comenzar a transformarla.",
-            "Buenas noches, {n}."], "2027-01-01"],
+            "Sueña bonito, {n}."], "2027-01-01"],
         ["Reconocer tu propio valor", "💎", [
             "Hola, {n}.",
             "Esta noche quiero que imagines que alguien te entrega una hoja en blanco y te pide que describas quién eres, pero con una condición.",
@@ -327,7 +327,7 @@
             "Y quizás uno de los mayores logros de tu vida sea llegar a un momento en el que puedas mirarte con admiración, no porque todo te haya salido bien, sino porque has aprendido a reconocer quién eres, incluso cuando las circunstancias no son perfectas.",
             "Descansa, hermosa.",
             "Mañana tendrás nuevas oportunidades para crecer, pero esta noche no tienes nada que demostrar.",
-            "Buenas noches, {n}."], "2027-02-01"],
+            "Que tengas una linda noche, {n}."], "2027-02-01"],
         ["Superar el miedo al cambio", "🦋", [
             "Hola, {n}.",
             "¿Alguna vez has sentido que necesitas cambiar algo en tu vida, pero cada vez que estás a punto de hacerlo encuentras una razón para permanecer exactamente donde estás?",
@@ -411,7 +411,7 @@
             "Porque una vida construida exclusivamente alrededor de evitar riesgos también puede terminar alejándote de aquello que deseas experimentar.",
             "Descansa, hermosa.",
             "Que el miedo sea una señal para prepararte mejor, no una orden permanente de permanecer donde estás.",
-            "Buenas noches, {n}."], "2027-03-01"],
+            "Dulces sueños, {n}."], "2027-03-01"],
         ["Perdonarte a ti misma", "🌸", [
             "Hola, {n}.",
             "Esta noche quiero hablarte de una conversación que posiblemente llevas años teniendo contigo misma, casi siempre en voz baja y casi siempre a la misma hora: cuando el día termina y todo se queda en silencio.",
@@ -441,7 +441,7 @@
             "Tú también mereces la compasión que tan fácilmente le das a los demás.",
             "Descansa, hermosa.",
             "Que esta noche duermas un poquito más liviana, sin esa carga que ya cumpliste de sobra.",
-            "Buenas noches, {n}."], "2027-04-01"],
+            "Que descanses, {n}."], "2027-04-01"],
         ["Cuidarte mientras cuidas a otros", "🌷", [
             "Hola, {n}.",
             "Este mes se habla mucho de las madres, de las mujeres que cuidan, que sostienen, que siempre están.",
@@ -473,7 +473,7 @@
             "Hoy te toca recibir un poquito de ese cariño. Y empieza por ti.",
             "Descansa, hermosa.",
             "Esta noche no tienes que cuidar de nadie más. Solamente de ti.",
-            "Buenas noches, {n}."], "2027-05-01"],
+            "Hasta mañana, {n}."], "2027-05-01"],
         ["Aprender a recibir", "🎁", [
             "Hola, {n}.",
             "Esta noche quiero hablarte de algo que a muchas mujeres nos cuesta más de lo que parece: recibir.",
@@ -502,14 +502,14 @@
             "Está dejando entrar lo que la vida, y la gente que la quiere, desean darle.",
             "Descansa, hermosa.",
             "Abre las manos esta noche. Lo bueno también tiene derecho a llegar a ti.",
-            "Buenas noches, {n}."], "2027-06-01"]
+            "Sueña bonito, {n}."], "2027-06-01"]
     ];
     const $ = id => document.getElementById(id);
     const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const huella = t => { let h = 5381; for (const c of t) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h.toString(36); };
     const conNombre = (t, n) => { t = t.replace('{n}', n || 'hermosa'); const i = t.search(/[A-Za-zÁÉÍÓÚáéíóú¿¡]/); if (i < 0) return t; const j = t.slice(i).search(/[A-Za-zÁÉÍÓÚáéíóú]/) + i; return t.slice(0, j) + t[j].toUpperCase() + t.slice(j + 1); };
     const nombre = () => { try { const u = (typeof obtenerUsuarioActual === 'function' && obtenerUsuarioActual()) || {}; return (u.nombre || '').trim().split(' ')[0]; } catch (e) { return ''; } };
-    const SALUDOS = ['Hola, {n}.', 'Buenas noches, {n}.'];
+    const SALUDOS = ['Hola, {n}.', 'Buenas noches, {n}.', 'Sueña bonito, {n}.', 'Que tengas una linda noche, {n}.', 'Dulces sueños, {n}.', 'Que descanses, {n}.', 'Hasta mañana, {n}.'];   // en el mismo orden que SALUDOS_RITUAL['noche'] del servidor
     const clave = (k, i) => `l-noc${String.fromCharCode(97 + k)}-${i}`;
     const pausa = t => /\?$/.test(t) ? 2.4 : /:$/.test(t) ? 1.2 : /\{n\}/.test(t) ? 0.7 : 1.1;
     const hoyN = () => Math.floor(new Date().setHours(12, 0, 0, 0) / 864e5);
