@@ -265,7 +265,7 @@ input.campo { height: var(--lh); }
 #b-lupa { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px; z-index: 80; border: 0; background: rgba(255, 255, 255, .95); color: var(--ciruela);
   border-radius: 999px; padding: 8px 14px 8px 10px; font: 500 12px 'Pop'; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 12px rgba(122, 62, 126, .2); }
 #b-lupa span { font-size: 16px; }
-#libro-caja { will-change: transform; }
+#libro-caja { }   /* sin will-change: así las letras no se ven borrosas al agrandar o con el zoom del navegador */
 .tel { --suave: #5F4A58; --oroT: #8A6418; }
 .tel .sup { font-size: 12.5px; letter-spacing: 2px; }
 .tel .eti { font-size: 11.5px; letter-spacing: 1.2px; }
