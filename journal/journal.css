@@ -7,7 +7,7 @@
 
 :root {
   --ciruela: #7A3E7E; --oro: #C9A24A; --osc: #5A3A55; --txt: #4E3B49; --suave: #7A6372; --oroT: #9C7424;
-  --rosa: #E58BAE; --rosa2: #F3C2D5; --rosa3: #FBE7EF; --crema: #FFFBF6; --linea: #E2B6C9;
+  --rosa: #E58BAE; --rosa2: #F3C2D5; --rosa3: #FBE7EF; --crema: #FFFBF6; --linea: #C58AA4;
   --fondo: #F7E6EE; --lh: 25px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

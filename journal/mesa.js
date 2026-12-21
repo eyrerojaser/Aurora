@@ -19,6 +19,7 @@
   #b-mesa { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; z-index: 85; border: 0; background: rgba(255,255,255,.95); color: var(--ciruela, #7A3E7E);
     border-radius: 999px; padding: 8px 14px 8px 10px; font: 500 12px 'Pop', sans-serif; display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 12px rgba(122,62,126,.2); cursor: pointer; }
   #b-mesa span { font-size: 16px; }
+  @media (min-width: 700px) { #b-mesa { top: auto; bottom: 90px; } #pop-mesa { top: auto; bottom: 136px; } }
   #pop-mesa { position: fixed; top: calc(54px + env(safe-area-inset-top)); left: 10px; z-index: 86; background: #FFFBF6; border-radius: 18px; padding: 12px; width: 250px; box-shadow: 0 10px 30px rgba(60,20,45,.25); }
   #pop-mesa.oculto { display: none; }
   #pop-mesa .mm-mesa { margin: 0; } #pop-mesa .op button { border: 0; background: #F8EEF2; border-radius: 14px; font: 500 12px 'Pop', sans-serif; color: #5E3A57; cursor: pointer; }
