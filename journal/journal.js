@@ -315,7 +315,7 @@ function pintarCapa(el, p) {
       d.insertAdjacentHTML('beforeend', window.efMarcoHTML ? efMarcoHTML('', it.m) : '<img alt="">');
       img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
     }
-    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span>' : ''));
+    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span><span class="h h-cfoto" data-h="cfoto" title="Cambiar la foto">📷</span>' : ''));
     capa.appendChild(d);
   });
 }
@@ -591,6 +591,10 @@ libro.addEventListener('pointerdown', e => {
   const pg = it.closest('.pagina'), p = P[+pg.dataset.idx], items = capaDe(p).slice(), i = +it.dataset.i, o = Object.assign({}, items[i]);
   const h = e.target.dataset.h;
   if (h === 'borrar') { items.splice(i, 1); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(null); return; }
+  if (h === 'cfoto') {   // otra foto en el mismo marco, mismo lugar, tamaño y giro
+    elegirFoto().then(f => { if (!f) return; items[i].n = f.id; guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); aviso('¡Foto cambiada!'); });
+    return;
+  }
   if (h === 'marco' && window.efElegirMarco) {
     efElegirMarco(it.querySelector('img')?.src, items[i].m).then(m => { if (!m) return; items[i].m = m; guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); });
     return;
