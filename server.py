@@ -1684,7 +1684,7 @@ def borrar_voz(clave):
     return jsonify({'success': True}), 200
 
 # ===== DATOS DE SECCIONES (autoestima y las que vengan): un JSON por usuaria y sección =====
-SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil', 'reto21', 'reglas', 'ritual')
+SECCIONES_DATOS = ('autoestima', 'amorpropio', 'afirmaciones', 'perfil', 'reto21', 'reglas', 'ritual', 'librero')
 import re as _re_sec
 def _seccion_valida(clave):
     # las notas y fotos de los hábitos se guardan un mes por clave: habd-2026-12
