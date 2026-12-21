@@ -1,7 +1,7 @@
 // 🖼️ Marcos para las fotos del journal / diario: polaroid, blanco, cinta, pastel, vintage dorado, óvalo, círculo o sin marco.
 // window.efElegirMarco(src, actual) abre el selector con la misma foto y devuelve el marco escogido (o null si cancela).
 (() => {
-  const MARCOS = [['polaroid', 'Polaroid'], ['blanco', 'Blanco'], ['cinta', 'Con cinta'], ['pastel', 'Rosita'], ['vintage', 'Vintage'], ['ovalo', 'Óvalo'], ['circulo', 'Círculo'], ['ninguno', 'Sin marco']];
+  const MARCOS = [['polaroid', 'Polaroid'], ['polawashi', 'Polaroid washi'], ['polaoro', 'Washi dorada'], ['polacorazon', 'Washi corazones'], ['blanco', 'Blanco'], ['cinta', 'Con cinta'], ['pastel', 'Rosita'], ['vintage', 'Vintage'], ['ovalo', 'Óvalo'], ['circulo', 'Círculo'], ['ninguno', 'Sin marco']];
   window.EF_MARCOS = MARCOS;
   window.efMarcoHTML = (src, m) => `<figure class="mf mf-${MARCOS.some(x => x[0] === m) ? m : 'polaroid'}"><img src="${src || ''}" alt="Foto" draggable="false"></figure>`;
 
@@ -12,6 +12,13 @@
   .mf{margin:0;position:relative;display:block;box-sizing:border-box}
   .mf img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;box-sizing:border-box}
   .mf-polaroid{background:#fff;padding:6cqw 6cqw 18cqw;box-shadow:0 3px 10px rgba(86,65,74,.22)}
+  .mf-polawashi,.mf-polaoro,.mf-polacorazon{background:#fff;padding:6cqw 6cqw 18cqw;box-shadow:0 3px 10px rgba(86,65,74,.22)}
+  .mf-polawashi::before,.mf-polawashi::after,.mf-polaoro::before,.mf-polaoro::after,.mf-polacorazon::before,.mf-polacorazon::after{content:'';position:absolute;width:30cqw;height:9cqw;z-index:1;box-shadow:0 1px 2px rgba(0,0,0,.12);opacity:.92}
+  .mf-polawashi::before,.mf-polaoro::before,.mf-polacorazon::before{top:-2cqw;left:-8cqw;transform:rotate(-38deg)}
+  .mf-polawashi::after,.mf-polaoro::after,.mf-polacorazon::after{top:-2cqw;right:-8cqw;transform:rotate(38deg)}
+  .mf-polawashi::before,.mf-polawashi::after{background:radial-gradient(circle,#fff 0 .9cqw,transparent 1.1cqw) 0 0/3.6cqw 3.6cqw,#EFA3BE}
+  .mf-polaoro::before,.mf-polaoro::after{background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1cqw,transparent 1cqw 3cqw),linear-gradient(180deg,#F3D98E,#D4A646 50%,#E9C670)}
+  .mf-polacorazon::before,.mf-polacorazon::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 16s-6-3.8-6-7.6a3.4 3.4 0 0 1 6-2.1 3.4 3.4 0 0 1 6 2.1C16 12.2 10 16 10 16z' fill='%23C9496F'/%3E%3C/svg%3E") 0 50%/6.5cqw 6.5cqw repeat-x,#F8D3DF}
   .mf-blanco{background:#fff;padding:5cqw;box-shadow:0 3px 10px rgba(86,65,74,.22)}
   .mf-cinta{background:#fff;padding:4cqw;box-shadow:0 3px 10px rgba(86,65,74,.2)}
   .mf-cinta::before{content:'';position:absolute;top:-5cqw;left:50%;width:40cqw;height:11cqw;transform:translateX(-50%) rotate(-4deg);
