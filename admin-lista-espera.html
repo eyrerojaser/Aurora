@@ -232,6 +232,14 @@
         <button class="btn-secondary" onclick="cerrarSesion()">🚪 Cerrar Sesión</button>
       </div>
 
+      <!-- 💬 WhatsApp para avisarles -->
+      <div style="background:#F1FBF5;border:1.5px solid #BFE3CE;border-radius:16px;padding:12px 14px;margin:0 0 14px">
+        <b style="color:#2E7D52">💬 Avisarles por WhatsApp</b>
+        <div style="font-size:.85rem;color:#55705F;margin:4px 0 8px">Escoge el mensaje y toca el botón verde de cada persona. Se abre su chat con el mensaje listo y su nombre. Manda de 15 a 20 por día para que WhatsApp no te marque como spam.</div>
+        <label style="margin-right:12px;font-size:.9rem"><input type="radio" name="waMsg" value="casi" checked onchange="cargarLista()"> ⏳ Ya casi abrimos</label>
+        <label style="font-size:.9rem"><input type="radio" name="waMsg" value="abrio" onchange="cargarLista()"> 🎉 ¡Ya abrió!</label>
+      </div>
+
       <!-- Table -->
       <div style="overflow-x: auto;">
         <table id="listaTable">
@@ -366,7 +374,7 @@
             <td>${index + 1}</td>
             <td>${esc(r.nombre)}</td>
             <td>${esc(r.email)}</td>
-            <td>${esc(r.telefono || '-')}</td>
+            <td>${esc(r.telefono || '-')}${waBoton(r)}</td>
             <td>${esc((r.intereses || '-').replace(/,/g, ', '))}</td>
             <td>${fechaFormateada}</td>
             <td><button class="le-borrar" onclick="borrarFila(${r.id})" title="Borrar">🗑</button></td>
@@ -375,6 +383,29 @@
       }).join('');
     }
 
+    // 💬 WhatsApp directo a su número con el mensaje listo
+    const WA_ENV = 'nlr-wa-enviados';
+    const waEnviados = () => { try { return JSON.parse(localStorage.getItem(WA_ENV) || '{}'); } catch (e) { return {}; } };
+    function waNumero(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10) d = '1' + d; return d.length >= 10 ? d : ''; }
+    function waTexto(r) {
+      const nom = String(r.nombre || '').trim().split(' ')[0];
+      const tipo = (document.querySelector('input[name="waMsg"]:checked') || {}).value || 'casi';
+      return tipo === 'abrio'
+        ? `¡Hola${nom ? ' ' + nom : ''}! 💗 Soy E.R. de Nació la Reina. ¡Ya abrió la app que estabas esperando! 🎉 Entra aquí y empieza a florecer: https://naciolareina.com 👑`
+        : `¡Hola${nom ? ' ' + nom : ''}! 💗 Soy E.R. de Nació la Reina. Gracias por anotarte en la lista de espera. Te escribo para contarte que ya casi abrimos: en unos días te llega tu acceso. ¡Prepárate para florecer! 🌸`;
+    }
+    function waBoton(r) {
+      const n = waNumero(r.telefono); if (!n) return '';
+      const tipo = (document.querySelector('input[name="waMsg"]:checked') || {}).value || 'casi';
+      const ya = waEnviados()[r.id + ':' + tipo];
+      return `<br><a href="https://wa.me/${n}?text=${encodeURIComponent(waTexto(r))}" target="_blank" rel="noopener" onclick="waMarcar(${r.id}, this)"
+        style="display:inline-block;margin-top:5px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:600;text-decoration:none;white-space:nowrap;${ya ? 'background:#EEE;color:#888' : 'background:#25D366;color:#fff'}">${ya ? '✅ Ya le escribiste' : '💬 WhatsApp'}</a>`;
+    }
+    function waMarcar(id, a) {
+      const tipo = (document.querySelector('input[name="waMsg"]:checked') || {}).value || 'casi';
+      const e = waEnviados(); e[id + ':' + tipo] = Date.now(); try { localStorage.setItem(WA_ENV, JSON.stringify(e)); } catch (er) {}
+      setTimeout(() => { a.textContent = '✅ Ya le escribiste'; a.style.background = '#EEE'; a.style.color = '#888'; }, 400);
+    }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     async function borrarFila(id) {
       if (!confirm('¿Borrar esta inscripción de la lista?')) return;
