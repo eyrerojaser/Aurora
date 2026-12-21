@@ -5,7 +5,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const COL = [['#7A3E7E', '#5E2C62'], ['#C25F8E', '#9C4570'], ['#E8B7C8', '#CF93A9'], ['#D9AE52', '#B68B33'], ['#8FB8A6', '#6E9886'], ['#9AA9D6', '#7686B9'], ['#F2C9A6', '#D9A67E'], ['#4E3B49', '#36283A'], ['#F6E7D6', '#DCC6AE']];
+  const COL = [['#C98A93', '#A9677A'], ['#8E5A73', '#6E3F58'], ['#9CAF98', '#7C9279'], ['#EFE2CC', '#D9C6A6'], ['#7A2E45', '#5C1F33'], ['#A7B8C9', '#8598AD'], ['#E7C1C3', '#CDA0A4'], ['#B7975A', '#957640'], ['#5E3A57', '#452A40']];
+  const CLARO = [3, 6, 5];   // lomos claritos: letras oscuras
   const hoyISO = () => new Date().toISOString().slice(0, 10);
   let d = { v: 1, libros: [], cur: null }, cargado = false, tG = null;
 
@@ -40,36 +41,42 @@
   }
 
   // ---------- el librero ----------
-  function lomo(l, i) {
-    const [c1, c2] = COL[l.c % COL.length], claro = [2, 6, 8].includes(l.c % COL.length);
-    const h = 150 + ((l.p || 250) % 7) * 7, w = 30 + Math.min(14, Math.round((l.p || 250) / 60));
-    return `<button type="button" class="lb-lomo" data-id="${l.id}" style="height:${h}px;width:${w}px;background:linear-gradient(90deg,${c1},${c2} 55%,${c1});color:${claro ? '#4E3B49' : '#FFF3E4'}" title="${esc(l.t)}">
-      <i class="lb-banda" style="top:10px"></i><i class="lb-banda" style="bottom:12px"></i><span>${esc(l.t)}</span></button>`;
+  function lomo(l) {
+    const [c1, c2] = COL[l.c % COL.length], claro = CLARO.includes(l.c % COL.length), act = actual() === l && !l.fin;
+    const h = 158 + ((l.p || 250) % 7) * 6, w = 32 + Math.min(12, Math.round((l.p || 250) / 70));
+    const orn = ['❦', '✦', '❀', '♛', '✿', '❧'][l.c % 6];
+    return `<button type="button" class="lb-lomo${act ? ' actual' : ''}" data-id="${l.id}" style="height:${h}px;width:${w}px;--an:${w}px;--c1:${c1};--c2:${c2};color:${claro ? '#6B4A3A' : '#F3DDA6'}" title="${esc(l.t)}">
+      <i class="lb-oro arriba"></i><i class="lb-oro abajo"></i><span class="lb-orn">${orn}</span><span class="lb-tt">${esc(l.t)}</span>${act ? '<i class="lb-cinta"></i>' : ''}</button>`;
   }
   function portada(l) {
-    const [c1, c2] = COL[l.c % COL.length], claro = [2, 6, 8].includes(l.c % COL.length);
-    const pct = l.p ? Math.min(100, Math.round((l.pag || 0) / l.p * 100)) : 0;
-    return `<div class="lb-portada" style="background:linear-gradient(135deg,${c1},${c2});color:${claro ? '#4E3B49' : '#FFF3E4'}">
-      <div class="lb-p-tit">${esc(l.t)}</div>${l.a ? `<div class="lb-p-aut">${esc(l.a)}</div>` : ''}
-      <div class="lb-p-flor">${['🌸', '🌷', '🌹', '🌿', '🌼', '🪷'][l.c % 6]}</div>
-      <i class="lb-cinta" style="height:${70 + pct * 1.6}px"></i><i class="lb-hojas"></i></div>`;
+    const [c1, c2] = COL[l.c % COL.length], claro = CLARO.includes(l.c % COL.length);
+    return `<div class="lb-portada" style="--c1:${c1};--c2:${c2};color:${claro ? '#6B4A3A' : '#F3DDA6'}"><div class="lb-p-marco"><div class="lb-p-orn">❦</div>
+      <div class="lb-p-tit">${esc(l.t)}</div>${l.a ? `<div class="lb-p-aut">${esc(l.a)}</div>` : ''}<div class="lb-p-orn abajo">❀</div></div><i class="lb-p-cinta"></i></div>`;
   }
+  const CORONA = `<svg class="lb-corona" viewBox="0 0 64 48" aria-hidden="true"><defs><linearGradient id="lbOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DE9A"/><stop offset=".55" stop-color="#D4A646"/><stop offset="1" stop-color="#A8792B"/></linearGradient></defs>
+    <path d="M6 40 L4 14 L18 26 L32 6 L46 26 L60 14 L58 40 Z" fill="url(#lbOro)" stroke="#8E6420" stroke-width="1.2" stroke-linejoin="round"/><rect x="6" y="38" width="52" height="7" rx="2" fill="url(#lbOro)" stroke="#8E6420" stroke-width="1.2"/>
+    <circle cx="32" cy="6" r="3.2" fill="#E8B7C8"/><circle cx="4" cy="14" r="2.6" fill="#E8B7C8"/><circle cx="60" cy="14" r="2.6" fill="#E8B7C8"/><circle cx="32" cy="30" r="3.4" fill="#C8435E"/><circle cx="19" cy="32" r="2.4" fill="#9CAF98"/><circle cx="45" cy="32" r="2.4" fill="#9CAF98"/></svg>`;
   function pintar() {
     const v = $('lbVista'); if (!v) return;
-    const l = actual(), resto = leyendo().filter(x => x !== l), fin = terminados();
+    const l = actual(), ls = leyendo(), fin = terminados();
     const anio = new Date().getFullYear(), finAnio = fin.filter(x => (x.fin || '').startsWith(String(anio)));
+    const pct = l && l.p ? Math.min(100, Math.round((l.pag || 0) / l.p * 100)) : 0;
     v.querySelector('.lb-cuerpo').innerHTML = `
-      <div class="lb-mueble">
-        <div class="lb-fila">
-          ${l ? `<div class="lb-frente">${leyendo().length > 1 ? '<button type="button" class="lb-fl" data-fl="-1" aria-label="Libro anterior">‹</button>' : ''}${portada(l)}${leyendo().length > 1 ? '<button type="button" class="lb-fl der" data-fl="1" aria-label="Libro siguiente">›</button>' : ''}</div>` : ''}
-          ${resto.map(lomo).join('')}
-          <button type="button" class="lb-mas" data-acc="nuevo" aria-label="Agregar libro">＋</button>
-        </div><div class="lb-tabla"></div>
-        <div class="lb-fila baja">${fin.length ? fin.slice(-9).map(lomo).join('') : '<span class="lb-vacio">Aquí van los libros que termines ✨</span>'}<span class="lb-corona">👑</span></div><div class="lb-tabla"></div>
-        ${l ? `<div class="lb-acc"><button type="button" class="lb-leer" data-acc="leer">📖 Leí unas páginas</button><button type="button" class="lb-chico" data-acc="opc">⋯</button></div>` : '<div class="lb-acc"><button type="button" class="lb-leer" data-acc="nuevo">＋ Agregar mi libro</button></div>'}
+      <div class="lb-mueble"><div class="lb-copete">${CORONA}</div>
+        <div class="lb-fondo">
+          <div class="lb-fila">${ls.map(lomo).join('')}<button type="button" class="lb-mas" data-acc="nuevo" aria-label="Agregar libro">＋</button>
+            <img class="lb-deco rosa" src="/static/images/papeleria/rosa-1.webp" alt=""></div><div class="lb-tabla"></div>
+          <div class="lb-fila baja">${fin.length ? fin.slice(-9).map(lomo).join('') : '<span class="lb-vacio">Aquí van los libros que termines ✨</span>'}<span class="lb-deco cor">${CORONA}</span></div><div class="lb-tabla"></div>
+        </div></div>
+      ${d.libros.length > 1 ? '<p class="lb-pista">Arrastra un libro para cambiarlo de lugar, o bájalo al estante de abajo cuando lo termines.</p>' : ''}
+      ${l ? `<div class="lb-ahora"><div class="lb-ahora-sup">Leyendo ahora</div><div class="lb-ahora-fila">
+        ${ls.length > 1 ? '<button type="button" class="lb-fl" data-fl="-1" aria-label="Libro anterior">‹</button>' : ''}${portada(l)}
+        <div class="lb-ahora-tx"><b>${esc(l.t)}</b>${l.a ? `<small>${esc(l.a)}</small>` : ''}${l.p ? `<div class="lb-barra"><i style="width:${pct}%"></i></div><small>${pct}% leído</small>` : ''}</div>
+        ${ls.length > 1 ? '<button type="button" class="lb-fl" data-fl="1" aria-label="Libro siguiente">›</button>' : ''}</div>
         <p class="lb-msg">${mensaje(l)}</p>
-      </div>
-      <p class="lb-pie">${finAnio.length ? `Este año terminaste <b>${finAnio.length}</b> ${finAnio.length === 1 ? 'libro' : 'libros'}. 📚` : 'Toca un libro del estante para ponerlo de frente.'}</p>`;
+        <div class="lb-acc"><button type="button" class="lb-leer" data-acc="leer">📖 Leí unas páginas</button><button type="button" class="lb-chico" data-acc="opc" aria-label="Más opciones">⋯</button></div></div>`
+      : `<div class="lb-ahora"><p class="lb-msg">${mensaje(null)}</p><div class="lb-acc"><button type="button" class="lb-leer" data-acc="nuevo">＋ Agregar mi libro</button></div></div>`}
+      <p class="lb-pie">${finAnio.length ? `Este año terminaste <b>${finAnio.length}</b> ${finAnio.length === 1 ? 'libro' : 'libros'}. 📚` : 'Toca un libro del estante para leerlo ahora.'}</p>`;
     tarjeta();
   }
   function cambiar(paso) {
@@ -135,14 +142,60 @@
       <div class="lb-h-b"><button type="button" data-h="si" class="si">Gracias 💗</button></div>`, () => {});
   }
 
+
+  // ---------- arrastrar libros con el dedo o el mouse ----------
+  let arr = null, sinClic = false;
+  function arrastre(v) {
+    v.addEventListener('pointerdown', e => {
+      const lo = e.target.closest('.lb-lomo'); if (!lo || e.button > 0) return;
+      arr = { lo, id: lo.dataset.id, x0: e.clientX, y0: e.clientY, mov: false, pid: e.pointerId };
+    });
+    v.addEventListener('pointermove', e => {
+      if (!arr || e.pointerId !== arr.pid) return;
+      const dx = e.clientX - arr.x0, dy = e.clientY - arr.y0;
+      if (!arr.mov && Math.hypot(dx, dy) < 8) return;
+      if (!arr.mov) { arr.mov = true; arr.lo.classList.add('arrastra'); try { arr.lo.setPointerCapture(e.pointerId); } catch (er) {} }
+      e.preventDefault();
+      arr.lo.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 40}deg)`;
+      const fila = filaEn(e.clientX, e.clientY);
+      v.querySelectorAll('.lb-fila').forEach(f => f.classList.toggle('destino', f === fila && f !== arr.lo.parentElement));
+    });
+    const soltar = e => {
+      if (!arr || (e && e.pointerId !== arr.pid)) return;
+      const a = arr; arr = null;
+      v.querySelectorAll('.lb-fila').forEach(f => f.classList.remove('destino'));
+      if (!a.mov) return;
+      sinClic = true; setTimeout(() => { sinClic = false; }, 50);
+      const l = d.libros.find(x => x.id === a.id); if (!l) return pintar();
+      const fila = e ? filaEn(e.clientX, e.clientY) : null;
+      const abajo = fila && fila.classList.contains('baja');
+      if (fila && abajo && !l.fin) { if (confirm(`¿Ya terminaste «${l.t}»?`)) { l.fin = hoyISO(); if (l.p) l.pag = l.p; if (d.cur === l.id) d.cur = null; guardar(); pintar(); return celebrar(l); } return pintar(); }
+      if (fila && !abajo && l.fin) { if (confirm(`¿Volver a leer «${l.t}»?`)) { l.fin = null; l.pag = 0; d.cur = l.id; guardar(); } return pintar(); }
+      if (fila) {   // cambiar de lugar dentro del mismo estante
+        const otros = [...fila.querySelectorAll('.lb-lomo')].filter(x => x !== a.lo);
+        const antes = otros.find(x => { const r = x.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+        d.libros.splice(d.libros.indexOf(l), 1);
+        const ref = antes ? d.libros.find(x => x.id === antes.dataset.id) : null;
+        if (ref) d.libros.splice(d.libros.indexOf(ref), 0, l); else d.libros.push(l);
+        guardar();
+      }
+      pintar();
+    };
+    v.addEventListener('pointerup', soltar); v.addEventListener('pointercancel', () => soltar(null));
+  }
+  function filaEn(x, y) {
+    return [...document.querySelectorAll('#lbVista .lb-fila')].find(f => { const r = f.getBoundingClientRect(); return y >= r.top - 20 && y <= r.bottom + 20 && x >= r.left - 20 && x <= r.right + 20; }) || null;
+  }
+
   async function abrir() {
     await cargar();
     let v = $('lbVista');
     if (!v) {
       v = document.createElement('div'); v.id = 'lbVista';
       v.innerHTML = `<div class="lb-cab"><button type="button" class="lb-x" aria-label="Cerrar">‹</button><h2>Mi librero</h2><span></span></div><div class="lb-cuerpo"></div>`;
-      document.body.appendChild(v);
+      document.body.appendChild(v); arrastre(v);
       v.addEventListener('click', e => {
+        if (sinClic) return;
         if (e.target.closest('.lb-x')) { v.remove(); return; }
         if (e.target.closest('.lb-hoja')) return;
         const fl = e.target.closest('[data-fl]'); if (fl) return cambiar(+fl.dataset.fl);
@@ -162,38 +215,63 @@
   .lb-mini i { width: 9px; border-radius: 2px 2px 0 0; display: block; }
   .lb-t-tx { flex: 1; display: flex; flex-direction: column; gap: 3px; } .lb-t-tx b { font-size: 1rem; } .lb-t-tx small { font-size: .8rem; color: #7A6370; }
   .lb-t-fl { font-size: 1.6rem; color: #A0457A; }
-  #lbVista { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(180deg, #2E1E33, #3E2540); overflow: auto; color: #FFF3E4; animation: lbEntra .3s ease; }
+  #lbVista { position: fixed; inset: 0; z-index: 9000; overflow: auto; color: #5E3A4A; animation: lbEntra .3s ease;
+    background: radial-gradient(ellipse at 50% 0%, #FBEFF1, #F3DCE2 60%, #E9C9D2); }
   @keyframes lbEntra { from { opacity: 0; } }
-  .lb-cab { display: flex; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 14px 8px; }
-  .lb-cab h2 { flex: 1; text-align: center; margin: 0; font: 400 2.2rem 'Great Vibes', 'GV', cursive; color: #F3D9A0; } .lb-cab span { width: 40px; }
-  .lb-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 1.6rem; cursor: pointer; }
-  .lb-cuerpo { max-width: 560px; margin: 0 auto; padding: 6px 14px calc(30px + env(safe-area-inset-bottom)); }
-  .lb-mueble { border-radius: 22px; padding: 26px 16px 22px; background: radial-gradient(ellipse at 30% 0%, #9A6B54, #6B4636 55%, #4B2F27); box-shadow: inset 0 0 40px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.35); }
-  .lb-fila { display: flex; align-items: flex-end; gap: 5px; min-height: 230px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
-  .lb-fila.baja { min-height: 200px; margin-top: 26px; position: relative; }
-  .lb-tabla { height: 14px; margin: 0 -4px; border-radius: 4px; background: linear-gradient(180deg, #C09070, #8E6148); box-shadow: 0 6px 10px rgba(0,0,0,.35); }
-  .lb-lomo { position: relative; flex: none; border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; box-shadow: inset -3px 0 6px rgba(0,0,0,.18), 1px 0 0 rgba(0,0,0,.15); padding: 0; transition: transform .2s; }
-  .lb-lomo:hover { transform: translateY(-6px); }
-  .lb-lomo span { position: absolute; inset: 26px 0 30px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; font: 600 13px 'Lora', Georgia, serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: .3px; }
-  .lb-banda { position: absolute; left: 0; right: 0; height: 4px; background: rgba(243, 217, 160, .75); box-shadow: 0 5px 0 rgba(243,217,160,.4); }
-  .lb-frente { position: relative; flex: none; margin-right: 10px; }
-  .lb-portada { position: relative; width: 140px; height: 205px; border-radius: 4px 10px 10px 4px; padding: 16px 14px; box-sizing: border-box; cursor: pointer;
-    box-shadow: inset 8px 0 10px -6px rgba(0,0,0,.35), 6px 8px 18px rgba(0,0,0,.4); animation: lbPone .35s cubic-bezier(.2,.8,.3,1.2); transition: transform .18s, opacity .18s; }
-  .lb-portada.sale-izq { transform: translateX(-40px) rotate(-6deg); opacity: 0; } .lb-portada.sale-der { transform: translateX(40px) rotate(6deg); opacity: 0; }
-  @keyframes lbPone { from { transform: translateY(20px) scale(.9); opacity: 0; } }
-  .lb-p-tit { font: 600 17px/1.2 'Lora', Georgia, serif; } .lb-p-aut { font: 12px 'Lora', serif; opacity: .85; margin-top: 6px; }
-  .lb-p-flor { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 46px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.2)); }
-  .lb-cinta { position: absolute; top: -6px; right: 16px; width: 14px; background: #C8435E; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); transition: height .5s; }
-  .lb-hojas { position: absolute; top: 4px; bottom: 4px; right: -6px; width: 6px; border-radius: 0 3px 3px 0; background: repeating-linear-gradient(180deg, #F7F1E8 0 2px, #E5DCCD 2px 3px); }
-  .lb-fl { position: absolute; top: 50%; transform: translateY(-50%); left: -18px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,243,228,.92); color: #7A3E7E; font-size: 22px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
-  .lb-fl.der { left: auto; right: -24px; }
-  .lb-mas { flex: none; width: 34px; height: 120px; border: 2px dashed rgba(255,243,228,.45); border-radius: 6px; background: transparent; color: #FFF3E4; font-size: 22px; cursor: pointer; margin-left: 6px; }
-  .lb-vacio { align-self: center; font: italic 14px 'Lora', serif; color: rgba(255,243,228,.7); padding: 0 8px; }
-  .lb-corona { margin-left: auto; font-size: 46px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
-  .lb-acc { display: flex; gap: 10px; margin-top: 26px; } .lb-leer { flex: 1; border: 0; border-radius: 18px; padding: 16px; background: #F3D9A0; color: #3E2540; font: 600 1.05rem system-ui, sans-serif; cursor: pointer; }
-  .lb-chico { width: 56px; border: 0; border-radius: 18px; background: rgba(255,243,228,.15); color: #FFF3E4; font-size: 22px; cursor: pointer; }
-  .lb-msg { font: 1.05rem/1.5 'Lora', Georgia, serif; margin: 18px 4px 0; } .lb-msg b { color: #F3D9A0; }
-  .lb-pie { text-align: center; font: .9rem 'Lora', serif; color: rgba(255,243,228,.75); margin-top: 16px; } .lb-pie b { color: #F3D9A0; }
+  .lb-cab { display: flex; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 14px 4px; }
+  .lb-cab h2 { flex: 1; text-align: center; margin: 0; font: 400 2.4rem 'Great Vibes', 'GV', cursive; color: #8E4A6E; } .lb-cab span { width: 40px; }
+  .lb-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(142, 74, 110, .12); color: #8E4A6E; font-size: 1.6rem; cursor: pointer; }
+  .lb-cuerpo { max-width: 560px; margin: 0 auto; padding: 4px 14px calc(30px + env(safe-area-inset-bottom)); }
+  /* el mueble: madera marfil con filo dorado, copete con corona y fondo de damasco rosado */
+  .lb-mueble { position: relative; margin-top: 38px; padding: 16px; border-radius: 18px 18px 10px 10px;
+    background: linear-gradient(135deg, #F8EEDD, #EADBC0 50%, #F4E8D3); box-shadow: 0 16px 34px rgba(110, 60, 80, .25), inset 0 0 0 2px #D9B56A, inset 0 0 0 7px #F8EEDD, inset 0 0 0 8.5px #CFA65A; }
+  .lb-copete { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 190px; height: 50px; border-radius: 100px 100px 0 0;
+    background: linear-gradient(180deg, #F8EEDD, #EADBC0); box-shadow: inset 0 0 0 2px #D9B56A, inset 0 0 0 6px #F8EEDD, inset 0 0 0 7.5px #CFA65A; display: flex; justify-content: center; padding-top: 4px; box-sizing: border-box; }
+  .lb-copete .lb-corona { width: 50px; height: 38px; }
+  .lb-fondo { border-radius: 10px; padding: 18px 12px 10px; box-shadow: inset 0 6px 16px rgba(90, 40, 60, .28), inset 0 0 0 1.5px #CFA65A;
+    background: radial-gradient(circle at 12px 12px, rgba(255,255,255,.22) 2.5px, transparent 3px) 0 0/24px 24px,
+      radial-gradient(circle at 0 0, rgba(255,255,255,.12) 6px, transparent 7px) 0 0/24px 24px, linear-gradient(180deg, #D9A0AE, #C98594); }
+  .lb-fila { position: relative; display: flex; align-items: flex-end; gap: 4px; min-height: 210px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+  .lb-fila::-webkit-scrollbar { display: none; }
+  .lb-fila.baja { min-height: 196px; margin-top: 22px; }
+  .lb-tabla { height: 15px; margin: 0 -12px; border-radius: 3px; background: linear-gradient(180deg, #F8EEDD, #E2CDA8 60%, #C9AD7E); box-shadow: 0 2px 0 #CFA65A, 0 8px 10px rgba(90, 40, 60, .3); }
+  /* los lomos: tela antigua con letras doradas */
+  .lb-lomo { position: relative; flex: none; border: 0; padding: 0; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; border-radius: 5px 5px 2px 2px; transition: transform .25s;
+    background: linear-gradient(90deg, var(--c2), var(--c1) 22%, var(--c1) 70%, var(--c2)), var(--c1);
+    box-shadow: inset 2px 0 2px rgba(255,255,255,.18), inset -3px 0 5px rgba(0,0,0,.22), 1px 0 0 rgba(60,20,30,.25); }
+  .lb-lomo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px); pointer-events: none; }
+  .lb-lomo:hover { transform: translateY(-5px); }
+  .lb-lomo.arrastra { z-index: 5; cursor: grabbing; transition: none; box-shadow: 0 14px 24px rgba(60,20,40,.45); }
+  .lb-fila.destino { outline: 2px dashed rgba(255,255,255,.85); outline-offset: 4px; border-radius: 8px; }
+  .lb-pista { text-align: center; font: italic .85rem 'Lora', serif; color: #8E6A7A; margin: 10px 0 0; }
+  .lb-lomo.actual { transform: translateY(-12px) rotate(-2deg); box-shadow: inset 2px 0 2px rgba(255,255,255,.2), inset -3px 0 5px rgba(0,0,0,.22), 0 8px 14px rgba(60,20,40,.35); }
+  .lb-oro { position: absolute; left: 3px; right: 3px; height: 6px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; opacity: .8; }
+  .lb-oro.arriba { top: 12px; } .lb-oro.abajo { bottom: 14px; }
+  .lb-orn { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 14px; opacity: .85; }
+  .lb-tt { position: absolute; top: 26px; bottom: 48px; left: 0; right: 0; writing-mode: vertical-rl; display: block; text-align: center; line-height: var(--an, 36px); font: italic 600 13px 'Lora', Georgia, serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: .4px; }
+  .lb-cinta { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 10px; height: 34px; background: linear-gradient(90deg, #A8243F, #D4506B); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); }
+  .lb-mas { flex: none; width: 32px; height: 120px; border: 2px dashed rgba(255,255,255,.7); border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; cursor: pointer; margin-left: 4px; }
+  .lb-deco { flex: none; margin-left: auto; align-self: flex-end; } .lb-deco.rosa { height: 120px; transform: rotate(-12deg); margin-bottom: -4px; filter: drop-shadow(0 4px 4px rgba(60,20,40,.3)); }
+  .lb-deco.cor .lb-corona { width: 62px; height: 46px; filter: drop-shadow(0 4px 4px rgba(60,20,40,.35)); }
+  .lb-vacio { align-self: center; font: italic 14px 'Lora', serif; color: rgba(255,255,255,.9); padding: 0 8px; }
+  /* leyendo ahora */
+  .lb-ahora { margin-top: 20px; background: #FFFBF6; border-radius: 22px; padding: 16px; box-shadow: 0 10px 24px rgba(110,60,80,.14); border: 1.5px solid #EAD7B5; }
+  .lb-ahora-sup { font: 600 11px system-ui, sans-serif; letter-spacing: 2.5px; text-transform: uppercase; color: #B08A3C; text-align: center; margin-bottom: 10px; }
+  .lb-ahora-fila { display: flex; align-items: center; gap: 12px; }
+  .lb-portada { position: relative; flex: none; width: 96px; height: 140px; border-radius: 3px 8px 8px 3px; padding: 9px; box-sizing: border-box;
+    background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: inset 6px 0 8px -5px rgba(0,0,0,.35), 4px 6px 14px rgba(60,20,40,.3); animation: lbPone .35s cubic-bezier(.2,.8,.3,1.2); transition: transform .18s, opacity .18s; }
+  .lb-portada.sale-izq { transform: translateX(-30px) rotate(-6deg); opacity: 0; } .lb-portada.sale-der { transform: translateX(30px) rotate(6deg); opacity: 0; }
+  @keyframes lbPone { from { transform: translateY(14px) scale(.92); opacity: 0; } }
+  .lb-p-marco { height: 100%; border: 1.5px solid currentColor; outline: 1px solid currentColor; outline-offset: -5px; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; box-sizing: border-box; opacity: .95; }
+  .lb-p-tit { font: italic 600 12.5px/1.2 'Lora', Georgia, serif; } .lb-p-aut { font: 10px 'Lora', serif; opacity: .85; margin-top: 4px; } .lb-p-orn { font-size: 14px; } .lb-p-orn.abajo { margin-top: 4px; }
+  .lb-p-cinta { position: absolute; top: -6px; right: 12px; width: 9px; height: 46px; background: linear-gradient(90deg, #A8243F, #D4506B); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); }
+  .lb-ahora-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .lb-ahora-tx b { font: 600 1.05rem 'Lora', Georgia, serif; color: #5E3A4A; } .lb-ahora-tx small { color: #9A7E8A; font-size: .85rem; }
+  .lb-barra { height: 8px; border-radius: 8px; background: #F1E2E7; overflow: hidden; margin-top: 6px; } .lb-barra i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #D9A0AE, #B08A3C); transition: width .6s; }
+  .lb-fl { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #E2C99A; background: #FFF8EC; color: #8E4A6E; font-size: 20px; cursor: pointer; }
+  .lb-acc { display: flex; gap: 10px; margin-top: 12px; } .lb-leer { flex: 1; border: 0; border-radius: 16px; padding: 15px; background: linear-gradient(135deg, #8E4A6E, #B4618E); color: #fff; font: 600 1.02rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 14px rgba(142,74,110,.3); }
+  .lb-chico { width: 54px; border: 1.5px solid #EAD7B5; border-radius: 16px; background: #FFF8EC; color: #8E4A6E; font-size: 22px; cursor: pointer; }
+  .lb-msg { font: 1rem/1.5 'Lora', Georgia, serif; margin: 12px 2px 0; color: #5E3A4A; } .lb-msg b { color: #A8243F; }
+  .lb-pie { text-align: center; font: .9rem 'Lora', serif; color: #8E6A7A; margin-top: 14px; } .lb-pie b { color: #A8243F; }
   .lb-hoja { position: fixed; inset: 0; z-index: 9100; background: rgba(20,10,20,.5); display: flex; align-items: flex-end; justify-content: center; }
   .lb-h-caja { background: #FFFBF8; color: #4E3B49; width: 100%; max-width: 520px; border-radius: 24px 24px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
   .lb-h-caja h3 { margin: 0 0 10px; text-align: center; font: 400 2rem 'Great Vibes', 'GV', cursive; color: #8B4789; }
