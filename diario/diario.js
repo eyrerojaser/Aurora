@@ -234,15 +234,16 @@ function pintarCapa(el, p) {
   const items = capaDe(p);
   const hint = el.querySelector('.lienzo'); if (hint) { hint.style.visibility = items.length ? 'hidden' : ''; hint.classList.toggle('lleno', items.length > 0); }
   items.forEach((it, i) => {
-    const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto mf-caja' : ''); d.dataset.i = i;
+    const d = document.createElement('div'); d.className = 'item' + (it.t === 'f' ? ' foto mf-caja' : it.t === 'x' ? ' texto' : ''); d.dataset.i = i;
     d.style.cssText = `left:${it.x - it.w / 2}px;top:${it.y}px;width:${it.w}px;transform:translateY(-50%) rotate(${it.r}deg)`;
     let img;
     if (it.t === 's') { img = document.createElement('img'); img.alt = ''; if (it.n.startsWith('u:')) { if (window.MIS_STK) MIS_STK.url(it.n.slice(2)).then(u => { img.src = u || '/journal/stk/rosa-01_t.webp'; }); } else img.src = `/journal/stk/${it.n}.webp`; d.appendChild(img); }
+    else if (it.t === 'x') { d.insertAdjacentHTML('beforeend', window.efTexto ? efTexto.html(it) : ''); }   // Aa frase suelta
     else {   // foto con su marco (polaroid, vintage, óvalo…)
       d.insertAdjacentHTML('beforeend', window.efMarcoHTML ? efMarcoHTML('', it.m) : '<img alt="">');
       img = d.querySelector('img'); fotoURL(it.n).then(u => { img.src = u; });
     }
-    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span><span class="h h-cfoto" data-h="cfoto" title="Cambiar la foto">📷</span>' : ''));
+    d.insertAdjacentHTML('beforeend', '<span class="h h-borrar" data-h="borrar">×</span><span class="h h-capa" data-h="capa" title="Traer al frente">⬆</span><span class="h h-atras" data-h="atras" title="Mandar atrás">⬇</span><span class="h h-giro" data-h="giro">⤡</span>' + (it.t === 'f' ? '<span class="h h-marco" data-h="marco" title="Cambiar el marco">🖼</span><span class="h h-cfoto" data-h="cfoto" title="Cambiar la foto">📷</span>' : '') + (it.t === 'x' ? '<span class="h h-cfoto" data-h="editx" title="Editar la frase">✏️</span>' : ''));
     if (img && window.dfFluir) img.addEventListener('load', () => dfFluir(el), { once: true });
     capa.appendChild(d);
   });
@@ -483,6 +484,10 @@ libro.addEventListener('pointerdown', e => {
   const pg = it.closest('.pagina'), p = P[+pg.dataset.idx], items = capaDe(p).slice(), i = +it.dataset.i, o = Object.assign({}, items[i]);
   const h = e.target.dataset.h;
   if (h === 'borrar') { items.splice(i, 1); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(null); return; }
+  if (h === 'editx' && window.efTexto) {
+    efTexto.componer(items[i]).then(r => { if (!r) return; Object.assign(items[i], r); guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); });
+    return;
+  }
   if (h === 'cfoto') {   // otra foto en el mismo marco, mismo lugar, tamaño y giro
     elegirFoto().then(f => { if (!f) return; items[i].n = f.id; guardar(p.id + ':capa', items); pintarCapa(pg, p); seleccionar(pg.querySelector(`.item[data-i="${i}"]`)); aviso('¡Foto cambiada!'); });
     return;
@@ -557,6 +562,7 @@ $('#b-decorar').onclick = () => {   // abre las decoraciones y deja mover lo que
   if (window.JDECO) { if (fuente !== JDECO) grupo = 0; fuente = JDECO; pintarBandeja(); $('#bandeja').classList.remove('oculto'); }
   if (!window._avisoDeco) { window._avisoDeco = 1; aviso('Toca lo que pongas para moverlo o agrandarlo', 2800); }
 };
+$('#b-texto').onclick = async () => { if (!window.efTexto) return; const r = await efTexto.componer(); if (r) agregarItem(Object.assign({ t: 'x', w: 300 }, r)); };
 $('#b-indice').onclick = () => irA(IR.indice);
 $('#b-foto').onclick = async () => {
   const f = await elegirFoto(); if (!f) return;
