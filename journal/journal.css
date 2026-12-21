@@ -318,3 +318,17 @@ input.campo { height: var(--lh); }
 #band-lista .mio { position: relative; }
 #band-lista .mio i { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.95); color: #9A4D79; font: 700 14px/20px sans-serif; font-style: normal; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 #band-lista .mis-ayuda { grid-column: 1 / -1; margin: 4px 4px 0; color: #8E6B7E; font-size: .86rem; line-height: 1.5; }
+
+/* 💌 carta sellada hasta 2028 */
+.sobre28 { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.sb-sobre { position: relative; width: 300px; height: 190px; background: linear-gradient(160deg, #F8E3EA, #EFC9D6); border-radius: 8px; box-shadow: 0 10px 24px rgba(122, 62, 126, .22); overflow: hidden; }
+.sb-sobre::before, .sb-sobre::after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-bottom: 110px solid #F3D2DE; }
+.sb-sobre::before { left: 0; border-right: 150px solid transparent; } .sb-sobre::after { right: 0; border-left: 150px solid transparent; }
+.sb-tapa { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-top: 112px solid #E9B7C8; z-index: 2; filter: drop-shadow(0 3px 3px rgba(122, 62, 126, .15)); }
+.sb-sello { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 50%; z-index: 3; display: flex; align-items: center; justify-content: center; font-size: 24px;
+  background: radial-gradient(circle at 35% 30%, #C8557E, #8E2A55 70%); box-shadow: 0 3px 8px rgba(80, 20, 45, .35), inset 0 0 0 4px rgba(255, 255, 255, .12); }
+.sb-tx { font: 16px/1.6 'Lora', serif; color: var(--osc); } .sb-tx b { color: var(--ciruela); }
+.sb-dias { font: 13px 'Pop', sans-serif; letter-spacing: 1px; color: #9C7424; } .sb-dias b { font-size: 20px; }
+.sb-btn { border: 0; background: var(--ciruela); color: #fff; border-radius: 999px; padding: 11px 22px; font: 500 14px 'Pop', sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(122, 62, 126, .25); }
+.sb-btn.chico { padding: 8px 14px; font-size: 12px; }
+.sb-rom { border: 0; background: none; color: #A9849A; font: italic 12px 'Lora', serif; text-decoration: underline; cursor: pointer; }

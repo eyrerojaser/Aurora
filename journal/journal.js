@@ -30,6 +30,7 @@ function cargarKV() {
   });
 }
 const val = (k, d = '') => (k in KV ? KV[k] : d);
+const ABRE_2028 = new Date(2028, 0, 1).getTime();
 function guardar(k, v) {
   KV[k] = v; pend.add(k); clearTimeout(tGuardar); tGuardar = setTimeout(vaciar, 350);
 }
@@ -218,7 +219,17 @@ const R = {
   resumen: p => `<div class="pg"><div class="sup">Mi 2027 en resumen</div><div class="tit">Todo lo que florecí</div>${campo(p.id + ':florecí', '', 'Todo lo que florecí')}
     <div class="eti">Mis palabras del año</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px">${MESES.map((n, m) => `<div class="caja cen" style="padding:7px 4px"><div style="font:600 11px Lora;color:var(--ciruela)">${Cap(n)}</div><div style="font-style:italic;font-size:12.5px;min-height:18px">${esc(val('carta-' + m + ':palabra'))}</div></div>`).join('')}</div>
     <div class="eti cen" style="margin-top:16px">Mi palabra para 2028</div>${linea(p.id + ':palabra', '', 'Mi palabra para 2028', 'text-align:center;width:300px;align-self:center')}</div>`,
-  carta2028: p => `<div class="pg"><div class="sup">Para el año que viene</div><div class="tit">Querida yo de 2028</div>${campo(p.id + ':carta', 'Querida yo…', 'Querida yo de 2028')}<div class="firma-eyre" style="text-align:right;font-size:30px">Con amor, yo</div></div>`,
+  carta2028: p => {   // 💌 se puede sellar y queda cerrada hasta el 1 de enero de 2028
+    const sellada = val(p.id + ':sellada'), ya = Date.now() >= ABRE_2028, abierta = val(p.id + ':abierta');
+    const cab = `<div class="sup">Para el año que viene</div><div class="tit">Querida yo de 2028</div>`;
+    if (sellada && !(ya && abierta)) {
+      const dias = Math.max(1, Math.ceil((ABRE_2028 - Date.now()) / 864e5));
+      return `<div class="pg">${cab}<div class="sobre28"><div class="sb-sobre"><div class="sb-tapa"></div><div class="sb-sello">👑</div></div>
+        ${ya ? `<div class="sb-tx"><b>¡Llegó el día!</b><br>Tu carta te está esperando.</div><button class="sb-btn" data-carta="abrir">💌 Abrir mi carta</button>`
+             : `<div class="sb-tx">Tu carta está sellada.<br>Se abre el <b>1 de enero de 2028</b>.</div><div class="sb-dias">Faltan <b>${dias}</b> ${dias === 1 ? 'día' : 'días'}</div><button class="sb-rom" data-carta="romper">¿La sellaste por error? Abrirla ahora</button>`}</div></div>`;
+    }
+    return `<div class="pg">${cab}${campo(p.id + ':carta', 'Querida yo…', 'Querida yo de 2028')}<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">${sellada ? '<span></span>' : '<button class="sb-btn chico" data-carta="sellar">💌 Sellar hasta 2028</button>'}<div class="firma-eyre" style="font-size:30px">Con amor, yo</div></div></div>`;
+  },
   notas: p => `<div class="pg"><div class="sup">Notas</div><div class="tit">Mis notas</div>${campo(p.id + ':t', '', 'Mis notas')}</div>`,
   final: () => `<div class="pg cen" style="align-items:center;justify-content:center"><img src="/journal/img/ramo-9.webp" style="width:380px" alt="">
     <div class="tit" style="font-size:46px;margin-top:10px">Gracias por florecer conmigo</div>
@@ -524,6 +535,13 @@ libro.addEventListener('click', async e => {
   const cb = t.closest('.cara-b'); if (cb) { const g = cb.parentElement, v = +cb.dataset.v; guardar(g.dataset.cara, val(g.dataset.cara, -1) === v ? -1 : v); return pintarCaras(g); }
   const nb = t.closest('[data-nota] button'); if (nb) { const g = nb.parentElement, v = +nb.dataset.v; guardar(g.dataset.nota, val(g.dataset.nota, 0) === v ? 0 : v); return pintarNota(g); }
   const an = t.closest('[data-animo]'); if (an) { const v = val(an.dataset.animo, -1) + 1; guardar(an.dataset.animo, v >= ANIMOS.length ? -1 : v); return pintarAnimo(an); }
+  const ca = t.closest('[data-carta]');
+  if (ca) { const pid = P[+ca.closest('.pagina').dataset.idx].id, acc = ca.dataset.carta;
+    if (acc === 'sellar') { if (!String(val(pid + ':carta')).trim()) return aviso('Primero escríbele algo a tu yo de 2028 💗');
+      if (!confirm('¿Sellar tu carta? No la podrás leer hasta el 1 de enero de 2028.')) return; guardar(pid + ':sellada', new Date().toISOString()); aviso('💌 Carta sellada. Nos vemos en 2028'); }
+    else if (acc === 'romper') { if (!confirm('¿Seguro que quieres abrirla antes de tiempo?')) return; guardar(pid + ':sellada', ''); }
+    else if (acc === 'abrir') guardar(pid + ':abierta', true);
+    return mostrar(); }
   const mf = t.closest('[data-foto]');
   if (mf) {
     if (val(mf.dataset.foto) && !confirmarCambio()) return;
@@ -768,6 +786,9 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   if (window.LLAVE && !LLAVE.abierto && cur > LLAVE.limite()) cur = 0;
   if (window.CANDADO_LIBRO) cur = CANDADO_LIBRO.inicio(cur);   // siempre empieza cerrado, en la portada
   medir(); mostrar();
+  { const pc = P.find(x => x.tipo === 'carta2028');   // 💌 el día que llega, te avisa al abrir el journal
+    if (pc && val(pc.id + ':sellada') && Date.now() >= ABRE_2028 && !val(pc.id + ':abierta') && !val(pc.id + ':avisada')) {
+      guardar(pc.id + ':avisada', true); setTimeout(() => { if (confirm('💌 Tienes una carta de ti misma. La escribiste en 2027 y hoy ya la puedes abrir. ¿Ir a leerla?')) irA(P.indexOf(pc)); }, 1500); } }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/journal/sw.js', { scope: '/journal/' }).catch(() => {});
 })();
 window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur };
