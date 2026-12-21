@@ -332,3 +332,19 @@ input.campo { height: var(--lh); }
 .sb-btn { border: 0; background: var(--ciruela); color: #fff; border-radius: 999px; padding: 11px 22px; font: 500 14px 'Pop', sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(122, 62, 126, .25); }
 .sb-btn.chico { padding: 8px 14px; font-size: 12px; }
 .sb-rom { border: 0; background: none; color: #A9849A; font: italic 12px 'Lora', serif; text-decoration: underline; cursor: pointer; }
+
+/* 🌸 Hace un mes escribiste… */
+#recuerdo { position: fixed; inset: 0; z-index: 260; background: rgba(90, 58, 85, .38); display: flex; align-items: center; justify-content: center; padding: 22px; animation: rcEntra .35s ease; }
+#recuerdo.fuera { opacity: 0; transition: opacity .25s; }
+@keyframes rcEntra { from { opacity: 0; } }
+.rc-caja { background: #FFFBF6; border-radius: 26px; padding: 26px 22px 20px; width: min(420px, 100%); text-align: center; box-shadow: 0 18px 40px rgba(60, 20, 45, .3); animation: rcSube .45s cubic-bezier(.2, .8, .3, 1.2); }
+@keyframes rcSube { from { transform: translateY(24px) scale(.96); } }
+.rc-sup { font: 600 11px 'Pop', sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #9C7424; }
+.rc-tit { font-family: 'GV'; font-size: 38px; color: var(--ciruela); margin: 4px 0 14px; }
+.rc-papel { background: #fff; border-radius: 6px; padding: 16px 18px; text-align: left; transform: rotate(-1.2deg); box-shadow: 0 4px 14px rgba(122, 62, 126, .14);
+  background-image: repeating-linear-gradient(180deg, transparent 0 27px, #F1D7E2 27px 28px); background-position: 0 38px; }
+.rc-fecha { font: 500 12px 'Pop', sans-serif; color: #A0457A; margin-bottom: 8px; }
+.rc-txt { font: italic 15px/28px 'Lora', serif; color: var(--osc); white-space: pre-wrap; max-height: 40vh; overflow: auto; }
+.rc-pie { font: 13px 'Lora', serif; color: #8A6F80; margin: 16px 0 14px; }
+.rc-btns { display: flex; gap: 10px; } .rc-btns button { flex: 1; border: 0; border-radius: 999px; padding: 11px; font: 500 13px 'Pop', sans-serif; cursor: pointer; }
+.rc-ir { background: #F7E8EF; color: var(--ciruela); } .rc-ok { background: var(--ciruela); color: #fff; }

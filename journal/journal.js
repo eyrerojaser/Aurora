@@ -548,6 +548,36 @@ libro.addEventListener('click', async e => {
     const f = await elegirFoto(); if (!f) return; guardar(mf.dataset.foto, f.id); pintarMarco(mf); aviso('¡Foto guardada!');
   }
 });
+/* 🌸 «Hace un mes escribiste…»: al abrir, una vez al día, te muestra lo que escribiste un mes atrás (el día más cercano que tenga algo). */
+function recuerdo(forzar) {
+  if (window.CANDADO_LIBRO && !CANDADO_LIBRO.puede(5)) return setTimeout(() => recuerdo(forzar), 1500);   // primero que abra su libro (y su código, si tiene)
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const marca = hoy.toISOString().slice(0, 10);
+  try { if (!forzar && localStorage.getItem('ej-recuerdo') === marca) return; } catch (e) {}
+  const atras = new Date(hoy); atras.setMonth(atras.getMonth() - 1);
+  let mejor = null;
+  for (const dlt of [0, -1, 1, -2, 2, -3, 3]) {
+    const d = new Date(atras); d.setDate(d.getDate() + dlt);
+    const s = SEMANAS.find(x => { const f = new Date(x.lunes); f.setDate(f.getDate() + 7); return d >= x.lunes && d < f; });
+    if (!s) continue;
+    const i = Math.round((d - s.lunes) / 864e5), kd = 'sem-' + s.n + ':d' + i, t = String(val(kd + 't')).trim();
+    if (t.length >= 8) { mejor = { d, s, i, kd, t }; break; }
+  }
+  if (!mejor) return;
+  try { localStorage.setItem('ej-recuerdo', marca); } catch (e) {}
+  const { d, s, i, kd, t } = mejor;
+  const idx = P.findIndex(x => (x.tipo === 'semA' && i <= 3 || x.tipo === 'semB' && i >= 4) && x.s && x.s.n === s.n);
+  const cara = val(kd + 'a', -1);
+  const v = document.createElement('div'); v.id = 'recuerdo';
+  v.innerHTML = `<div class="rc-caja"><div class="rc-sup">Un recuerdo para ti</div><div class="rc-tit">Hace un mes escribiste…</div>
+    <div class="rc-papel"><div class="rc-fecha">${Cap(DIAS[d.getDay()].toLowerCase())}, ${fecha(d)}${cara >= 0 ? ` · <span style="color:${ANIMOS[cara][1]}">●</span> ${ANIMOS[cara][0]}` : ''}</div>
+    <div class="rc-txt">${esc(t.length > 420 ? t.slice(0, 420) + '…' : t)}</div></div>
+    <div class="rc-pie">Mira todo lo que has caminado desde entonces 💗</div>
+    <div class="rc-btns"><button class="rc-ir">Ir a esa página</button><button class="rc-ok">Gracias</button></div></div>`;
+  document.body.appendChild(v);
+  const cerrar = () => { v.classList.add('fuera'); setTimeout(() => v.remove(), 250); };
+  v.onclick = e => { if (e.target === v || e.target.closest('.rc-ok')) cerrar(); else if (e.target.closest('.rc-ir')) { cerrar(); if (idx >= 0) irA(idx); } };
+}
 let ultimoAviso = 0;
 function confirmarCambio() { return window.confirm('¿Quieres cambiar esta foto por otra?'); }
 
@@ -789,7 +819,8 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   { const pc = P.find(x => x.tipo === 'carta2028');   // 💌 el día que llega, te avisa al abrir el journal
     if (pc && val(pc.id + ':sellada') && Date.now() >= ABRE_2028 && !val(pc.id + ':abierta') && !val(pc.id + ':avisada')) {
       guardar(pc.id + ':avisada', true); setTimeout(() => { if (confirm('💌 Tienes una carta de ti misma. La escribiste en 2027 y hoy ya la puedes abrir. ¿Ir a leerla?')) irA(P.indexOf(pc)); }, 1500); } }
+  setTimeout(recuerdo, 1200);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/journal/sw.js', { scope: '/journal/' }).catch(() => {});
 })();
-window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur };
+window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur, recuerdo };
 })();
