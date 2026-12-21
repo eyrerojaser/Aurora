@@ -218,7 +218,8 @@ const R = {
     <div class="sub" style="font-size:11px;margin-top:5px">Mi frasco de valentía</div></div></div></div>`,
   resumen: p => `<div class="pg"><div class="sup">Mi 2027 en resumen</div><div class="tit">Todo lo que florecí</div>${campo(p.id + ':florecí', '', 'Todo lo que florecí')}
     <div class="eti">Mis palabras del año</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px">${MESES.map((n, m) => `<div class="caja cen" style="padding:7px 4px"><div style="font:600 11px Lora;color:var(--ciruela)">${Cap(n)}</div><div style="font-style:italic;font-size:12.5px;min-height:18px">${esc(val('carta-' + m + ':palabra'))}</div></div>`).join('')}</div>
-    <div class="eti cen" style="margin-top:16px">Mi palabra para 2028</div>${linea(p.id + ':palabra', '', 'Mi palabra para 2028', 'text-align:center;width:300px;align-self:center')}</div>`,
+    <div class="eti cen" style="margin-top:16px">Mi palabra para 2028</div>${linea(p.id + ':palabra', '', 'Mi palabra para 2028', 'text-align:center;width:300px;align-self:center')}
+    ${window.EF_MIANIO && EF_MIANIO.disponible() ? '<button class="ma-abrir" data-mianio style="align-self:center;margin-top:16px">✨ Ver mi año en resumen</button>' : ''}</div>`,
   carta2028: p => {   // 💌 se puede sellar y queda cerrada hasta el 1 de enero de 2028
     const sellada = val(p.id + ':sellada'), ya = Date.now() >= ABRE_2028, abierta = val(p.id + ':abierta');
     const cab = `<div class="sup">Para el año que viene</div><div class="tit">Querida yo de 2028</div>`;
@@ -822,5 +823,5 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
   setTimeout(recuerdo, 1200);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/journal/sw.js', { scope: '/journal/' }).catch(() => {});
 })();
-window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur, recuerdo };
+window.EJ = { P, IR, irA, KV, mostrar, cur: () => cur, recuerdo, SEMANAS, fotoURL };
 })();
