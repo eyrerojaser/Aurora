@@ -1,6 +1,6 @@
 // ============================================================
 // LAS 17 REGLAS DE ORO · el libro dentro de la app
-// Una regla por capítulo del libro «Ella Florece: 17 reglas de oro
+// Una regla por capítulo del libro «Florece la Reina: 17 reglas de oro
 // para cultivar el amor propio», con su pregunta, su afirmación y
 // una práctica en la app. Se guarda en /api/seccion/reglas.
 // Cuando el libro esté a la venta, poner su enlace en LIBRO_URL.
@@ -82,8 +82,8 @@
                 </div>` : ''}
               </div>`; }).join('')}</div>
           <div class="rg-libro">
-            <img src="/static/images/libro-17-reglas.jpg" alt="Portada del libro Ella Florece" loading="lazy">
-            <div><small>El libro</small><b>Ella Florece: 17 reglas de oro para cultivar el amor propio</b>
+            <img src="/static/images/libro-17-reglas.jpg?v=2" alt="Portada del libro Florece la Reina" loading="lazy">
+            <div><small>El libro</small><b>Florece la Reina: 17 reglas de oro para cultivar el amor propio</b>
               <p>Un libro guiado de amor propio, con historias, ejercicios y espacio para escribir.</p>
               ${LIBRO_URL ? `<a href="${LIBRO_URL}" target="_blank" rel="noopener">📖 Comprar en Amazon</a>`
                 : d.avisar ? `<span class="rg-avisada">✓ Te avisaremos cuando salga, en ${LIBRO_FECHA}</span>`
