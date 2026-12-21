@@ -242,8 +242,7 @@
             "Y si algún día miras hacia atrás, deseo que puedas reconocer este momento como aquella etapa en la que decidiste dejar de vivir pendiente de lo que pudo haber sido y comenzaste a construir lo que todavía podía ser.",
             "Descansa, hermosa.",
             "No necesitas tener toda tu vida resuelta para comenzar a transformarla.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-01-01"],
+            "Buenas noches, {n}."], "2027-01-01"],
         ["Reconocer tu propio valor", "💎", [
             "Hola, {n}.",
             "Esta noche quiero que imagines que alguien te entrega una hoja en blanco y te pide que describas quién eres, pero con una condición.",
@@ -328,8 +327,7 @@
             "Y quizás uno de los mayores logros de tu vida sea llegar a un momento en el que puedas mirarte con admiración, no porque todo te haya salido bien, sino porque has aprendido a reconocer quién eres, incluso cuando las circunstancias no son perfectas.",
             "Descansa, hermosa.",
             "Mañana tendrás nuevas oportunidades para crecer, pero esta noche no tienes nada que demostrar.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-02-01"],
+            "Buenas noches, {n}."], "2027-02-01"],
         ["Superar el miedo al cambio", "🦋", [
             "Hola, {n}.",
             "¿Alguna vez has sentido que necesitas cambiar algo en tu vida, pero cada vez que estás a punto de hacerlo encuentras una razón para permanecer exactamente donde estás?",
@@ -413,8 +411,7 @@
             "Porque una vida construida exclusivamente alrededor de evitar riesgos también puede terminar alejándote de aquello que deseas experimentar.",
             "Descansa, hermosa.",
             "Que el miedo sea una señal para prepararte mejor, no una orden permanente de permanecer donde estás.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-03-01"],
+            "Buenas noches, {n}."], "2027-03-01"],
         ["Perdonarte a ti misma", "🌸", [
             "Hola, {n}.",
             "Esta noche quiero hablarte de una conversación que posiblemente llevas años teniendo contigo misma, casi siempre en voz baja y casi siempre a la misma hora: cuando el día termina y todo se queda en silencio.",
@@ -444,8 +441,7 @@
             "Tú también mereces la compasión que tan fácilmente le das a los demás.",
             "Descansa, hermosa.",
             "Que esta noche duermas un poquito más liviana, sin esa carga que ya cumpliste de sobra.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-04-01"],
+            "Buenas noches, {n}."], "2027-04-01"],
         ["Cuidarte mientras cuidas a otros", "🌷", [
             "Hola, {n}.",
             "Este mes se habla mucho de las madres, de las mujeres que cuidan, que sostienen, que siempre están.",
@@ -477,8 +473,7 @@
             "Hoy te toca recibir un poquito de ese cariño. Y empieza por ti.",
             "Descansa, hermosa.",
             "Esta noche no tienes que cuidar de nadie más. Solamente de ti.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-05-01"],
+            "Buenas noches, {n}."], "2027-05-01"],
         ["Dejar de compararte", "✨", [
             "Hola, {n}.",
             "Esta noche quiero hablarte de un hábito que muchas veces hacemos sin darnos cuenta, con el teléfono en la mano, justo antes de dormir.",
@@ -510,8 +505,7 @@
             "Tu mente merece descansar de las vidas ajenas, para soñar con la tuya.",
             "Descansa, hermosa.",
             "Tu camino no se parece al de nadie, porque es tuyo. Y eso es lo que lo hace valioso.",
-            "Buenas noches, {n}.",
-            "Eres una reina, no lo olvides."], "2027-06-01"]
+            "Buenas noches, {n}."], "2027-06-01"]
     ];
     const $ = id => document.getElementById(id);
     const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
