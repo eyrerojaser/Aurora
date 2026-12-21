@@ -1,0 +1,26 @@
+/* 🖥️ Pantallas grandes: en tablet y computadora la app usa todo el ancho.
+   En el teléfono no cambia nada. Las páginas se acomodan en dos columnas (como revista) y las cuadrículas
+   de tarjetas ganan columnas. Se carga de último para mandar sobre los anchos de cada sección. */
+@media (min-width: 760px) {
+  :root { --ancho-app: min(94vw, 1240px); }
+  .a3-pantalla, .pd-pagina, .mt-pagina, .vb-pagina, .hb, .pr-peligro, .pr-tienda,
+  #seccion-progreso .compartir-whatsapp-section, #seccion-progreso .amazon-journal-banner { max-width: var(--ancho-app) !important; }
+  .a3-pantalla, .pd-pagina, .mt-pagina, .vb-pagina, .hb { padding-left: 1.6rem; padding-right: 1.6rem; }
+  /* cuadrículas de tarjetas: más columnas */
+  .a3-tarjetas, .a3-accesos { grid-template-columns: repeat(4, 1fr); }
+  .ex-temas { grid-template-columns: repeat(4, 1fr) !important; }
+  .hbv-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; }
+}
+/* computadora y tablet acostada: dos columnas tipo revista */
+@media (min-width: 1000px) {
+  #seccion-hoy.a3-pantalla, .pd-pagina, .vb-pagina, .mt-pagina { column-count: 2; column-gap: 28px; }
+  #seccion-hoy.a3-pantalla > *, .pd-pagina > *, .vb-pagina > *, .mt-pagina > * { break-inside: avoid; -webkit-column-break-inside: avoid; }
+  /* lo que va arriba ocupa todo el ancho */
+  #seccion-hoy .a3-hoy-cab, #seccion-hoy .ex-atajos, .pd-pagina > :first-child, .vb-pagina > :first-child, .mt-pagina > :first-child,
+  .pd-pagina > .a3-volver, .vb-pagina > .a3-volver, .mt-pagina > .a3-volver, .pd-pagina > .vb-titulo, .pd-pagina > .vb-sup { column-span: all; -webkit-column-span: all; }
+  /* el calendario de hábitos al lado de los hábitos del día */
+  .hb { display: grid; grid-template-columns: minmax(360px, 1fr) 1.3fr; column-gap: 28px; align-items: start; }
+  .hb > .hb-cab { grid-column: 1 / -1; }
+  .hb > .hb-cal { grid-column: 1; grid-row: 2 / span 4; position: sticky; top: 12px; }
+  .hb > *:not(.hb-cab):not(.hb-cal) { grid-column: 2; }
+}
