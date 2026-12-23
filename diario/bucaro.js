@@ -4,61 +4,58 @@
 (() => {
   'use strict';
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const BOCA = { x: 160, y: 318 };   // boca del búcaro en el dibujo (viewBox 320 x 520)
-
-  // ---------- las flores (dibujadas, tipo acuarela) ----------
-  const COL = {
-    rosa: [['#F7B6C8', '#E2668F'], ['#FAD3C0', '#EE8F6E'], ['#F3C4E8', '#C56AB6'], ['#FBE3D6', '#E7A98E']],
-    cosmos: [['#F9C9DC', '#E3779F'], ['#FBE0EA', '#EFA0BD'], ['#E9C6F2', '#B57BD0']],
-    tulipan: [['#FFC48A', '#F0813E'], ['#FFB0B8', '#E45B73'], ['#FFE08A', '#E9A93A']],
-    espiga: [['#B9C8F2', '#6F86D6'], ['#D7C2F2', '#9A77D3']],
-    margarita: [['#FFFFFF', '#F1E6D6']]
-  };
-  const TIPOS = ['rosa', 'cosmos', 'tulipan', 'espiga', 'rosa', 'margarita', 'cosmos', 'tulipan'];
+  
+  // ---------- las flores: acuarelas recortadas de los ramos del diario (diario/flores/f00..f30) ----------
+  const N_FLORES = 31, BOTON = [3, 12, 24];   // los capullos van más chiquitos
   const azar = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
-
-  function cabeza(tipo, c, id) {
-    const [c1, c2] = c, g = `<defs><radialGradient id="g${id}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>`;
-    if (tipo === 'rosa') return g + `<g fill="url(#g${id})" stroke="${c2}" stroke-width=".6" stroke-opacity=".5">
-      <circle r="17"/><path d="M-15 2 C -16 -14, 0 -19, 9 -12 C 16 -6, 12 8, 2 10 C -6 12, -10 4, -4 -2" fill-opacity=".9"/>
-      <path d="M-8 -6 C -6 -13, 6 -12, 7 -4 C 8 3, -2 5, -4 0" fill="${c2}" fill-opacity=".55"/><path d="M-17 4 C -12 16, 10 18, 17 4" fill="none" stroke="${c2}" stroke-opacity=".7"/></g>`;
-    if (tipo === 'cosmos' || tipo === 'margarita') {
-      const n = tipo === 'margarita' ? 12 : 8, L = tipo === 'margarita' ? 15 : 17, W = tipo === 'margarita' ? 4 : 8;
-      let p = ''; for (let i = 0; i < n; i++) p += `<ellipse rx="${W}" ry="${L / 2}" cy="${-L / 2 - 3}" transform="rotate(${i * 360 / n})"/>`;
-      return g + `<g fill="url(#g${id})" stroke="${c2}" stroke-width=".5" stroke-opacity=".6">${p}</g><circle r="5.5" fill="#F4C542" stroke="#D59A1E" stroke-width="1"/><circle r="2.5" cx="-1.5" cy="-1.5" fill="#FBE08A"/>`;
-    }
-    if (tipo === 'tulipan') return g + `<g fill="url(#g${id})" stroke="${c2}" stroke-width=".6" stroke-opacity=".6">
-      <path d="M-13 -2 C -15 -18, -6 -24, 0 -14 C 6 -24, 15 -18, 13 -2 C 12 12, -12 12, -13 -2 Z"/><path d="M-6 -4 C -6 -16, 6 -16, 6 -4 C 6 6, -6 6, -6 -4 Z" fill="${c2}" fill-opacity=".45"/></g>`;
-    // espiga (lavanda / delfinio)
-    let p = ''; for (let i = 0; i < 9; i++) { const y = -i * 6, s = 1 - i * 0.07; p += `<ellipse cx="${-4 * s}" cy="${y}" rx="${5 * s}" ry="${4 * s}"/><ellipse cx="${4 * s}" cy="${y - 3}" rx="${5 * s}" ry="${4 * s}"/>`; }
-    return g + `<g fill="url(#g${id})" stroke="${c2}" stroke-width=".5" stroke-opacity=".6">${p}</g>`;
+  function orden(mes) {   // cada mes, las flores en un orden distinto y sin repetirse
+    const r = azar('mes' + mes), o = [...Array(N_FLORES).keys()];
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    return o;
   }
-  function flor(dia, k, total, mes) {
-    const r = azar(mes + '-' + dia), tipo = TIPOS[Math.floor(r() * TIPOS.length)], cs = COL[tipo], c = cs[Math.floor(r() * cs.length)];
-    // abanico: las del centro más altas, las de los lados más abiertas
-    const t = total > 1 ? k / (total - 1) : .5, ang = (t - .5) * (total > 14 ? 108 : total > 6 ? 90 : 64) + (r() - .5) * 10;
-    const largo = 150 + (1 - Math.abs(t - .5) * 1.4) * 95 + (r() - .5) * 34;
-    const a = ang * Math.PI / 180, hx = BOCA.x + Math.sin(a) * largo, hy = BOCA.y - Math.cos(a) * largo;
-    const cx = BOCA.x + Math.sin(a) * largo * .45 + (r() - .5) * 18, cy = BOCA.y - Math.cos(a) * largo * .55;
-    const esc = 0.95 + r() * 0.45, giro = (r() - .5) * 40, id = `${mes}d${dia}`;
-    const hoja = r() > .35 ? `<path d="M${(BOCA.x + cx) / 2} ${(BOCA.y + cy) / 2} q ${ang > 0 ? 16 : -16} -6 ${ang > 0 ? 24 : -24} -20 q ${ang > 0 ? -16 : 16} 2 ${ang > 0 ? -24 : 24} 20 z" fill="#8DB48A" opacity=".85"/>` : '';
-    return { largo, svg: `<g class="bc-flor" data-dia="${dia}">
-      <path d="M${BOCA.x + (r() - .5) * 26} ${BOCA.y + 120} Q ${BOCA.x} ${BOCA.y + 10} ${cx} ${cy} T ${hx} ${hy}" fill="none" stroke="#6E9A6A" stroke-width="2.6" stroke-linecap="round"/>${hoja}
-      <g transform="translate(${hx} ${hy}) rotate(${giro}) scale(${esc})">${cabeza(tipo, c, id)}</g></g>` };
+  // lugar k del ramo: girasol (filotaxis) sobre la boca del búcaro; el ramo crece hacia afuera
+  function lugar(k) {
+    const r = 108 * Math.sqrt((k + .5) / N_FLORES), t = k * 2.39996;
+    return { x: 160 + Math.cos(t) * r * 1.05, y: Math.min(300, 236 + Math.sin(t) * r * .82) };
   }
   function bucaro(flores, mes) {
-    const ord = flores.map((f, k) => flor(f, k, flores.length, mes)).sort((a, b) => b.largo - a.largo);
-    return `<svg viewBox="0 0 320 520" class="bc-svg" aria-hidden="true">
-      <defs><linearGradient id="bcVidrio" x1="0" x2="1"><stop offset="0" stop-color="#E9F3F5" stop-opacity=".75"/><stop offset=".2" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset=".8" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset="1" stop-color="#DCEAEE" stop-opacity=".7"/></linearGradient>
-        <linearGradient id="bcAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6EC" stop-opacity=".55"/><stop offset="1" stop-color="#A9CFD9" stop-opacity=".7"/></linearGradient>
-        <clipPath id="bcDentro"><path d="M122 330 C 98 360, 92 420, 104 470 Q 110 500, 160 502 Q 210 500, 216 470 C 228 420, 222 360, 198 330 Z"/></clipPath></defs>
-      <ellipse cx="160" cy="506" rx="92" ry="9" fill="#5E3A4A" opacity=".12"/>
-      <g class="bc-ramo">${ord.map(o => o.svg).join('')}</g>
-      <rect x="80" y="380" width="160" height="140" fill="url(#bcAgua)" clip-path="url(#bcDentro)"/>
-      <path d="M122 330 C 98 360, 92 420, 104 470 Q 110 500, 160 502 Q 210 500, 216 470 C 228 420, 222 360, 198 330 Z" fill="url(#bcVidrio)" stroke="#BFD6DC" stroke-width="2.5"/>
-      <ellipse cx="160" cy="324" rx="44" ry="9" fill="#F4FAFB" fill-opacity=".6" stroke="#BFD6DC" stroke-width="2.5"/>
-      <path d="M116 360 C 106 392, 106 436, 116 472" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6" fill="none"/>
-      <path d="M126 404 q 34 10 68 0" stroke="#D4A646" stroke-width="2" fill="none" opacity=".8"/><circle cx="160" cy="409" r="5" fill="#E8B7C8" stroke="#D4A646" stroke-width="1.5"/>
+    const o = orden(mes), r = azar('h' + mes);
+    const fl = flores.map((d, k) => { const f = o[(d - 1) % N_FLORES], L = lugar(k), bt = BOTON.includes(f);
+      return { d, f, ...L, t: bt ? 58 : 84 + r() * 10, g: (r() - .5) * 30 }; });
+    const tallos = fl.map(f => `<path class="bc-flor" data-dia="${f.d}" d="M${f.x} ${f.y} Q ${(f.x + 160) / 2} ${f.y + 50} ${160 + (f.x - 160) * .2} 330 L ${160 + (f.x - 160) * .42} 494" fill="none" stroke="#7FA376" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>`).join('');
+    const hojas = flores.length ? [[-58, 1], [-30, .9], [36, 1], [62, .85], [-80, .7], [84, .7]].slice(0, Math.min(6, 2 + Math.ceil(flores.length / 5))).map(([a, s]) =>
+      `<g transform="translate(160 322) rotate(${a}) scale(${s})"><path d="M0 0 C -16 -40, -8 -92, 0 -118 C 8 -92, 16 -40, 0 0 Z" fill="url(#bcHoja)"/><path d="M0 -6 L0 -108" stroke="#E6F0DC" stroke-width="1.2" opacity=".7"/></g>`).join('') : '';
+    const flor = fl.slice().sort((a, b) => a.y - b.y).map(f => `<g class="bc-flor" data-dia="${f.d}"><image href="/diario/flores/f${String(f.f).padStart(2, '0')}.webp?v=1" x="${f.x - f.t / 2}" y="${f.y - f.t / 2}" width="${f.t}" height="${f.t}" transform="rotate(${f.g} ${f.x} ${f.y})"/></g>`).join('');
+    const CUERPO = 'M126 322 C126 334,130 340,130 348 C 130 366, 92 384, 92 426 C 92 464, 108 488, 116 499 Q 160 510 204 499 C 212 488, 228 464, 228 426 C 228 384, 190 366, 190 348 C 190 340, 194 334, 194 322 Z';
+    return `<svg viewBox="0 100 320 420" class="bc-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bcVidrio" x1="0" x2="1"><stop offset="0" stop-color="#D7E8EC" stop-opacity=".9"/><stop offset=".14" stop-color="#F7FBFC" stop-opacity=".35"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".12"/><stop offset=".86" stop-color="#F2F8F9" stop-opacity=".3"/><stop offset="1" stop-color="#C9DEE3" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="bcAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDF0F3" stop-opacity=".5"/><stop offset="1" stop-color="#B7D9E0" stop-opacity=".6"/></linearGradient>
+        <linearGradient id="bcHoja" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6F9A68"/><stop offset="1" stop-color="#A9C99A" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="bcLazo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBD9E3"/><stop offset=".55" stop-color="#F1A9C0"/><stop offset="1" stop-color="#DE87A5"/></linearGradient>
+        <clipPath id="bcDentro"><path d="${CUERPO}"/></clipPath>
+      </defs>
+      <ellipse cx="160" cy="508" rx="86" ry="8" fill="#5E3A4A" opacity=".13"/>
+      <g class="bc-hojas">${hojas}</g>
+      <g clip-path="url(#bcDentro)">${tallos}<rect x="80" y="398" width="160" height="120" fill="url(#bcAgua)"/><ellipse cx="160" cy="398" rx="62" ry="4" fill="#fff" opacity=".55"/></g>
+      <g>${fl.length ? '' : ''}</g>
+      <path d="${CUERPO}" fill="url(#bcVidrio)" stroke="#B9D2D8" stroke-width="1.6"/>
+      <path d="M134 350 C 134 368, 100 388, 100 426 C 100 462, 114 484, 120 494" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+      <path d="M108 400 C 102 420, 102 448, 110 472" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75" fill="none"/>
+      <path d="M118 404 C 115 416, 115 428, 117 438" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6" fill="none"/>
+      <path d="M214 410 C 219 428, 219 448, 213 466" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45" fill="none"/>
+      <path d="M118 494 Q 160 504 202 494 L 200 500 Q 160 510 120 500 Z" fill="#CFE2E7" opacity=".7"/>
+      <ellipse cx="160" cy="322" rx="34" ry="5.5" fill="#F7FBFC" fill-opacity=".5" stroke="#B9D2D8" stroke-width="1.8"/>
+      <g class="bc-ramo">${flor}</g>
+      <g class="bc-lazo">
+        <path d="M152 352 C 128 334, 104 340, 110 356 C 116 372, 140 364, 152 356 Z" fill="url(#bcLazo)" stroke="#D27B9A" stroke-width=".8"/>
+        <path d="M168 352 C 192 334, 216 340, 210 356 C 204 372, 180 364, 168 356 Z" fill="url(#bcLazo)" stroke="#D27B9A" stroke-width=".8"/>
+        <path d="M150 358 C 144 380, 136 398, 126 414 L 136 410 L 140 420 C 148 400, 154 382, 156 360 Z" fill="url(#bcLazo)" stroke="#D27B9A" stroke-width=".8"/>
+        <path d="M170 358 C 176 380, 184 398, 194 414 L 184 410 L 180 420 C 172 400, 166 382, 164 360 Z" fill="url(#bcLazo)" stroke="#D27B9A" stroke-width=".8"/>
+        <path d="M118 352 C 128 348, 140 350, 148 354" stroke="#fff" stroke-width="1.5" opacity=".6" fill="none"/><path d="M202 352 C 192 348, 180 350, 172 354" stroke="#fff" stroke-width="1.5" opacity=".6" fill="none"/>
+        <rect x="150" y="347" width="20" height="15" rx="6" fill="#EFA0BA" stroke="#D27B9A" stroke-width=".8"/>
+        <path d="M130 344 C 150 352, 170 352, 190 344" stroke="#F3B8CA" stroke-width="5" fill="none" opacity=".9"/>
+      </g>
     </svg>`;
   }
 
@@ -117,8 +114,8 @@
   .bc-sup { font: 600 11px 'Pop', sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #B08A3C; margin-top: 4px; }
   .bc-tit { font: 400 2.6rem 'GV', 'Great Vibes', cursive; color: #8E4A6E; line-height: 1.1; }
   .bc-escena { height: min(56vh, 440px); } .bc-svg { height: 100%; width: auto; overflow: visible; }
-  .bc-flor { transform-box: view-box; }
-  .bc-flor.cae { animation: bcCae 1.4s cubic-bezier(.3, .1, .3, 1) both; }
+  .bc-flor { transform-box: view-box; } .bc-svg image { filter: drop-shadow(0 2px 3px rgba(90,40,60,.18)); }
+  .bc-flor.cae { animation: bcCae 1.5s cubic-bezier(.3, .1, .3, 1) both; }
   @keyframes bcCae { 0% { transform: translateY(-420px) rotate(-8deg); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(10px) rotate(2deg); } 85% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
   .bc-tx { font: 1rem/1.5 'Lora', Georgia, serif; color: #5E3A4A; margin: 4px 8px 12px; } .bc-tx b { color: #A8243F; }
   .bc-meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
