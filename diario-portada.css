@@ -260,10 +260,10 @@
 .dcp-bq.der-bq { display: none; }
 .dcp-bien:has(.dcp-bq) .dcp-besq { display: none; }
 .dcp-bien:has(.dcp-bq) .dcp-bpag.izq { justify-content: flex-start; padding-top: 9%; }
-.dcp-bq.izq-bq { left: 50%; bottom: 1.5%; height: 60%; transform: translateX(-50%); }
+.dcp-bq.izq-bq { left: 50%; bottom: 1.5%; height: 49%; transform: translateX(-50%); }
 @media (max-width: 760px) {
   .dcp-bq.izq-bq { display: none; }
-  .dcp-bq.der-bq { display: block; left: 50%; bottom: 1%; height: 38%; transform: translateX(-50%); }
+  .dcp-bq.der-bq { display: block; left: 50%; bottom: 1%; height: 28.5%; transform: translateX(-50%); }
   .dcp-bien:has(.dcp-bq) .dcp-besq2 { display: none; }
   .dcp-bien:has(.dcp-bq) .dcp-bpag.der { padding-top: 3.4rem; }
   .dcp-bien:has(.dcp-bq) .dcp-bnum { font-size: 3.6rem; line-height: 1; }
