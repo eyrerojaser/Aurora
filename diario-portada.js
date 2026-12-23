@@ -428,6 +428,7 @@
           <p class="dcp-bcita">${FRASES[diaDelAnio(d) % FRASES.length]}</p>
           ${escritas ? `<p class="dcp-bcuenta">Llevas ${escritas} ${escritas === 1 ? 'página escrita' : 'páginas escritas'} 💗</p>` : ''}
         </div>
+        ${window.efBucaro ? `<div class="dcp-bq izq-bq">${efBucaro()}</div>` : ''}
       </div>
       <div class="dcp-bpag der">
         <p class="dcp-bmini">Diario de ${esc(n) || 'mí'}</p>
@@ -440,6 +441,7 @@
         <button type="button" class="dcp-bescribir" id="dcpEscribir">✍️ Escribir mi página de hoy</button>
         <button type="button" class="dcp-bleer" id="dcpLeer">📖 Leer lo que he escrito</button>
         <img class="dcp-besq2" src="${esq(m)}" alt="">
+        ${window.efBucaro ? `<div class="dcp-bq der-bq">${efBucaro()}</div>` : ''}
       </div>
       <button type="button" class="dcp-bflor" id="dcpCambiarFlor">🌸 Cambiar flor</button>`;
     $('dcpEscribir').onclick = irEscribir;

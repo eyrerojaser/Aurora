@@ -253,3 +253,20 @@
 .dcp-flores-cerrar { margin-top: 10px; border: 0; background: none; color: #A06A92; text-decoration: underline; font: .9rem system-ui, sans-serif; cursor: pointer; }
 @media (max-width: 760px) { .dcp-bflor { left: auto; right: 12px; top: 12px; bottom: auto; } }
 .dcp-bien.sin-der .dcp-bflor, .dcp-bien.sale .dcp-bflor { visibility: hidden; }
+
+/* 💐 el búcaro de la bienvenida (en lugar del ramito de la esquina) */
+.dcp-bq { position: absolute; pointer-events: none; z-index: 0; }
+.dcp-bq .bq { height: 100%; }
+.dcp-bq.der-bq { display: none; }
+.dcp-bien:has(.dcp-bq) .dcp-besq { display: none; }
+.dcp-bien:has(.dcp-bq) .dcp-bpag.izq { justify-content: flex-start; padding-top: 9%; }
+.dcp-bq.izq-bq { left: 50%; bottom: 1.5%; height: 57%; transform: translateX(-50%); }
+@media (max-width: 760px) {
+  .dcp-bq.izq-bq { display: none; }
+  .dcp-bq.der-bq { display: block; left: 50%; bottom: 1%; height: 33%; transform: translateX(-50%); }
+  .dcp-bien:has(.dcp-bq) .dcp-besq2 { display: none; }
+  .dcp-bien:has(.dcp-bq) .dcp-bpag.der { padding-top: 3.4rem; }
+  .dcp-bien:has(.dcp-bq) .dcp-bnum { font-size: 3.6rem; line-height: 1; }
+  .dcp-bien:has(.dcp-bq) .dcp-bmes { font-size: 2.2rem; }
+  .dcp-bien:has(.dcp-bq) .dcp-bpre { margin-bottom: .7rem; }
+}
