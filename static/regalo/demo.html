@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tienes un regalo 💌 · Nació la Reina</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Pop'; src: url('/journal/Poppins-Regular.ttf') format('truetype'); font-display: swap; }
+:root { --vino: #8E2F52; --ciruela: #7A3E6E; --rosa: #E8A3BA; --crema: #FFF8F0; --oro: #C9A55A; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font-family: 'Lora', Georgia, serif; color: #5A3446; overflow-x: hidden;
+  background: radial-gradient(circle at 50% 30%, #FFF6F3 0, #F9E4E8 55%, #F1CFD9 100%); min-height: 100dvh; }
+/* damasco suave de fondo */
+body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-events: none;
+  background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle at 75% 75%, rgba(255,255,255,.9) 0 2px, transparent 3px);
+  background-size: 46px 46px; }
+.escena { position: relative; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px 40px; }
+.para { text-align: center; margin-bottom: 26px; transition: opacity .6s, transform .6s; }
+.para small { display: block; font: 600 11px 'Pop', sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); }
+.para h1 { font: 400 clamp(2.6rem, 11vw, 3.6rem)/1.1 'GV', cursive; color: var(--vino); margin-top: 6px; }
+.toca { margin-top: 22px; font: 13px 'Pop', sans-serif; color: var(--ciruela); opacity: .8; animation: late 2s ease-in-out infinite; transition: opacity .4s; }
+@keyframes late { 50% { opacity: .35; } }
+
+/* ---------- el sobre ---------- */
+.sobre { position: relative; width: min(340px, 86vw); aspect-ratio: 1.45; perspective: 1200px; cursor: pointer; transition: transform .9s cubic-bezier(.5,0,.2,1); }
+.sobre .cuerpo { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(160deg, #FFFBF5, #F6E7D8); box-shadow: 0 22px 40px -14px rgba(110,40,70,.45), inset 0 0 0 1px rgba(201,165,90,.35); }
+.sobre .solapa-baja { position: absolute; inset: 0; border-radius: 10px; z-index: 4; pointer-events: none;
+  background: linear-gradient(200deg, #FCF1E6, #F0DDCB); clip-path: polygon(0 100%, 50% 48%, 100% 100%); filter: drop-shadow(0 -2px 2px rgba(120,70,50,.08)); }
+.sobre .solapa-lados { position: absolute; inset: 0; border-radius: 10px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, #F7E8DA, #FBF2E8 40%, #FBF2E8 60%, #F7E8DA); clip-path: polygon(0 0, 50% 52%, 0 100%, 100% 100%, 50% 52%, 100% 0, 100% 100%, 0 100%); }
+.sobre .solapa { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 6; transform-origin: top; transition: transform .9s cubic-bezier(.6,0,.3,1) .35s, z-index 0s .8s;
+  background: linear-gradient(180deg, #FBEFE3, #EFD9C4); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 10px 10px 0 0; }
+.sobre .solapa::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(180deg, transparent 60%, rgba(140,80,60,.12)); }
+/* la cartita adentro */
+.sobre .carta-asoma { position: absolute; left: 7%; right: 7%; top: 8%; height: 84%; z-index: 2; border-radius: 6px; background: #FFFDF9;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08); transition: transform 1s cubic-bezier(.3,.8,.3,1) 1.05s; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; }
+.sobre .carta-asoma span { font: 400 1.6rem 'GV', cursive; color: var(--vino); }
+/* el sello de cera */
+.lacre { position: absolute; left: 50%; top: 58%; width: 74px; height: 74px; transform: translate(-50%, -50%); z-index: 8; transition: opacity .4s .5s; }
+.lacre .mitad { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.5,0,.8,.6), opacity .8s; }
+.lacre .izq { clip-path: polygon(0 0, 54% 0, 44% 38%, 56% 62%, 46% 100%, 0 100%); }
+.lacre .der { clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 38%); }
+.lacre svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(90,20,40,.35)); }
+.sobre:not(.abierto):hover .lacre { animation: lat 1.2s ease-in-out infinite; }
+@keyframes lat { 50% { transform: translate(-50%, -50%) scale(1.06); } }
+
+/* al abrir */
+.abierto .lacre .izq { transform: translate(-30px, 70px) rotate(-40deg); opacity: 0; }
+.abierto .lacre .der { transform: translate(30px, 80px) rotate(35deg); opacity: 0; }
+.abierto .solapa { transform: rotateX(180deg); z-index: 1; }
+.abierto .carta-asoma { transform: translateY(-62%); }
+.saliendo .sobre { transform: translateY(70vh) scale(.9); }
+.saliendo .para, .saliendo .toca { opacity: 0; transform: translateY(-20px); }
+
+/* ---------- la carta abierta ---------- */
+.carta { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 28px 16px 40px; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.carta.ver { opacity: 1; pointer-events: auto; }
+.hoja { position: relative; width: min(440px, 100%); background: #FFFDF8; border-radius: 6px; padding: 34px 26px 26px; text-align: center;
+  box-shadow: 0 26px 50px -18px rgba(110,40,70,.45); transform: translateY(40px) scale(.96); transition: transform 1s cubic-bezier(.2,.8,.2,1);
+  background-image: repeating-linear-gradient(transparent 0 33px, rgba(232,163,186,.28) 33px 34px); background-position: 0 150px; }
+.carta.ver .hoja { transform: none; }
+.hoja::before { content: ''; position: absolute; inset: 9px; border: 1.5px solid rgba(201,165,90,.5); border-radius: 3px; pointer-events: none; }
+.corona { font-size: 26px; }
+.querida { font: 400 2.5rem/1.1 'GV', cursive; color: var(--vino); margin: 4px 0 14px; }
+.msj { font-size: 1.04rem; line-height: 34px; color: #5A3446; text-align: left; white-space: pre-line; }
+.msj b { color: var(--vino); font-weight: 600; }
+.firma { font: 400 1.9rem 'GV', cursive; color: var(--ciruela); text-align: right; margin-top: 10px; }
+.firma small { display: block; font: italic .85rem 'Lora', serif; color: #9B7287; }
+/* polaroid con cinta */
+.pola { position: relative; width: 66%; margin: 6px auto 20px; background: #fff; padding: 10px 10px 34px; transform: rotate(-3deg); box-shadow: 0 8px 18px rgba(80,30,50,.2); }
+.pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F6E3EA; }
+.pola span { position: absolute; bottom: 8px; left: 0; right: 0; font: 400 1.25rem 'GV', cursive; color: var(--ciruela); }
+.pola::before { content: ''; position: absolute; top: -12px; left: 50%; width: 86px; height: 24px; transform: translateX(-50%) rotate(4deg); background: rgba(240,180,200,.75);
+  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 5px, transparent 5px 10px); }
+/* la voz */
+.voz { display: flex; align-items: center; gap: 12px; margin: 4px auto 18px; padding: 10px 16px 10px 10px; border-radius: 999px; background: linear-gradient(135deg, #FBE3EB, #F6D2DE); border: 0; cursor: pointer; width: fit-content; color: var(--vino); font: 13px 'Pop', sans-serif; }
+.voz .play { width: 40px; height: 40px; border-radius: 50%; background: var(--vino); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 4px 10px rgba(142,47,82,.35); }
+.ondas { display: flex; align-items: center; gap: 3px; height: 26px; }
+.ondas i { width: 3px; border-radius: 3px; background: var(--vino); opacity: .55; height: 30%; }
+.voz.suena .ondas i { animation: onda .9s ease-in-out infinite; }
+@keyframes onda { 50% { height: 100%; opacity: .9; } }
+/* el final: de Nació la Reina */
+.de { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgba(201,165,90,.6); font: 12.5px/1.6 'Pop', sans-serif; color: #8A6378; }
+.de b { color: var(--vino); }
+.botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.btn { border: 0; border-radius: 999px; padding: 11px 18px; font: 13px 'Pop', sans-serif; cursor: pointer; text-decoration: none; }
+.btn.uno { background: var(--vino); color: #fff; box-shadow: 0 6px 14px -4px rgba(142,47,82,.5); }
+.btn.dos { background: #fff; color: var(--vino); border: 1.5px solid var(--rosa); }
+
+/* ---------- lluvia de flores ---------- */
+.lluvia { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.lluvia img { position: absolute; top: -140px; animation: cae linear forwards; filter: drop-shadow(0 4px 6px rgba(90,30,50,.18)); }
+@keyframes cae { to { transform: translate(var(--x), 125vh) rotate(var(--r)); } }
+.petalo { position: absolute; top: -20px; width: 14px; height: 18px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #F9C7D6, #E58DAA); animation: cae linear forwards; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .lluvia { display: none; } }
+</style>
+</head>
+<body>
+<div class="escena" id="escena">
+  <div class="para"><small>Un regalo para ti</small><h1>María, tienes una carta</h1></div>
+  <div class="sobre" id="sobre" role="button" aria-label="Abrir la carta">
+    <div class="cuerpo"></div>
+    <div class="carta-asoma"><span>Para María</span></div>
+    <div class="solapa-lados"></div>
+    <div class="solapa-baja"></div>
+    <div class="solapa"></div>
+    <div class="lacre">
+      <div class="mitad izq"><svg viewBox="0 0 100 100"><use href="#sello"/></svg></div>
+      <div class="mitad der"><svg viewBox="0 0 100 100"><use href="#sello"/></svg></div>
+    </div>
+  </div>
+  <div class="toca">Toca el sello para abrirla 💌</div>
+</div>
+
+<div class="carta" id="carta">
+  <div class="hoja">
+    <div class="corona">👑</div>
+    <div class="querida">Querida María,</div>
+    <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""><span>tú y yo</span></div>
+    <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas">
+      <i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.15s"></i>
+    </span><span>Escucha tu carta</span></button>
+    <p class="msj">Hoy quiero recordarte algo que a veces olvidas: <b>naciste reina</b>.
+
+No por lo que tienes, ni por lo que haces por los demás, sino por quien eres. Por tu corazón grande, por cómo te levantas cada vez que la vida te tumba, y por esa luz tuya que ilumina a todos los que te rodean.
+
+Gracias por existir en mi vida. Que este día te recuerde lo valiosa que eres. 🌸</p>
+    <div class="firma">Con amor, Ana<small>24 de diciembre de 2026</small></div>
+    <div class="de">Este regalo te lo envió <b>Ana</b> con <b>Nació la Reina</b> 👑<br>la app para cuidarte, quererte y florecer.
+      <div class="botones"><a class="btn uno" href="/" onclick="return false">Descubrir la app</a><a class="btn dos" href="#" onclick="return false">💌 Regalar a otra reina</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="lluvia" id="lluvia"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="cera" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#E06F94"/><stop offset=".55" stop-color="#B83E68"/><stop offset="1" stop-color="#7E1F44"/></radialGradient>
+    <radialGradient id="cera2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#C9547E"/><stop offset="1" stop-color="#8C2850"/></radialGradient>
+    <symbol id="sello" viewBox="0 0 100 100">
+      <path d="M50 3 C 62 4, 70 2, 78 9 C 88 14, 92 22, 95 32 C 99 42, 96 52, 97 60 C 96 72, 90 80, 82 88 C 72 95, 62 97, 50 97 C 38 98, 28 95, 19 89 C 10 81, 5 72, 4 60 C 2 50, 5 40, 6 32 C 9 22, 14 13, 23 8 C 31 3, 40 4, 50 3 Z" fill="url(#cera)"/>
+      <circle cx="50" cy="50" r="33" fill="url(#cera2)"/>
+      <circle cx="50" cy="50" r="33" fill="none" stroke="#7A1E42" stroke-width="1.5" opacity=".6"/>
+      <circle cx="50" cy="50" r="29" fill="none" stroke="#F3A9C2" stroke-width=".8" stroke-dasharray="1.5 2.5" opacity=".7"/>
+      <path d="M33 58 L 30 40 L 40 48 L 50 34 L 60 48 L 70 40 L 67 58 Z" fill="#E7A4BD" stroke="#7A1E42" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="33" y="59" width="34" height="5" rx="1.5" fill="#E7A4BD" stroke="#7A1E42" stroke-width="1.2"/>
+      <circle cx="30" cy="39" r="2.4" fill="#F6C6D6"/><circle cx="50" cy="33" r="2.6" fill="#F6C6D6"/><circle cx="70" cy="39" r="2.4" fill="#F6C6D6"/>
+      <path d="M22 26 C 30 16, 44 12, 54 14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".35"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+const FLORES = ['rosa', 'peonia', 'ranunculo', 'rosadurazno', 'anemona', 'hortensia', 'lisianto', 'alheli'];
+function lluvia(n, dur) {
+  const L = document.getElementById('lluvia');
+  for (let i = 0; i < n; i++) {
+    const esFlor = i % 3 === 0, el = document.createElement(esFlor ? 'img' : 'div');
+    if (esFlor) { el.src = '/static/images/bucaro/' + FLORES[i % FLORES.length] + '.webp'; el.style.width = (60 + Math.random() * 50) + 'px'; }
+    else { el.className = 'petalo'; el.style.transform = `scale(${.7 + Math.random() * .8})`; }
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.setProperty('--x', ((Math.random() - .5) * 160) + 'px');
+    el.style.setProperty('--r', ((Math.random() - .5) * 540) + 'deg');
+    el.style.animationDuration = (dur * (.7 + Math.random() * .6)) + 's';
+    el.style.animationDelay = (Math.random() * dur * .35) + 's';
+    L.appendChild(el); setTimeout(() => el.remove(), dur * 2600);
+  }
+}
+const sobre = document.getElementById('sobre');
+sobre.onclick = () => {
+  if (sobre.classList.contains('abierto')) return;
+  sobre.classList.add('abierto');
+  document.querySelector('.toca').style.opacity = 0;
+  setTimeout(() => lluvia(34, 4.2), 650);
+  setTimeout(() => document.getElementById('escena').classList.add('saliendo'), 2400);
+  setTimeout(() => document.getElementById('carta').classList.add('ver'), 3300);
+};
+// en la versión de verdad aquí suena la voz leyendo la carta con su nombre
+document.getElementById('voz').onclick = e => { const b = e.currentTarget; b.classList.toggle('suena'); b.querySelector('.play').textContent = b.classList.contains('suena') ? '❚❚' : '▶'; };
+</script>
+</body>
+</html>
