@@ -55,46 +55,51 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
 .abierto .lacre .der { transform: translate(30px, 80px) rotate(35deg); opacity: 0; }
 .abierto .solapa { transform: rotateX(180deg); z-index: 1; }
 .abierto .carta-asoma { transform: translateY(-62%); }
-.saliendo .sobre { transform: translateY(70vh) scale(.9); }
-.saliendo .para, .saliendo .toca { opacity: 0; transform: translateY(-20px); }
 
-/* ---------- la carta abierta ---------- */
-.carta { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 28px 16px 40px; pointer-events: none; opacity: 0; transition: opacity .8s; }
-.carta.ver { opacity: 1; pointer-events: auto; }
-.hoja { position: relative; width: min(440px, 100%); background: #FFFDF8; border-radius: 6px; padding: 34px 26px 26px; text-align: center;
-  box-shadow: 0 26px 50px -18px rgba(110,40,70,.45); transform: translateY(40px) scale(.96); transition: transform 1s cubic-bezier(.2,.8,.2,1);
-  background-image: repeating-linear-gradient(transparent 0 33px, rgba(232,163,186,.28) 33px 34px); background-position: 0 150px; }
-.carta.ver .hoja { transform: none; }
-.hoja::before { content: ''; position: absolute; inset: 9px; border: 1.5px solid rgba(201,165,90,.5); border-radius: 3px; pointer-events: none; }
-.corona { font-size: 26px; }
-.querida { font: 400 2.5rem/1.1 'GV', cursive; color: var(--vino); margin: 4px 0 14px; }
-.msj { font-size: 1.04rem; line-height: 34px; color: #5A3446; text-align: left; white-space: pre-line; }
+/* ---------- la carta abierta (sale del sobre y se despliega) ---------- */
+.carta { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: center; padding: 18px 12px 70px; pointer-events: none; }
+.carta.ver { pointer-events: auto; }
+.hoja { position: relative; width: min(430px, 94vw); background: #FFFDF8; border-radius: 6px; padding: 26px 22px 18px; text-align: left; opacity: 0; transform-origin: 0 0;
+  box-shadow: 0 26px 50px -18px rgba(110,40,70,.45);
+  background-image: linear-gradient(180deg, transparent 33.1%, rgba(160,110,120,.07) 33.3%, transparent 34%, transparent 66.4%, rgba(160,110,120,.07) 66.6%, transparent 67.3%), repeating-linear-gradient(transparent 0 27px, rgba(232,163,186,.25) 27px 28px); background-position: 0 0, 0 108px; }
+.hoja.crece { transition: transform .95s cubic-bezier(.25,.8,.25,1), border-radius .95s; }
+.hoja::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid rgba(201,165,90,.5); border-radius: 3px; pointer-events: none; }
+.hoja .dentro { opacity: 0; transition: opacity .7s .55s; }
+.hoja.lista .dentro { opacity: 1; }
+.cabeza { padding-right: 38%; min-height: 128px; }
+.corona { font-size: 20px; }
+.querida { font: 400 2.3rem/1.05 'GV', cursive; color: var(--vino); margin: 2px 0 10px; }
+.msj { font-size: .97rem; line-height: 28px; color: #5A3446; white-space: pre-line; }
 .msj b { color: var(--vino); font-weight: 600; }
-.firma { font: 400 1.9rem 'GV', cursive; color: var(--ciruela); text-align: right; margin-top: 10px; }
-.firma small { display: block; font: italic .85rem 'Lora', serif; color: #9B7287; }
-/* polaroid con cinta */
-.pola { position: relative; width: 66%; margin: 6px auto 20px; background: #fff; padding: 10px 10px 34px; transform: rotate(-3deg); box-shadow: 0 8px 18px rgba(80,30,50,.2); }
+.firma { font: 400 1.75rem/1.1 'GV', cursive; color: var(--ciruela); text-align: right; margin-top: 6px; }
+.firma small { display: block; font: italic .78rem 'Lora', serif; color: #9B7287; margin-top: 2px; }
+/* polaroid pegada en la esquina */
+.pola { position: absolute; top: 18px; right: 16px; width: 36%; background: #fff; padding: 7px 7px 24px; transform: rotate(5deg); box-shadow: 0 8px 16px rgba(80,30,50,.22); z-index: 2; }
 .pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F6E3EA; }
-.pola span { position: absolute; bottom: 8px; left: 0; right: 0; font: 400 1.25rem 'GV', cursive; color: var(--ciruela); }
-.pola::before { content: ''; position: absolute; top: -12px; left: 50%; width: 86px; height: 24px; transform: translateX(-50%) rotate(4deg); background: rgba(240,180,200,.75);
+.pola span { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font: 400 1.05rem 'GV', cursive; color: var(--ciruela); }
+.pola::before { content: ''; position: absolute; top: -10px; left: 50%; width: 64px; height: 20px; transform: translateX(-50%) rotate(-6deg); background: rgba(240,180,200,.8);
   background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 5px, transparent 5px 10px); }
 /* la voz */
-.voz { display: flex; align-items: center; gap: 12px; margin: 4px auto 18px; padding: 10px 16px 10px 10px; border-radius: 999px; background: linear-gradient(135deg, #FBE3EB, #F6D2DE); border: 0; cursor: pointer; width: fit-content; color: var(--vino); font: 13px 'Pop', sans-serif; }
-.voz .play { width: 40px; height: 40px; border-radius: 50%; background: var(--vino); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; box-shadow: 0 4px 10px rgba(142,47,82,.35); }
-.ondas { display: flex; align-items: center; gap: 3px; height: 26px; }
+.voz { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 7px 14px 7px 7px; border-radius: 999px; background: linear-gradient(135deg, #FBE3EB, #F6D2DE); border: 0; cursor: pointer; width: fit-content; color: var(--vino); font: 12.5px 'Pop', sans-serif; }
+.voz .play { width: 34px; height: 34px; border-radius: 50%; background: var(--vino); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 4px 10px rgba(142,47,82,.35); }
+.ondas { display: flex; align-items: center; gap: 3px; height: 22px; }
 .ondas i { width: 3px; border-radius: 3px; background: var(--vino); opacity: .55; height: 30%; }
 .voz.suena .ondas i { animation: onda .9s ease-in-out infinite; }
 @keyframes onda { 50% { height: 100%; opacity: .9; } }
 /* el final: de Nació la Reina */
-.de { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgba(201,165,90,.6); font: 12.5px/1.6 'Pop', sans-serif; color: #8A6378; }
+.de { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(201,165,90,.6); font: 11.5px/1.5 'Pop', sans-serif; color: #8A6378; text-align: center; }
 .de b { color: var(--vino); }
-.botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-.btn { border: 0; border-radius: 999px; padding: 11px 18px; font: 13px 'Pop', sans-serif; cursor: pointer; text-decoration: none; }
+.botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.btn { border: 0; border-radius: 999px; padding: 9px 16px; font: 12.5px 'Pop', sans-serif; cursor: pointer; text-decoration: none; }
 .btn.uno { background: var(--vino); color: #fff; box-shadow: 0 6px 14px -4px rgba(142,47,82,.5); }
 .btn.dos { background: #fff; color: var(--vino); border: 1.5px solid var(--rosa); }
+/* el sobre se queda abajo, debajo de la carta */
+.saliendo .sobre { transform: translateY(calc(50dvh - 50%)) scale(.92); }
+.saliendo .para, .saliendo .toca { opacity: 0; transform: translateY(-20px); }
+.saliendo .carta-asoma { opacity: 0; transition: opacity .01s; }
 
 /* ---------- lluvia de flores ---------- */
-.lluvia { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.lluvia { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
 .lluvia img { position: absolute; top: -140px; animation: cae linear forwards; filter: drop-shadow(0 4px 6px rgba(90,30,50,.18)); }
 @keyframes cae { to { transform: translate(var(--x), 125vh) rotate(var(--r)); } }
 .petalo { position: absolute; top: -20px; width: 14px; height: 18px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #F9C7D6, #E58DAA); animation: cae linear forwards; opacity: .9; }
@@ -119,23 +124,23 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
 </div>
 
 <div class="carta" id="carta">
-  <div class="hoja">
-    <div class="corona">👑</div>
-    <div class="querida">Querida María,</div>
+  <div class="hoja" id="hoja"><div class="dentro">
     <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""><span>tú y yo</span></div>
-    <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas">
-      <i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.15s"></i>
-    </span><span>Escucha tu carta</span></button>
+    <div class="cabeza">
+      <div class="corona">👑</div>
+      <div class="querida">Querida<br>María,</div>
+      <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas">
+        <i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.4s"></i>
+      </span><span>Escúchala</span></button>
+    </div>
     <p class="msj">Hoy quiero recordarte algo que a veces olvidas: <b>naciste reina</b>.
-
-No por lo que tienes, ni por lo que haces por los demás, sino por quien eres. Por tu corazón grande, por cómo te levantas cada vez que la vida te tumba, y por esa luz tuya que ilumina a todos los que te rodean.
-
-Gracias por existir en mi vida. Que este día te recuerde lo valiosa que eres. 🌸</p>
+Por tu corazón grande, por cómo te levantas cada vez que la vida te tumba, y por esa luz tuya que ilumina a todos.
+Gracias por existir en mi vida. 🌸</p>
     <div class="firma">Con amor, Ana<small>24 de diciembre de 2026</small></div>
-    <div class="de">Este regalo te lo envió <b>Ana</b> con <b>Nació la Reina</b> 👑<br>la app para cuidarte, quererte y florecer.
+    <div class="de">Te lo envió <b>Ana</b> con <b>Nació la Reina</b> 👑
       <div class="botones"><a class="btn uno" href="/" onclick="return false">Descubrir la app</a><a class="btn dos" href="#" onclick="return false">💌 Regalar a otra reina</a></div>
     </div>
-  </div>
+  </div></div>
 </div>
 
 <div class="lluvia" id="lluvia"></div>
@@ -173,14 +178,21 @@ function lluvia(n, dur) {
     L.appendChild(el); setTimeout(() => el.remove(), dur * 2600);
   }
 }
-const sobre = document.getElementById('sobre');
+const sobre = document.getElementById('sobre'), hoja = document.getElementById('hoja');
+function desplegar() {
+  // la cartita que asoma del sobre se convierte en la carta grande (crece desde ahí mismo)
+  const a = sobre.querySelector('.carta-asoma').getBoundingClientRect(), b = hoja.getBoundingClientRect();
+  hoja.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  hoja.style.opacity = 1; hoja.getBoundingClientRect();
+  document.getElementById('escena').classList.add('saliendo'); document.getElementById('carta').classList.add('ver');
+  requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; setTimeout(() => hoja.classList.add('lista'), 200); });
+}
 sobre.onclick = () => {
   if (sobre.classList.contains('abierto')) return;
   sobre.classList.add('abierto');
   document.querySelector('.toca').style.opacity = 0;
-  setTimeout(() => lluvia(34, 4.2), 650);
-  setTimeout(() => document.getElementById('escena').classList.add('saliendo'), 2400);
-  setTimeout(() => document.getElementById('carta').classList.add('ver'), 3300);
+  setTimeout(() => lluvia(30, 4), 650);
+  setTimeout(desplegar, 2150);
 };
 // en la versión de verdad aquí suena la voz leyendo la carta con su nombre
 document.getElementById('voz').onclick = e => { const b = e.currentTarget; b.classList.toggle('suena'); b.querySelector('.play').textContent = b.classList.contains('suena') ? '❚❚' : '▶'; };
