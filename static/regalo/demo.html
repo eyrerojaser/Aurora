@@ -29,29 +29,25 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
 .toca { margin-top: 22px; font: 13px 'Pop', sans-serif; color: var(--ciruela); opacity: .8; animation: late 2s ease-in-out infinite; transition: opacity .4s; }
 @keyframes late { 50% { opacity: .35; } }
 
-/* ---------- el sobre ---------- */
-.sobre { position: relative; width: min(340px, 86vw); aspect-ratio: 1.45; perspective: 1200px; cursor: pointer; transition: transform .9s cubic-bezier(.5,0,.2,1); }
-.sobre .cuerpo { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(160deg, #FFFBF5, #F6E7D8); box-shadow: 0 22px 40px -14px rgba(110,40,70,.45), inset 0 0 0 1px rgba(201,165,90,.35); }
-.sobre .solapa-baja { position: absolute; inset: 0; border-radius: 10px; z-index: 4; pointer-events: none;
-  background: linear-gradient(200deg, #FCF1E6, #F0DDCB); clip-path: polygon(0 100%, 50% 48%, 100% 100%); filter: drop-shadow(0 -2px 2px rgba(120,70,50,.08)); }
-.sobre .solapa-lados { position: absolute; inset: 0; border-radius: 10px; z-index: 4; pointer-events: none;
-  background: linear-gradient(90deg, #F7E8DA, #FBF2E8 40%, #FBF2E8 60%, #F7E8DA); clip-path: polygon(0 0, 50% 52%, 0 100%, 100% 100%, 50% 52%, 100% 0, 100% 100%, 0 100%); }
-.sobre .solapa { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 6; transform-origin: top; transition: transform .9s cubic-bezier(.6,0,.3,1) .35s, z-index 0s .8s;
-  background: linear-gradient(180deg, #FBEFE3, #EFD9C4); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 10px 10px 0 0; }
-.sobre .solapa::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(180deg, transparent 60%, rgba(140,80,60,.12)); }
+/* ---------- el sobre (vino tinto con sello dorado) ---------- */
+.sobre { position: relative; width: min(350px, 88vw); aspect-ratio: 900 / 569; perspective: 1400px; cursor: pointer; transition: transform .9s cubic-bezier(.5,0,.2,1); filter: drop-shadow(0 22px 26px rgba(90,15,35,.35)); }
+.sobre > img, .solapa img { position: absolute; left: 0; top: 0; width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.s-atras { z-index: 1; } .s-frente { z-index: 4; pointer-events: none; }
+.solapa { position: absolute; left: 0; top: 0; width: 100%; height: 75.04%; z-index: 6; transform-origin: 50% 0; transform-style: preserve-3d;
+  transition: transform .95s cubic-bezier(.6,0,.3,1) .35s, z-index 0s .85s; filter: drop-shadow(0 3px 3px rgba(60,5,20,.35)); }
+.solapa img { height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.solapa .dorso { transform: rotateX(180deg); }
 /* la cartita adentro */
-.sobre .carta-asoma { position: absolute; left: 7%; right: 7%; top: 8%; height: 84%; z-index: 2; border-radius: 6px; background: #FFFDF9;
-  box-shadow: 0 2px 6px rgba(0,0,0,.08); transition: transform 1s cubic-bezier(.3,.8,.3,1) 1.05s; display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; }
+.sobre .carta-asoma { position: absolute; left: 6%; right: 6%; top: 5%; height: 86%; z-index: 2; border-radius: 3px; background: #FBF5EA;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform 1s cubic-bezier(.3,.8,.3,1) 1.05s; display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; }
 .sobre .carta-asoma span { font: 400 1.6rem 'GV', cursive; color: var(--vino); }
-/* el sello de cera */
-.lacre { position: absolute; left: 50%; top: 58%; width: 74px; height: 74px; transform: translate(-50%, -50%); z-index: 8; transition: opacity .4s .5s; }
-.lacre .mitad { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.5,0,.8,.6), opacity .8s; }
+/* el sello dorado */
+.lacre { position: absolute; left: 38.67%; top: 44.46%; width: 21.56%; height: 35.3%; z-index: 8; }
+.lacre img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.5,0,.8,.6), opacity .8s; filter: drop-shadow(0 3px 4px rgba(60,10,20,.45)); }
 .lacre .izq { clip-path: polygon(0 0, 54% 0, 44% 38%, 56% 62%, 46% 100%, 0 100%); }
 .lacre .der { clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 38%); }
-.lacre svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(90,20,40,.35)); }
 .sobre:not(.abierto):hover .lacre { animation: lat 1.2s ease-in-out infinite; }
-@keyframes lat { 50% { transform: translate(-50%, -50%) scale(1.06); } }
-
+@keyframes lat { 50% { transform: scale(1.06); } }
 /* al abrir */
 .abierto .lacre .izq { transform: translate(-30px, 70px) rotate(-40deg); opacity: 0; }
 .abierto .lacre .der { transform: translate(30px, 80px) rotate(35deg); opacity: 0; }
@@ -119,15 +115,11 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
 <div class="escena" id="escena">
   <div class="para"><small>Un regalo para ti</small><h1>María, tienes una carta</h1></div>
   <div class="sobre" id="sobre" role="button" aria-label="Abrir la carta">
-    <div class="cuerpo"></div>
+    <img class="s-atras" src="/static/regalo/sobre-atras.webp" alt="">
     <div class="carta-asoma"><span>Para María</span></div>
-    <div class="solapa-lados"></div>
-    <div class="solapa-baja"></div>
-    <div class="solapa"></div>
-    <div class="lacre">
-      <div class="mitad izq"><svg viewBox="0 0 100 100"><use href="#sello"/></svg></div>
-      <div class="mitad der"><svg viewBox="0 0 100 100"><use href="#sello"/></svg></div>
-    </div>
+    <img class="s-frente" src="/static/regalo/sobre-frente.webp" alt="">
+    <div class="solapa"><img class="cara" src="/static/regalo/sobre-solapa.webp" alt=""><img class="dorso" src="/static/regalo/sobre-solapa-dorso.webp" alt=""></div>
+    <div class="lacre"><img class="izq" src="/static/regalo/sobre-lacre.webp" alt=""><img class="der" src="/static/regalo/sobre-lacre.webp" alt=""></div>
   </div>
   <div class="toca">Toca el sello para abrirla 💌</div>
 </div>
@@ -161,22 +153,7 @@ Gracias por existir en mi vida. Aquí estoy, siempre. 🌸</p>
 
 <div class="lluvia" id="lluvia"></div>
 
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <radialGradient id="cera" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#E06F94"/><stop offset=".55" stop-color="#B83E68"/><stop offset="1" stop-color="#7E1F44"/></radialGradient>
-    <radialGradient id="cera2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#C9547E"/><stop offset="1" stop-color="#8C2850"/></radialGradient>
-    <symbol id="sello" viewBox="0 0 100 100">
-      <path d="M50 3 C 62 4, 70 2, 78 9 C 88 14, 92 22, 95 32 C 99 42, 96 52, 97 60 C 96 72, 90 80, 82 88 C 72 95, 62 97, 50 97 C 38 98, 28 95, 19 89 C 10 81, 5 72, 4 60 C 2 50, 5 40, 6 32 C 9 22, 14 13, 23 8 C 31 3, 40 4, 50 3 Z" fill="url(#cera)"/>
-      <circle cx="50" cy="50" r="33" fill="url(#cera2)"/>
-      <circle cx="50" cy="50" r="33" fill="none" stroke="#7A1E42" stroke-width="1.5" opacity=".6"/>
-      <circle cx="50" cy="50" r="29" fill="none" stroke="#F3A9C2" stroke-width=".8" stroke-dasharray="1.5 2.5" opacity=".7"/>
-      <path d="M33 58 L 30 40 L 40 48 L 50 34 L 60 48 L 70 40 L 67 58 Z" fill="#E7A4BD" stroke="#7A1E42" stroke-width="1.2" stroke-linejoin="round"/>
-      <rect x="33" y="59" width="34" height="5" rx="1.5" fill="#E7A4BD" stroke="#7A1E42" stroke-width="1.2"/>
-      <circle cx="30" cy="39" r="2.4" fill="#F6C6D6"/><circle cx="50" cy="33" r="2.6" fill="#F6C6D6"/><circle cx="70" cy="39" r="2.4" fill="#F6C6D6"/>
-      <path d="M22 26 C 30 16, 44 12, 54 14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".35"/>
-    </symbol>
-  </defs>
-</svg>
+
 
 <script>
 if (/letra=2/.test(location.search)) document.body.classList.add('letra2');
