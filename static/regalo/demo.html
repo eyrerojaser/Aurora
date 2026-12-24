@@ -10,6 +10,8 @@
 @font-face { font-family: 'Lora'; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Lora'; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Mano'; src: url('/static/fonts/Caveat-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Mano2'; src: url('/static/fonts/DancingScript-500.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Pop'; src: url('/journal/Poppins-Regular.ttf') format('truetype'); font-display: swap; }
 :root { --vino: #8E2F52; --ciruela: #7A3E6E; --rosa: #E8A3BA; --crema: #FFF8F0; --oro: #C9A55A; }
 * { box-sizing: border-box; margin: 0; }
@@ -57,22 +59,29 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
 .abierto .carta-asoma { transform: translateY(-62%); }
 
 /* ---------- la carta abierta (sale del sobre y se despliega) ---------- */
-.carta { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: center; padding: 18px 12px 70px; pointer-events: none; }
+.carta { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: safe center; overflow-y: auto; padding: 18px 12px 70px; pointer-events: none; }
 .carta.ver { pointer-events: auto; }
-.hoja { position: relative; width: min(430px, 94vw); background: #FFFDF8; border-radius: 6px; padding: 26px 22px 18px; text-align: left; opacity: 0; transform-origin: 0 0;
-  box-shadow: 0 26px 50px -18px rgba(110,40,70,.45);
-  background-image: linear-gradient(180deg, transparent 33.1%, rgba(160,110,120,.07) 33.3%, transparent 34%, transparent 66.4%, rgba(160,110,120,.07) 66.6%, transparent 67.3%), repeating-linear-gradient(transparent 0 27px, rgba(232,163,186,.25) 27px 28px); background-position: 0 0, 0 108px; }
+.hoja { position: relative; width: min(430px, 94vw); border-radius: 3px; padding: 24px 24px 18px; text-align: left; opacity: 0; transform-origin: 0 0;
+  box-shadow: 0 1px 1px rgba(120,80,60,.12), 0 26px 50px -18px rgba(110,40,70,.45);
+  background-color: #FBF5EA;
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.65), rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse at 100% 100%, rgba(196,160,120,.22), transparent 45%),
+    radial-gradient(ellipse at 0% 0%, rgba(196,160,120,.16), transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
 .hoja.crece { transition: transform .95s cubic-bezier(.25,.8,.25,1), border-radius .95s; }
-.hoja::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid rgba(201,165,90,.5); border-radius: 3px; pointer-events: none; }
+.hoja::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 49.6%, rgba(150,110,90,.10) 50%, rgba(255,255,255,.5) 50.4%, transparent 51.5%); } /* el doblez de la carta */
 .hoja .dentro { opacity: 0; transition: opacity .7s .55s; }
 .hoja.lista .dentro { opacity: 1; }
-.cabeza { padding-right: 38%; min-height: 128px; }
+.cabeza { padding-right: 38%; min-height: 150px; }
 .corona { font-size: 20px; }
 .querida { font: 400 2.3rem/1.05 'GV', cursive; color: var(--vino); margin: 2px 0 10px; }
-.msj { font-size: .97rem; line-height: 28px; color: #5A3446; white-space: pre-line; }
-.msj b { color: var(--vino); font-weight: 600; }
-.firma { font: 400 1.75rem/1.1 'GV', cursive; color: var(--ciruela); text-align: right; margin-top: 6px; }
-.firma small { display: block; font: italic .78rem 'Lora', serif; color: #9B7287; margin-top: 2px; }
+.msj { font: 500 1.32rem/1.32 'Mano', cursive; color: #4E2A40; white-space: pre-line; } .letra2 .msj { font: 500 1.12rem/1.5 'Mano2', cursive; }
+.fecha { font: 500 1.05rem 'Mano', cursive; color: #8A6378; }
+.prensada { position: absolute; left: 14px; bottom: 74px; width: 64px; transform: rotate(-24deg); opacity: .85; filter: sepia(.35) saturate(.8); pointer-events: none; }
+.msj b { color: var(--vino); font-weight: 500; }
+.firma { font: 400 1.9rem/1.1 'GV', cursive; color: var(--ciruela); text-align: right; margin-top: 6px; }
+.firma small { display: block; font: 500 1rem 'Mano', cursive; color: #9B7287; margin-top: 2px; }
 /* polaroid pegada en la esquina */
 .pola { position: absolute; top: 18px; right: 16px; width: 36%; background: #fff; padding: 7px 7px 24px; transform: rotate(5deg); box-shadow: 0 8px 16px rgba(80,30,50,.22); z-index: 2; }
 .pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F6E3EA; }
@@ -127,16 +136,23 @@ body::before { content: ''; position: fixed; inset: 0; opacity: .32; pointer-eve
   <div class="hoja" id="hoja"><div class="dentro">
     <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""><span>tú y yo</span></div>
     <div class="cabeza">
-      <div class="corona">👑</div>
+      <div class="fecha">24 de diciembre, 2026</div>
       <div class="querida">Querida<br>María,</div>
       <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas">
         <i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.4s"></i>
       </span><span>Escúchala</span></button>
     </div>
-    <p class="msj">Hoy quiero recordarte algo que a veces olvidas: <b>naciste reina</b>.
-Por tu corazón grande, por cómo te levantas cada vez que la vida te tumba, y por esa luz tuya que ilumina a todos.
-Gracias por existir en mi vida. 🌸</p>
-    <div class="firma">Con amor, Ana<small>24 de diciembre de 2026</small></div>
+    <p class="msj">Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas.
+
+Hoy quise detenerme un momento para decirte lo que pocas veces te digo: te admiro. Admiro cómo cuidas a los que amas, cómo sigues adelante aunque estés cansada, y cómo siempre tienes una palabra bonita para los demás.
+
+Pero no se te olvide que tú también mereces ese cuidado. Mereces descansar, que te abracen, que te celebren. Mereces mirarte al espejo y ver a la mujer increíble que yo veo.
+
+<b>Naciste reina, María.</b> No por lo que tienes, sino por quien eres.
+
+Gracias por existir en mi vida. Aquí estoy, siempre. 🌸</p>
+    <img class="prensada" src="/static/images/bucaro/manzanilla.webp" alt="">
+    <div class="firma">Con todo mi cariño,<br>Ana</div>
     <div class="de">Te lo envió <b>Ana</b> con <b>Nació la Reina</b> 👑
       <div class="botones"><a class="btn uno" href="/" onclick="return false">Descubrir la app</a><a class="btn dos" href="#" onclick="return false">💌 Regalar a otra reina</a></div>
     </div>
@@ -163,6 +179,7 @@ Gracias por existir en mi vida. 🌸</p>
 </svg>
 
 <script>
+if (/letra=2/.test(location.search)) document.body.classList.add('letra2');
 const FLORES = ['rosa', 'peonia', 'ranunculo', 'rosadurazno', 'anemona', 'hortensia', 'lisianto', 'alheli'];
 function lluvia(n, dur) {
   const L = document.getElementById('lluvia');
