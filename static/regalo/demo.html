@@ -3,99 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tienes una carta 💌 · Nació la Reina</title>
+<title>Tienes una carta · Nació la Reina</title>
 <meta name="robots" content="noindex">
 <style>
 @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Mano'; src: url('/static/fonts/Caveat-500.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Pop'; src: url('/journal/Poppins-Regular.ttf') format('truetype'); font-display: swap; }
-:root { --vino: #7E1F3A; --ciruela: #6E2E54; --oro: #B8913F; --tinta: #3F2234; }
+@font-face { font-family: 'CG'; font-weight: 500; src: url('/static/fonts/Cormorant-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 500; font-style: italic; src: url('/static/fonts/Cormorant-500i.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 600; src: url('/static/fonts/Cormorant-600.woff2') format('woff2'); font-display: swap; }
+:root { --vino: #6E1A33; --oro: #A8823F; --oro2: #C9A86A; --tinta: #2E1E25; --gris: #7A6A64; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
-body { font-family: 'Pop', sans-serif; color: var(--tinta); overflow: hidden; min-height: 100dvh;
-  background: radial-gradient(ellipse at 50% 35%, #FFF8F4 0, #F8E6E6 55%, #EFD3D8 100%); }
-body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .5;
-  background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 75% 75%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px); background-size: 40px 40px; }
+body { font-family: 'CG', Georgia, serif; color: var(--tinta); overflow: hidden; min-height: 100dvh; background: #ECE5DB url('/static/regalo/lino.webp') repeat; background-size: 256px; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,252,246,.55) 0, rgba(255,252,246,0) 60%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(70,45,35,.16) 100%); }
 
 /* ---------- 1) el sobre cerrado ---------- */
 .escena { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-.para { text-align: center; margin-bottom: 28px; transition: opacity .6s, transform .6s; }
-.para small { display: block; font: 600 11px 'Pop', sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); }
-.para h1 { font: 400 clamp(2.5rem, 10.5vw, 3.4rem)/1.1 'GV', cursive; color: var(--vino); margin-top: 6px; }
-.toca { margin-top: 26px; font: 13px 'Pop', sans-serif; color: var(--ciruela); animation: late 2s ease-in-out infinite; transition: opacity .4s; }
-@keyframes late { 50% { opacity: .4; } }
-.sobre { position: relative; width: min(350px, 86vw); aspect-ratio: 900 / 569; perspective: 1400px; cursor: pointer; transition: transform 1s cubic-bezier(.5,0,.2,1), opacity .8s;
-  filter: drop-shadow(0 22px 26px rgba(90,15,35,.33)); }
+.para { text-align: center; margin-bottom: 30px; transition: opacity 1s ease, transform 1s ease; }
+.para small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: var(--oro); }
+.para h1 { font: 400 clamp(2.4rem, 10vw, 3.3rem)/1.1 'GV', cursive; color: var(--vino); margin-top: 8px; }
+.toca { margin-top: 30px; font: italic 500 16px 'CG', serif; color: var(--gris); letter-spacing: .02em; animation: late 3s ease-in-out infinite; transition: opacity .6s; }
+@keyframes late { 50% { opacity: .45; } }
+.sobre { position: relative; width: min(340px, 84vw); aspect-ratio: 900 / 569; perspective: 1600px; cursor: pointer; transition: transform 1.4s cubic-bezier(.45,0,.2,1), opacity 1.1s ease;
+  filter: drop-shadow(0 2px 2px rgba(50,10,20,.25)) drop-shadow(0 22px 28px rgba(60,20,25,.28)); }
 .sobre > img, .solapa img { position: absolute; left: 0; top: 0; width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .s-atras { z-index: 1; } .s-frente { z-index: 4; pointer-events: none; }
 .solapa { position: absolute; left: 0; top: 0; width: 100%; height: 75.04%; z-index: 6; transform-origin: 50% 0; transform-style: preserve-3d;
-  transition: transform .95s cubic-bezier(.6,0,.3,1) .35s, z-index 0s .85s; filter: drop-shadow(0 3px 3px rgba(60,5,20,.35)); }
+  transition: transform 1.35s cubic-bezier(.55,0,.25,1) .55s, z-index 0s 1.2s; filter: drop-shadow(0 3px 3px rgba(60,5,20,.3)); }
 .solapa img { height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .solapa .dorso { transform: rotateX(180deg); }
-.asoma { position: absolute; left: 7%; right: 7%; top: 6%; height: 84%; z-index: 2; border-radius: 3px; background: #FBF6EC; box-shadow: 0 2px 6px rgba(0,0,0,.2);
-  transition: transform 1s cubic-bezier(.3,.8,.3,1) 1s; display: flex; justify-content: center; padding-top: 10px; }
-.asoma span { font: 400 1.55rem 'GV', cursive; color: var(--vino); }
+.asoma { position: absolute; left: 7%; right: 7%; top: 6%; height: 84%; z-index: 2; background: url('/static/regalo/papel.webp') center / 100% 100%;
+  transition: transform 1.4s cubic-bezier(.3,.7,.25,1) 1.5s; display: flex; justify-content: center; padding-top: 12px; }
+.asoma span { font: 400 1.5rem 'GV', cursive; color: var(--vino); }
 .lacre { position: absolute; left: 38.67%; top: 44.46%; width: 21.56%; height: 35.3%; z-index: 8; }
-.lacre img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.5,0,.8,.6), opacity .8s; filter: drop-shadow(0 3px 4px rgba(60,10,20,.45)); }
+.lacre img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 1s cubic-bezier(.4,0,.6,1), opacity .9s ease .15s; filter: drop-shadow(0 3px 4px rgba(60,10,20,.4)); }
 .lacre .izq { clip-path: polygon(0 0, 54% 0, 44% 38%, 56% 62%, 46% 100%, 0 100%); }
 .lacre .der { clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 38%); }
-.sobre:not(.abierto) .lacre { animation: lat 1.6s ease-in-out infinite; }
-@keyframes lat { 50% { transform: scale(1.06); } }
-.abierto .lacre .izq { transform: translate(-30px, 70px) rotate(-40deg); opacity: 0; }
-.abierto .lacre .der { transform: translate(30px, 80px) rotate(35deg); opacity: 0; }
+.sobre:not(.abierto) .lacre { animation: brilla 3s ease-in-out infinite; }
+@keyframes brilla { 50% { filter: brightness(1.08); } }
+.abierto .lacre .izq { transform: translate(-14px, 10px) rotate(-9deg); opacity: 0; }
+.abierto .lacre .der { transform: translate(14px, 12px) rotate(8deg); opacity: 0; }
 .abierto .solapa { transform: rotateX(180deg); z-index: 1; }
-.abierto .asoma { transform: translateY(-58%); }
-.fuera .para, .fuera .toca { opacity: 0; transform: translateY(-16px); }
-.fuera .sobre { opacity: 0; transform: translateY(30px) scale(.94); }
+.abierto .asoma { transform: translateY(-56%); }
+.fuera .para, .fuera .toca { opacity: 0; transform: translateY(-12px); }
+.sobre.abierto ~ .toca { animation: none; opacity: 0; }
+.fuera .sobre { opacity: 0; transform: translateY(24px) scale(.96); }
 
-/* ---------- 2) la carta abierta, con las flores alrededor ---------- */
-.mesa { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 16px; pointer-events: none; }
+/* ---------- 2) la carta ---------- */
+.mesa { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 16px; pointer-events: none; }
 .mesa.ver { pointer-events: auto; }
-.marco { position: relative; width: min(360px, 82vw); }
-.hoja { position: relative; z-index: 3; width: 100%; aspect-ratio: 0.72; container-type: inline-size; border-radius: 2px; opacity: 0; transform-origin: 0 0;
-  padding: 7cqw 7cqw 6cqw; background: #FCF8F0; box-shadow: 0 1px 2px rgba(120,80,60,.15), 0 24px 44px -16px rgba(90,20,45,.45);
-  background-image: radial-gradient(ellipse at 50% 35%, #FFFEFA 0, rgba(255,254,250,0) 70%), radial-gradient(ellipse at 100% 100%, rgba(205,175,140,.2), transparent 50%); }
-.hoja.crece { transition: transform .95s cubic-bezier(.25,.8,.25,1); }
-.hoja::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2.4cqw; pointer-events: none; z-index: 0;
-  background: linear-gradient(180deg, rgba(150,110,90,.08), rgba(255,255,255,.6) 45%, transparent); } /* el doblez */
-.hoja .dentro { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; opacity: 0; transition: opacity .7s .5s; }
+.marco { position: relative; width: min(370px, 86vw); }
+.hoja { position: relative; z-index: 3; width: 100%; aspect-ratio: 0.72; container-type: inline-size; opacity: 0; transform-origin: 0 0;
+  background: url('/static/regalo/papel.webp') center / 100% 100% no-repeat; padding: 9cqw 9cqw 7.5cqw;
+  filter: drop-shadow(0 1px 1px rgba(60,40,30,.16)) drop-shadow(0 14px 22px rgba(60,30,30,.20)); }
+.hoja.crece { transition: transform 1.25s cubic-bezier(.22,.7,.2,1); }
+.dentro { height: 100%; display: flex; flex-direction: column; opacity: 0; transition: opacity 1.2s ease .55s; }
 .hoja.lista .dentro { opacity: 1; }
-.pola { position: absolute; top: 4cqw; right: 5cqw; width: 25%; background: #fff; padding: 2cqw 2cqw 5.5cqw; transform: rotate(5deg); box-shadow: 0 2cqw 4cqw rgba(80,30,50,.22); z-index: 2; }
-.pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F6E3EA; }
-.pola span { position: absolute; bottom: 1.2cqw; left: 0; right: 0; text-align: center; font: 500 4.4cqw 'Mano', cursive; color: var(--ciruela); }
-.pola::before { content: ''; position: absolute; top: -3cqw; left: 50%; width: 17cqw; height: 5.5cqw; transform: translateX(-50%) rotate(-6deg); background: rgba(232,176,196,.85);
-  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 1.5cqw, transparent 1.5cqw 3cqw); }
-.fecha { font: 500 4.8cqw 'Mano', cursive; color: #6E4A5E; }
-.querida { font: 400 10.5cqw/1 'GV', cursive; color: var(--vino); margin: 1.5cqw 0 3cqw; padding-right: 28%; }
-.msj { font: 500 6cqw/1.2 'Mano', cursive; color: #2E1626; white-space: pre-line; flex: 1; }
-.msj b { color: var(--vino); font-weight: 500; }
-.firma { font: 400 8cqw/1.05 'GV', cursive; color: var(--ciruela); text-align: right; }
-.voz { display: inline-flex; align-items: center; gap: 2.5cqw; margin-bottom: 3cqw; padding: 1.6cqw 4cqw 1.6cqw 1.6cqw; border-radius: 999px; border: 0; cursor: pointer; width: fit-content;
-  background: #F6E2E8; color: var(--vino); font: 3.4cqw 'Pop', sans-serif; }
-.voz .play { width: 8cqw; height: 8cqw; border-radius: 50%; background: var(--vino); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 3.2cqw; }
-.ondas { display: flex; align-items: center; gap: .8cqw; height: 5cqw; }
-.ondas i { width: .8cqw; border-radius: 1cqw; background: var(--vino); opacity: .5; height: 30%; }
-.voz.suena .ondas i { animation: onda .9s ease-in-out infinite; }
-@keyframes onda { 50% { height: 100%; opacity: .9; } }
-/* flores que salen del sobre y se quedan alrededor de la carta */
-.flor { position: absolute; z-index: 2; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(80,20,40,.22)); animation: sale 1.25s cubic-bezier(.2,1.25,.4,1) both; }
-@keyframes sale { from { transform: translate(var(--dx), var(--dy)) rotate(var(--r0)) scale(.15); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(var(--r)); opacity: 1; } }
-.petalo { position: fixed; z-index: 4; width: 12px; height: 16px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #F7C5D4, #DD7F9F); pointer-events: none;
-  animation: vuela 2.6s cubic-bezier(.2,.7,.4,1) forwards; }
-@keyframes vuela { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--g)); opacity: 0; } }
-.pie { text-align: center; font: 12px/1.5 'Pop', sans-serif; color: #5E3A4E; background: rgba(255,248,245,.9); border-radius: 18px; padding: 8px 12px 10px; backdrop-filter: blur(3px); opacity: 0; transform: translateY(10px); transition: opacity .7s 1s, transform .7s 1s; position: relative; z-index: 5; }
+.cabeza { display: grid; grid-template-columns: 1fr 26cqw; gap: 4cqw; align-items: start; }
+.fecha { font: italic 500 4.6cqw 'CG', serif; color: var(--gris); letter-spacing: .01em; }
+.querida { font: 400 10.6cqw/1 'GV', cursive; color: var(--vino); margin: 2.2cqw 0 3.6cqw; }
+/* foto en marco de arco con filete dorado */
+.foto { position: relative; margin-top: 1cqw; aspect-ratio: 4 / 5; border-radius: 50% 50% 2px 2px / 34% 34% 2px 2px; padding: 1.3cqw; background: #FFFDF8;
+  box-shadow: 0 0 0 .35cqw var(--oro2), 0 2cqw 4cqw -1cqw rgba(60,30,30,.35); }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+/* reproductor delicado */
+.voz { display: flex; align-items: center; gap: 3cqw; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: var(--oro); font: inherit; }
+.voz .circ { flex: none; width: 9cqw; height: 9cqw; border-radius: 50%; border: .35cqw solid var(--oro2); display: flex; align-items: center; justify-content: center; transition: background .4s; }
+.voz .circ svg { width: 3cqw; height: 3cqw; fill: var(--oro); margin-left: .4cqw; }
+.voz.suena .circ { background: rgba(201,168,106,.12); } .voz.suena .circ svg { margin-left: 0; }
+.voz .txt { display: flex; flex-direction: column; gap: 1.4cqw; }
+.voz .et { font: 600 3.3cqw 'CG', serif; letter-spacing: .26em; text-transform: uppercase; color: var(--oro); }
+.voz .linea { position: relative; width: 31cqw; height: .3cqw; background: rgba(168,130,63,.28); border-radius: 1cqw; }
+.voz .linea i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--oro); border-radius: inherit; }
+.voz.suena .linea i { animation: avanza 42s linear forwards; }
+@keyframes avanza { to { width: 100%; } }
+.voz .t { font: italic 500 3.8cqw 'CG', serif; color: var(--gris); }
+.orn { display: flex; align-items: center; gap: 2.5cqw; margin: 4.4cqw 0 3.6cqw; color: var(--oro2); }
+.orn::before, .orn::after { content: ''; flex: 1; height: .25cqw; background: linear-gradient(90deg, transparent, var(--oro2), transparent); }
+.orn span { font-size: 2.6cqw; }
+.msj { flex: 1; font: 500 5.75cqw/1.38 'CG', serif; color: var(--tinta); }
+.msj p + p { margin-top: 2.6cqw; }
+.msj em { font-style: italic; color: var(--vino); }
+.firma { text-align: right; }
+.firma small { display: block; font: italic 500 4.4cqw 'CG', serif; color: var(--gris); }
+.firma span { font: 400 9.6cqw/1 'GV', cursive; color: var(--vino); }
+/* unas pocas flores, que aparecen suavecito detrás de la carta */
+.flor { position: absolute; z-index: 1; pointer-events: none; opacity: 0; filter: drop-shadow(0 6px 8px rgba(60,30,30,.18)); animation: aparece 2.2s cubic-bezier(.25,.6,.3,1) forwards; }
+@keyframes aparece { from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } to { opacity: 1; transform: rotate(var(--r)); } }
+/* pie */
+.pie { position: relative; z-index: 5; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity 1s ease 1.4s, transform 1s ease 1.4s; }
 .mesa.ver .pie { opacity: 1; transform: none; }
-.pie b { color: var(--vino); }
-.botones { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-.btn { border: 0; border-radius: 999px; padding: 10px 16px; font: 12.5px 'Pop', sans-serif; cursor: pointer; text-decoration: none; }
-.btn.uno { background: var(--vino); color: #fff; box-shadow: 0 6px 14px -4px rgba(126,31,58,.5); }
-.btn.dos { background: rgba(255,255,255,.85); color: var(--vino); border: 1.5px solid #E3B3C3; }
-@media (prefers-reduced-motion: reduce) { .flor, .petalo { animation: none; } }
+.pie p { font: italic 500 15px 'CG', serif; color: var(--gris); }
+.pie p b { font-style: normal; font-weight: 600; color: var(--vino); }
+.botones { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.btn { border: 0; padding: 12px 16px; white-space: nowrap; font: 600 12px 'CG', serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; text-decoration: none; border-radius: 2px; }
+.btn.uno { background: var(--vino); color: #F7EEE4; box-shadow: 0 8px 18px -8px rgba(80,15,35,.6); }
+.btn.dos { background: transparent; color: var(--vino); box-shadow: inset 0 0 0 1px var(--oro2); }
+@media (prefers-reduced-motion: reduce) { .flor { animation: none; opacity: 1; } }
 </style>
 </head>
 <body>
 <div class="escena" id="escena">
-  <div class="para"><small>Un regalo para ti</small><h1>María, tienes una carta</h1></div>
+  <div class="para"><small>Una carta para ti</small><h1>María, tienes una carta</h1></div>
   <div class="sobre" id="sobre" role="button" aria-label="Abrir la carta">
     <img class="s-atras" src="/static/regalo/sobre-atras.webp" alt="">
     <div class="asoma"><span>Para María</span></div>
@@ -103,76 +112,72 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
     <div class="solapa"><img class="cara" src="/static/regalo/sobre-solapa.webp" alt=""><img class="dorso" src="/static/regalo/sobre-solapa-dorso.webp" alt=""></div>
     <div class="lacre"><img class="izq" src="/static/regalo/sobre-lacre.webp" alt=""><img class="der" src="/static/regalo/sobre-lacre.webp" alt=""></div>
   </div>
-  <div class="toca">Toca el sello para abrirla 💌</div>
+  <div class="toca">Toca el sello para abrirla</div>
 </div>
 
 <div class="mesa" id="mesa">
   <div class="marco" id="marco">
     <div class="hoja" id="hoja"><div class="dentro">
-      <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""></div>
-      <div class="fecha">24 de diciembre, 2026</div>
-      <div class="querida">Querida María,</div>
-      <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas"><i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i></span><span>Escúchala</span></button>
-      <p class="msj">Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas.
-
-Admiro cómo cuidas a los que amas y cómo sigues adelante aunque estés cansada. Pero no se te olvide que tú también mereces ese cuidado: descansar, que te abracen, que te celebren.
-
-<b>Naciste reina, María.</b> No por lo que tienes, sino por quien eres.
-
-Gracias por existir en mi vida. Aquí estoy, siempre. 🌸</p>
-      <div class="firma">Con todo mi cariño, Ana</div>
+      <div class="cabeza">
+        <div>
+          <div class="fecha">24 de diciembre de 2026</div>
+          <div class="querida">Querida María,</div>
+          <button class="voz" id="voz" type="button" aria-label="Escuchar la carta">
+            <span class="circ"><svg viewBox="0 0 10 12"><path d="M0 0 L10 6 L0 12 Z"/></svg></span>
+            <span class="txt"><span class="et">Escuchar su voz</span><span class="linea"><i></i></span><span class="t">0:42</span></span>
+          </button>
+        </div>
+        <div class="foto"><img src="/journal/img/ramo-11.webp" alt=""></div>
+      </div>
+      <div class="orn"><span>✦</span></div>
+      <div class="msj">
+        <p>Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas.</p>
+        <p>Admiro cómo cuidas a los que amas y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: descansar, que te abracen, que te celebren.</p>
+        <p><em>Naciste reina, María.</em> No por lo que tienes, sino por quien eres.</p>
+        <p>Gracias por existir en mi vida. Aquí estoy, siempre.</p>
+      </div>
+      <div class="firma"><small>Con todo mi cariño,</small><span>Ana</span></div>
     </div></div>
   </div>
-  <div class="pie">Te la envió <b>Ana</b> con <b>Nació la Reina</b> 👑
-    <div class="botones"><a class="btn uno" href="/" onclick="return false">Descubrir la app</a><a class="btn dos" href="#" onclick="return false">💌 Regalar una carta</a></div>
+  <div class="pie"><p>Una carta de <b>Ana</b> · enviada con <b>Nació la Reina</b></p>
+    <div class="botones"><a class="btn uno" href="/" onclick="return false">Descubrir la app</a><a class="btn dos" href="#" onclick="return false">Enviar una carta</a></div>
   </div>
 </div>
 
 <script>
-// flores que salen del sobre: [flor, lugar alrededor de la carta (x, y en % de la carta), tamaño en % del ancho, giro]
-const MARCO = [
-  ['peonia', -14, -9, 40, -18], ['eucalipto', 10, -15, 30, -40], ['rosa', 86, -10, 38, 16], ['alheli', 106, 14, 22, 24],
-  ['hortensia', -20, 46, 34, -10], ['ranunculo', 104, 56, 30, 12], ['rosadurazno', -14, 92, 38, -14], ['lisianto', 14, 101, 24, -6],
-  ['anemona', 84, 99, 26, 10], ['manzanilla', 106, 86, 28, 28]
+// pocas flores, detrás de la carta: [flor, x, y (en % de la carta), tamaño (% del ancho), giro, de dónde llega]
+const FLORES = [
+  ['eucalipto', -6, -4, 46, -32, [-30, -20]],
+  ['rosa', 101, 64, 36, 14, [30, 20]]
 ];
 const sobre = document.getElementById('sobre'), hoja = document.getElementById('hoja'), marco = document.getElementById('marco');
-
-function salenFlores(desde) {
+function ponerFlores() {
   const m = marco.getBoundingClientRect();
-  MARCO.forEach(([n, x, y, t, r], i) => {
+  FLORES.forEach(([n, x, y, t, r, [dx, dy]], i) => {
     const im = new Image(); im.src = '/static/images/bucaro/' + n + '.webp?v=2'; im.className = 'flor';
-    const w = m.width * t / 100, cx = m.width * x / 100, cy = m.height * y / 100;
-    im.style.width = w + 'px'; im.style.left = (cx - w / 2) + 'px'; im.style.top = (cy - w / 2) + 'px';
-    im.style.setProperty('--dx', (desde.x - m.left - cx) + 'px'); im.style.setProperty('--dy', (desde.y - m.top - cy) + 'px');
-    im.style.setProperty('--r', r + 'deg'); im.style.setProperty('--r0', (r - 60) + 'deg');
-    im.style.animationDelay = (i * 0.07) + 's';
+    const w = m.width * t / 100;
+    im.style.cssText = `width:${w}px;left:${m.width * x / 100 - w / 2}px;top:${m.height * y / 100 - w / 2}px;--r:${r}deg;--dx:${dx}px;--dy:${dy}px;animation-delay:${.5 + i * .35}s`;
     marco.appendChild(im);
   });
-  for (let i = 0; i < 26; i++) {   // pétalos que vuelan desde el sobre
-    const p = document.createElement('div'); p.className = 'petalo';
-    p.style.left = desde.x + 'px'; p.style.top = desde.y + 'px';
-    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 220;
-    p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', (Math.sin(a) * d - 60) + 'px'); p.style.setProperty('--g', (Math.random() * 720 - 360) + 'deg');
-    p.style.animationDelay = (Math.random() * .25) + 's'; p.style.transform = `scale(${.6 + Math.random() * .7})`;
-    document.body.appendChild(p); setTimeout(() => p.remove(), 3200);
-  }
 }
 function desplegar() {
-  // la cartita que asoma del sobre crece y se convierte en la carta (sale del sobre)
-  const a = sobre.querySelector('.asoma').getBoundingClientRect(), b = hoja.getBoundingClientRect(), s = sobre.getBoundingClientRect();
+  // la carta que asoma del sobre crece suavemente hasta su tamaño
+  const a = sobre.querySelector('.asoma').getBoundingClientRect(), b = hoja.getBoundingClientRect();
   hoja.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
   document.getElementById('escena').classList.add('fuera'); document.getElementById('mesa').classList.add('ver');
-  salenFlores({ x: s.left + s.width / 2, y: s.top + s.height * .45 });
-  requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; setTimeout(() => hoja.classList.add('lista'), 150); });
+  ponerFlores();
+  requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; setTimeout(() => hoja.classList.add('lista'), 250); });
 }
 sobre.onclick = () => {
   if (sobre.classList.contains('abierto')) return;
-  sobre.classList.add('abierto'); document.querySelector('.toca').style.opacity = 0;
-  setTimeout(desplegar, 2050);
+  sobre.classList.add('abierto'); document.querySelector('.toca').style.opacity = 0; document.querySelector('.para').style.opacity = 0;
+  setTimeout(desplegar, 3000);
 };
-// en la versión de verdad aquí suena la voz leyendo la carta con su nombre
-document.getElementById('voz').onclick = e => { const b = e.currentTarget; b.classList.toggle('suena'); b.querySelector('.play').textContent = b.classList.contains('suena') ? '❚❚' : '▶'; };
+// en la versión de verdad aquí suena la voz leyendo la carta
+const voz = document.getElementById('voz');
+voz.onclick = () => { const s = voz.classList.toggle('suena');
+  voz.querySelector('svg').innerHTML = s ? '<rect x="0" y="0" width="3.4" height="12"/><rect x="6.6" y="0" width="3.4" height="12"/>' : '<path d="M0 0 L10 6 L0 12 Z"/>'; };
 </script>
 </body>
 </html>
