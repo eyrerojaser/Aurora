@@ -60,7 +60,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
   background: linear-gradient(180deg, rgba(150,110,90,.08), rgba(255,255,255,.6) 45%, transparent); } /* el doblez */
 .hoja .dentro { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; opacity: 0; transition: opacity .7s .5s; }
 .hoja.lista .dentro { opacity: 1; }
-.pola { position: absolute; top: 5cqw; right: 5cqw; width: 31%; background: #fff; padding: 2cqw 2cqw 7cqw; transform: rotate(5deg); box-shadow: 0 2cqw 4cqw rgba(80,30,50,.22); z-index: 2; }
+.pola { position: absolute; top: 5cqw; right: 5cqw; width: 31%; background: #fff; padding: 2cqw 2cqw 5.5cqw; transform: rotate(5deg); box-shadow: 0 2cqw 4cqw rgba(80,30,50,.22); z-index: 2; }
 .pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F6E3EA; }
 .pola span { position: absolute; bottom: 1.2cqw; left: 0; right: 0; text-align: center; font: 500 4.4cqw 'Mano', cursive; color: var(--ciruela); }
 .pola::before { content: ''; position: absolute; top: -3cqw; left: 50%; width: 17cqw; height: 5.5cqw; transform: translateX(-50%) rotate(-6deg); background: rgba(232,176,196,.85);
@@ -109,7 +109,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
 <div class="mesa" id="mesa">
   <div class="marco" id="marco">
     <div class="hoja" id="hoja"><div class="dentro">
-      <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""><span>tú y yo</span></div>
+      <div class="pola"><img src="/journal/img/ramo-11.webp" alt=""></div>
       <div class="fecha">24 de diciembre, 2026</div>
       <div class="querida">Querida María,</div>
       <button class="voz" id="voz" type="button"><span class="play">▶</span><span class="ondas"><i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i></span><span>Escúchala</span></button>
