@@ -3311,6 +3311,35 @@ def locutora_saludo(e, v):
     if not datos: return jsonify({'error': 'No disponible'}), 404
     return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'private, max-age=604800'})
 
+# ---------- 💌 Carta de regalo (demo): la voz lee la carta de muestra ----------
+# Texto fijo (no se puede pedir otro), se hace una sola vez con la voz de la locutora y queda guardado.
+REGALO_DEMO_TEXTO = ('Querida María. Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas. '
+    'Admiro cómo cuidas a los que amas, y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: '
+    'descansar, que te abracen, que te celebren. Naciste reina, María. No por lo que tienes, sino por quien eres. '
+    'Gracias por existir en mi vida. Aquí estoy, siempre. Con todo mi cariño, Ana.')
+
+@app.route('/api/regalo/demo-voz.mp3', methods=['GET'])
+@limiter.limit("60 per hour")
+def regalo_demo_voz():
+    conn = get_db(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
+        fv = cur.fetchone(); voz = (fv[0] if fv else '') or ''
+        if not voz: return jsonify({'error': 'Sin voz'}), 404
+        clave = f'regalo-demo-1|{voz}'
+        cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
+        a = cur.fetchone()
+        if a: datos = bytes(a[0])
+        else:
+            if not ELEVEN_KEY(): return jsonify({'error': 'Sin clave'}), 404
+            st, datos = _eleven_hablar(voz, REGALO_DEMO_TEXTO)
+            if st != 200: return jsonify({'error': 'No se pudo'}), 502
+            cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
+            conn.commit()
+        return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'public, max-age=86400'})
+    finally:
+        cur.close(); conn.close()
+
 # ---------- 📖 Lecturas para la noche: todo el capítulo en un solo audio ----------
 # Un solo archivo sigue sonando con la pantalla apagada (frase por frase, el teléfono lo cortaría).
 _MP3_BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]

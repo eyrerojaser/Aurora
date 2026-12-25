@@ -75,8 +75,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 .voz .et { font: 600 3.3cqw 'CG', serif; letter-spacing: .26em; text-transform: uppercase; color: var(--oro); }
 .voz .linea { position: relative; width: 31cqw; height: .3cqw; background: rgba(168,130,63,.28); border-radius: 1cqw; }
 .voz .linea i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--oro); border-radius: inherit; }
-.voz.suena .linea i { animation: avanza 42s linear forwards; }
-@keyframes avanza { to { width: 100%; } }
+.voz .linea i { transition: width .25s linear; }
 .voz .t { font: italic 500 3.8cqw 'CG', serif; color: var(--gris); }
 .orn { display: flex; align-items: center; gap: 2.5cqw; margin: 4.4cqw 0 3.6cqw; color: var(--oro2); }
 .orn::before, .orn::after { content: ''; flex: 1; height: .25cqw; background: linear-gradient(90deg, transparent, var(--oro2), transparent); }
@@ -174,10 +173,22 @@ sobre.onclick = () => {
   sobre.classList.add('abierto'); document.querySelector('.toca').style.opacity = 0; document.querySelector('.para').style.opacity = 0;
   setTimeout(desplegar, 3000);
 };
-// en la versión de verdad aquí suena la voz leyendo la carta
-const voz = document.getElementById('voz');
-voz.onclick = () => { const s = voz.classList.toggle('suena');
-  voz.querySelector('svg').innerHTML = s ? '<rect x="0" y="0" width="3.4" height="12"/><rect x="6.6" y="0" width="3.4" height="12"/>' : '<path d="M0 0 L10 6 L0 12 Z"/>'; };
+// la voz lee la carta (la hace tu servidor con la voz de la locutora)
+const voz = document.getElementById('voz'), barra = voz.querySelector('.linea i'), tiempo = voz.querySelector('.t');
+const PLAY = '<path d="M0 0 L10 6 L0 12 Z"/>', PAUSA = '<rect x="0" y="0" width="3.4" height="12"/><rect x="6.6" y="0" width="3.4" height="12"/>';
+let audio = null;
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+voz.onclick = () => {
+  if (!audio) {
+    audio = new Audio('/api/regalo/demo-voz.mp3');
+    tiempo.textContent = 'cargando…';
+    audio.addEventListener('timeupdate', () => { if (audio.duration) { barra.style.width = (audio.currentTime / audio.duration * 100) + '%'; tiempo.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); } });
+    audio.addEventListener('ended', () => { voz.classList.remove('suena'); voz.querySelector('svg').innerHTML = PLAY; });
+    audio.addEventListener('error', () => { tiempo.textContent = 'la voz no está lista todavía'; voz.classList.remove('suena'); voz.querySelector('svg').innerHTML = PLAY; });
+  }
+  if (audio.paused) { audio.play().catch(() => {}); voz.classList.add('suena'); voz.querySelector('svg').innerHTML = PAUSA; }
+  else { audio.pause(); voz.classList.remove('suena'); voz.querySelector('svg').innerHTML = PLAY; }
+};
 </script>
 </body>
 </html>
