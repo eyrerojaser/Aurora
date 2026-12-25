@@ -1,0 +1,187 @@
+# ===== 💌 CARTAS DE REGALO =====
+# Una mujer escribe una carta para otra (mensaje, firma y foto opcional), la paga con Stripe y recibe un enlace
+# para mandarlo por WhatsApp. Quien la recibe abre el sobre, lee la carta y escucha la voz de la locutora.
+# Todo se guarda en Neon: el texto, la foto achicada y el audio (se hace una sola vez, la primera vez que se escucha).
+import re, os, secrets, base64
+from datetime import datetime
+from flask import request, jsonify, Response, send_from_directory, redirect
+from psycopg2.extras import RealDictCursor
+import psycopg2
+
+PRECIO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_CENTS') or 900)
+MAX_MENSAJE = 600
+MAX_FOTO = 450 * 1024        # la foto llega ya achicada desde el teléfono
+MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+ESQUEMA = '''
+CREATE TABLE IF NOT EXISTS cartas_regalo (
+    id SERIAL PRIMARY KEY,
+    codigo VARCHAR(24) UNIQUE NOT NULL,
+    para VARCHAR(40) NOT NULL,
+    de VARCHAR(40) NOT NULL,
+    mensaje TEXT NOT NULL,
+    foto BYTEA,
+    foto_mime VARCHAR(20),
+    audio BYTEA,
+    estado VARCHAR(12) NOT NULL DEFAULT 'borrador',
+    stripe_session_id VARCHAR(200),
+    email VARCHAR(200),
+    monto_cents INTEGER NOT NULL DEFAULT 0,
+    creada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    pagada_en TIMESTAMP,
+    abierta_en TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS cartas_regalo_sesion ON cartas_regalo (stripe_session_id);
+'''
+
+_CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
+
+def _limpio(t, n):
+    t = re.sub(r'[\x00-\x08\x0b-\x1f\x7f<>]', '', str(t or '')).strip()
+    return t[:n]
+
+def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_venta=None):
+    """hablar(voz, texto) -> (status, bytes mp3); voz_actual(cur) -> id de la voz de la locutora."""
+    try:
+        conn = get_db(); cur = conn.cursor(); cur.execute(ESQUEMA); conn.commit(); cur.close(); conn.close()
+    except Exception as e:
+        print(f'⚠️ Cartas: no se creó la tabla: {e}')
+
+    # ---------- las páginas ----------
+    @app.route('/carta')
+    def carta_crear_pagina():
+        return send_from_directory('static/regalo', 'crear.html')
+
+    @app.route('/c/<codigo>')
+    def carta_ver_pagina(codigo):
+        if not _CODIGO.match(codigo or ''): return redirect('/carta')
+        return send_from_directory('static/regalo', 'carta.html')
+
+    # ---------- crear la carta y abrir el pago ----------
+    @app.route('/api/carta/crear', methods=['POST'])
+    @limiter.limit('20 per hour')
+    def carta_crear():
+        d = request.get_json(silent=True) or {}
+        para, de = _limpio(d.get('para'), 30), _limpio(d.get('de'), 30)
+        mensaje = re.sub(r'\n{3,}', '\n\n', _limpio(d.get('mensaje'), MAX_MENSAJE))
+        if not para or not de or len(mensaje) < 20:
+            return jsonify({'error': 'Falta el nombre, la firma o el mensaje 💗'}), 400
+        foto, mime = None, None
+        f = str(d.get('foto') or '')
+        if f:
+            m = re.match(r'^data:(image/(?:jpeg|webp|png));base64,(.+)$', f)
+            if not m: return jsonify({'error': 'La foto no se pudo leer. Prueba con otra.'}), 400
+            mime, foto = m.group(1), base64.b64decode(m.group(2))
+            if len(foto) > MAX_FOTO: return jsonify({'error': 'La foto es muy grande. Prueba con otra.'}), 400
+        if not stripe.api_key:
+            return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
+        codigo = secrets.token_urlsafe(9)
+        conn = get_db(); cur = conn.cursor()
+        try:
+            # limpieza: borradores sin pagar de hace más de 2 días
+            cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto_mime) VALUES (%s,%s,%s,%s,%s,%s)',
+                        (codigo, para, de, mensaje, psycopg2.Binary(foto) if foto else None, mime))
+            conn.commit()
+            base = base_url()
+            ses = stripe.checkout.Session.create(
+                mode='payment',
+                line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_CENTS(),
+                             'product_data': {'name': f'Carta para {para} 💌', 'description': 'Una carta con sobre, sello y voz, de Nació la Reina'}}, 'quantity': 1}],
+                success_url=f'{base}/carta?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f'{base}/carta',
+                metadata={'carta': codigo}, payment_intent_data={'metadata': {'carta': codigo}})
+            cur.execute('UPDATE cartas_regalo SET stripe_session_id = %s WHERE codigo = %s', (ses.id, codigo)); conn.commit()
+            return jsonify({'url': ses.url})
+        except Exception as e:
+            print(f'❌ Cartas: no se abrió el pago: {e}')
+            return jsonify({'error': 'No se pudo abrir el pago. Inténtalo otra vez en un momentito.'}), 500
+        finally:
+            cur.close(); conn.close()
+
+    def confirmar(cur, ses):
+        codigo = (ses.get('metadata') or {}).get('carta')
+        if not codigo or ses.get('payment_status') != 'paid': return False
+        email = ((ses.get('customer_details') or {}).get('email') or '').strip().lower() or None
+        cur.execute('''UPDATE cartas_regalo SET estado = 'pagada', pagada_en = CURRENT_TIMESTAMP, email = %s, monto_cents = %s
+                       WHERE codigo = %s AND estado = 'borrador' RETURNING para''', (email, int(ses.get('amount_total') or 0), codigo))
+        f = cur.fetchone()
+        if not f: return False   # ya estaba confirmada (Stripe puede avisar dos veces)
+        print(f'💌 Cartas: carta pagada para {f[0]}')
+        if avisar_venta:
+            try: avisar_venta(f'Carta para {f[0]}', ses.get('amount_total') or 0, email)
+            except Exception as e: print(f'⚠️ Cartas: no salió el aviso de venta: {e}')
+        return True
+
+    # después de pagar: si el webhook todavía no llegó, se le pregunta a Stripe directamente
+    @app.route('/api/carta/estado')
+    @limiter.limit('200 per hour')
+    def carta_estado():
+        codigo, sid = (request.args.get('c') or '').strip(), (request.args.get('s') or '').strip()
+        if not _CODIGO.match(codigo): return jsonify({'estado': 'desconocido'}), 404
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute('SELECT estado, para, stripe_session_id FROM cartas_regalo WHERE codigo = %s', (codigo,))
+            c = cur.fetchone()
+            if not c: return jsonify({'estado': 'desconocido'}), 404
+            if c['estado'] == 'borrador' and sid and sid == c['stripe_session_id'] and stripe.api_key:
+                try:
+                    ses = stripe.checkout.Session.retrieve(sid)
+                    cur2 = conn.cursor()
+                    if confirmar(cur2, ses): conn.commit(); c['estado'] = 'pagada'
+                    cur2.close()
+                except Exception as e:
+                    print(f'⚠️ Cartas: no se pudo revisar el pago: {e}')
+            return jsonify({'estado': c['estado'], 'para': c['para'], 'enlace': f'{base_url()}/c/{codigo}' if c['estado'] == 'pagada' else None})
+        finally:
+            cur.close(); conn.close()
+
+    # ---------- la carta para quien la recibe ----------
+    @app.route('/api/carta/<codigo>')
+    @limiter.limit('300 per hour')
+    def carta_datos(codigo):
+        if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            c = cur.fetchone()
+            if not c: return jsonify({'error': 'No encontrada'}), 404
+            if not c['abierta_en'] and request.args.get('abrir'):
+                cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
+            f = c['pagada_en'] or datetime.utcnow()
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'],
+                            'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
+        finally:
+            cur.close(); conn.close()
+
+    @app.route('/api/carta/<codigo>/foto')
+    def carta_foto(codigo):
+        if not _CODIGO.match(codigo or ''): return '', 404
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT foto, foto_mime FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+        f = cur.fetchone(); cur.close(); conn.close()
+        if not f or not f[0]: return '', 404
+        return Response(bytes(f[0]), mimetype=f[1] or 'image/jpeg', headers={'Cache-Control': 'public, max-age=604800'})
+
+    @app.route('/api/carta/<codigo>/voz.mp3')
+    @limiter.limit('60 per hour')
+    def carta_voz(codigo):
+        if not _CODIGO.match(codigo or ''): return '', 404
+        conn = get_db(); cur = conn.cursor()
+        try:
+            cur.execute("SELECT para, de, mensaje, audio FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            f = cur.fetchone()
+            if not f: return '', 404
+            if f[3]: datos = bytes(f[3])
+            else:
+                voz = voz_actual(cur)
+                if not voz: return '', 404
+                texto = f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
+                st, datos = hablar(voz, texto)
+                if st != 200: return '', 502
+                cur.execute('UPDATE cartas_regalo SET audio = %s WHERE codigo = %s', (psycopg2.Binary(datos), codigo)); conn.commit()
+            return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'public, max-age=604800'})
+        finally:
+            cur.close(); conn.close()
+
+    return confirmar

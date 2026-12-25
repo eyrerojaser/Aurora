@@ -4,6 +4,7 @@ import re
 import base64
 import time
 import tienda
+import cartas
 import uuid
 import json
 import hmac
@@ -2070,6 +2071,10 @@ def stripe_webhook():
             # Compra en la tienda: se confirma aquí, y recién entonces se crea el enlace de descarga
             tienda_confirmar_pago(cur, event['data']['object'])
 
+        elif event['type'] in ('checkout.session.completed', 'checkout.session.async_payment_succeeded') and (event['data']['object'].get('metadata') or {}).get('carta'):
+            # Carta de regalo pagada
+            cartas_confirmar(cur, event['data']['object'])
+
         elif event['type'] == 'checkout.session.completed':
             session_data = event['data']['object']
             metadata = session_data.get('metadata', {})
@@ -3339,6 +3344,21 @@ def regalo_demo_voz():
         return Response(datos, mimetype='audio/mpeg', headers={'Cache-Control': 'public, max-age=86400'})
     finally:
         cur.close(); conn.close()
+
+def _carta_hablar(voz, texto):
+    """La voz de la carta, en un mp3 liviano (la voz se oye bien y ocupa poco en la base de datos)."""
+    voice_id = re.sub(r'[^A-Za-z0-9]', '', str(voz or ''))[:40]
+    return _eleven(f'/text-to-speech/{voice_id}?output_format=mp3_22050_32', {
+        'text': str(texto or '')[:1200], 'model_id': 'eleven_multilingual_v2',
+        'voice_settings': {'stability': 0.55, 'similarity_boost': 0.75, 'style': 0.15, 'use_speaker_boost': True}}, 'audio/mpeg', 90)
+
+def _voz_locutora(cur):
+    if not ELEVEN_KEY(): return ''
+    cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
+    f = cur.fetchone(); return (f[0] if f else '') or ''
+
+cartas_confirmar = cartas.instalar(app, get_db, limiter, stripe, lambda: APP_URL or request.host_url.rstrip('/'),
+                                   _carta_hablar, _voz_locutora, _avisar_venta)
 
 # ---------- 📖 Lecturas para la noche: todo el capítulo en un solo audio ----------
 # Un solo archivo sigue sonando con la pantalla apagada (frase por frase, el teléfono lo cortaría).
