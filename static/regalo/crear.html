@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envía una carta · Nació la Reina</title>
-<meta name="description" content="Escríbele una carta a tu mamá, tu amiga o tu hermana: con sobre, sello dorado, su foto y una voz que se la lee.">
+<meta name="description" content="Escríbele una carta a tu mamá, tu amiga o tu hermana: con sobre, sello dorado, una foto de ustedes y un tocadiscos con tu carta leída en voz alta.">
 <style>
 @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'CG'; font-weight: 500; src: url('/static/fonts/Cormorant-500.woff2') format('woff2'); font-display: swap; }
@@ -75,12 +75,12 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
     </div>
 
     <div class="tarjeta">
-      <div class="paso">3 · Tu firma y su foto</div>
+      <div class="paso">3 · Tu firma y una foto de ustedes</div>
       <label class="t" for="de">¿Quién la firma?</label>
       <input type="text" id="de" maxlength="30" placeholder="Tu nombre" autocomplete="off">
       <div class="foto" style="margin-top:18px">
         <div class="marco" id="fotoMarco">✦</div>
-        <div><label class="link" for="fotoIn">Poner una foto (opcional)</label><input type="file" id="fotoIn" accept="image/*" hidden>
+        <div><label class="link" for="fotoIn">Poner una foto de ustedes dos (opcional)</label><div style="font:italic 500 14px/1.35 'CG',serif;color:#4A3A36;margin-top:3px">Sale del sobre como una fotito revelada: mamá e hija, amigas, hermanas…</div><input type="file" id="fotoIn" accept="image/*" hidden>
           <div><button class="link" id="fotoQuitar" type="button" hidden>Quitar la foto</button></div></div>
       </div>
     </div>
