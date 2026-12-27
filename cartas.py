@@ -92,6 +92,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
 
     # ---------- las páginas ----------
     @app.route('/carta')
+    @app.route('/regalo')
     def carta_crear_pagina():
         return send_from_directory('static/regalo', 'crear.html')
 
@@ -108,6 +109,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_nuevo_viejo(resto):
         q = request.query_string.decode()
         return redirect('/carta/nuevo-comienzo' + ('/' + resto if resto else '') + ('?' + q if q else ''), code=301)
+
+    # atajos cortos, fáciles de recordar: /nuevo y /ano llevan a la carta de Año Nuevo
+    @app.route('/nuevo')
+    @app.route('/ano')
+    def carta_nuevo_atajo():
+        q = request.query_string.decode()
+        return redirect('/carta/nuevo-comienzo' + ('?' + q if q else ''), code=302)
 
     @app.route('/letter')
     @app.route('/letter/new-year')
