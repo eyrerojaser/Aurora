@@ -74,6 +74,29 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .lista h2 { font: 400 2.6rem 'GV', cursive; color: var(--vino); }
 .lista p { font: 500 18px/1.5 'CG', serif; color: var(--tinta); margin: 8px 0 18px; }
 .enlace { font: 500 15px 'CG', serif; color: var(--gris); word-break: break-all; background: #FFFDF9; border: 1px dashed var(--linea); padding: 10px; border-radius: 3px; margin-bottom: 14px; }
+
+/* letra fácil de leer en toda la página (Lora), grande y oscura; la caligrafía solo en los títulos */
+@font-face { font-family: 'Lora'; font-weight: 400; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 500; src: url('/static/fonts/Lora-Medium.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
+body { font-family: 'Lora', Georgia, serif; }
+.arriba small, .paso { font: 600 13px 'Lora', serif !important; letter-spacing: .14em !important; color: #4A2A10 !important; }
+.arriba p { font: 400 18px/1.55 'Lora', serif; color: #2E1A1E; }
+label.t { font: 500 18px 'Lora', serif; color: #1A0B10; }
+input[type=text], textarea { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; }
+.chips button, .opciones button { font: 500 16px 'Lora', serif; color: #1A0B10; }
+.fila { font: 400 15px 'Lora', serif; color: #2E1A1E; }
+.link { font: 600 16px 'Lora', serif; }
+.nota, .nota2, .cand { font: 400 16px/1.55 'Lora', serif !important; color: #2E1A1E !important; }
+.colores button { font: 500 16px 'Lora', serif; color: #1A0B10; }
+.btn { font: 600 14px 'Lora', serif; letter-spacing: .1em; }
+.precio { font: 400 16px 'Lora', serif; color: #2E1A1E; }
+.err { font: 600 16px 'Lora', serif; }
+.lista p { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; }
+.frase label { font: 600 13px 'Lora', serif !important; letter-spacing: .12em !important; color: #4A2A10 !important; }
+.grabBtn, .grabT { font-family: 'Lora', serif; }
+@media (min-width: 900px) { .pagina { max-width: 680px; } }
 </style>
 </head>
 <body>
@@ -83,7 +106,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
     <small>De reina a reina</small>
     <h1>Envía una carta</h1>
     <p>Con sobre, sello dorado, fotos de ustedes<br>y un tocadiscos con tu carta en voz alta.</p>
-    <a id="otraTema" href="/carta/nuevo-comienzo" style="display:inline-block;margin-top:12px;font:600 12px 'CG',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vino);text-decoration:none;border-bottom:1px solid var(--oro2);padding-bottom:2px">✨ Nueva: carta de Año Nuevo</a>
+    <a id="otraTema" href="/carta/nuevo-comienzo" style="display:inline-block;margin-top:12px;font:600 14px 'Lora',serif;letter-spacing:.08em;text-transform:uppercase;color:var(--vino);text-decoration:none;border-bottom:1px solid var(--oro2);padding-bottom:2px">✨ Nueva: carta de Año Nuevo</a>
   </div>
 
   <div id="formulario">
@@ -106,7 +129,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
       <input type="text" id="de" maxlength="30" placeholder="Tu nombre" autocomplete="off">
       <div style="margin-top:18px">
         <label class="link" for="fotoIn">Poner fotos de ustedes (opcional)</label>
-        <div style="font:italic 500 14px/1.35 'CG',serif;color:#4A3A36;margin-top:3px">Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…</div>
+        <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E;margin-top:3px">Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…</div>
         <input type="file" id="fotoIn" accept="image/*" multiple hidden>
         <div class="fotos" id="fotos"></div>
       </div>
@@ -243,9 +266,9 @@ if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dor
     'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
   const t = document.createElement('div'); t.className = 'tarjeta';
   t.innerHTML = `<div class="paso">${L('🍇 Sus 12 uvas', '🍇 Her 12 grapes')}</div>
-    <div style="font:italic 500 15px/1.4 'CG',serif;color:#4A3A36">${L('Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.', 'A Latin New Year tradition: she taps each grape and discovers a wish for every month. They’re already written; change them if you like.')}</div>
+    <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.', 'A Latin New Year tradition: she taps each grape and discovers a wish for every month. They’re already written; change them if you like.')}</div>
     <details style="margin-top:10px"><summary class="link" style="list-style:none">${L('Cambiar los deseos', 'Change the wishes')}</summary>
-    ${MES.map((m, i) => `<div style="margin-top:12px"><label style="display:block;font:600 11px 'CG',serif;letter-spacing:.25em;text-transform:uppercase;color:#7E5C22">${m}</label><input type="text" class="uvaIn" maxlength="80" value="${DES[i]}" style="font-size:18px"></div>`).join('')}</details>`;
+    ${MES.map((m, i) => `<div style="margin-top:12px"><label style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${m}</label><input type="text" class="uvaIn" maxlength="80" value="${DES[i]}" style="font-size:18px"></div>`).join('')}</details>`;
   const ref = $('mensaje').closest('.tarjeta'); ref.after(t);
 }
 let tipo = EN ? 'Friend' : 'Amiga', idx = 0, fotos = [], editado = false;
@@ -400,7 +423,7 @@ $('pagar').onclick = async () => {
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
   const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
-  b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 14px 'CG',serif;letter-spacing:.06em";
+  b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 15px 'Lora',serif;letter-spacing:.04em";
   document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
   $('pagar').textContent = L('Crear mi carta', 'Create my letter');
   window.DUENA = true;

@@ -68,6 +68,29 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .frase label { display: block; font: 600 11px 'CG', serif; letter-spacing: .25em; text-transform: uppercase; color: var(--oro); }
 .frase textarea { resize: none; }
 .nota { font: italic 500 14px/1.35 'CG', serif; color: var(--gris); margin-top: 4px; }
+
+/* letra fácil de leer en toda la página (Lora), grande y oscura; la caligrafía solo en los títulos */
+@font-face { font-family: 'Lora'; font-weight: 400; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 500; src: url('/static/fonts/Lora-Medium.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
+body { font-family: 'Lora', Georgia, serif; }
+.arriba small, .paso { font: 600 13px 'Lora', serif !important; letter-spacing: .14em !important; color: #4A2A10 !important; }
+.arriba p { font: 400 18px/1.55 'Lora', serif; color: #2E1A1E; }
+label.t { font: 500 18px 'Lora', serif; color: #1A0B10; }
+input[type=text], textarea { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; }
+.chips button, .opciones button { font: 500 16px 'Lora', serif; color: #1A0B10; }
+.fila { font: 400 15px 'Lora', serif; color: #2E1A1E; }
+.link { font: 600 16px 'Lora', serif; }
+.nota, .nota2, .cand { font: 400 16px/1.55 'Lora', serif !important; color: #2E1A1E !important; }
+.colores button { font: 500 16px 'Lora', serif; color: #1A0B10; }
+.btn { font: 600 14px 'Lora', serif; letter-spacing: .1em; }
+.precio { font: 400 16px 'Lora', serif; color: #2E1A1E; }
+.err { font: 600 16px 'Lora', serif; }
+.lista p { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; }
+.frase label { font: 600 13px 'Lora', serif !important; letter-spacing: .12em !important; color: #4A2A10 !important; }
+.grabBtn, .grabT { font-family: 'Lora', serif; }
+@media (min-width: 900px) { .pagina { max-width: 680px; } }
 </style>
 </head>
 <body>
@@ -233,7 +256,7 @@ $('pagar').onclick = async () => {
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
   const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
-  b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 14px 'CG',serif;letter-spacing:.06em";
+  b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 15px 'Lora',serif;letter-spacing:.04em";
   document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
   $('pagar').textContent = L('Crear mi maleta', 'Create my suitcase');
   window.DUENA = true;
