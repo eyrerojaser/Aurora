@@ -118,7 +118,10 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             suenos = [{'k': x['k'], 't': _limpio(x.get('t'), 90)} for x in lista_s if _limpio(x.get('t'), 90)]
             if not para or not de or not suenos:
                 return jsonify({'error': 'Falta el nombre, la firma o los sueños 💗'}), 400
-        elif not para or not de or len(mensaje) < 20:
+        elif tema == 'nuevo' and isinstance(d.get('suenos'), list):   # las 12 uvas: un deseo por mes
+            suenos = [{'k': 'uva', 't': _limpio(x.get('t') if isinstance(x, dict) else x, 80)} for x in d['suenos'][:12]]
+            suenos = [x for x in suenos if x['t']] or None
+        if tema != 'maleta' and (not para or not de or len(mensaje) < 20):
             return jsonify({'error': 'Falta el nombre, la firma o el mensaje 💗'}), 400
         lista = d.get('fotos') if isinstance(d.get('fotos'), list) else ([d.get('foto')] if d.get('foto') else [])
         fotos, mime = [], None

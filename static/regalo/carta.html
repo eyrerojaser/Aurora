@@ -182,6 +182,48 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
   .globos { left: auto; right: -50%; bottom: 6%; width: 46%; }
   .col.contira .globos { right: auto; left: -31%; bottom: -10%; width: 32%; }
 }
+
+/* ---------- Año Nuevo: la cuenta regresiva, los fuegos, el brindis y las 12 uvas ---------- */
+#fuegos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.cuenta { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.cuenta { background: radial-gradient(ellipse at 50% 50%, rgba(8,14,30,.55), rgba(8,14,30,.85)); animation: oscuro .4s ease both; }
+@keyframes oscuro { from { opacity: 0; } }
+.cuenta b { position: absolute; font: 400 clamp(9rem, 46vw, 16rem)/1 'GV', cursive; padding: 0 .25em; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(170deg, #FFF3CF, #E6CB8A 45%, #A8823F); filter: drop-shadow(0 0 24px rgba(230,203,138,.55)); animation: num .85s cubic-bezier(.2,.8,.3,1) forwards; }
+@keyframes num { 0% { opacity: 0; transform: scale(1.8); } 25% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(.7); } }
+.cuenta b.feliz2 { font: 400 clamp(3.2rem, 15vw, 6.5rem)/1.1 'GV', cursive; text-align: center; padding: 0 20px; animation: feliz2 2s ease forwards; }
+@keyframes feliz2 { 0% { opacity: 0; transform: scale(.6); } 20% { opacity: 1; transform: scale(1.05); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.nuevo .escena.contando .sobre { opacity: .15; transition: opacity .6s; }
+.brindis { display: block; width: 120px; margin: 0 auto 4px; }
+.brindis .copa1 { transform-origin: 45px 95px; animation: choca1 1.2s cubic-bezier(.3,1.4,.5,1) 1s both; }
+.brindis .copa2 { transform-origin: 75px 95px; animation: choca2 1.2s cubic-bezier(.3,1.4,.5,1) 1s both; }
+@keyframes choca1 { 0% { transform: translateX(-16px) rotate(-14deg); } 55% { transform: translateX(2px) rotate(8deg); } 100% { transform: rotate(10deg); } }
+@keyframes choca2 { 0% { transform: translateX(16px) rotate(14deg); } 55% { transform: translateX(-2px) rotate(-8deg); } 100% { transform: rotate(-10deg); } }
+.brindis .chis { opacity: 0; animation: chis .9s ease-out 1.65s both; transform-origin: 60px 22px; }
+@keyframes chis { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+.brindis .bur { animation: bur 2.4s linear infinite; }
+@keyframes bur { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-34px); opacity: 0; } }
+.uvas { display: none; width: 100%; text-align: center; margin-top: 26px; }
+.nuevo .uvas { display: block; }
+.uvas small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: #E6CB8A; }
+.uvas h3 { font: 400 clamp(2.2rem, 9vw, 2.8rem)/1.1 'GV', cursive; color: #F4EEE2; margin-top: 4px; }
+.uvas p.ins { font: italic 600 16px 'CG', serif; color: #D8CFC0; margin-top: 2px; }
+.racimo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 6px; margin: 16px auto 0; max-width: 380px; }
+.uva { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 10px 'CG', serif; letter-spacing: .14em; text-transform: uppercase; color: #CFC6B6; }
+.uva svg { width: 42px; height: 42px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.uva:hover svg { transform: scale(1.08); }
+.uva.comida svg { transform: scale(.82); opacity: .55; }
+.uva.comida { color: #E6CB8A; }
+.uva.esta svg { transform: scale(1.15); opacity: 1; }
+.deseo { min-height: 92px; margin: 16px auto 0; max-width: 380px; background: rgba(255,253,248,.06); border: 1px solid rgba(230,203,138,.45); border-radius: 4px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+.deseo b { font: 600 11px 'CG', serif; letter-spacing: .3em; text-transform: uppercase; color: #E6CB8A; }
+.deseo span { font: italic 600 19px/1.35 'CG', serif; color: #F4EEE2; margin-top: 4px; }
+.deseo.nace span { animation: nace .6s ease; }
+@keyframes nace { from { opacity: 0; transform: translateY(6px); } }
+@media (min-width: 900px) {
+  .nuevo .uvas { grid-column: 1 / -1; grid-row: 3; } .nuevo .pie { grid-row: 4; }
+  .racimo { max-width: 620px; grid-template-columns: repeat(12, 1fr); } .deseo { max-width: 560px; }
+}
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -198,10 +240,15 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
   <div class="toca">Toca el sello para abrirla</div>
 </div>
 
-<canvas id="confeti"></canvas>
+<canvas id="fuegos"></canvas><canvas id="confeti"></canvas>
 <div class="mesa" id="mesa">
   <div class="col">
-    <div class="feliz cosa" id="feliz"><small>Una carta para recibir el año</small><b>¡Feliz Año Nuevo!</b><div class="anio" id="anio"></div></div>
+    <div class="feliz cosa" id="feliz"><svg class="brindis" viewBox="0 0 120 110" aria-hidden="true"><defs><linearGradient id="cham" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3CF"/><stop offset="1" stop-color="#D9B465"/></linearGradient></defs>
+      <g class="chis" fill="#F6E3B0"><path d="M60 6 l2 8 l-4 0 z"/><path d="M48 12 l6 6 l-3 2 z"/><path d="M72 12 l-6 6 l3 2 z"/><circle cx="60" cy="22" r="2"/></g>
+      <g class="copa1"><path d="M30 24 H 54 L 50 60 C 49 66, 35 66, 34 60 Z" fill="rgba(255,255,255,.12)" stroke="#E6CB8A" stroke-width="1.4"/><path d="M32 38 H 52 L 50 60 C 49 65, 35 65, 34 60 Z" fill="url(#cham)" opacity=".9"/>
+        <circle class="bur" cx="40" cy="56" r="1.3" fill="#fff"/><circle class="bur" cx="45" cy="50" r="1" fill="#fff" style="animation-delay:.8s"/><path d="M42 66 V 92 M33 95 H 51" stroke="#E6CB8A" stroke-width="1.6" stroke-linecap="round"/></g>
+      <g class="copa2"><path d="M66 24 H 90 L 86 60 C 85 66, 71 66, 70 60 Z" fill="rgba(255,255,255,.12)" stroke="#E6CB8A" stroke-width="1.4"/><path d="M68 38 H 88 L 86 60 C 85 65, 71 65, 70 60 Z" fill="url(#cham)" opacity=".9"/>
+        <circle class="bur" cx="76" cy="56" r="1.3" fill="#fff" style="animation-delay:.4s"/><circle class="bur" cx="81" cy="52" r="1" fill="#fff" style="animation-delay:1.2s"/><path d="M78 66 V 92 M69 95 H 87" stroke="#E6CB8A" stroke-width="1.6" stroke-linecap="round"/></g></svg><small>Una carta para recibir el año</small><b>¡Feliz Año Nuevo!</b><div class="anio" id="anio"></div></div>
     <button class="disco cosa" id="disco" type="button" aria-label="Escuchar la carta">
       <svg viewBox="0 0 140 120" aria-hidden="true">
         <defs>
@@ -245,6 +292,9 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
 
     <div class="tira cosa" id="tira" hidden></div>
 
+    <div class="uvas cosa" id="uvas"><small>Tradición de Año Nuevo</small><h3>Tus 12 uvas</h3><p class="ins">Toca cada uva y descubre un deseo para cada mes</p>
+      <div class="racimo" id="racimo"></div><div class="deseo" id="deseo"><b>Enero</b><span>Toca la primera uva ✨</span></div></div>
+
     <div class="pie cosa" id="pie"><p>Una carta de <b id="pieDe"></b> · enviada con <b>Nació la Reina</b></p>
       <div class="botones"><a class="btn uno" href="/">Descubrir la app</a><a class="btn dos" href="/carta">Enviar una carta</a></div>
     </div>
@@ -269,8 +319,32 @@ function temaNuevo() {
   document.querySelector('.para small').textContent = 'Feliz Año Nuevo';
   const env = document.querySelector('.btn.dos[href="/carta"]'); if (env) env.href = '/carta/ano-nuevo';
 }
+const MESES_C = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const DESEOS = ['Que empieces el año en paz y con el corazón ligero.', 'Que te sobre amor: el que das y el que recibes.', 'Que te atrevas con eso que llevas tiempo soñando.',
+  'Que tengas salud y energía para todo.', 'Que tu casa esté llena de risas.', 'Que te tomes un descanso sin culpa.', 'Que llegue un viaje que te haga brillar los ojos.',
+  'Que el dinero llegue fácil y se quede.', 'Que te rodees de gente que te quiera bonito.', 'Que celebres cada logro, por pequeño que sea.',
+  'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
+function uvas(lista) {
+  const d = (lista && lista.length ? lista.map(x => x.t || x) : []).concat(DESEOS.slice((lista || []).length)).slice(0, 12);
+  const uva = i => `<svg viewBox="0 0 40 40"><defs><radialGradient id="uv${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FBF3C8"/><stop offset=".45" stop-color="#C9C27A"/><stop offset="1" stop-color="#6E7A34"/></radialGradient></defs>
+    <path d="M20 6 C 20 3, 22 1, 25 1" stroke="#8C6A2E" stroke-width="1.6" fill="none"/><path d="M22 4 c 6 -4 12 -1 13 3 c -5 2 -10 1 -13 -3 z" fill="#7C8F4A"/>
+    <circle cx="20" cy="22" r="14" fill="url(#uv${i})"/><ellipse cx="15" cy="16" rx="3.5" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 15 16)"/></svg>`;
+  $('racimo').innerHTML = d.map((t, i) => `<button class="uva" type="button" data-i="${i}" aria-label="${MESES_C[i]}">${uva(i)}${MESES_C[i].slice(0, 3)}</button>`).join('');
+  $('racimo').onclick = e => {
+    const b = e.target.closest('.uva'); if (!b) return; const i = +b.dataset.i;
+    document.querySelectorAll('.uva').forEach(x => x.classList.remove('esta')); b.classList.add('comida', 'esta');
+    const de = $('deseo'); de.querySelector('b').textContent = MESES_C[i]; de.querySelector('span').textContent = d[i];
+    de.classList.remove('nace'); void de.offsetWidth; de.classList.add('nace');
+    const r = b.getBoundingClientRect(); for (let k = 0; k < 8; k++) chispaEn(r.left + r.width / 2, r.top + 16);
+  };
+}
+function chispaEn(x, y) {
+  const d = document.createElement('div'); d.className = 'corazon'; d.textContent = '✦';
+  d.style.cssText = `left:${x - 6}px;top:${y - 6}px;color:#F6E3B0;font-size:14px;width:auto;height:auto;--x:${(Math.random() - .5) * 90}px;--y:${-20 - Math.random() * 60}px;--s:1;--g:${Math.random() * 180}deg;animation-duration:1.2s`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+}
 function llenar(c) {
-  if (c.tema === 'nuevo') temaNuevo();
+  if (c.tema === 'nuevo') { temaNuevo(); uvas(c.suenos); }
   $('titulo').textContent = c.para + ', tienes una carta';
   $('asomaPara').textContent = 'Para ' + c.para;
   $('fecha').textContent = c.fecha; $('querida').textContent = 'Querida ' + c.para + ',';
@@ -388,6 +462,30 @@ function confeti(x, y) {   // ¡fum! una explosión de confeti dorado, blanco, n
     if (vivos) requestAnimationFrame(paso); else k.clearRect(0, 0, innerWidth, innerHeight);
   })(t0);
 }
+let fuegosOn = false;
+function fuegos() {   // fuegos artificiales dorados, blancos y azules en el cielo de atrás
+  const cv = $('fuegos'), k = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  const tam = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; k.setTransform(dpr, 0, 0, dpr, 0, 0); }; tam(); addEventListener('resize', tam);
+  const P = [], COL = ['#F6E3B0', '#E6CB8A', '#FFFFFF', '#9FB4E6', '#F4C7D2'];
+  function estalla(x, y, n) { const c = COL[Math.floor(Math.random() * COL.length)];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 3.2; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: 1, c: Math.random() < .2 ? '#fff' : c }); } }
+  fuegos.estalla = estalla; fuegosOn = true;
+  let prox = 0, t0 = performance.now();
+  (function paso(t) {
+    const dt = Math.min(2, (t - t0) / 16.7); t0 = t;
+    k.globalCompositeOperation = 'destination-out'; k.fillStyle = 'rgba(0,0,0,.22)'; k.fillRect(0, 0, innerWidth, innerHeight); k.globalCompositeOperation = 'lighter';
+    if (t > prox) { estalla(innerWidth * (.12 + Math.random() * .76), innerHeight * (.08 + Math.random() * .35), 60 + Math.random() * 40); prox = t + 1400 + Math.random() * 1600; }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.vy += .035 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.v -= .011 * dt;
+      if (p.v <= 0) { P.splice(i, 1); continue; } k.globalAlpha = p.v; k.fillStyle = p.c; k.beginPath(); k.arc(p.x, p.y, 1.6, 0, 6.283); k.fill(); }
+    k.globalAlpha = 1; requestAnimationFrame(paso);
+  })(t0);
+}
+function cuentaRegresiva(listo) {   // 3, 2, 1… ¡Feliz Año Nuevo!
+  const c = document.createElement('div'); c.className = 'cuenta'; document.body.appendChild(c); $('escena').classList.add('contando');
+  ['3', '2', '1'].forEach((n, i) => setTimeout(() => { c.innerHTML = `<b>${n}</b>`; }, i * 850));
+  setTimeout(() => { c.style.background = 'none'; c.innerHTML = `<b class="feliz2">¡Feliz Año Nuevo!</b>`; listo(); }, 3 * 850);
+  setTimeout(() => c.remove(), 3 * 850 + 2100);
+}
 function chispas() {   // destellos dorados que suben suavecito por detrás
   const d = document.createElement('div'); d.className = 'chispa'; d.textContent = ['✦', '✧', '·', '✦'][Math.floor(Math.random() * 4)];
   d.style.cssText = `left:${5 + Math.random() * 90}vw;--x:${(Math.random() - .5) * 80}px;--g:${(Math.random() - .5) * 180}deg;animation-duration:${8 + Math.random() * 6}s;font-size:${10 + Math.random() * 12}px`;
@@ -408,8 +506,8 @@ function desplegar() {
   const b = hoja.getBoundingClientRect();
   hoja.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
-  $('escena').classList.add('fuera');
-  if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); } else sale($('ramo'), boca, .8);
+  $('escena').classList.remove('contando'); $('escena').classList.add('fuera');
+  if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); sale($('uvas'), boca, 1.2); } else sale($('ramo'), boca, .8);
   sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); });
   setInterval(NUEVO ? chispas : corazonesQueFlotan, NUEVO ? 900 : 1800);
@@ -418,9 +516,14 @@ sobre.onclick = () => {
   if (sobre.classList.contains('abierto')) return;
   sobre.classList.add('abierto'); document.querySelector('.para').style.opacity = 0;
   const s = sobre.getBoundingClientRect();
-  if (NUEVO) { setTimeout(() => confeti(s.left + s.width / 2, s.top + s.height * .3), 1300); setTimeout(() => globosQueSuben(s.left + s.width / 2, s.top + s.height * .3, 9), 1450); }
-  else setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300);
-  setTimeout(desplegar, 2900);
+  if (NUEVO) {
+    setTimeout(() => cuentaRegresiva(() => {
+      if (!fuegosOn) fuegos();
+      for (let i = 0; i < 4; i++) setTimeout(() => fuegos.estalla(innerWidth * (.2 + Math.random() * .6), innerHeight * (.12 + Math.random() * .3), 90), i * 260);
+      confeti(s.left + s.width / 2, s.top + s.height * .3); setTimeout(() => globosQueSuben(s.left + s.width / 2, s.top + s.height * .3, 9), 150);
+      setTimeout(desplegar, 1700);
+    }), 1300);
+  } else { setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300); setTimeout(desplegar, 2900); }
   if (CODIGO && !PREVIA && !EJEMPLO) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 };
 

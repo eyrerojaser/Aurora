@@ -153,6 +153,18 @@ if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dor
   document.querySelector('.arriba p').innerHTML = 'Sobre azul noche, confeti dorado, globos,<br>fotos de ustedes y tu carta en voz alta.';
   $('otraTema').href = '/carta'; $('otraTema').textContent = '💌 Ver la carta de siempre';
   document.title = 'Carta de Año Nuevo 🥂';
+  // las 12 uvas: un deseo para cada mes, ya escritos; se pueden cambiar
+  const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const DES = ['Que empieces el año en paz y con el corazón ligero.', 'Que te sobre amor: el que das y el que recibes.', 'Que te atrevas con eso que llevas tiempo soñando.',
+    'Que tengas salud y energía para todo.', 'Que tu casa esté llena de risas.', 'Que te tomes un descanso sin culpa.', 'Que llegue un viaje que te haga brillar los ojos.',
+    'Que el dinero llegue fácil y se quede.', 'Que te rodees de gente que te quiera bonito.', 'Que celebres cada logro, por pequeño que sea.',
+    'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
+  const t = document.createElement('div'); t.className = 'tarjeta';
+  t.innerHTML = `<div class="paso">🍇 Sus 12 uvas</div>
+    <div style="font:italic 500 15px/1.4 'CG',serif;color:#4A3A36">Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.</div>
+    <details style="margin-top:10px"><summary class="link" style="list-style:none">Cambiar los deseos</summary>
+    ${MES.map((m, i) => `<div style="margin-top:12px"><label style="display:block;font:600 11px 'CG',serif;letter-spacing:.25em;text-transform:uppercase;color:#7E5C22">${m}</label><input type="text" class="uvaIn" maxlength="80" value="${DES[i]}" style="font-size:18px"></div>`).join('')}</details>`;
+  const ref = $('mensaje').closest('.tarjeta'); ref.after(t);
 }
 let tipo = 'Amiga', idx = 0, fotos = [], editado = false;
 function texto() { return MENSAJES[tipo][idx % MENSAJES[tipo].length].replaceAll('{n}', $('para').value.trim() || 'reina'); }
@@ -191,7 +203,7 @@ $('fotoIn').onchange = async () => {
   $('fotoIn').value = ''; pintarFotos();
 };
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? 'nuevo' : '' }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? 'nuevo' : '', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined }; }
 function revisar(d) {
   if (!d.para) return 'Escribe el nombre de quien la recibe 💗';
   if (d.mensaje.length < 20) return 'Escribe tu mensaje 💗';
