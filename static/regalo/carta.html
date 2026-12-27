@@ -244,6 +244,25 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
   .nuevo .uvas { grid-column: 1 / -1; grid-row: 3; } .nuevo .pie { grid-row: 4; }
   .racimo { max-width: 620px; grid-template-columns: repeat(12, 1fr); } .deseo { max-width: 560px; }
 }
+
+/* Año Nuevo en rojo vino */
+body.nuevo.rojo { background: #2A0610; --vino: #6E1A33; }
+body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(170,50,80,.5) 0, rgba(42,6,16,0) 62%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.5) 100%); }
+.nuevo.rojo .disco { background: linear-gradient(160deg, #561427, #2E0914); }
+.nuevo.rojo .disco .caja { fill: #4A0E1E; } .nuevo.rojo .disco .plato { fill: #2E0914; } .nuevo.rojo .disco .etiq { fill: #6E1A33; }
+.nuevo.rojo .asoma span, .nuevo.rojo .tira::after { color: #6E1A33; }
+.nuevo.rojo .pie p { background: rgba(42,6,16,.6); }
+/* el video que grabó quien la envía */
+.video { position: relative; width: 100%; border: 0; padding: 10px 10px 12px; background: linear-gradient(160deg, #FBF1EE, #F2DCDC); border-radius: 14px; box-shadow: 0 0 0 1px rgba(184,146,78,.6), 0 14px 24px -14px rgba(80,30,40,.45); --r: -1deg; }
+.nuevo .video { background: linear-gradient(160deg, #1D2C4E, #101B33); } .nuevo.rojo .video { background: linear-gradient(160deg, #561427, #2E0914); }
+.video video { display: block; width: 100%; max-height: 62vh; border-radius: 8px; background: #000; box-shadow: 0 0 0 2px #C9A35A; object-fit: cover; }
+.video .et { display: block; text-align: center; font: 600 11px 'CG', serif; letter-spacing: .3em; text-transform: uppercase; color: var(--oro); margin: 2px 0 8px; }
+.nuevo .video .et { color: #E6CB8A; }
+.video .play { position: absolute; left: 50%; top: 55%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,250,240,.92); box-shadow: 0 0 0 3px #C9A35A, 0 10px 24px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; animation: late 2.4s ease-in-out infinite; }
+.video .play svg { width: 28px; margin-left: 5px; }
+.video.suena .play { display: none; }
+@media (min-width: 900px) { .video { grid-column: 1; grid-row: 1; } .nuevo .video { grid-row: 2; } }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -280,6 +299,8 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
         <circle class="bur" cx="40" cy="56" r="1.3" fill="#fff"/><circle class="bur" cx="45" cy="50" r="1" fill="#fff" style="animation-delay:.8s"/><path d="M42 66 V 92 M33 95 H 51" stroke="#E6CB8A" stroke-width="1.6" stroke-linecap="round"/></g>
       <g class="copa2"><path d="M66 24 H 90 L 86 60 C 85 66, 71 66, 70 60 Z" fill="rgba(255,255,255,.12)" stroke="#E6CB8A" stroke-width="1.4"/><path d="M68 38 H 88 L 86 60 C 85 65, 71 65, 70 60 Z" fill="url(#cham)" opacity=".9"/>
         <circle class="bur" cx="76" cy="56" r="1.3" fill="#fff" style="animation-delay:.4s"/><circle class="bur" cx="81" cy="52" r="1" fill="#fff" style="animation-delay:1.2s"/><path d="M78 66 V 92 M69 95 H 87" stroke="#E6CB8A" stroke-width="1.6" stroke-linecap="round"/></g></svg><small>Una carta para recibir el año</small><b>¡Feliz Año Nuevo!</b><div class="anio" id="anio"></div></div>
+    <div class="video cosa" id="video" hidden><span class="et">🎥 Un video para ti</span><video id="vid" playsinline preload="metadata" controls></video>
+      <button class="play" id="vidPlay" type="button" aria-label="Ver el video"><svg viewBox="0 0 24 24"><path d="M5 3 L 21 12 L 5 21 Z" fill="#6E1A33"/></svg></button></div>
     <button class="disco cosa" id="disco" type="button" aria-label="Escuchar la carta">
       <svg viewBox="0 0 140 120" aria-hidden="true">
         <defs>
@@ -342,9 +363,9 @@ const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const hoy = () => { const h = new Date(); return `${h.getDate()} de ${MESES[h.getMonth()]} de ${h.getFullYear()}`; };
 let VOZ = '/api/carta/' + encodeURIComponent(CODIGO) + '/voz.mp3';
 let NUEVO = false;   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
-function temaNuevo() {
-  NUEVO = true; document.body.classList.add('nuevo');
-  document.querySelectorAll('.sobre img').forEach(i => { i.src = i.src.replace(/sobre-(atras|frente|solapa-dorso|solapa)\.webp/, 'sobre-$1-noche.webp'); });
+function temaNuevo(rojo) {
+  NUEVO = true; document.body.classList.add('nuevo'); if (rojo) document.body.classList.add('rojo');
+  if (!rojo) document.querySelectorAll('.sobre img').forEach(i => { i.src = i.src.replace(/sobre-(atras|frente|solapa-dorso|solapa)\.webp/, 'sobre-$1-noche.webp'); });
   const h = new Date(); $('anio').textContent = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
   $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS();
   document.querySelector('.para small').textContent = 'Feliz Año Nuevo';
@@ -378,7 +399,12 @@ function chispaEn(x, y) {
   document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
 }
 function llenar(c) {
-  if (c.tema === 'nuevo') { temaNuevo(); uvas(c.suenos); }
+  if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); }
+  if (c.grabacionUrl && c.grabacion === 'video') {   // un video de la familia: va en lugar del tocadiscos
+    $('video').hidden = false; $('disco').remove(); $('vid').src = c.grabacionUrl;
+  } else if (c.grabacionUrl && c.grabacion === 'voz') {
+    VOZ = c.grabacionUrl; document.querySelector('#discoTit').textContent = 'Mi voz para ti'; $('discoT').textContent = 'grabada por ' + c.de;
+  }
   $('titulo').textContent = c.para + ', tienes una carta';
   $('asomaPara').textContent = 'Para ' + c.para;
   $('fecha').textContent = c.fecha; $('querida').textContent = 'Querida ' + c.para + ',';
@@ -394,7 +420,7 @@ function llenar(c) {
 function cargar() {
   if (EJEMPLO && /ano-nuevo/.test(location.pathname)) {
     VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo';
-    llenar({ tema: 'nuevo', para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
+    llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
       mensaje: 'Antes de que empiece este año nuevo, quería decirte gracias.\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\nBrindo por ti, mamá. Por otro año juntas.' });
     return;
   }
@@ -406,13 +432,16 @@ function cargar() {
   }
   if (PREVIA) {
     let c = {}; try { c = JSON.parse(sessionStorage.getItem('carta-previa') || '{}'); } catch (e) {}
-    c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []); llenar(c);
-    $('disco').querySelector('.et').textContent = 'Aquí sonará su voz'; $('discoT').textContent = 'se escucha cuando la envíes';
+    c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []);
+    try { if (parent.GRABACION_PREVIA) { c.grabacion = parent.GRABACION_PREVIA.tipo; c.grabacionUrl = parent.GRABACION_PREVIA.url; } } catch (e) {}
+    llenar(c);
+    if ($('disco') && !c.grabacion) { $('disco').querySelector('.et').textContent = 'Aquí sonará su voz'; $('discoT').textContent = 'se escucha cuando la envíes'; }
     $('pie').innerHTML = '<p>Así la va a ver ✨</p>';
     return;
   }
   fetch('/api/carta/' + encodeURIComponent(CODIGO)).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
-    const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1)); llenar(c);
+    const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1));
+    if (c.grabacion) c.grabacionUrl = '/api/carta/' + encodeURIComponent(CODIGO) + '/grabacion'; llenar(c);
   }).catch(() => {
     document.body.innerHTML = '<div class="noesta"><div><b>Esta carta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
   });
@@ -543,7 +572,7 @@ function desplegar() {
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
   $('escena').classList.remove('contando'); $('escena').classList.add('fuera');
   if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); sale($('uvas'), boca, 1.2); } else sale($('ramo'), boca, .8);
-  sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
+  if ($('disco')) sale($('disco'), boca, .15); if (!$('video').hidden) sale($('video'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
   setInterval(NUEVO ? chispas : corazonesQueFlotan, NUEVO ? 900 : 1800);
 }
@@ -563,7 +592,7 @@ sobre.onclick = () => {
 };
 
 // ---------- el tocadiscos: la voz lee la carta ----------
-const disco = $('disco'), barra = disco.querySelector('.linea i'), tiempo = $('discoT');
+const disco = $('disco') || document.createElement('button'), barra = disco.querySelector('.linea i') || document.createElement('i'), tiempo = $('discoT') || document.createElement('span');
 let audio = null, notas = null;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nota() {
@@ -574,7 +603,7 @@ function nota() {
 }
 function parar() { disco.classList.remove('suena'); clearInterval(notas); disco.querySelector('.et').textContent = 'Toca para escuchar'; }
 disco.onclick = () => {
-  if (PREVIA) return;
+  if (PREVIA && !VOZ.startsWith('blob:')) return;
   if (!audio) {
     audio = new Audio(VOZ); tiempo.textContent = 'preparando su voz…';
     audio.addEventListener('timeupdate', () => { if (audio.duration) { barra.style.width = (audio.currentTime / audio.duration * 100) + '%'; tiempo.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); } });
@@ -586,6 +615,9 @@ disco.onclick = () => {
     clearInterval(notas); notas = setInterval(nota, 650);
   } else { audio.pause(); parar(); }
 };
+$('vidPlay').onclick = () => { $('vid').play().catch(() => {}); };
+$('vid').addEventListener('play', () => $('video').classList.add('suena'));
+$('vid').addEventListener('pause', () => $('video').classList.remove('suena'));
 cargar();   // al final, cuando todo lo de arriba ya existe
 </script>
 </body>

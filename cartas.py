@@ -12,6 +12,8 @@ import psycopg2
 PRECIO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_CENTS') or 900)
 MAX_MENSAJE = 600
 MAX_FOTO = 450 * 1024        # la foto llega ya achicada desde el teléfono
+MAX_VOZ = 2 * 1024 * 1024     # 1 minuto de voz grabada
+MAX_VIDEO = 12 * 1024 * 1024  # unos 45 segundos de video, grabado en calidad de teléfono
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 ESQUEMA = '''
@@ -40,6 +42,10 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto4 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS tema VARCHAR(16) NOT NULL DEFAULT '';
 -- la maleta de sueños: la lista de sueños que van dentro, en JSON
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS suenos TEXT;
+-- su propia voz o un video grabado por quien la envía (en vez de la voz de Nació la Reina)
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion BYTEA;
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_mime VARCHAR(60);
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_tipo VARCHAR(8);
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -50,8 +56,8 @@ def _limpio(t, n):
 
 # ---------- la maleta de sueños ----------
 SUENOS = {'viaje': 'Viajar', 'familia': 'Familia', 'negocio': 'Tu negocio', 'casa': 'Tu casa', 'reina': 'Empoderamiento', 'cuidado': 'Cuidarte', 'amor': 'Amor', 'salud': 'Salud'}
-NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {para} 🥂', 'maleta': 'Maleta de sueños para {para} 🧳'}
-PAGINAS = {'': '/carta', 'nuevo': '/carta/ano-nuevo', 'maleta': '/maleta'}
+NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {para} 🥂', 'nuevo-rojo': 'Carta de Año Nuevo para {para} 🥂', 'maleta': 'Maleta de sueños para {para} 🧳'}
+PAGINAS = {'': '/carta', 'nuevo': '/carta/ano-nuevo', 'nuevo-rojo': '/carta/ano-nuevo', 'maleta': '/maleta'}
 
 
 def maleta_texto(para, de, mensaje, suenos):
@@ -111,14 +117,14 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         d = request.get_json(silent=True) or {}
         para, de = _limpio(d.get('para'), 30), _limpio(d.get('de'), 30)
         mensaje = re.sub(r'\n{3,}', '\n\n', _limpio(d.get('mensaje'), MAX_MENSAJE))
-        tema = d.get('tema') if d.get('tema') in ('nuevo', 'maleta') else ''
+        tema = d.get('tema') if d.get('tema') in ('nuevo', 'nuevo-rojo', 'maleta') else ''
         suenos = None
         if tema == 'maleta':
             lista_s = [x for x in (d.get('suenos') or []) if isinstance(x, dict) and x.get('k') in SUENOS][:6]
             suenos = [{'k': x['k'], 't': _limpio(x.get('t'), 90)} for x in lista_s if _limpio(x.get('t'), 90)]
             if not para or not de or not suenos:
                 return jsonify({'error': 'Falta el nombre, la firma o los sueños 💗'}), 400
-        elif tema == 'nuevo' and isinstance(d.get('suenos'), list):   # las 12 uvas: un deseo por mes
+        elif tema.startswith('nuevo') and isinstance(d.get('suenos'), list):   # las 12 uvas: un deseo por mes
             suenos = [{'k': 'uva', 't': _limpio(x.get('t') if isinstance(x, dict) else x, 80)} for x in d['suenos'][:12]]
             suenos = [x for x in suenos if x['t']] or None
         if tema != 'maleta' and (not para or not de or len(mensaje) < 20):
@@ -132,6 +138,15 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             if len(b) > MAX_FOTO: return jsonify({'error': 'Una foto es muy grande. Prueba con otra.'}), 400
             fotos.append(b); mime = mime or m.group(1)
         fotos += [None] * (4 - len(fotos))
+        grab, grab_mime, grab_tipo = None, None, None
+        g = d.get('grabacion') if isinstance(d.get('grabacion'), dict) else None
+        if g and g.get('datos'):
+            m = re.match(r'^data:((?:audio|video)/[a-z0-9.+-]+)(?:;[^,]*)?;base64,(.+)$', str(g['datos']))
+            if not m: return jsonify({'error': 'La grabación no se pudo leer. Grábala otra vez.'}), 400
+            grab_tipo = 'video' if m.group(1).startswith('video') else 'voz'
+            grab = base64.b64decode(m.group(2)); grab_mime = m.group(1)
+            if len(grab) > (MAX_VIDEO if grab_tipo == 'video' else MAX_VOZ):
+                return jsonify({'error': 'La grabación es muy larga. Grábala un poquito más corta.'}), 400
         if not stripe.api_key:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         codigo = secrets.token_urlsafe(9)
@@ -139,8 +154,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None))
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None,
+                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo))
             conn.commit()
             base = base_url()
             ses = stripe.checkout.Session.create(
@@ -202,13 +218,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [],
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '',
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
@@ -222,6 +238,27 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         f = cur.fetchone(); cur.close(); conn.close()
         if not f or not f[0]: return '', 404
         return Response(bytes(f[0]), mimetype=f[1] or 'image/jpeg', headers={'Cache-Control': 'public, max-age=604800'})
+
+    @app.route('/api/carta/<codigo>/grabacion')
+    @limiter.limit('300 per hour')
+    def carta_grabacion(codigo):
+        """La voz o el video que grabó quien la envió. Responde por partes (Range): Safari lo necesita para los videos."""
+        if not _CODIGO.match(codigo or ''): return '', 404
+        conn = get_db(); cur = conn.cursor()
+        cur.execute("SELECT grabacion, grabacion_mime FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+        f = cur.fetchone(); cur.close(); conn.close()
+        if not f or not f[0]: return '', 404
+        datos, mime, total = bytes(f[0]), f[1] or 'video/mp4', len(f[0])
+        cab = {'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800'}
+        r = re.match(r'bytes=(\d*)-(\d*)', request.headers.get('Range', ''))
+        if r and (r.group(1) or r.group(2)):
+            if r.group(1): ini = int(r.group(1)); fin = int(r.group(2)) if r.group(2) else total - 1
+            else: ini = max(0, total - int(r.group(2))); fin = total - 1
+            fin = min(fin, total - 1)
+            if ini > fin: return Response(status=416, headers={'Content-Range': f'bytes */{total}'})
+            cab['Content-Range'] = f'bytes {ini}-{fin}/{total}'
+            return Response(datos[ini:fin + 1], status=206, mimetype=mime, headers=cab)
+        return Response(datos, mimetype=mime, headers=cab)
 
     @app.route('/api/carta/<codigo>/voz.mp3')
     @limiter.limit('60 per hour')
