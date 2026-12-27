@@ -109,9 +109,9 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 
     <div class="tarjeta" id="grabarT">
       <div class="paso">4 · Tu voz o un video (opcional)</div>
-      <div class="nota2">Si no grabas nada, una voz de mujer le lee tu carta en el tocadiscos, como en el ejemplo. Si quieres, léela tú con tu propia voz… o graba un video con la familia: los hijos, los nietos, todos.</div>
+      <div class="nota2">Si no grabas nada, una voz de mujer le lee tu carta en el tocadiscos, como en el ejemplo. Si quieres, léela tú con tu propia voz… o graba un video rápido con la familia (hasta 30 segundos): los hijos, los nietos, todos.</div>
       <div class="chips" id="modos" style="margin-top:12px">
-        <button type="button" data-m="" class="on">🎙️ Que una voz la lea por mí</button><button type="button" data-m="voz">🗣️ Grabar mi voz</button><button type="button" data-m="video">🎥 Grabar un video</button>
+        <button type="button" data-m="" class="on">🎙️ Que una voz la lea por mí</button><button type="button" data-m="voz">🗣️ Grabar mi voz</button><button type="button" data-m="video">🎥 Grabar un video · $14.99</button>
       </div>
       <div id="grabArea" hidden>
         <div class="grabPantalla"><video id="grabVer" playsinline muted></video><audio id="grabOir" controls hidden></audio><div class="grabOnda" id="grabOnda" hidden>🎙️</div></div>
@@ -235,7 +235,7 @@ $('fotoIn').onchange = async () => {
 
 // ---------- su propia voz o un video con la familia ----------
 let modo = '', grab = null, grabTipo = '', grabURL = '', rec = null, flujo = null, cam = 'user', reloj = null, seg = 0;
-const MAX_SEG = { voz: 60, video: 45 };
+const MAX_SEG = { voz: 60, video: 30 };
 const mm = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 function tipoMime(t) {
   const L = t === 'video' ? ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
@@ -245,7 +245,7 @@ function apagar() { if (flujo) flujo.getTracks().forEach(t => t.stop()); flujo =
 async function encender() {
   apagar();
   try {
-    flujo = await navigator.mediaDevices.getUserMedia(modo === 'video' ? { audio: true, video: { facingMode: cam, width: { ideal: 720 }, height: { ideal: 960 } } } : { audio: true });
+    flujo = await navigator.mediaDevices.getUserMedia(modo === 'video' ? { audio: true, video: { facingMode: cam, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 24, max: 30 } } } : { audio: true });
   } catch (e) { $('grabNota').textContent = 'No pudimos usar ' + (modo === 'video' ? 'la cámara' : 'el micrófono') + '. Revisa el permiso en tu teléfono, o sube un archivo.'; return false; }
   if (modo === 'video') { const v = $('grabVer'); v.hidden = false; v.srcObject = flujo; v.muted = true; v.controls = false; v.play().catch(() => {}); }
   return true;
@@ -255,7 +255,7 @@ function pintarGrab() {
   $('grabVer').hidden = modo !== 'video'; $('grabOnda').hidden = modo !== 'voz' || !!grab; $('grabOir').hidden = !(modo === 'voz' && grab);
   $('grabT').textContent = grab ? 'Lista ✓' : '0:00 / ' + mm(MAX_SEG[modo] || 0);
   $('grabBtn').querySelector('span').textContent = grab ? 'Otra vez' : 'Grabar';
-  $('precio').textContent = '$9 · pago seguro con Stripe · ' + (grab ? (grabTipo === 'video' ? 'con tu video' : 'con tu propia voz') : 'la voz la lee por ti');
+  $('precio').textContent = (grab && grabTipo === 'video' ? '$14.99' : '$9') + ' · pago seguro con Stripe · ' + (grab ? (grabTipo === 'video' ? 'con el video de ustedes' : 'con tu propia voz') : 'la voz la lee por ti');
   window.GRABACION_PREVIA = grab ? { tipo: grabTipo, url: grabURL } : null;
 }
 function ponerGrab(blob, tipo) {
@@ -280,7 +280,7 @@ $('grabBtn').onclick = async () => {
   if (!flujo && !(await encender())) return;
   if (modo === 'video') { const v = $('grabVer'); v.src = ''; v.srcObject = flujo; v.muted = true; v.controls = false; v.play().catch(() => {}); }
   const mime = tipoMime(modo), partes = [];
-  rec = new MediaRecorder(flujo, mime ? { mimeType: mime, videoBitsPerSecond: 1000000, audioBitsPerSecond: 64000 } : {});
+  rec = new MediaRecorder(flujo, mime ? { mimeType: mime, videoBitsPerSecond: 600000, audioBitsPerSecond: 64000 } : { videoBitsPerSecond: 600000 });
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) partes.push(ev.data); };
   rec.onstop = () => {
     clearInterval(reloj); $('grabBtn').classList.remove('vivo'); $('grabOnda').classList.remove('vivo');
@@ -294,7 +294,7 @@ $('grabBtn').onclick = async () => {
 $('grabSubir').onchange = () => {
   const f = $('grabSubir').files[0]; $('grabSubir').value = ''; if (!f) return;
   const tipo = f.type.startsWith('video') ? 'video' : 'voz';
-  if (f.size > (tipo === 'video' ? 12 : 2) * 1024 * 1024) { $('grabNota').textContent = tipo === 'video' ? 'Ese video es muy largo. Grábalo aquí mismo (hasta 45 segundos).' : 'Ese audio es muy largo. Grábalo aquí (hasta 1 minuto).'; return; }
+  if (f.size > (tipo === 'video' ? 8 : 2) * 1024 * 1024) { $('grabNota').textContent = tipo === 'video' ? 'Ese video es muy pesado. Grábalo aquí mismo: un video rápido de hasta 30 segundos.' : 'Ese audio es muy largo. Grábalo aquí (hasta 1 minuto).'; return; }
   apagar(); modo = tipo; [...$('modos').children].forEach(x => x.classList.toggle('on', x.dataset.m === tipo)); ponerGrab(f, tipo);
 };
 const leerArchivo = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(b); });

@@ -10,10 +10,11 @@ from psycopg2.extras import RealDictCursor
 import psycopg2
 
 PRECIO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_CENTS') or 900)
+PRECIO_VIDEO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_VIDEO_CENTS') or 1499)   # la carta con el video de la familia
 MAX_MENSAJE = 600
 MAX_FOTO = 450 * 1024        # la foto llega ya achicada desde el teléfono
 MAX_VOZ = 2 * 1024 * 1024     # 1 minuto de voz grabada
-MAX_VIDEO = 12 * 1024 * 1024  # unos 45 segundos de video, grabado en calidad de teléfono
+MAX_VIDEO = 8 * 1024 * 1024   # un video rápido: hasta 30 segundos, grabado liviano
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 ESQUEMA = '''
@@ -161,8 +162,8 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             base = base_url()
             ses = stripe.checkout.Session.create(
                 mode='payment',
-                line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_CENTS(),
-                             'product_data': {'name': NOMBRES[tema].format(para=para), 'description': 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
+                line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_VIDEO_CENTS() if grab_tipo == 'video' else PRECIO_CENTS(),
+                             'product_data': {'name': NOMBRES[tema].format(para=para) + (' · con video 🎥' if grab_tipo == 'video' else ''), 'description': 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
                 success_url=f'{base}{PAGINAS[tema]}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
                 cancel_url=f'{base}{PAGINAS[tema]}',
                 metadata={'carta': codigo}, payment_intent_data={'metadata': {'carta': codigo}})
@@ -250,6 +251,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not f or not f[0]: return '', 404
         datos, mime, total = bytes(f[0]), f[1] or 'video/mp4', len(f[0])
         cab = {'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800'}
+        if request.args.get('descargar'):   # para guardarlo en el teléfono
+            ext = {'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/mpeg': 'mp3'}.get(mime, 'mp4')
+            cab['Content-Disposition'] = f'attachment; filename="carta-nacio-la-reina.{ext}"'
         r = re.match(r'bytes=(\d*)-(\d*)', request.headers.get('Range', ''))
         if r and (r.group(1) or r.group(2)):
             if r.group(1): ini = int(r.group(1)); fin = int(r.group(2)) if r.group(2) else total - 1
