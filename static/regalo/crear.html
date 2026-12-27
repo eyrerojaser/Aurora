@@ -170,9 +170,51 @@ const MENSAJES = {
   ]
 };
 const $ = id => document.getElementById(id);
-const NUEVO = /nuevo-comienzo/.test(location.pathname);
+const NUEVO = /nuevo-comienzo|new-year/.test(location.pathname);
+const EN = /^\/letter/.test(location.pathname);   // la versión en inglés: /letter y /letter/new-year
+const L = (es, en) => EN ? en : es;
+if (EN) {
+  for (const k of Object.keys(MENSAJES)) delete MENSAJES[k];
+  Object.assign(MENSAJES, NUEVO ? {
+    'Mom': ['Before this new year begins, I wanted to say thank you.\n\nThank you for every hug, every piece of advice, and every time you believed in me when I couldn’t.\n\nMay this year bring you peace, health, and lots of moments just for you. You deserve it all.\n\nHere’s to you, {n}. To another year together.',
+      'Another year with you is my greatest gift.\n\nMay this new year give back all the love you give to everyone. May you rest, laugh a lot, and never go without.\n\nHappy New Year, {n}. I love you.'],
+    'Friend': ['Another year is ending, and the one thing I know for sure is that you were one of the best parts of it.\n\nThank you for the laughs, for listening, and for being there through the good and the bad.\n\nMay this new year be your year, {n}: may every dream come true. Here’s to us.',
+      'Happy New Year, {n}.\n\nMay this year find you stronger, happier, and surrounded by people who love you well. And may our friendship stay just as beautiful.\n\nI’m here, this year and always.'],
+    'Sister': ['Sister, another year together and I wouldn’t trade it for anything.\n\nThank you for being my partner in crime, my safe place, and my best friend.\n\nMay this new year bring you every beautiful thing you deserve. Happy New Year, {n}.'],
+    'Daughter': ['My girl, watching you grow is the greatest gift of my life.\n\nMay this new year give you the courage to chase your dreams and the peace to enjoy the journey.\n\nI’ll always be here. Happy New Year, {n}. I love you.'],
+    'Grandma': ['Grandma, thank you for another year of your love, your stories, and your hugs.\n\nMay this new year fill you with health and joy. You are the heart of our family.\n\nHappy New Year, {n}.'],
+    'Myself': ['This year wasn’t easy, but here you are. You made it.\n\nThis new year, promise yourself one thing: to treat yourself with the same love you give everyone else.\n\nMay this be the year you choose yourself. Happy New Year, {n}. You were born a queen.']
+  } : {
+    'Mom': ['There are things I rarely say, and today I want to tell you.\n\nThank you for every sacrifice you made without me even noticing, for taking care of me when you were tired, and for teaching me, by example, never to give up.\n\nEverything good in me started with you. You were born a queen, {n}, and I was lucky enough to grow up in your kingdom.\n\nI love you more than these words can say.',
+      'Mom, sometimes life moves so fast that I forget to stop and tell you what matters.\n\nYou are my safe place. Your voice, your advice, and your hugs have held me up more times than you know.\n\nToday I want you to feel as loved as you make me feel. Thank you for being my mom.'],
+    'Friend': ['Some people come into our lives and make them more beautiful without even realizing it. You are one of them.\n\nI admire how you take care of the people you love and how you keep going even when you’re tired. But don’t forget that you deserve that care too: to rest, to be held, to be celebrated.\n\nYou were born a queen, {n}. Not for what you have, but for who you are.\n\nThank you for being in my life. I’m here, always.',
+      'Thank you for the laughs, the long talks, and for showing up on the hard days without me having to ask.\n\nI want to remind you how precious you are. Your heart, your strength, and the way you love make the world more beautiful.\n\nMay you always have someone reminding you that you’re a queen.'],
+    'Sister': ['We grew up together, between fights, secrets, and laughs only we understand.\n\nToday I want to tell you how proud I am of the woman you’ve become. You are strong, brave, and you have a huge heart.\n\nNo matter what, you will always have your biggest ally in me. I love you, sister.'],
+    'Daughter': ['From the day you arrived, my life has had a new color.\n\nWatching you grow has been my greatest gift. I never want you to forget your worth: you are smart, beautiful inside and out, and capable of anything you set your mind to.\n\nYou were born a queen, {n}. Always walk with your head held high. I love you with all my heart.'],
+    'Grandma': ['Grandma, your stories, your cooking, and your hugs are some of the most beautiful things I have.\n\nThank you for your patience, your advice, and that huge love you’ve given all of us.\n\nYou are the root of our family, the queen of our home. I love you so much.'],
+    'Myself': ['Today I want to remind you of something you sometimes forget: you’ve come so far.\n\nYou’ve survived days you thought were impossible, healed wounds in silence, and kept going with an open heart.\n\nYou deserve the same love you give everyone. You were born a queen, {n}. Never forget it.']
+  });
+  const T = (sel, txt) => { const e = document.querySelector(sel); if (e) e.textContent = txt; };
+  const H = (sel, html) => { const e = document.querySelector(sel); if (e) e.innerHTML = html; };
+  document.documentElement.lang = 'en';
+  document.title = NUEVO ? 'New Year Letter 🥂 · Nació la Reina' : 'Send a letter 💌 · Nació la Reina';
+  T('.arriba small', NUEVO ? 'Happy New Year' : 'From queen to queen'); T('.arriba h1', NUEVO ? 'New Year Letter' : 'Send a letter');
+  H('.arriba p', NUEVO ? 'Night-blue or wine-red envelope, gold confetti, balloons,<br>your photos and your letter read aloud.' : 'With an envelope, a gold seal, your photos<br>and a record player that reads your letter aloud.');
+  $('otraTema').href = NUEVO ? '/letter' : '/letter/new-year'; $('otraTema').textContent = NUEVO ? '💌 See the classic letter' : '✨ New: New Year letter';
+  const pasos = document.querySelectorAll('#formulario > .tarjeta .paso');
+  ['1 · Who is it for', '2 · Your message', '3 · Your signature and photos of you two', '4 · Your voice or a video (optional)'].forEach((x, i) => pasos[i] && (pasos[i].textContent = x));
+  T('label[for=para]', 'Her name'); $('para').placeholder = 'Maria'; T('#otro', 'Another message');
+  T('label[for=de]', 'Who is it from?'); $('de').placeholder = 'Your name';
+  T('label[for=fotoIn]', 'Add photos of you two (optional)');
+  const fn = document.querySelector('label[for=fotoIn] + div'); if (fn) fn.textContent = 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Mom and daughter, friends, sisters…';
+  T('#grabarT .nota2', 'If you don’t record anything, a woman’s voice reads your letter on the record player, like in the example. If you want, read it yourself in your own voice… or record a quick video with the family (up to 30 seconds): the kids, the grandkids, everyone.');
+  const mb = document.querySelectorAll('#modos button'); ['🎙️ Have a voice read it for me', '🗣️ Record my voice', '🎥 Record a video · $14.99'].forEach((x, i) => mb[i] && (mb[i].textContent = x));
+  T('#grabBtn span', 'Record'); T('#grabCam', 'Switch camera'); T('label[for=grabSubir]', 'or upload a video or audio from your phone');
+  T('#verPrevia', 'Preview it'); T('#pagar', 'Send my letter'); T('#precio', '$9 · secure payment with Stripe · the voice reads it for you');
+  T('#lista h2', 'Your letter is ready!'); T('#compartir', '📤 Send (WhatsApp, text, email…)'); T('#sms', 'Text message'); T('#copiar', 'Copy the link'); T('#verla', 'See my letter');
+}
 if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
-  Object.assign(MENSAJES, {
+  if (!EN) Object.assign(MENSAJES, {
     'Mamá': ['Antes de que empiece este año nuevo, quería decirte gracias.\n\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\n\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\n\nBrindo por ti, {n}. Por otro año juntas.',
       'Otro año más contigo es mi mejor regalo.\n\nQue este año nuevo te devuelva todo el amor que le das a todos. Que descanses, que rías mucho y que nunca te falte nada.\n\nFeliz Año Nuevo, {n}. Te amo.'],
     'Amiga': ['Se va un año y lo único que tengo claro es que tú fuiste de lo mejor que tuvo.\n\nGracias por las risas, por escucharme y por estar en las buenas y en las malas.\n\nQue este año nuevo sea tu año, {n}: que se te cumpla todo lo que sueñas. Brindo por nosotras.',
@@ -182,33 +224,38 @@ if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dor
     'Abuela': ['Abuela, gracias por un año más de tu cariño, tus historias y tus abrazos.\n\nQue este año nuevo te llene de salud y alegría. Eres el corazón de nuestra familia.\n\nFeliz Año Nuevo, {n}.'],
     'Ella misma': ['Este año no fue fácil, pero aquí estás. Lo lograste.\n\nEste año nuevo prométete algo: tratarte con el mismo amor que les das a todos.\n\nQue sea el año en que te eliges a ti. Feliz Año Nuevo, {n}. Naciste reina.']
   });
-  document.querySelector('.arriba img').src = '/static/regalo/sobre-cerrado-noche.webp';
-  document.querySelector('.arriba small').textContent = 'Feliz Año Nuevo';
-  document.querySelector('.arriba h1').textContent = 'Carta de Año Nuevo'; document.querySelector('.arriba h1').style.color = '#1B2A4A';
-  document.querySelector('.arriba p').innerHTML = 'Sobre azul noche, confeti dorado, globos,<br>fotos de ustedes y tu carta en voz alta.';
-  $('otraTema').href = '/carta'; $('otraTema').textContent = '💌 Ver la carta de siempre';
-  document.title = 'Carta de Año Nuevo 🥂';
+  document.querySelector('.arriba img').src = '/static/regalo/sobre-cerrado-noche.webp'; document.querySelector('.arriba h1').style.color = '#1B2A4A';
+  if (!EN) {
+    document.querySelector('.arriba small').textContent = 'Feliz Año Nuevo';
+    document.querySelector('.arriba h1').textContent = 'Carta de Año Nuevo';
+    document.querySelector('.arriba p').innerHTML = 'Sobre azul noche, confeti dorado, globos,<br>fotos de ustedes y tu carta en voz alta.';
+    $('otraTema').href = '/carta'; $('otraTema').textContent = '💌 Ver la carta de siempre';
+    document.title = 'Carta de Año Nuevo 🥂';
+  }
   // las 12 uvas: un deseo para cada mes, ya escritos; se pueden cambiar
-  const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  const DES = ['Que empieces el año en paz y con el corazón ligero.', 'Que te sobre amor: el que das y el que recibes.', 'Que te atrevas con eso que llevas tiempo soñando.',
+  const MES = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const DES = EN ? ['May you start the year in peace, with a light heart.', 'May you have love to spare: the love you give and the love you get.', 'May you dare to do that thing you’ve been dreaming about.',
+    'May you have the health and energy for everything.', 'May your home be full of laughter.', 'May you take a rest without any guilt.', 'May a trip come along that makes your eyes shine.',
+    'May money come easily and stay.', 'May you be surrounded by people who love you well.', 'May you celebrate every win, no matter how small.',
+    'May your family be close and healthy.', 'May you end the year proud of the queen you are.'] : ['Que empieces el año en paz y con el corazón ligero.', 'Que te sobre amor: el que das y el que recibes.', 'Que te atrevas con eso que llevas tiempo soñando.',
     'Que tengas salud y energía para todo.', 'Que tu casa esté llena de risas.', 'Que te tomes un descanso sin culpa.', 'Que llegue un viaje que te haga brillar los ojos.',
     'Que el dinero llegue fácil y se quede.', 'Que te rodees de gente que te quiera bonito.', 'Que celebres cada logro, por pequeño que sea.',
     'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
   const t = document.createElement('div'); t.className = 'tarjeta';
-  t.innerHTML = `<div class="paso">🍇 Sus 12 uvas</div>
-    <div style="font:italic 500 15px/1.4 'CG',serif;color:#4A3A36">Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.</div>
-    <details style="margin-top:10px"><summary class="link" style="list-style:none">Cambiar los deseos</summary>
+  t.innerHTML = `<div class="paso">${L('🍇 Sus 12 uvas', '🍇 Her 12 grapes')}</div>
+    <div style="font:italic 500 15px/1.4 'CG',serif;color:#4A3A36">${L('Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.', 'A Latin New Year tradition: she taps each grape and discovers a wish for every month. They’re already written; change them if you like.')}</div>
+    <details style="margin-top:10px"><summary class="link" style="list-style:none">${L('Cambiar los deseos', 'Change the wishes')}</summary>
     ${MES.map((m, i) => `<div style="margin-top:12px"><label style="display:block;font:600 11px 'CG',serif;letter-spacing:.25em;text-transform:uppercase;color:#7E5C22">${m}</label><input type="text" class="uvaIn" maxlength="80" value="${DES[i]}" style="font-size:18px"></div>`).join('')}</details>`;
   const ref = $('mensaje').closest('.tarjeta'); ref.after(t);
 }
-let tipo = 'Amiga', idx = 0, fotos = [], editado = false;
+let tipo = EN ? 'Friend' : 'Amiga', idx = 0, fotos = [], editado = false;
 function texto() { return MENSAJES[tipo][idx % MENSAJES[tipo].length].replaceAll('{n}', $('para').value.trim() || 'María'); }
 function ponerMensaje() { $('mensaje').value = texto(); editado = false; contar(); }
 function contar() { $('cuenta').textContent = $('mensaje').value.length + ' / 600'; }
 $('chips').innerHTML = Object.keys(MENSAJES).map(k => `<button type="button" data-k="${k}" class="${k === tipo ? 'on' : ''}">${k}</button>`).join('');
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; tipo = b.dataset.k; idx = 0;
-  [...$('chips').children].forEach(x => x.classList.toggle('on', x === b)); if (!editado || confirm('¿Cambiar tu mensaje por uno para ' + tipo.toLowerCase() + '?')) ponerMensaje(); };
-$('otro').onclick = () => { if (editado && !confirm('¿Cambiar tu mensaje por otro?')) return; idx++; ponerMensaje(); };
+  [...$('chips').children].forEach(x => x.classList.toggle('on', x === b)); if (!editado || confirm(L('¿Cambiar tu mensaje por uno para ' + tipo.toLowerCase() + '?', 'Replace your message with one for ' + tipo.toLowerCase() + '?'))) ponerMensaje(); };
+$('otro').onclick = () => { if (editado && !confirm(L('¿Cambiar tu mensaje por otro?', 'Replace your message with another one?'))) return; idx++; ponerMensaje(); };
 $('mensaje').oninput = () => { editado = true; contar(); };
 $('para').oninput = () => { if (!editado) ponerMensaje(); };
 ponerMensaje();
@@ -233,7 +280,7 @@ function achicar(f) {
 $('fotoIn').onchange = async () => {
   for (const f of [...$('fotoIn').files]) {
     if (fotos.length >= 4) break;
-    try { fotos.push(await achicar(f)); } catch (e) { $('err').textContent = 'Una foto no se pudo abrir. Prueba con otra.'; }
+    try { fotos.push(await achicar(f)); } catch (e) { $('err').textContent = L('Una foto no se pudo abrir. Prueba con otra.', 'A photo couldn’t be opened. Try another one.'); }
   }
   $('fotoIn').value = ''; pintarFotos();
 };
@@ -252,7 +299,7 @@ async function encender() {
   apagar();
   try {
     flujo = await navigator.mediaDevices.getUserMedia(modo === 'video' ? { audio: true, video: { facingMode: cam, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 24, max: 30 } } } : { audio: true });
-  } catch (e) { $('grabNota').textContent = 'No pudimos usar ' + (modo === 'video' ? 'la cámara' : 'el micrófono') + '. Revisa el permiso en tu teléfono, o sube un archivo.'; return false; }
+  } catch (e) { $('grabNota').textContent = L('No pudimos usar ' + (modo === 'video' ? 'la cámara' : 'el micrófono') + '. Revisa el permiso en tu teléfono, o sube un archivo.', 'We couldn’t use the ' + (modo === 'video' ? 'camera' : 'microphone') + '. Check the permission on your phone, or upload a file.'); return false; }
   if (modo === 'video') { const v = $('grabVer'); v.hidden = false; v.srcObject = flujo; v.muted = true; v.controls = false; v.play().catch(() => {}); }
   return true;
 }
@@ -261,7 +308,7 @@ function pintarGrab() {
   $('grabVer').hidden = modo !== 'video'; $('grabOnda').hidden = modo !== 'voz' || !!grab; $('grabOir').hidden = !(modo === 'voz' && grab);
   $('grabT').textContent = grab ? 'Lista ✓' : '0:00 / ' + mm(MAX_SEG[modo] || 0);
   $('grabBtn').querySelector('span').textContent = grab ? 'Otra vez' : 'Grabar';
-  if (!window.DUENA) $('precio').textContent = (grab && grabTipo === 'video' ? '$14.99' : '$9') + ' · pago seguro con Stripe · ' + (grab ? (grabTipo === 'video' ? 'con el video de ustedes' : 'con tu propia voz') : 'la voz la lee por ti');
+  if (!window.DUENA) $('precio').textContent = (grab && grabTipo === 'video' ? '$14.99' : '$9') + L(' · pago seguro con Stripe · ', ' · secure payment with Stripe · ') + (grab ? (grabTipo === 'video' ? L('con el video de ustedes', 'with your video') : L('con tu propia voz', 'in your own voice')) : L('la voz la lee por ti', 'the voice reads it for you'));
   window.GRABACION_PREVIA = grab ? { tipo: grabTipo, url: grabURL } : null;
 }
 function ponerGrab(blob, tipo) {
@@ -269,7 +316,7 @@ function ponerGrab(blob, tipo) {
   grab = blob; grabTipo = tipo; grabURL = URL.createObjectURL(blob);
   if (tipo === 'video') { const v = $('grabVer'); v.srcObject = null; v.src = grabURL; v.muted = false; v.controls = true; }
   else { $('grabOir').src = grabURL; }
-  $('grabNota').textContent = tipo === 'video' ? 'Así se verá tu video. Si no te gustó, grábalo otra vez.' : 'Escúchala. Si no te gustó, grábala otra vez.';
+  $('grabNota').textContent = tipo === 'video' ? L('Así se verá tu video. Si no te gustó, grábalo otra vez.', 'This is how your video will look. Not happy? Record it again.') : L('Escúchala. Si no te gustó, grábala otra vez.', 'Listen to it. Not happy? Record it again.');
   pintarGrab();
 }
 $('modos').onclick = async e => {
@@ -281,7 +328,7 @@ $('modos').onclick = async e => {
 $('grabCam').onclick = async () => { if (rec && rec.state === 'recording') return; cam = cam === 'user' ? 'environment' : 'user'; grab = null; pintarGrab(); await encender(); };
 $('grabBtn').onclick = async () => {
   if (rec && rec.state === 'recording') { rec.stop(); return; }
-  if (!window.MediaRecorder) { $('grabNota').textContent = 'Este teléfono no deja grabar aquí. Sube un archivo grabado con la cámara.'; return; }
+  if (!window.MediaRecorder) { $('grabNota').textContent = L('Este teléfono no deja grabar aquí. Sube un archivo grabado con la cámara.', 'This phone can’t record here. Upload a file recorded with your camera.'); return; }
   grab = null; pintarGrab();
   if (!flujo && !(await encender())) return;
   if (modo === 'video') { const v = $('grabVer'); v.src = ''; v.srcObject = flujo; v.muted = true; v.controls = false; v.play().catch(() => {}); }
@@ -294,13 +341,13 @@ $('grabBtn').onclick = async () => {
     if (tipo === 'voz') apagar();
   };
   rec.start(500); seg = 0; $('grabBtn').classList.add('vivo'); $('grabBtn').querySelector('span').textContent = 'Detener'; $('grabOnda').classList.add('vivo');
-  $('grabNota').textContent = modo === 'video' ? '¡Grabando! Hablen bonito para ' + ($('para').value.trim() || 'ella') + ' 💗' : '¡Grabando! Lee tu carta con calma 💗';
+  $('grabNota').textContent = modo === 'video' ? L('¡Grabando! Hablen bonito para ', 'Recording! Say something sweet to ') + ($('para').value.trim() || L('ella', 'her')) + ' 💗' : L('¡Grabando! Lee tu carta con calma 💗', 'Recording! Read your letter slowly 💗');
   reloj = setInterval(() => { seg++; $('grabT').textContent = mm(seg) + ' / ' + mm(MAX_SEG[modo]); if (seg >= MAX_SEG[modo]) rec.stop(); }, 1000);
 };
 $('grabSubir').onchange = () => {
   const f = $('grabSubir').files[0]; $('grabSubir').value = ''; if (!f) return;
   const tipo = f.type.startsWith('video') ? 'video' : 'voz';
-  if (f.size > (tipo === 'video' ? 8 : 2) * 1024 * 1024) { $('grabNota').textContent = tipo === 'video' ? 'Ese video es muy pesado. Grábalo aquí mismo: un video rápido de hasta 30 segundos.' : 'Ese audio es muy largo. Grábalo aquí (hasta 1 minuto).'; return; }
+  if (f.size > (tipo === 'video' ? 8 : 2) * 1024 * 1024) { $('grabNota').textContent = tipo === 'video' ? L('Ese video es muy pesado. Grábalo aquí mismo: un video rápido de hasta 30 segundos.', 'That video is too big. Record it right here: a quick video, up to 30 seconds.') : L('Ese audio es muy largo. Grábalo aquí (hasta 1 minuto).', 'That audio is too long. Record it here (up to 1 minute).'); return; }
   apagar(); modo = tipo; [...$('modos').children].forEach(x => x.classList.toggle('on', x.dataset.m === tipo)); ponerGrab(f, tipo);
 };
 const leerArchivo = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(b); });
@@ -309,21 +356,22 @@ const leerArchivo = b => new Promise((ok, mal) => { const r = new FileReader(); 
 let rojo = false;
 if (NUEVO) {
   const t = document.createElement('div'); t.className = 'tarjeta';
-  t.innerHTML = `<div class="paso">El color de su carta</div><div class="colores" id="colores">
-    <button type="button" data-c="azul" class="on"><img src="/static/regalo/sobre-cerrado-noche.webp" alt="">Azul noche</button>
-    <button type="button" data-c="rojo"><img src="/static/regalo/sobre-cerrado.webp" alt="">Rojo vino</button></div>
-    <label class="cand"><input type="checkbox" id="candado" checked><span>🔒 <b>Que se abra a las 12 de la noche del 31</b><br>Mándale el enlace cuando quieras. Si lo abre antes, verá el sobre con candado y una cuenta regresiva hasta las 12, en la hora de su país.</span></label>`;
+  t.innerHTML = `<div class="paso">${L('El color de su carta', 'Her letter’s color')}</div><div class="colores" id="colores">
+    <button type="button" data-c="azul" class="on"><img src="/static/regalo/sobre-cerrado-noche.webp" alt="">${L('Azul noche', 'Night blue')}</button>
+    <button type="button" data-c="rojo"><img src="/static/regalo/sobre-cerrado.webp" alt="">${L('Rojo vino', 'Wine red')}</button></div>
+    <label class="cand"><input type="checkbox" id="candado" checked><span>🔒 <b>${L('Que se abra a las 12 de la noche del 31', 'Make it open at midnight on New Year’s Eve')}</b><br>${L('Mándale el enlace cuando quieras. Si lo abre antes, verá el sobre con candado y una cuenta regresiva hasta las 12, en la hora de su país.', 'Send her the link whenever you want. If she opens it early, she’ll see the envelope locked with a countdown to midnight, in her own time zone.')}</span></label>`;
   $('formulario').prepend(t);
   $('colores').onclick = e => { const b = e.target.closest('button'); if (!b) return; rojo = b.dataset.c === 'rojo';
     [...$('colores').children].forEach(x => x.classList.toggle('on', x === b));
     document.querySelector('.arriba img').src = rojo ? '/static/regalo/sobre-cerrado.webp' : '/static/regalo/sobre-cerrado-noche.webp'; };
+  if (/color=(rojo|red)/.test(location.search)) $('colores').querySelector('[data-c=rojo]').click();
 }
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined }; }
 function revisar(d) {
-  if (!d.para) return 'Escribe el nombre de quien la recibe 💗';
-  if (d.mensaje.length < 20) return 'Escribe tu mensaje 💗';
-  if (!d.de) return 'Escribe quién la firma 💗';
+  if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
+  if (d.mensaje.length < 20) return L('Escribe tu mensaje 💗', 'Write your message 💗');
+  if (!d.de) return L('Escribe quién la firma 💗', 'Write who it’s from 💗');
   return '';
 }
 $('verPrevia').onclick = () => {
@@ -334,8 +382,8 @@ $('verPrevia').onclick = () => {
 $('cerrarPrevia').onclick = () => { $('previa').classList.remove('ver'); $('marcoPrevia').src = 'about:blank'; };
 $('pagar').onclick = async () => {
   const d = datos(), e = revisar(d); $('err').textContent = e; if (e) return;
-  if (rec && rec.state === 'recording') { $('err').textContent = 'Primero detén la grabación 💗'; return; }
-  if (grab) { $('pagar').textContent = 'Subiendo tu grabación…'; d.grabacion = { tipo: grabTipo, datos: await leerArchivo(grab) }; }
+  if (rec && rec.state === 'recording') { $('err').textContent = L('Primero detén la grabación 💗', 'Stop the recording first 💗'); return; }
+  if (grab) { $('pagar').textContent = L('Subiendo tu grabación…', 'Uploading your recording…'); d.grabacion = { tipo: grabTipo, datos: await leerArchivo(grab) }; }
   $('pagar').disabled = true; $('pagar').textContent = 'Abriendo el pago…';
   try {
     const r = await fetch('/api/carta/crear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
@@ -343,18 +391,18 @@ $('pagar').onclick = async () => {
     if (j.url) { location.href = j.url; return; }
     if (j.listo) { location.href = j.pagina + '?listo=' + encodeURIComponent(j.listo); return; }
     $('err').textContent = j.error || 'No se pudo abrir el pago.';
-  } catch (_) { $('err').textContent = 'Sin conexión. Inténtalo otra vez.'; }
-  $('pagar').disabled = false; $('pagar').textContent = 'Enviar mi carta';
+  } catch (_) { $('err').textContent = L('Sin conexión. Inténtalo otra vez.', 'No connection. Please try again.'); }
+  $('pagar').disabled = false; $('pagar').textContent = L('Enviar mi carta', 'Send my letter');
 };
 
 // después de pagar: mostrar el enlace para enviarla
 // la dueña (con sesión de admin abierta) crea gratis: se le avisa arriba
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
-  const b = document.createElement('div'); b.textContent = '👑 Modo dueña: esta la creas gratis, sin pagar';
+  const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
   b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 14px 'CG',serif;letter-spacing:.06em";
-  document.body.prepend(b); $('precio').textContent = 'Gratis · modo dueña';
-  $('pagar').textContent = $('pagar').textContent.replace('Enviar', 'Crear');
+  document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
+  $('pagar').textContent = L('Crear mi carta', 'Create my letter');
   window.DUENA = true;
 }).catch(() => {});
 
@@ -366,16 +414,18 @@ if (q.get('listo')) {
   (function mirar() {
     fetch(`/api/carta/estado?c=${encodeURIComponent(q.get('listo'))}&s=${encodeURIComponent(q.get('s') || '')}`).then(r => r.json()).then(j => {
       if (j.estado === 'pagada' && j.enlace) {
-        $('listaTxt').innerHTML = `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>` + (NUEVO && $('candado') && $('candado').checked ? 'Si lo abre antes de las 12, verá la cuenta regresiva. A las 12 en punto se abre 🥂' : 'Cuando lo abra, verá el sobre con su nombre.');
+        const cand = NUEVO && $('candado') && $('candado').checked;
+        $('listaTxt').innerHTML = EN ? `Send the link to ${j.para} however you like: WhatsApp, text message, or email.<br>` + (cand ? 'If she opens it before midnight, she’ll see the countdown. At midnight sharp it opens 🥂' : 'When she opens it, she’ll see the envelope with her name.')
+          : `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>` + (cand ? 'Si lo abre antes de las 12, verá la cuenta regresiva. A las 12 en punto se abre 🥂' : 'Cuando lo abra, verá el sobre con su nombre.');
         $('enlace').hidden = false; $('enlace').textContent = j.enlace; $('verla').href = j.enlace;
-        const texto = `${j.para}, te escribí una carta${NUEVO ? ' de Año Nuevo 🥂' : ' 💌'} Ábrela aquí: ${j.enlace}`, asunto = NUEVO ? 'Te escribí una carta de Año Nuevo 🥂' : 'Te escribí una carta 💌';
+        const texto = EN ? `${j.para}, I wrote you a${NUEVO ? ' New Year' : ''} letter ${NUEVO ? '🥂' : '💌'} Open it here: ${j.enlace}` : `${j.para}, te escribí una carta${NUEVO ? ' de Año Nuevo 🥂' : ' 💌'} Ábrela aquí: ${j.enlace}`, asunto = EN ? (NUEVO ? 'I wrote you a New Year letter 🥂' : 'I wrote you a letter 💌') : (NUEVO ? 'Te escribí una carta de Año Nuevo 🥂' : 'Te escribí una carta 💌');
         $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
         $('sms').href = (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(texto);
-        $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + '\n\nCon cariño 💗');
+        $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + L('\n\nCon cariño 💗', '\n\nWith love 💗'));
         if (navigator.share) { $('compartir').hidden = false; $('compartir').onclick = () => navigator.share({ title: asunto, text: texto }).catch(() => {}); }
-        $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = '¡Copiado!'; });
+        $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = L('¡Copiado!', 'Copied!'); });
       } else if (n++ < 20) setTimeout(mirar, 1500);
-      else $('listaTxt').textContent = 'Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗';
+      else $('listaTxt').textContent = L('Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗', 'Your payment is taking a moment to confirm. Reload this page in a minute 💗');
     }).catch(() => { if (n++ < 20) setTimeout(mirar, 2000); });
   })();
 }

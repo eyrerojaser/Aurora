@@ -237,10 +237,11 @@ svg { display: block; overflow: visible; }
   </div>
 </div>
 
-<script src="/static/regalo/suenos.js?v=1"></script>
+<script src="/static/regalo/suenos.js?v=2"></script>
 <script>
 const CODIGO = location.pathname.split('/c/')[1] || '';
 const PREVIA = /previa=1/.test(location.search), EJEMPLO = !CODIGO && !PREVIA;
+let EN = /^\/dreams/.test(location.pathname); const L = (es, en) => EN ? en : es; window.SUENOS_EN = EN;
 const $ = id => document.getElementById(id);
 const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let VOZ = '/api/carta/' + encodeURIComponent(CODIGO) + '/voz.mp3';
@@ -297,8 +298,8 @@ function svgForro() {   // el forro de adentro: satén rosa viejo con rombos dor
     <path d="M0 12 Q 0 0 12 0 H 308 Q 320 0 320 12 V 100 H 0 Z" fill="url(#cuero)"/>
     <path d="M7 14 Q 7 6 15 6 H 305 Q 313 6 313 14 V 100 H 7 Z" fill="url(#rombo)"/><path d="M7 14 Q 7 6 15 6 H 305 Q 313 6 313 14 V 100 H 7 Z" fill="url(#satin)"/>
     <path d="M7 64 Q 160 74 313 64 V 100 H 7 Z" fill="#9B5062"/><path d="M7 64 Q 160 74 313 64" fill="none" stroke="#F1DA9C" stroke-width="1"/>
-    <text x="160" y="40" text-anchor="middle" font-family="GV" font-size="24" fill="#FFF4E2">Sueños</text>
-    <text x="160" y="54" text-anchor="middle" font-family="CG" font-weight="600" font-size="5.6" letter-spacing="2.6" fill="#FFF4E2">PARA CUMPLIR</text>
+    <text x="160" y="40" text-anchor="middle" font-family="GV" font-size="24" fill="#FFF4E2">${trS('Sueños', 'Dreams')}</text>
+    <text x="160" y="54" text-anchor="middle" font-family="CG" font-weight="600" font-size="5.6" letter-spacing="2.6" fill="#FFF4E2">${trS('PARA CUMPLIR', 'TO COME TRUE')}</text>
     <path d="M140 84 c -3 -2.5 -4 -4.5 -2.5 -6 c 1 -1 2 -.5 2.5 .5 c .5 -1 1.5 -1.5 2.5 -.5 c 1.5 1.5 .5 3.5 -2.5 6 z" fill="#F1DA9C"/><path d="M180 84 c -3 -2.5 -4 -4.5 -2.5 -6 c 1 -1 2 -.5 2.5 .5 c .5 -1 1.5 -1.5 2.5 -.5 c 1.5 1.5 .5 3.5 -2.5 6 z" fill="#F1DA9C"/>
   </svg>`;
 }
@@ -309,24 +310,47 @@ function armarMaleta(el, para) {
 
 // ---------- los sueños: cada uno es un objeto con su etiqueta de viaje ----------
 
+function traducir() {
+  const T = (sel, txt) => { const e = document.querySelector(sel); if (e) e.textContent = txt; };
+  document.documentElement.lang = 'en'; document.title = 'You got a suitcase full of dreams 🧳';
+  T('.para small', 'A gift for you'); T('.toca', 'Tap the suitcase to open it'); T('#saltar', 'Tap to see them all');
+  T('#cab h2', 'Your suitcase of dreams'); $('mini').alt = 'Your suitcase of dreams';
+  const g = $('guardados'); if (g) g.innerHTML = 'Your dreams are packed in here ✦<br><button class="reabrir" type="button" onclick="location.reload()">Open it again</button>';
+  T('.carta .f small', 'With all my love,');
+  T('#disco .et', 'Tap to listen'); T('#disco .tt', 'Your dreams, in her voice'); T('#discoT', 'read aloud for you');
+  const sel = document.querySelectorAll('.sello text'); if (sel[0]) sel[0].textContent = 'APPROVED'; if (sel[2]) sel[2].textContent = 'DESTINATION: YOUR DREAMS';
+  const pie = $('pie'); if (pie) { pie.querySelector('p').innerHTML = 'A gift from <b id="pieDe"></b> · with <b>Nació la Reina</b>';
+    const bs = pie.querySelectorAll('.btn'); if (bs[0]) { bs[0].textContent = 'Give a suitcase'; bs[0].href = '/dreams'; } if (bs[1]) bs[1].textContent = 'Discover the app'; }
+}
 function llenar(c) {
-  $('titulo').textContent = c.para + ', te regalaron una maleta llena de sueños'; $('titulo').dataset.para = c.para;
+  if (c.idioma === 'en') { EN = true; window.SUENOS_EN = true; }
+  if (EN) traducir();
+  $('titulo').textContent = c.para + L(', te regalaron una maleta llena de sueños', ', you got a suitcase full of dreams'); $('titulo').dataset.para = c.para;
   armarMaleta($('maleta'), c.para); armarMaleta($('mini'), c.para);
   const h = new Date(), anio = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
   document.querySelectorAll('.anio-t').forEach(t => t.textContent = anio);
-  $('cabPara').textContent = 'Para ' + c.para; $('cabAnio').textContent = 'para que los cumplas todos en ' + anio;
-  $('suenos').innerHTML = (c.suenos || []).map(s => `<div class="sueno cosa"><div class="obj">${(O[s.k] || O.reina)(s.k === 'familia' ? (c.fotosUrls || [])[0] : '')}</div><div class="tag"><b>${NOMBRE[s.k] || ''}</b><span>${esc(s.t)}</span></div></div>`).join('');
-  $('querida').textContent = 'Querida ' + c.para + ',';
+  $('cabPara').textContent = L('Para ', 'For ') + c.para; $('cabAnio').textContent = L('para que los cumplas todos en ', 'to make every one come true in ') + anio;
+  $('suenos').innerHTML = (c.suenos || []).map(s => `<div class="sueno cosa"><div class="obj">${(O[s.k] || O.reina)(s.k === 'familia' ? (c.fotosUrls || [])[0] : '')}</div><div class="tag"><b>${(EN ? NOMBRE_EN : NOMBRE)[s.k] || ''}</b><span>${esc(s.t)}</span></div></div>`).join('');
+  $('querida').textContent = L('Querida ', 'Dear ') + c.para + ',';
   if ((c.mensaje || '').trim()) $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
-  else $('msj').innerHTML = '<p>Te regalo esta maleta llena de sueños, para que los cumplas todos.</p>';
+  else $('msj').innerHTML = L('<p>Te regalo esta maleta llena de sueños, para que los cumplas todos.</p>', '<p>I’m giving you this suitcase full of dreams, so you can make every one of them come true.</p>');
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
 }
 function cargar() {
   if (PREVIA) {
     let c = {}; try { c = JSON.parse(sessionStorage.getItem('maleta-previa') || '{}'); } catch (e) {}
     c.fotosUrls = c.fotos || []; llenar(c);
-    $('disco').querySelector('.et').textContent = 'Aquí sonará su voz'; $('discoT').textContent = 'se escucha cuando la envíes';
-    $('pie').innerHTML = '<p>Así la va a ver ✨</p>'; return;
+    $('disco').querySelector('.et').textContent = L('Aquí sonará su voz', 'Her voice will play here'); $('discoT').textContent = L('se escucha cuando la envíes', 'you’ll hear it once it’s sent');
+    $('pie').innerHTML = L('<p>Así la va a ver ✨</p>', '<p>This is how she’ll see it ✨</p>'); return;
+  }
+  if (EJEMPLO && EN) {
+    VOZ = '/api/regalo/demo-voz.mp3?tema=maleta-en';
+    llenar({ idioma: 'en', para: 'Maria', de: 'Anna', fotosUrls: ['/journal/img/ramo-5.webp'],
+      mensaje: 'You deserve every beautiful thing life has to offer. Here are my wishes for you: open them one by one, and go after each one.',
+      suenos: [{ k: 'viaje', t: 'May you visit that place you’ve always dreamed of.' }, { k: 'familia', t: 'May your family stay close and happy.' },
+        { k: 'negocio', t: 'May your business grow beyond what you imagine.' }, { k: 'casa', t: 'May this be the year you get the keys to your home.' },
+        { k: 'reina', t: 'May you never forget the queen you are.' }, { k: 'cuidado', t: 'May you take care of yourself and treat yourself, guilt-free.' }] });
+    return;
   }
   if (EJEMPLO) {
     VOZ = '/api/regalo/demo-voz.mp3?tema=maleta';
@@ -340,7 +364,7 @@ function cargar() {
   fetch('/api/carta/' + encodeURIComponent(CODIGO)).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
     const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1)); llenar(c);
   }).catch(() => {
-    document.body.innerHTML = '<div class="noesta"><div><b>Esta maleta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
+    document.body.innerHTML = EN ? '<div class="noesta"><div><b>This suitcase isn’t here</b>Check that the link is complete,<br>or ask the person who sent it to send it again.</div></div>' : '<div class="noesta"><div><b>Esta maleta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
   });
 }
 
@@ -373,7 +397,7 @@ function avion(para) {   // un avioncito cruza el cielo con una cinta que dice s
   const a = document.createElement('div'); a.className = 'avion';
   a.innerHTML = `<svg viewBox="0 0 280 60"><path d="M6 30 C 60 22, 120 40, 176 30" stroke="#C9A35A" stroke-width="1" fill="none"/>
     <path d="M12 18 H 170 L 160 30 L 170 42 H 12 Z" fill="#F2DCDC" stroke="#B8924E" stroke-width=".8"/>
-    <text x="90" y="34" text-anchor="middle" font-family="GV" font-size="15" fill="#6E1A33">${esc(para)}, a cumplir tus sueños ✦</text>
+    <text x="90" y="34" text-anchor="middle" font-family="GV" font-size="15" fill="#6E1A33">${esc(para)}${L(', a cumplir tus sueños ✦', ', go make your dreams come true ✦')}</text>
     <g transform="translate(176 16)"><path d="M0 14 L 70 8 C 82 7, 86 16, 74 18 L 6 22 Z" fill="#FFFDF8" stroke="#8A4E2B" stroke-width="1"/>
     <path d="M30 13 L 46 -6 L 54 -6 L 46 12 Z M30 20 L 44 34 L 52 34 L 46 19 Z" fill="#6E1A33"/><path d="M4 15 L -4 4 L 4 4 L 12 14 Z" fill="#6E1A33"/>
     <circle cx="62" cy="13" r="1.6" fill="#8A4E2B"/><circle cx="56" cy="13.4" r="1.6" fill="#8A4E2B"/><circle cx="50" cy="13.8" r="1.6" fill="#8A4E2B"/></g></svg>`;
@@ -427,10 +451,10 @@ async function mostrarSuenos() {   // cada sueño sale del tesoro, gira alrededo
   const alto = muestra.offsetHeight; muestra.remove();
   const leer = { x: innerWidth / 2, y: Math.max(alto / 2 + 40, m.top - alto / 2 - 6) };
   const n = items.length, puestos = [];
-  $('cuentaS').classList.add('ver'); $('saltar').textContent = 'Toca para el siguiente sueño'; $('saltar').classList.add('ver');
+  $('cuentaS').classList.add('ver'); $('saltar').textContent = L('Toca para el siguiente sueño', 'Tap for the next dream'); $('saltar').classList.add('ver');
   for (let i = 0; i < n; i++) {
     const sh = document.createElement('div'); sh.className = 'show'; sh.innerHTML = items[i].innerHTML; document.body.appendChild(sh);
-    $('cuentaS').textContent = 'Sueño ' + (i + 1) + ' de ' + n;
+    $('cuentaS').textContent = L('Sueño ', 'Dream ') + (i + 1) + L(' de ', ' of ') + n;
     // sale del tesoro y da una vuelta alrededor de la maleta
     const vuelta = [{ transform: lugar(sh, boca.x, boca.y, .08, 0), opacity: 0 }];
     const a0 = Math.PI / 2, pasos = 18;
@@ -490,16 +514,16 @@ function nota() {
   n.style.cssText = `left:${r.left - d.left + r.width * (.3 + Math.random() * .4)}px;top:${r.top - d.top + r.height * .3}px;--x:${(Math.random() - .5) * 70}px;--g:${(Math.random() - .5) * 50}deg`;
   disco.appendChild(n); setTimeout(() => n.remove(), 2500);
 }
-function parar() { disco.classList.remove('suena'); clearInterval(notas); disco.querySelector('.et').textContent = 'Toca para escuchar'; }
+function parar() { disco.classList.remove('suena'); clearInterval(notas); disco.querySelector('.et').textContent = L('Toca para escuchar', 'Tap to listen'); }
 disco.onclick = () => {
   if (PREVIA) return;
   if (!audio) {
-    audio = new Audio(VOZ); tiempo.textContent = 'preparando su voz…';
+    audio = new Audio(VOZ); tiempo.textContent = L('preparando su voz…', 'getting the voice ready…');
     audio.addEventListener('timeupdate', () => { if (audio.duration) { barra.style.width = (audio.currentTime / audio.duration * 100) + '%'; tiempo.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); } });
     audio.addEventListener('ended', () => { parar(); musicaNivel(.6, .8); });
-    audio.addEventListener('error', () => { tiempo.textContent = 'la voz no está lista todavía'; parar(); });
+    audio.addEventListener('error', () => { tiempo.textContent = L('la voz no está lista todavía', 'the voice isn’t ready yet'); parar(); });
   }
-  if (audio.paused) { musicaNivel(.08, .8); audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = 'Sonando…'; clearInterval(notas); notas = setInterval(nota, 650); }
+  if (audio.paused) { musicaNivel(.08, .8); audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = L('Sonando…', 'Playing…'); clearInterval(notas); notas = setInterval(nota, 650); }
   else { audio.pause(); parar(); musicaNivel(.6, .8); }
 };
 cargar();

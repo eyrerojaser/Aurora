@@ -130,11 +130,22 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 
 <div class="previa" id="previa"><button class="cerrar" id="cerrarPrevia" aria-label="Cerrar">×</button><iframe id="marcoPrevia" title="Vista previa"></iframe></div>
 
-<script src="/static/regalo/suenos.js?v=1"></script>
+<script src="/static/regalo/suenos.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
+const EN = /^\/dreams/.test(location.pathname);   // la versión en inglés: /dreams
+const L = (es, en) => EN ? en : es; window.SUENOS_EN = EN;
 // los sueños que se pueden meter en la maleta, con su frase de ejemplo
-const SUENOS = [
+const SUENOS = EN ? [
+  { k: 'viaje', n: 'Travel', t: 'May you visit that place you’ve always dreamed of.' },
+  { k: 'familia', n: 'Family', t: 'May your family stay close and happy.' },
+  { k: 'negocio', n: 'Business', t: 'May your business grow beyond what you imagine.' },
+  { k: 'casa', n: 'Home', t: 'May this be the year you get the keys to your home.' },
+  { k: 'reina', n: 'Confidence', t: 'May you never forget the queen you are.' },
+  { k: 'cuidado', n: 'Self-care', t: 'May you take care of yourself and treat yourself, guilt-free.' },
+  { k: 'amor', n: 'Love', t: 'May you be loved the way you deserve.' },
+  { k: 'salud', n: 'Health', t: 'May you have the health and strength for everything ahead.' }
+] : [
   { k: 'viaje', n: 'Viajar', e: '✈️', t: 'Que conozcas ese lugar que siempre soñaste.' },
   { k: 'familia', n: 'Familia', e: '👨‍👩‍👧', t: 'Que tu familia siga unida y feliz.' },
   { k: 'negocio', n: 'Negocio', e: '💼', t: 'Que tu negocio crezca más de lo que imaginas.' },
@@ -144,6 +155,19 @@ const SUENOS = [
   { k: 'amor', n: 'Amor', e: '💗', t: 'Que te quieran bonito, como te mereces.' },
   { k: 'salud', n: 'Salud', e: '🌿', t: 'Que tengas salud y fuerzas para todo lo que viene.' }
 ];
+if (EN) {
+  const T = (sel, txt) => { const e = document.querySelector(sel); if (e) e.textContent = txt; };
+  document.documentElement.lang = 'en'; document.title = 'Give a suitcase full of dreams · Nació la Reina';
+  T('.arriba small', 'From queen to queen'); T('.arriba h1', 'A suitcase full of dreams');
+  document.querySelector('.arriba p').innerHTML = 'Fill it with the dreams you wish for her.<br>She opens it and they come out one by one, with your voice.';
+  const pasos = document.querySelectorAll('.paso'); ['1 · Who is it for', '2 · The dreams inside', '3 · A few words (optional)', '4 · Your signature and a photo'].forEach((x, i) => pasos[i] && (pasos[i].textContent = x));
+  T('label[for=para]', 'Her name'); $('para').placeholder = 'Maria';
+  const n0 = document.querySelectorAll('.nota')[0]; if (n0) n0.textContent = 'Choose up to 6. You can change each phrase.';
+  T('label[for=de]', 'Who is it from?'); $('de').placeholder = 'Your name';
+  T('label[for=fotoIn]', 'Add a photo of you two (optional)'); const n1 = document.querySelectorAll('.nota')[1]; if (n1) n1.textContent = 'It shows up as a polaroid next to the “Family” dream.';
+  T('#verPrevia', 'Preview it'); T('#pagar', 'Send my suitcase'); T('#precio', '$9 · secure payment with Stripe · the voice reads it for you');
+  T('#lista h2', 'Your suitcase is ready!'); T('#compartir', '📤 Send (WhatsApp, text, email…)'); T('#sms', 'Text message'); T('#copiar', 'Copy the link'); T('#verla', 'See my suitcase');
+}
 let elegidos = ['viaje', 'familia', 'negocio', 'casa', 'reina', 'cuidado'], frases = {}, fotos = [];
 SUENOS.forEach(s => frases[s.k] = s.t);
 function pintar() {
@@ -153,13 +177,13 @@ function pintar() {
 $('opciones').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
   if (elegidos.includes(k)) elegidos = elegidos.filter(x => x !== k);
-  else if (elegidos.length >= 6) { $('err').textContent = 'Caben 6 sueños. Quita uno para poner este 💗'; return; }
+  else if (elegidos.length >= 6) { $('err').textContent = L('Caben 6 sueños. Quita uno para poner este 💗', 'Up to 6 dreams fit. Remove one to add this one 💗'); return; }
   else elegidos.push(k);
   $('err').textContent = ''; pintar();
 };
 $('frases').oninput = e => { if (e.target.dataset.k) frases[e.target.dataset.k] = e.target.value; };
 pintar();
-$('mensaje').value = 'Te mereces todo lo bonito que la vida tiene. Aquí van mis deseos para ti: ábrelos uno por uno, y ve por cada uno.';
+$('mensaje').value = L('Te mereces todo lo bonito que la vida tiene. Aquí van mis deseos para ti: ábrelos uno por uno, y ve por cada uno.', 'You deserve every beautiful thing life has to offer. Here are my wishes for you: open them one by one, and go after each one.');
 function contar() { $('cuenta').textContent = $('mensaje').value.length + ' / 300'; }
 $('mensaje').oninput = contar; contar();
 
@@ -177,19 +201,19 @@ $('fotoIn').onchange = () => {
 };
 
 function datos() {
-  return { tema: 'maleta', para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos,
+  return { tema: 'maleta', idioma: EN ? 'en' : 'es', para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos,
     suenos: SUENOS.filter(s => elegidos.includes(s.k)).map(s => ({ k: s.k, t: (frases[s.k] || '').trim() })).filter(s => s.t) };
 }
 function revisar(d) {
-  if (!d.para) return 'Escribe el nombre de quien la recibe 💗';
-  if (!d.suenos.length) return 'Escoge al menos un sueño 💗';
-  if (!d.de) return 'Escribe quién la regala 💗';
+  if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
+  if (!d.suenos.length) return L('Escoge al menos un sueño 💗', 'Choose at least one dream 💗');
+  if (!d.de) return L('Escribe quién la regala 💗', 'Write who it’s from 💗');
   return '';
 }
 $('verPrevia').onclick = () => {
   const d = datos(), e = revisar(d); $('err').textContent = e; if (e) return;
   sessionStorage.setItem('maleta-previa', JSON.stringify(d));
-  $('marcoPrevia').src = '/maleta/ejemplo?previa=1&t=' + Date.now(); $('previa').classList.add('ver');
+  $('marcoPrevia').src = (EN ? '/dreams/example' : '/maleta/ejemplo') + '?previa=1&t=' + Date.now(); $('previa').classList.add('ver');
 };
 $('cerrarPrevia').onclick = () => { $('previa').classList.remove('ver'); $('marcoPrevia').src = 'about:blank'; };
 $('pagar').onclick = async () => {
@@ -201,17 +225,17 @@ $('pagar').onclick = async () => {
     if (j.url) { location.href = j.url; return; }
     if (j.listo) { location.href = j.pagina + '?listo=' + encodeURIComponent(j.listo); return; }
     $('err').textContent = j.error || 'No se pudo abrir el pago.';
-  } catch (_) { $('err').textContent = 'Sin conexión. Inténtalo otra vez.'; }
-  $('pagar').disabled = false; $('pagar').textContent = 'Enviar mi maleta';
+  } catch (_) { $('err').textContent = L('Sin conexión. Inténtalo otra vez.', 'No connection. Please try again.'); }
+  $('pagar').disabled = false; $('pagar').textContent = L('Enviar mi maleta', 'Send my suitcase');
 };
 
 // la dueña (con sesión de admin abierta) crea gratis: se le avisa arriba
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
-  const b = document.createElement('div'); b.textContent = '👑 Modo dueña: esta la creas gratis, sin pagar';
+  const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
   b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 14px 'CG',serif;letter-spacing:.06em";
-  document.body.prepend(b); $('precio').textContent = 'Gratis · modo dueña';
-  $('pagar').textContent = $('pagar').textContent.replace('Enviar', 'Crear');
+  document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
+  $('pagar').textContent = L('Crear mi maleta', 'Create my suitcase');
   window.DUENA = true;
 }).catch(() => {});
 
@@ -224,16 +248,16 @@ if (q.get('listo')) {
   (function mirar() {
     fetch(`/api/carta/estado?c=${encodeURIComponent(q.get('listo'))}&s=${encodeURIComponent(q.get('s') || '')}`).then(r => r.json()).then(j => {
       if (j.estado === 'pagada' && j.enlace) {
-        $('listaTxt').innerHTML = `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>Cuando lo abra, verá su maleta con su nombre.`;
+        $('listaTxt').innerHTML = EN ? `Send the link to ${j.para} however you like: WhatsApp, text message, or email.<br>When she opens it, she’ll see her suitcase with her name.` : `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>Cuando lo abra, verá su maleta con su nombre.`;
         $('enlace').hidden = false; $('enlace').textContent = j.enlace; $('verla').href = j.enlace;
-        const texto = `${j.para}, te llené una maleta de sueños 🧳✨ Ábrela aquí: ${j.enlace}`, asunto = 'Te llené una maleta de sueños 🧳✨';
+        const texto = EN ? `${j.para}, I filled a suitcase with dreams for you 🧳✨ Open it here: ${j.enlace}` : `${j.para}, te llené una maleta de sueños 🧳✨ Ábrela aquí: ${j.enlace}`, asunto = L('Te llené una maleta de sueños 🧳✨', 'I filled a suitcase with dreams for you 🧳✨');
         $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
         $('sms').href = (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(texto);
-        $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + '\n\nCon cariño 💗');
+        $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + L('\n\nCon cariño 💗', '\n\nWith love 💗'));
         if (navigator.share) { $('compartir').hidden = false; $('compartir').onclick = () => navigator.share({ title: asunto, text: texto }).catch(() => {}); }
-        $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = '¡Copiado!'; });
+        $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = L('¡Copiado!', 'Copied!'); });
       } else if (n++ < 20) setTimeout(mirar, 1500);
-      else $('listaTxt').textContent = 'Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗';
+      else $('listaTxt').textContent = L('Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗', 'Your payment is taking a moment to confirm. Reload this page in a minute 💗');
     }).catch(() => { if (n++ < 20) setTimeout(mirar, 2000); });
   })();
 }

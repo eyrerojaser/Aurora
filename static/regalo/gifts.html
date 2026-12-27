@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gifts with a voice · Nació la Reina</title>
+<meta name="description" content="Digital letters and gifts she opens on her phone: a wax-sealed envelope, music, photos, and your words read aloud. Made in 2 minutes, sent by text, email, or WhatsApp.">
+<meta property="og:title" content="Gifts with a voice · Nació la Reina">
+<meta property="og:description" content="A letter she opens on her phone: wax seal, music, photos, and your words read aloud.">
+<style>
+@font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 500; src: url('/static/fonts/Cormorant-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 500; font-style: italic; src: url('/static/fonts/Cormorant-500i.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 600; src: url('/static/fonts/Cormorant-600.woff2') format('woff2'); font-display: swap; }
+:root { --vino: #6E1A33; --oro: #7E5C22; --oro2: #B8924E; --tinta: #241418; --gris: #3A2A26; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'CG', Georgia, serif; color: var(--tinta); min-height: 100dvh; background: radial-gradient(ellipse at 50% 0%, #FFF4F1 0%, #FCE1E2 40%, #F3C2CB 100%) fixed; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; }
+.top a { color: var(--vino); text-decoration: none; font: 600 13px 'CG', serif; letter-spacing: .14em; text-transform: uppercase; }
+.top .marca { font: 400 30px 'GV', cursive; letter-spacing: 0; text-transform: none; }
+.hero { text-align: center; padding: 18px 20px 8px; max-width: 760px; margin: 0 auto; }
+.hero small { font: 600 13px 'CG', serif; letter-spacing: .38em; text-transform: uppercase; color: var(--oro); }
+.hero h1 { font: 400 clamp(2.8rem, 9vw, 4.6rem)/1.05 'GV', cursive; color: var(--vino); margin-top: 8px; }
+.hero p { font: italic 600 clamp(18px, 2.4vw, 22px)/1.45 'CG', serif; color: var(--gris); margin-top: 10px; }
+.puntos { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 16px; font: 600 16px 'CG', serif; color: var(--tinta); }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px; max-width: 1240px; margin: 28px auto 0; padding: 0 20px 60px; }
+.prod { background: #FFFDF9; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(110,26,51,.45), 0 0 0 1px rgba(184,146,78,.25); display: flex; flex-direction: column; }
+.prod .foto { position: relative; aspect-ratio: 2 / 3; background: #F3D8D8; }
+.prod .foto video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prod .etq { position: absolute; top: 14px; left: 14px; background: var(--vino); color: #F7EEE4; font: 600 12px 'CG', serif; letter-spacing: .16em; padding: 6px 12px; border-radius: 999px; }
+.prod .cuerpo { padding: 18px 20px 22px; display: flex; flex-direction: column; flex: 1; }
+.prod .tipo { font: 600 12px 'CG', serif; letter-spacing: .22em; text-transform: uppercase; color: var(--oro); }
+.prod h3 { font: 600 27px/1.15 'CG', serif; color: var(--vino); margin-top: 4px; }
+.prod .precio { font: 600 34px/1.1 'CG', serif; color: var(--vino); margin-top: 6px; }
+.prod .precio small { font: 600 16px 'CG', serif; color: var(--gris); }
+.prod p { font: 500 18px/1.45 'CG', serif; color: var(--gris); margin-top: 8px; flex: 1; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn { flex: 1; text-align: center; padding: 13px 14px; border-radius: 999px; font: 600 13px 'CG', serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.btn.uno { background: var(--vino); color: #F7EEE4; box-shadow: 0 8px 18px -8px rgba(80,15,35,.6); }
+.btn.dos { color: var(--vino); box-shadow: inset 0 0 0 1.5px var(--oro2); }
+.pie { text-align: center; padding: 0 20px 40px; font: italic 600 17px 'CG', serif; color: var(--gris); }
+.pie a { color: var(--vino); }
+</style>
+</head>
+<body>
+<div class="top"><a class="marca" href="/">Nació la Reina</a><a href="/tienda#regalos">Español</a></div>
+<div class="hero">
+  <small>Gifts with a voice</small>
+  <h1>Surprise someone you love</h1>
+  <p>A letter she opens on her phone: a wax-sealed envelope, music, your photos, and your words read aloud. Made in 2 minutes, on your phone or computer.</p>
+  <div class="puntos"><span>💌 Sent by text, email or WhatsApp</span><span>🎙️ A voice reads it, or record your own</span><span>🎥 Or a video from the whole family</span></div>
+</div>
+<div class="rejilla">
+  <article class="prod">
+    <div class="foto" style="background:#0E1830"><video src="/static/regalo/newyear-en.mp4" poster="/static/regalo/newyear-en.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="etq">NEW YEAR</span></div>
+    <div class="cuerpo"><div class="tipo">New Year letter · Night blue</div><h3>Welcome the year with a letter</h3>
+      <div class="precio">$9 <small>· with a family video $14.99</small></div>
+      <p>A countdown, fireworks, music and a toast. Your letter read aloud, her 12 grapes with a wish for every month, and it opens right at midnight.</p>
+      <div class="botones"><a class="btn uno" href="/letter/new-year">🥂 Write my letter</a><a class="btn dos" href="/letter/new-year/example">See an example</a></div></div>
+  </article>
+  <article class="prod">
+    <div class="foto" style="background:#2A0610"><video src="/static/regalo/newyear-red-en.mp4" poster="/static/regalo/newyear-red-en.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="etq">NEW YEAR</span></div>
+    <div class="cuerpo"><div class="tipo">New Year letter · Wine red</div><h3>Welcome the year with a letter</h3>
+      <div class="precio">$9 <small>· with a family video $14.99</small></div>
+      <p>The same magic in wine red, with white and gold balloons: fireworks, music, a toast, your letter read aloud and her 12 grapes.</p>
+      <div class="botones"><a class="btn uno" href="/letter/new-year?color=red">🥂 Write my letter</a><a class="btn dos" href="/letter/new-year/example?color=red">See an example</a></div></div>
+  </article>
+  <article class="prod">
+    <div class="foto"><video src="/static/regalo/dreams-en.mp4" poster="/static/regalo/dreams-en.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="etq">NEW</span></div>
+    <div class="cuerpo"><div class="tipo">Gift</div><h3>A suitcase full of dreams</h3>
+      <div class="precio">$9</div>
+      <p>Fill it with the dreams you wish for her: travel, family, her business, her home. She opens it and they float out one by one, with your voice.</p>
+      <div class="botones"><a class="btn uno" href="/dreams">🧳 Fill her suitcase</a><a class="btn dos" href="/dreams/example">See an example</a></div></div>
+  </article>
+  <article class="prod">
+    <div class="foto"><video src="/static/regalo/letter-en.mp4" poster="/static/regalo/letter-en.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="etq">NEW</span></div>
+    <div class="cuerpo"><div class="tipo">Gift letter</div><h3>A letter from queen to queen</h3>
+      <div class="precio">$9 <small>· with a family video $14.99</small></div>
+      <p>She opens the envelope and out come hearts, your photos, and a record player that reads your letter aloud.</p>
+      <div class="botones"><a class="btn uno" href="/letter">💌 Write my letter</a><a class="btn dos" href="/letter/example">See an example</a></div></div>
+  </article>
+</div>
+<div class="pie">Made with love by <a href="/">Nació la Reina</a> · Questions? <a href="mailto:naciolareina@gmail.com">naciolareina@gmail.com</a></div>
+</body>
+</html>

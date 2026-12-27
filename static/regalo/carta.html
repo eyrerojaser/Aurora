@@ -385,11 +385,15 @@ body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(1
 <script>
 // ---------- los datos de la carta: de la base de datos (/c/<código>), de la vista previa, o el ejemplo ----------
 const CODIGO = location.pathname.split('/c/')[1] || '';
-const PREVIA = /previa=1/.test(location.search), EJEMPLO = /ejemplo=1/.test(location.search) || /\/ejemplo\/?$/.test(location.pathname);
+const PREVIA = /previa=1/.test(location.search), EJEMPLO = /ejemplo=1/.test(location.search) || /\/(ejemplo|example)\/?$/.test(location.pathname);
+// ---------- español o inglés: la carta habla el idioma en que la escribieron ----------
+let EN = /^\/(letter|en)\b/.test(location.pathname) || /lang=en/.test(location.search);
+const L = (es, en) => EN ? en : es;
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $ = id => document.getElementById(id);
 const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const hoy = () => { const h = new Date(); return `${h.getDate()} de ${MESES[h.getMonth()]} de ${h.getFullYear()}`; };
+const hoy = () => { const h = new Date(); return EN ? `${MONTHS[h.getMonth()]} ${h.getDate()}, ${h.getFullYear()}` : `${h.getDate()} de ${MESES[h.getMonth()]} de ${h.getFullYear()}`; };
 let VOZ = '/api/carta/' + encodeURIComponent(CODIGO) + '/voz.mp3';
 let NUEVO = false;   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
 function temaNuevo(rojo) {
@@ -397,7 +401,7 @@ function temaNuevo(rojo) {
   if (!rojo) document.querySelectorAll('.sobre img').forEach(i => { i.src = i.src.replace(/sobre-(atras|frente|solapa-dorso|solapa)\.webp/, 'sobre-$1-noche.webp'); });
   const h = new Date(); $('anio').textContent = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
   $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS();
-  document.querySelector('.para small').textContent = 'Feliz Año Nuevo';
+  document.querySelector('.para small').textContent = L('Feliz Año Nuevo', 'Happy New Year');
   const env = document.querySelector('.btn.dos[href="/carta"]'); if (env) env.href = '/carta/nuevo-comienzo';
 }
 const MESES_C = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -405,16 +409,22 @@ const DESEOS = ['Que empieces el año en paz y con el corazón ligero.', 'Que te
   'Que tengas salud y energía para todo.', 'Que tu casa esté llena de risas.', 'Que te tomes un descanso sin culpa.', 'Que llegue un viaje que te haga brillar los ojos.',
   'Que el dinero llegue fácil y se quede.', 'Que te rodees de gente que te quiera bonito.', 'Que celebres cada logro, por pequeño que sea.',
   'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
+const MONTHS_C = MONTHS;
+const WISHES = ['May you start the year in peace, with a light heart.', 'May you have love to spare: the love you give and the love you get.', 'May you dare to do that thing you’ve been dreaming about.',
+  'May you have the health and energy for everything.', 'May your home be full of laughter.', 'May you take a rest without any guilt.', 'May a trip come along that makes your eyes shine.',
+  'May money come easily and stay.', 'May you be surrounded by people who love you well.', 'May you celebrate every win, no matter how small.',
+  'May your family be close and healthy.', 'May you end the year proud of the queen you are.'];
 function uvas(lista) {
-  const d = (lista && lista.length ? lista.map(x => x.t || x) : []).concat(DESEOS.slice((lista || []).length)).slice(0, 12);
+  const base = EN ? WISHES : DESEOS, MES = EN ? MONTHS_C : MESES_C;
+  const d = (lista && lista.length ? lista.map(x => x.t || x) : []).concat(base.slice((lista || []).length)).slice(0, 12);
   const uva = i => `<svg viewBox="0 0 40 40"><defs><radialGradient id="uv${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".4" stop-color="#E8DC8C"/><stop offset=".8" stop-color="#A9A24A"/><stop offset="1" stop-color="#6E6A24"/></radialGradient></defs>
     <path d="M20 6 C 20 3, 22 1, 25 1" stroke="#8C6A2E" stroke-width="1.6" fill="none"/><path d="M22 4 c 6 -4 12 -1 13 3 c -5 2 -10 1 -13 -3 z" fill="#7C8F4A"/>
     <circle cx="20" cy="22" r="14" fill="url(#uv${i})"/><ellipse cx="15" cy="16" rx="3.5" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 15 16)"/></svg>`;
-  $('racimo').innerHTML = d.map((t, i) => `<button class="uva" type="button" data-i="${i}" style="--i:${i}" aria-label="${MESES_C[i]}">${uva(i)}${MESES_C[i].slice(0, 3)}</button>`).join('');
+  $('racimo').innerHTML = d.map((t, i) => `<button class="uva" type="button" data-i="${i}" style="--i:${i}" aria-label="${MES[i]}">${uva(i)}${MES[i].slice(0, 3)}</button>`).join('');
   $('racimo').onclick = e => {
     const b = e.target.closest('.uva'); if (!b) return; const i = +b.dataset.i;
     document.querySelectorAll('.uva').forEach(x => x.classList.remove('esta')); b.classList.add('comida', 'esta');
-    const de = $('deseo'); de.querySelector('b').textContent = MESES_C[i]; de.querySelector('span').textContent = d[i];
+    const de = $('deseo'); de.querySelector('b').textContent = MES[i]; de.querySelector('span').textContent = d[i];
     de.classList.remove('nace'); void de.offsetWidth; de.classList.add('nace');
     const r = b.getBoundingClientRect(), rs = document.createElement('div'); rs.className = 'resplandor'; rs.style.left = (r.left + r.width / 2) + 'px'; rs.style.top = (r.top + 18) + 'px';
     document.body.appendChild(rs); setTimeout(() => rs.remove(), 1000);
@@ -427,17 +437,34 @@ function chispaEn(x, y) {
   d.style.cssText = `left:${x - 6}px;top:${y - 6}px;color:#F6E3B0;font-size:14px;width:auto;height:auto;--x:${(Math.random() - .5) * 90}px;--y:${-20 - Math.random() * 60}px;--s:1;--g:${Math.random() * 180}deg;animation-duration:1.2s`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
 }
+function traducir() {   // los textos fijos de la página, en inglés
+  const T = (sel, txt) => { const e = document.querySelector(sel); if (e) e.textContent = txt; };
+  document.documentElement.lang = 'en'; document.title = 'You have a letter 💌';
+  T('.para small', 'A letter for you'); T('.toca', 'Tap the seal to open it');
+  T('#reloj small', 'Your letter opens at midnight'); T('#reloj p', 'Keep it. At midnight sharp the lock opens ✨');
+  const u = document.querySelectorAll('#reloj .cifras span'); ['days', 'hours', 'min', 'sec'].forEach((x, i) => u[i] && (u[i].textContent = x));
+  T('#feliz small', 'A letter to welcome the year'); T('#feliz b', 'Happy New Year!');
+  T('#video .et', '🎥 A video for you'); T('#vidGuardar', '⬇︎ Save the video to my phone');
+  T('#disco .et', 'Tap to listen'); T('#discoTit', 'A voice for you'); T('#discoT', 'your letter, read aloud');
+  T('.firma small', 'With all my love,');
+  T('#uvas small', 'A New Year tradition'); T('#uvas h3', 'Your 12 grapes'); T('#uvas .ins', 'Tap each grape to discover a wish for every month');
+  T('#deseo b', 'January'); T('#deseo span', 'Tap the first grape ✨');
+  const pie = $('pie'); if (pie) { const p = pie.querySelector('p'); if (p) p.innerHTML = 'A letter from <b id="pieDe"></b> · sent with <b>Nació la Reina</b>';
+    const bs = pie.querySelectorAll('.btn'); if (bs[0]) bs[0].textContent = 'Discover the app'; if (bs[1]) { bs[1].textContent = 'Send a letter'; bs[1].href = '/letter'; } }
+}
 function llenar(c) {
-  if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); c.fecha = '1 de enero de ' + $('anio').textContent; }
+  if (c.idioma === 'en') EN = true;
+  if (EN) traducir();
+  if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); c.fecha = L('1 de enero de ', 'January 1, ') + $('anio').textContent; }
   if (c.abre && !PREVIA) ponerCandado(+c.abre);
   if (c.grabacionUrl && c.grabacion === 'video') {   // un video de la familia: va en lugar del tocadiscos
     $('video').hidden = false; $('disco').remove(); $('vid').src = c.grabacionUrl;
   } else if (c.grabacionUrl && c.grabacion === 'voz') {
-    VOZ = c.grabacionUrl; document.querySelector('#discoTit').textContent = 'Mi voz para ti'; $('discoT').textContent = 'grabada por ' + c.de;
+    VOZ = c.grabacionUrl; document.querySelector('#discoTit').textContent = L('Mi voz para ti', 'My voice for you'); $('discoT').textContent = L('grabada por ', 'recorded by ') + c.de;
   }
-  $('titulo').textContent = c.para + ', tienes una carta';
-  $('asomaPara').textContent = 'Para ' + c.para;
-  $('fecha').textContent = c.fecha; $('querida').textContent = 'Querida ' + c.para + ',';
+  $('titulo').textContent = c.para + L(', tienes una carta', ', you have a letter');
+  $('asomaPara').textContent = L('Para ', 'For ') + c.para;
+  $('fecha').textContent = c.fecha; $('querida').textContent = L('Querida ', 'Dear ') + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
   const fotos = (c.fotosUrls || []).filter(Boolean);
@@ -448,9 +475,22 @@ function llenar(c) {
   }
 }
 function cargar() {
+  const abreEj = /candado=1|lock=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0;
+  if (EJEMPLO && EN && /new-year/.test(location.pathname)) {
+    VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo-en';
+    llenar({ idioma: 'en', tema: /color=(rojo|red)/.test(location.search) ? 'nuevo-rojo' : 'nuevo', abre: abreEj, para: 'Mom', de: 'Sophia', fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
+      mensaje: 'Before this new year begins, I wanted to say thank you.\nThank you for every hug, every piece of advice, and every time you believed in me when I couldn’t.\nMay this year bring you peace, health, and lots of moments just for you. You deserve it all.\nHere’s to you, Mom. To another year together.' });
+    return;
+  }
+  if (EJEMPLO && EN) {
+    VOZ = '/api/regalo/demo-voz.mp3?tema=en';
+    llenar({ idioma: 'en', para: 'Maria', de: 'Anna', fecha: hoy(), fotosUrls: ['/journal/img/ramo-5.webp'],
+      mensaje: 'Some people come into our lives and make them more beautiful without even realizing it. You are one of them.\nI admire how you take care of the people you love and how you keep going even when you’re tired. But don’t forget that you deserve that care too: to rest, to be held, to be celebrated.\nYou were born a queen, Maria. Not for what you have, but for who you are.\nThank you for being in my life. I’m here, always.' });
+    return;
+  }
   if (EJEMPLO && /nuevo-comienzo/.test(location.pathname)) {
     VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo';
-    llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', abre: /candado=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0, para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
+    llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', abre: abreEj, para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
       mensaje: 'Antes de que empiece este año nuevo, quería decirte gracias.\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\nBrindo por ti, mamá. Por otro año juntas.' });
     return;
   }
@@ -465,15 +505,15 @@ function cargar() {
     c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []);
     try { if (parent.GRABACION_PREVIA) { c.grabacion = parent.GRABACION_PREVIA.tipo; c.grabacionUrl = parent.GRABACION_PREVIA.url; } } catch (e) {}
     llenar(c);
-    if ($('disco') && !c.grabacion) { $('disco').querySelector('.et').textContent = 'Aquí sonará su voz'; $('discoT').textContent = 'se escucha cuando la envíes'; }
-    $('pie').innerHTML = '<p>Así la va a ver ✨</p>';
+    if ($('disco') && !c.grabacion) { $('disco').querySelector('.et').textContent = L('Aquí sonará su voz', 'Her voice will play here'); $('discoT').textContent = L('se escucha cuando la envíes', 'you’ll hear it once it’s sent'); }
+    $('pie').innerHTML = L('<p>Así la va a ver ✨</p>', '<p>This is how she’ll see it ✨</p>');
     return;
   }
   fetch('/api/carta/' + encodeURIComponent(CODIGO)).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
     const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1));
     if (c.grabacion) c.grabacionUrl = '/api/carta/' + encodeURIComponent(CODIGO) + '/grabacion'; llenar(c);
   }).catch(() => {
-    document.body.innerHTML = '<div class="noesta"><div><b>Esta carta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
+    document.body.innerHTML = EN ? '<div class="noesta"><div><b>This letter isn’t here</b>Check that the link is complete,<br>or ask the person who sent it to send it again.</div></div>' : '<div class="noesta"><div><b>Esta carta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
   });
 }
 
@@ -635,7 +675,7 @@ function musicaBaja(si) { if (MUS.el) musicaNivel(si ? .06 : .55, .8); }   // cu
 function cuentaRegresiva(listo) {   // 3, 2, 1… ¡Feliz Año Nuevo!
   const c = document.createElement('div'); c.className = 'cuenta'; document.body.appendChild(c); $('escena').classList.add('contando');
   ['3', '2', '1'].forEach((n, i) => setTimeout(() => { c.innerHTML = `<b>${n}</b>`; }, i * 850));
-  setTimeout(() => { c.style.background = 'none'; c.innerHTML = `<b class="feliz2">¡Feliz Año Nuevo!<br><span style="font:600 .62em/1.1 'CG',serif;letter-spacing:.06em">${$('anio').textContent}</span></b>`; listo(); }, 3 * 850);
+  setTimeout(() => { c.style.background = 'none'; c.innerHTML = `<b class="feliz2">${L('¡Feliz Año Nuevo!', 'Happy New Year!')}<br><span style="font:600 .62em/1.1 'CG',serif;letter-spacing:.06em">${$('anio').textContent}</span></b>`; listo(); }, 3 * 850);
   setTimeout(() => c.remove(), 3 * 850 + 2100);
 }
 function chispas() {   // destellos dorados que suben suavecito por detrás
@@ -677,7 +717,7 @@ function ponerCandado(ano) {
     <path d="M30 55 c -7 -6 -10 -10 -7 -14 c 2 -3 5 -2 7 1 c 2 -3 5 -4 7 -1 c 3 4 0 8 -7 14 z" fill="#6E1A33"/></svg>`;
   sobre.appendChild(c);
   document.querySelector('.toca').hidden = true; $('reloj').hidden = false;
-  document.querySelector('.para small').textContent = 'Una carta para recibir el año';
+  document.querySelector('.para small').textContent = L('Una carta para recibir el año', 'A letter to welcome the year');
   const dos = n => String(n).padStart(2, '0');
   (function tic() {
     const r = Math.max(0, meta - Date.now()), d = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, sg = Math.floor(r / 1e3) % 60;
@@ -685,7 +725,7 @@ function ponerCandado(ano) {
     if (r > 0) return setTimeout(tic, 1000);
     // ¡son las 12! se cae el candado y ya se puede abrir
     CERRADA = false; c.classList.add('cae'); setTimeout(() => c.remove(), 900);
-    $('reloj').querySelector('small').textContent = '¡Ya es Año Nuevo!'; $('reloj').querySelector('p').textContent = 'Toca el sello para abrir tu carta 💛';
+    $('reloj').querySelector('small').textContent = L('¡Ya es Año Nuevo!', 'It’s New Year!'); $('reloj').querySelector('p').textContent = L('Toca el sello para abrir tu carta 💛', 'Tap the seal to open your letter 💛');
     sobre.classList.remove('cerrada');
   })();
 }
@@ -718,31 +758,31 @@ function nota() {
   n.style.cssText = `left:${r.left - d.left + r.width * (.3 + Math.random() * .4)}px;top:${r.top - d.top + r.height * .3}px;--x:${(Math.random() - .5) * 70}px;--g:${(Math.random() - .5) * 50}deg`;
   disco.appendChild(n); setTimeout(() => n.remove(), 2500);
 }
-function parar() { disco.classList.remove('suena'); clearInterval(notas); disco.querySelector('.et').textContent = 'Toca para escuchar'; }
+function parar() { disco.classList.remove('suena'); clearInterval(notas); disco.querySelector('.et').textContent = L('Toca para escuchar', 'Tap to listen'); }
 disco.onclick = () => {
   if (PREVIA && !VOZ.startsWith('blob:')) return;
   if (!audio) {
-    audio = new Audio(VOZ); tiempo.textContent = 'preparando su voz…';
+    audio = new Audio(VOZ); tiempo.textContent = L('preparando su voz…', 'getting the voice ready…');
     audio.addEventListener('timeupdate', () => { if (audio.duration) { barra.style.width = (audio.currentTime / audio.duration * 100) + '%'; tiempo.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); } });
     audio.addEventListener('ended', () => { parar(); musicaBaja(false); });
-    audio.addEventListener('error', () => { tiempo.textContent = 'la voz no está lista todavía'; parar(); });
+    audio.addEventListener('error', () => { tiempo.textContent = L('la voz no está lista todavía', 'the voice isn’t ready yet'); parar(); });
   }
   if (audio.paused) {
-    musicaBaja(true); audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = 'Sonando…';
+    musicaBaja(true); audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = L('Sonando…', 'Playing…');
     clearInterval(notas); notas = setInterval(nota, 650);
   } else { audio.pause(); parar(); musicaBaja(false); }
 };
 $('vidPlay').onclick = () => { $('vid').play().catch(() => {}); };
 $('vidGuardar').onclick = async () => {   // en el iPhone abre "Guardar video" (va a Fotos); en los demás lo descarga
   const b = $('vidGuardar'), url = $('vid').src; if (!url) return;
-  b.textContent = 'Preparando…';
+  b.textContent = L('Preparando…', 'Preparing…');
   try {
     const blob = await (await fetch(url)).blob(), ext = (blob.type.split('/')[1] || 'mp4').replace('quicktime', 'mov');
     const archivo = new File([blob], 'carta-nacio-la-reina.' + ext, { type: blob.type || 'video/mp4' });
     if (navigator.canShare && navigator.canShare({ files: [archivo] })) await navigator.share({ files: [archivo] });
     else { const a = document.createElement('a'); a.href = CODIGO && !PREVIA ? url + '?descargar=1' : URL.createObjectURL(blob); a.download = archivo.name; document.body.appendChild(a); a.click(); a.remove(); }
-    b.textContent = '✓ Listo';
-  } catch (e) { b.textContent = '⬇︎ Guardar el video en mi teléfono'; }
+    b.textContent = L('✓ Listo', '✓ Done');
+  } catch (e) { b.textContent = L('⬇︎ Guardar el video en mi teléfono', '⬇︎ Save the video to my phone'); }
 };
 $('vid').addEventListener('play', () => { $('video').classList.add('suena'); musicaBaja(true); });
 $('vid').addEventListener('ended', () => musicaBaja(false));

@@ -3322,6 +3322,18 @@ REGALO_DEMO_TEXTO = ('Querida María. Hay personas que llegan a nuestra vida y l
     'Admiro cómo cuidas a los que amas, y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: '
     'descansar, que te abracen, que te celebren. Naciste reina, María. No por lo que tienes, sino por quien eres. '
     'Gracias por existir en mi vida. Aquí estoy, siempre. Con todo mi cariño, Ana.')
+REGALO_DEMO_EN = ('Dear Maria. Some people come into our lives and make them more beautiful without even realizing it. You are one of them. '
+    'I admire how you take care of the people you love and how you keep going even when you are tired. But do not forget that you deserve that care too: '
+    'to rest, to be held, to be celebrated. You were born a queen, Maria. Not for what you have, but for who you are. '
+    'Thank you for being in my life. I am here, always. With all my love, Anna.')
+REGALO_DEMO_NUEVO_EN = ('Dear Mom. Before this new year begins, I wanted to say thank you. Thank you for every hug, every piece of advice, '
+    'and every time you believed in me when I could not. May this year bring you peace, health, and lots of moments just for you. You deserve it all. '
+    'Here is to you, Mom. To another year together. With all my love, Sophia.')
+REGALO_DEMO_MALETA_EN = ('Dear Maria. I am giving you this suitcase full of dreams, so you can make every one of them come true. '
+    'You deserve every beautiful thing life has to offer. Here are my wishes for you: open them one by one, and go after each one. '
+    'May you visit that place you have always dreamed of. May your family stay close and happy. May your business grow beyond what you imagine. '
+    'May this be the year you get the keys to your home. May you never forget the queen you are. May you take care of yourself and treat yourself without guilt. '
+    'With all my love, Anna.')
 REGALO_DEMO_MALETA = ('Querida María. Te regalo esta maleta llena de sueños, para que los cumplas todos. '
     'Te mereces todo lo bonito que la vida tiene. Aquí van mis deseos para ti: ábrelos uno por uno, y ve por cada uno. '
     'Que conozcas ese lugar que siempre soñaste. Que tu familia siga unida y feliz. Que tu negocio crezca más de lo que imaginas. '
@@ -3340,14 +3352,14 @@ def regalo_demo_voz():
         cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
         fv = cur.fetchone(); voz = (fv[0] if fv else '') or ''
         if not voz: return jsonify({'error': 'Sin voz'}), 404
-        tema = request.args.get('tema') if request.args.get('tema') in ('nuevo', 'maleta') else ''
+        tema = request.args.get('tema') if request.args.get('tema') in ('nuevo', 'maleta', 'en', 'nuevo-en', 'maleta-en') else ''
         clave = f'regalo-demo-{tema or "1"}|{voz}'
         cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
         a = cur.fetchone()
         if a: datos = bytes(a[0])
         else:
             if not ELEVEN_KEY(): return jsonify({'error': 'Sin clave'}), 404
-            st, datos = _eleven_hablar(voz, {'nuevo': REGALO_DEMO_NUEVO, 'maleta': REGALO_DEMO_MALETA}.get(tema, REGALO_DEMO_TEXTO))
+            st, datos = _eleven_hablar(voz, {'nuevo': REGALO_DEMO_NUEVO, 'maleta': REGALO_DEMO_MALETA, 'en': REGALO_DEMO_EN, 'nuevo-en': REGALO_DEMO_NUEVO_EN, 'maleta-en': REGALO_DEMO_MALETA_EN}.get(tema, REGALO_DEMO_TEXTO))
             if st != 200: return jsonify({'error': 'No se pudo'}), 502
             cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
             conn.commit()

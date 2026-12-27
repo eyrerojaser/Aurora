@@ -49,6 +49,8 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_mime VARCHAR(60);
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_tipo VARCHAR(8);
 -- Año Nuevo: la carta no se abre hasta las 12 de la noche del 31 (en la hora de quien la recibe)
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS abre_ano INT;
+-- el idioma de la carta: es (español) o en (inglés)
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS idioma VARCHAR(2) NOT NULL DEFAULT 'es';
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -61,14 +63,18 @@ def _limpio(t, n):
 SUENOS = {'viaje': 'Viajar', 'familia': 'Familia', 'negocio': 'Tu negocio', 'casa': 'Tu casa', 'reina': 'Empoderamiento', 'cuidado': 'Cuidarte', 'amor': 'Amor', 'salud': 'Salud'}
 NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {para} 🥂', 'nuevo-rojo': 'Carta de Año Nuevo para {para} 🥂', 'maleta': 'Maleta de sueños para {para} 🧳'}
 PAGINAS = {'': '/carta', 'nuevo': '/carta/nuevo-comienzo', 'nuevo-rojo': '/carta/nuevo-comienzo', 'maleta': '/maleta'}
+# en inglés (para el público de Estados Unidos)
+NAMES = {'': 'A letter for {para} 💌', 'nuevo': 'A New Year letter for {para} 🥂', 'nuevo-rojo': 'A New Year letter for {para} 🥂', 'maleta': 'A suitcase full of dreams for {para} 🧳'}
+PAGES = {'': '/letter', 'nuevo': '/letter/new-year', 'nuevo-rojo': '/letter/new-year', 'maleta': '/dreams'}
 
 
-def maleta_texto(para, de, mensaje, suenos):
+def maleta_texto(para, de, mensaje, suenos, en=False):
     """Lo que la voz lee al abrir la maleta: el mensaje y cada sueño."""
-    partes = [f'Querida {para}. Te regalo esta maleta llena de sueños, para que los cumplas todos.']
+    partes = [f'Dear {para}. I\'m giving you this suitcase full of dreams, so you can make every one of them come true.' if en else
+              f'Querida {para}. Te regalo esta maleta llena de sueños, para que los cumplas todos.']
     if mensaje: partes.append(mensaje)
     partes += [x.get('t', '') for x in suenos if x.get('t')]
-    partes.append(f'Con todo mi cariño, {de}.')
+    partes.append(f'With all my love, {de}.' if en else f'Con todo mi cariño, {de}.')
     return ' '.join(p if p.rstrip()[-1:] in '.!?…' else p + '.' for p in partes)
 
 
@@ -97,6 +103,28 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_nuevo_viejo(resto):
         q = request.query_string.decode()
         return redirect('/carta/nuevo-comienzo' + ('/' + resto if resto else '') + ('?' + q if q else ''), code=301)
+
+    @app.route('/letter')
+    @app.route('/letter/new-year')
+    def letter_crear_pagina():
+        return send_from_directory('static/regalo', 'crear.html')
+
+    @app.route('/letter/example')
+    @app.route('/letter/new-year/example')
+    def letter_ejemplo_pagina():
+        return send_from_directory('static/regalo', 'carta.html')
+
+    @app.route('/dreams')
+    def dreams_crear_pagina():
+        return send_from_directory('static/regalo', 'crear-maleta.html')
+
+    @app.route('/dreams/example')
+    def dreams_ejemplo_pagina():
+        return send_from_directory('static/regalo', 'maleta.html')
+
+    @app.route('/gifts')
+    def gifts_pagina():
+        return send_from_directory('static/regalo', 'gifts.html')
 
     @app.route('/maleta')
     def maleta_crear_pagina():
@@ -162,6 +190,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                 return jsonify({'error': 'La grabación es muy larga. Grábala un poquito más corta.'}), 400
         hoy = datetime.utcnow()
         abre_ano = hoy.year + 1 if tema.startswith('nuevo') and d.get('candado') and hoy.month == 12 else None
+        idioma = 'en' if d.get('idioma') == 'en' else 'es'
         duena = bool(es_duena and es_duena())   # la dueña (con sesión de admin) crea sus cartas gratis, sin pasar por Stripe
         if not stripe.api_key and not duena:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
@@ -170,20 +199,20 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano, idioma) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                         (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None,
-                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano))
+                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano, idioma))
             conn.commit()
             base = base_url()
             if duena:
                 cur.execute("UPDATE cartas_regalo SET estado = 'pagada', pagada_en = NOW(), monto_cents = 0, email = 'duena' WHERE codigo = %s", (codigo,)); conn.commit()
-                return jsonify({'listo': codigo, 'pagina': PAGINAS[tema]})
+                return jsonify({'listo': codigo, 'pagina': (PAGES if idioma == 'en' else PAGINAS)[tema]})
             ses = stripe.checkout.Session.create(
                 mode='payment',
                 line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_VIDEO_CENTS() if grab_tipo == 'video' else PRECIO_CENTS(),
-                             'product_data': {'name': NOMBRES[tema].format(para=para) + (' · con video 🎥' if grab_tipo == 'video' else ''), 'description': 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
-                success_url=f'{base}{PAGINAS[tema]}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
-                cancel_url=f'{base}{PAGINAS[tema]}',
+                             'product_data': {'name': (NAMES if idioma == 'en' else NOMBRES)[tema].format(para=para) + ((' · with video 🎥' if idioma == 'en' else ' · con video 🎥') if grab_tipo == 'video' else ''), 'description': 'A gift with a voice, from Nació la Reina' if idioma == 'en' else 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
+                success_url=f'{base}{(PAGES if idioma == "en" else PAGINAS)[tema]}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f'{base}{(PAGES if idioma == "en" else PAGINAS)[tema]}',
                 metadata={'carta': codigo}, payment_intent_data={'metadata': {'carta': codigo}})
             cur.execute('UPDATE cartas_regalo SET stripe_session_id = %s WHERE codigo = %s', (ses.id, codigo)); conn.commit()
             return jsonify({'url': ses.url})
@@ -241,13 +270,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, idioma, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'],
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'], 'idioma': c['idioma'] or 'es',
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
@@ -292,17 +321,18 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return '', 404
         conn = get_db(); cur = conn.cursor()
         try:
-            cur.execute("SELECT para, de, mensaje, audio, tema, suenos FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, audio, tema, suenos, idioma FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             f = cur.fetchone()
             if not f: return '', 404
             if f[3]: datos = bytes(f[3])
             else:
                 voz = voz_actual(cur)
                 if not voz: return '', 404
+                en = f[6] == 'en'
                 if f[4] == 'maleta':
-                    texto = maleta_texto(f[0], f[1], f[2], json.loads(f[5] or '[]'))
+                    texto = maleta_texto(f[0], f[1], f[2], json.loads(f[5] or '[]'), en)
                 else:
-                    texto = f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
+                    texto = f'Dear {f[0]}. {f[2]} With all my love, {f[1]}.' if en else f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
                 st, datos = hablar(voz, texto)
                 if st != 200: return '', 502
                 cur.execute('UPDATE cartas_regalo SET audio = %s WHERE codigo = %s', (psycopg2.Binary(datos), codigo)); conn.commit()
