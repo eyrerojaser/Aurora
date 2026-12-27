@@ -263,6 +263,14 @@ body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(1
 .video .play svg { width: 28px; margin-left: 5px; }
 .video.suena .play { display: none; }
 @media (min-width: 900px) { .video { grid-column: 1; grid-row: 1; } .nuevo .video { grid-row: 2; } }
+
+/* música de Año Nuevo */
+.musica { position: fixed; z-index: 10; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: none; align-items: center; justify-content: center;
+  background: rgba(14,24,48,.65); box-shadow: 0 0 0 1px rgba(230,203,138,.7); color: #F6E3B0; font-size: 19px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.rojo .musica { background: rgba(42,6,16,.65); }
+.musica.ver { display: flex; }
+.musica.suena::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(230,203,138,.5); animation: onda 1.6s ease-out infinite; }
+@keyframes onda { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -290,6 +298,7 @@ body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(1
   <div class="toca">Toca el sello para abrirla</div>
 </div>
 
+<button class="musica" id="musica" type="button" aria-label="Música">♫</button>
 <canvas id="fuegos"></canvas><canvas id="confeti"></canvas>
 <div class="mesa" id="mesa">
   <div class="col">
@@ -544,6 +553,26 @@ function fuegos() {   // fuegos artificiales dorados, blancos y azules en el cie
     k.globalAlpha = 1; requestAnimationFrame(paso);
   })(t0);
 }
+
+// ---------- la música de Año Nuevo: "Auld Lang Syne" con cascabeles ----------
+// Empieza con el toque al sello (los teléfonos solo dejan sonar música después de un toque) y sube en el "¡Feliz Año Nuevo!".
+const MUS = { el: null, ctx: null, gan: null, nivel: 0, mudo: false };
+function musicaEmpieza() {
+  try {
+    const el = new Audio('/static/regalo/musica-ano-nuevo.mp3'); el.loop = true; el.crossOrigin = 'anonymous'; MUS.el = el;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (C) { MUS.ctx = new C(); MUS.gan = MUS.ctx.createGain(); MUS.gan.gain.value = 0.0001; MUS.ctx.createMediaElementSource(el).connect(MUS.gan); MUS.gan.connect(MUS.ctx.destination); MUS.ctx.resume(); }
+    el.play().catch(() => {}); musicaNivel(.35, 1.2);
+    $('musica').classList.add('ver', 'suena');
+  } catch (e) {}
+}
+function musicaNivel(v, seg) {   // sube o baja la música poco a poco
+  MUS.nivel = v; const real = MUS.mudo ? 0 : v;
+  if (MUS.gan && MUS.ctx) { const t = MUS.ctx.currentTime; MUS.gan.gain.cancelScheduledValues(t); MUS.gan.gain.setValueAtTime(Math.max(.0001, MUS.gan.gain.value), t); MUS.gan.gain.linearRampToValueAtTime(Math.max(.0001, real), t + (seg || .6)); }
+  else if (MUS.el) MUS.el.volume = real;
+}
+$('musica').onclick = () => { MUS.mudo = !MUS.mudo; $('musica').textContent = MUS.mudo ? '🔇' : '♫'; $('musica').classList.toggle('suena', !MUS.mudo); musicaNivel(MUS.nivel, .3); };
+function musicaBaja(si) { if (MUS.el) musicaNivel(si ? .06 : .55, .8); }   // cuando habla la voz o el video, la música se hace suavecita
 function cuentaRegresiva(listo) {   // 3, 2, 1… ¡Feliz Año Nuevo!
   const c = document.createElement('div'); c.className = 'cuenta'; document.body.appendChild(c); $('escena').classList.add('contando');
   ['3', '2', '1'].forEach((n, i) => setTimeout(() => { c.innerHTML = `<b>${n}</b>`; }, i * 850));
@@ -581,7 +610,9 @@ sobre.onclick = () => {
   sobre.classList.add('abierto'); document.querySelector('.para').style.opacity = 0;
   const s = sobre.getBoundingClientRect();
   if (NUEVO) {
+    musicaEmpieza();
     setTimeout(() => cuentaRegresiva(() => {
+      musicaNivel(.6, 1.5);
       if (!fuegosOn) fuegos();
       for (let i = 0; i < 4; i++) setTimeout(() => fuegos.estalla(innerWidth * (.2 + Math.random() * .6), innerHeight * (.12 + Math.random() * .3), 90), i * 260);
       confeti(s.left + s.width / 2, s.top + s.height * .3); setTimeout(() => globosQueSuben(s.left + s.width / 2, s.top + s.height * .3, 9), 150);
@@ -607,17 +638,18 @@ disco.onclick = () => {
   if (!audio) {
     audio = new Audio(VOZ); tiempo.textContent = 'preparando su voz…';
     audio.addEventListener('timeupdate', () => { if (audio.duration) { barra.style.width = (audio.currentTime / audio.duration * 100) + '%'; tiempo.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); } });
-    audio.addEventListener('ended', parar);
+    audio.addEventListener('ended', () => { parar(); musicaBaja(false); });
     audio.addEventListener('error', () => { tiempo.textContent = 'la voz no está lista todavía'; parar(); });
   }
   if (audio.paused) {
-    audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = 'Sonando…';
+    musicaBaja(true); audio.play().catch(() => {}); disco.classList.add('suena'); disco.querySelector('.et').textContent = 'Sonando…';
     clearInterval(notas); notas = setInterval(nota, 650);
-  } else { audio.pause(); parar(); }
+  } else { audio.pause(); parar(); musicaBaja(false); }
 };
 $('vidPlay').onclick = () => { $('vid').play().catch(() => {}); };
-$('vid').addEventListener('play', () => $('video').classList.add('suena'));
-$('vid').addEventListener('pause', () => $('video').classList.remove('suena'));
+$('vid').addEventListener('play', () => { $('video').classList.add('suena'); musicaBaja(true); });
+$('vid').addEventListener('ended', () => musicaBaja(false));
+$('vid').addEventListener('pause', () => { $('video').classList.remove('suena'); musicaBaja(false); });
 cargar();   // al final, cuando todo lo de arriba ya existe
 </script>
 </body>
