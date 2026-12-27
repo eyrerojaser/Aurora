@@ -166,7 +166,10 @@ svg { display: block; overflow: visible; }
 .musica.suena::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(184,146,78,.6); animation: onda 1.6s ease-out infinite; }
 @keyframes onda { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 @media (min-width: 900px) {
-  .maleta { width: min(520px, 42vw, calc((100dvh - 260px) * 1.3)); }
+  .maleta { width: min(640px, 48vw, calc((100dvh - 200px) * 1.3)); }
+  .para h1 { font-size: clamp(3rem, 4.6vw, 4.2rem); } .para small { font-size: 15px; } .toca { font-size: 22px; }
+  .show { width: 360px; } .show .obj { height: 180px; } .show .obj .pol { width: 170px; } .show .tag span { font-size: 25px; } .show .tag b { font-size: 13px; }
+  .col { zoom: 1.2; }
   .col { width: min(980px, 94vw); }
   .suenos { grid-template-columns: repeat(3, 1fr); gap: 34px 26px; max-width: 760px; }
   .sueno .obj { height: 110px; }

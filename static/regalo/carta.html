@@ -134,9 +134,9 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 /* computadora: el tocadiscos a la izquierda, la carta al centro */
 @media (min-width: 900px) {
   .para h1 { font-size: clamp(3.4rem, 5.6vw, 4.6rem); }
-  .sobre { width: min(600px, 62vw, calc((100dvh - 300px) * 1.58)); }
+  .sobre { width: min(640px, 62vw, calc((100dvh - 240px) * 1.58)); }
   .asoma span { font-size: 2.3rem; }
-  .col { width: min(1100px, 96vw); display: grid; grid-template-columns: 280px min(520px, calc((100dvh - 210px) * 0.72)) 220px; justify-content: center; align-items: center; column-gap: 40px; padding-top: 48px; }
+  .col { width: min(1100px, 96vw); display: grid; grid-template-columns: 280px min(580px, 42vw) 220px; justify-content: center; align-items: center; column-gap: 40px; padding-top: 48px; }
   .disco { flex-direction: column; text-align: center; padding: 22px 18px; --r: -3deg; }
   .disco svg { width: 210px; }
   .disco .txt { align-items: center; } .disco .linea { width: 100%; }
@@ -188,7 +188,7 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
 .chispa { position: fixed; z-index: 1; pointer-events: none; bottom: -10px; color: #E6CB8A; animation: flota linear forwards; opacity: 0; }
 @media (min-width: 900px) {
   .feliz { grid-column: 1 / -1; grid-row: 1; margin-bottom: 4px; }
-  .nuevo .col { padding-top: 18px; grid-template-columns: 280px min(520px, calc((100dvh - 290px) * 0.72)) 220px; }
+  .nuevo .col { padding-top: 18px; grid-template-columns: 280px min(580px, 42vw) 220px; }
   .nuevo .disco { grid-column: 1; grid-row: 2; } .nuevo .marco { grid-column: 2; grid-row: 2; } .nuevo .tira { grid-row: 2; } .nuevo .pie { grid-row: 3; }
   .globos { left: auto; right: -50%; bottom: 6%; width: 46%; }
   .col.contira .globos { right: auto; left: -31%; bottom: -10%; width: 32%; }

@@ -14,6 +14,7 @@
 * { box-sizing: border-box; margin: 0; }
 body { font-family: 'CG', Georgia, serif; color: var(--tinta); background: linear-gradient(180deg, #F4C9D3 0%, #F9DAD6 22%, #FCE7D9 45%, #FFF1E2 70%, #F8E4D3 100%) fixed; min-height: 100dvh; }
 .pagina { max-width: 520px; margin: 0 auto; padding: 34px 20px 60px; }
+@media (min-width: 900px) { .pagina { max-width: 640px; zoom: 1.18; } }
 .arriba { text-align: center; margin-bottom: 26px; }
 .arriba img { width: 150px; filter: drop-shadow(0 10px 14px rgba(60,20,25,.25)); }
 .arriba small { display: block; font: 600 11px 'CG', serif; letter-spacing: .4em; text-transform: uppercase; color: var(--oro); margin-top: 14px; }
@@ -49,6 +50,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .previa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .previa .cerrar { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 2; border: 0; background: rgba(255,253,248,.95); color: var(--vino); width: 42px; height: 42px; border-radius: 50%; font-size: 22px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
 /* lista */
+.formas { display: flex; gap: 8px; margin-top: 10px; } .formas .btn { flex: 1; padding: 12px 4px; font-size: 11px; margin-top: 0; letter-spacing: .08em; display: flex; align-items: center; justify-content: center; }
 .lista { text-align: center; }
 .lista h2 { font: 400 2.6rem 'GV', cursive; color: var(--vino); }
 .lista p { font: 500 18px/1.5 'CG', serif; color: var(--tinta); margin: 8px 0 18px; }
@@ -119,7 +121,8 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
     <h2>¡Tu maleta está lista!</h2>
     <p id="listaTxt"></p>
     <div class="enlace" id="enlace"></div>
-    <a class="btn uno" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button class="btn uno" id="compartir" type="button" hidden>📤 Enviar (WhatsApp, mensaje, email…)</button>
+    <div class="formas"><a class="btn dos" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><a class="btn dos" id="sms" href="#">Mensaje de texto</a><a class="btn dos" id="mail" href="#">Email</a></div>
     <button class="btn dos" id="copiar" type="button">Copiar el enlace</button>
     <a class="btn dos" id="verla" href="#" target="_blank" rel="noopener">Ver mi maleta</a>
   </div>
@@ -196,10 +199,21 @@ $('pagar').onclick = async () => {
     const r = await fetch('/api/carta/crear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
     const j = await r.json();
     if (j.url) { location.href = j.url; return; }
+    if (j.listo) { location.href = j.pagina + '?listo=' + encodeURIComponent(j.listo); return; }
     $('err').textContent = j.error || 'No se pudo abrir el pago.';
   } catch (_) { $('err').textContent = 'Sin conexión. Inténtalo otra vez.'; }
   $('pagar').disabled = false; $('pagar').textContent = 'Enviar mi maleta';
 };
+
+// la dueña (con sesión de admin abierta) crea gratis: se le avisa arriba
+fetch('/api/carta/duena').then(r => r.json()).then(j => {
+  if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
+  const b = document.createElement('div'); b.textContent = '👑 Modo dueña: esta la creas gratis, sin pagar';
+  b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 14px 'CG',serif;letter-spacing:.06em";
+  document.body.prepend(b); $('precio').textContent = 'Gratis · modo dueña';
+  $('pagar').textContent = $('pagar').textContent.replace('Enviar', 'Crear');
+  window.DUENA = true;
+}).catch(() => {});
 
 // después de pagar: el enlace para enviarla
 const q = new URLSearchParams(location.search);
@@ -210,9 +224,13 @@ if (q.get('listo')) {
   (function mirar() {
     fetch(`/api/carta/estado?c=${encodeURIComponent(q.get('listo'))}&s=${encodeURIComponent(q.get('s') || '')}`).then(r => r.json()).then(j => {
       if (j.estado === 'pagada' && j.enlace) {
-        $('listaTxt').innerHTML = `Mándale el enlace a ${j.para} por WhatsApp.<br>Cuando lo abra, verá su maleta con su nombre.`;
+        $('listaTxt').innerHTML = `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>Cuando lo abra, verá su maleta con su nombre.`;
         $('enlace').hidden = false; $('enlace').textContent = j.enlace; $('verla').href = j.enlace;
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${j.para}, te llené una maleta de sueños 🧳✨ Ábrela aquí: ${j.enlace}`);
+        const texto = `${j.para}, te llené una maleta de sueños 🧳✨ Ábrela aquí: ${j.enlace}`, asunto = 'Te llené una maleta de sueños 🧳✨';
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+        $('sms').href = (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(texto);
+        $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + '\n\nCon cariño 💗');
+        if (navigator.share) { $('compartir').hidden = false; $('compartir').onclick = () => navigator.share({ title: asunto, text: texto }).catch(() => {}); }
         $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = '¡Copiado!'; });
       } else if (n++ < 20) setTimeout(mirar, 1500);
       else $('listaTxt').textContent = 'Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗';

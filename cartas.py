@@ -72,7 +72,7 @@ def maleta_texto(para, de, mensaje, suenos):
     return ' '.join(p if p.rstrip()[-1:] in '.!?…' else p + '.' for p in partes)
 
 
-def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_venta=None):
+def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_venta=None, es_duena=None):
     """hablar(voz, texto) -> (status, bytes mp3); voz_actual(cur) -> id de la voz de la locutora."""
     try:
         conn = get_db(); cur = conn.cursor(); cur.execute(ESQUEMA); conn.commit(); cur.close(); conn.close()
@@ -152,7 +152,8 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                 return jsonify({'error': 'La grabación es muy larga. Grábala un poquito más corta.'}), 400
         hoy = datetime.utcnow()
         abre_ano = hoy.year + 1 if tema.startswith('nuevo') and d.get('candado') and hoy.month == 12 else None
-        if not stripe.api_key:
+        duena = bool(es_duena and es_duena())   # la dueña (con sesión de admin) crea sus cartas gratis, sin pasar por Stripe
+        if not stripe.api_key and not duena:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         codigo = secrets.token_urlsafe(9)
         conn = get_db(); cur = conn.cursor()
@@ -164,6 +165,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                          psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano))
             conn.commit()
             base = base_url()
+            if duena:
+                cur.execute("UPDATE cartas_regalo SET estado = 'pagada', pagada_en = NOW(), monto_cents = 0, email = 'duena' WHERE codigo = %s", (codigo,)); conn.commit()
+                return jsonify({'listo': codigo, 'pagina': PAGINAS[tema]})
             ses = stripe.checkout.Session.create(
                 mode='payment',
                 line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_VIDEO_CENTS() if grab_tipo == 'video' else PRECIO_CENTS(),
@@ -215,6 +219,10 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             return jsonify({'estado': c['estado'], 'para': c['para'], 'enlace': f'{base_url()}/c/{codigo}' if c['estado'] == 'pagada' else None})
         finally:
             cur.close(); conn.close()
+
+    @app.route('/api/carta/duena')
+    def carta_soy_duena():
+        return jsonify({'duena': bool(es_duena and es_duena())})
 
     # ---------- la carta para quien la recibe ----------
     @app.route('/api/carta/<codigo>')

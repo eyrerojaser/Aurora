@@ -3368,7 +3368,7 @@ def _voz_locutora(cur):
     f = cur.fetchone(); return (f[0] if f else '') or ''
 
 cartas_confirmar = cartas.instalar(app, get_db, limiter, stripe, lambda: APP_URL or request.host_url.rstrip('/'),
-                                   _carta_hablar, _voz_locutora, _avisar_venta)
+                                   _carta_hablar, _voz_locutora, _avisar_venta, es_duena=es_admin)
 
 # ---------- 📖 Lecturas para la noche: todo el capítulo en un solo audio ----------
 # Un solo archivo sigue sonando con la pantalla apagada (frase por frase, el teléfono lo cortaría).
