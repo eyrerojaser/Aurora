@@ -16,7 +16,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body { font-family: 'CG', Georgia, serif; color: var(--tinta); overflow: hidden; min-height: 100dvh;
-  background: radial-gradient(ellipse at 50% 30%, #F6DCDD 0%, #EBC2C7 38%, #D99FA9 72%, #C98593 100%) fixed; }
+  background: radial-gradient(ellipse at 50% 28%, #FFF4F1 0%, #FCE1E2 30%, #F6C8CF 62%, #EDB0BC 100%) fixed; }
 /* luces suaves desenfocadas que flotan detrás, como en una foto de noche romántica */
 .luces { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .luces i { position: absolute; border-radius: 50%; filter: blur(2px); animation: luz ease-in-out infinite alternate; }
@@ -123,7 +123,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 @keyframes flota { 10% { opacity: .55; } 90% { opacity: .4; } to { opacity: 0; transform: translate(var(--x), -110vh) rotate(var(--g)); } }
 /* pie */
 .pie { position: relative; z-index: 5; text-align: center; margin-top: 18px; }
-.pie p { font: italic 600 17px 'CG', serif; color: #2E1A1E; }
+.pie p { display: inline-block; font: italic 600 17px 'CG', serif; color: #2A1218; background: rgba(255,250,246,.78); padding: 6px 16px; border-radius: 999px; box-shadow: 0 4px 14px -6px rgba(110,26,51,.25); }
 .pie p b { font-style: normal; font-weight: 600; color: var(--vino); }
 .botones { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 .btn { border: 0; padding: 12px 16px; white-space: nowrap; font: 600 12px 'CG', serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; text-decoration: none; border-radius: 2px; }
@@ -174,7 +174,7 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
 .nuevo .disco .caja { fill: #18264A; } .nuevo .disco .plato { fill: #0F1932; } .nuevo .disco .etiq { fill: #1B2A4A; }
 .nuevo .nota { color: #E6CB8A; }
 .nuevo .orn span, .nuevo .orn { color: #B8924E; }
-.nuevo .pie p { color: #D8CFC0; } .nuevo .pie p b { color: #E6CB8A; }
+.nuevo .pie p { color: #F4EEE2; background: rgba(14,24,48,.6); box-shadow: none; } .nuevo .pie p b { color: #E6CB8A; }
 .nuevo .btn.uno { background: linear-gradient(100deg, #B8924E, #E6CB8A); color: #101B33; }
 .nuevo .btn.dos { color: #E6CB8A; }
 .nuevo .tira::after { color: #1B2A4A; }

@@ -375,7 +375,8 @@ function esperaOToque(ms) { return new Promise(r => { const t = setTimeout(() =>
 function lugar(el, x, y, s, g) { const w = el.offsetWidth, h = el.offsetHeight; return `translate(${x - w / 2}px, ${y - h / 2}px) scale(${s}) rotate(${g || 0}deg)`; }
 function mover(el, frames, ms, easing) { return el.animate(frames, { duration: ms, easing: easing || 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).finished; }
 async function mostrarSuenos() {   // cada sueño sale del tesoro, gira alrededor de la maleta y se pone al frente para leerlo
-  const items = [...document.querySelectorAll('.sueno')]; if (!items.length) return;
+  const VIDEO = /video=1/.test(location.search);   // para el video de la tienda: 3 sueños y más rápido
+  const items = [...document.querySelectorAll('.sueno')].slice(0, VIDEO ? 3 : 99); if (!items.length) return;
   const m = maleta.getBoundingClientRect(), cx = m.left + m.width / 2, cy = m.top + m.height * .62, boca = { x: cx, y: m.top + m.height * .44 };
   const rx = Math.min(innerWidth * .42, 340), ry = Math.min(m.height * .66, 230);
   const muestra = document.createElement('div'); muestra.className = 'show'; muestra.style.visibility = 'hidden'; muestra.innerHTML = items[0].innerHTML; document.body.appendChild(muestra);
@@ -395,7 +396,7 @@ async function mostrarSuenos() {   // cada sueño sale del tesoro, gira alrededo
     // se pone al frente, grande, para leerlo
     await mover(sh, [{ transform: lugar(sh, cx, cy - ry, .42, 0) }, { transform: lugar(sh, leer.x, leer.y, 1, 0) }], 650);
     destellosEn(leer.x, leer.y - 40);
-    await esperaOToque(2400);
+    await esperaOToque(VIDEO ? 1300 : 2400);
     // se queda girando chiquito alrededor de la maleta
     const ang = -Math.PI / 2 + Math.PI * 2 * i / n, p = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
     puestos.push({ sh, ang });
