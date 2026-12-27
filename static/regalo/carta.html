@@ -197,7 +197,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 <script>
 // ---------- los datos de la carta: de la base de datos (/c/<código>), de la vista previa, o el ejemplo ----------
 const CODIGO = location.pathname.split('/c/')[1] || '';
-const PREVIA = /previa=1/.test(location.search), EJEMPLO = /ejemplo=1/.test(location.search);
+const PREVIA = /previa=1/.test(location.search), EJEMPLO = /ejemplo=1/.test(location.search) || /\/ejemplo\/?$/.test(location.pathname);
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const $ = id => document.getElementById(id);
 const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -52,6 +52,11 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_crear_pagina():
         return send_from_directory('static/regalo', 'crear.html')
 
+    @app.route('/ejemplo')
+    @app.route('/carta/ejemplo')
+    def carta_ejemplo_pagina():
+        return send_from_directory('static/regalo', 'carta.html')
+
     @app.route('/c/<codigo>')
     def carta_ver_pagina(codigo):
         if not _CODIGO.match(codigo or ''): return redirect('/carta')
