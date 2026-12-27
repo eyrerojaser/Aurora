@@ -57,11 +57,14 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .arriba .mal { width: 170px; margin: 0 auto; }
 .opciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
 .opciones button { border: 1px solid var(--linea); background: #FFFDF9; border-radius: 6px; padding: 8px 2px 6px; font: 600 12.5px/1.15 'CG', serif; color: var(--tinta); cursor: pointer; }
-.opciones button span { display: block; font-size: 22px; margin-bottom: 2px; }
+.opciones button span { display: flex; height: 40px; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+.opciones button span svg { height: 100%; width: auto; max-width: 100%; }
+.opciones button span .pol { width: 34px; background: #fff; padding: 2px 2px 6px; box-shadow: 0 2px 4px rgba(0,0,0,.2); } .opciones button span .pol div { aspect-ratio: 1; background: #F4ECE2 center/cover; }
+.frase label svg { height: 22px; width: auto; vertical-align: middle; margin-right: 6px; }
 .opciones button.on { background: #F6E9E4; border-color: var(--vino); box-shadow: inset 0 0 0 1px var(--vino); color: var(--vino); }
 .frase { margin-top: 14px; }
 .frase label { display: block; font: 600 11px 'CG', serif; letter-spacing: .25em; text-transform: uppercase; color: var(--oro); }
-.frase input { font-size: 18px !important; }
+.frase textarea { resize: none; }
 .nota { font: italic 500 14px/1.35 'CG', serif; color: var(--gris); margin-top: 4px; }
 </style>
 </head>
@@ -124,6 +127,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 
 <div class="previa" id="previa"><button class="cerrar" id="cerrarPrevia" aria-label="Cerrar">×</button><iframe id="marcoPrevia" title="Vista previa"></iframe></div>
 
+<script src="/static/regalo/suenos.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 // los sueños que se pueden meter en la maleta, con su frase de ejemplo
@@ -140,8 +144,8 @@ const SUENOS = [
 let elegidos = ['viaje', 'familia', 'negocio', 'casa', 'reina', 'cuidado'], frases = {}, fotos = [];
 SUENOS.forEach(s => frases[s.k] = s.t);
 function pintar() {
-  $('opciones').innerHTML = SUENOS.map(s => `<button type="button" data-k="${s.k}" class="${elegidos.includes(s.k) ? 'on' : ''}"><span>${s.e}</span>${s.n}</button>`).join('');
-  $('frases').innerHTML = SUENOS.filter(s => elegidos.includes(s.k)).map(s => `<div class="frase"><label for="f-${s.k}">${s.e} ${s.n}</label><input type="text" id="f-${s.k}" data-k="${s.k}" maxlength="90" value="${frases[s.k].replace(/"/g, '&quot;')}"></div>`).join('');
+  $('opciones').innerHTML = SUENOS.map(s => `<button type="button" data-k="${s.k}" class="${elegidos.includes(s.k) ? 'on' : ''}"><span>${O[s.k](s.k === 'familia' ? fotos[0] : '')}</span>${s.n}</button>`).join('');
+  $('frases').innerHTML = SUENOS.filter(s => elegidos.includes(s.k)).map(s => `<div class="frase"><label for="f-${s.k}">${s.n}</label><textarea id="f-${s.k}" data-k="${s.k}" maxlength="90" rows="2" style="min-height:0;font-size:17px;padding:8px 10px;margin-top:4px">${frases[s.k].replace(/</g, '&lt;')}</textarea></div>`).join('');
 }
 $('opciones').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
@@ -158,13 +162,13 @@ $('mensaje').oninput = contar; contar();
 
 // la foto se achica en el teléfono antes de subirla
 function pintarFotos() { $('fotos').innerHTML = fotos.map((f, i) => `<div class="mini" style="background-image:url(${f})"><button type="button" data-i="${i}" aria-label="Quitar">×</button></div>`).join(''); }
-$('fotos').onclick = e => { const b = e.target.closest('button'); if (b) { fotos = []; pintarFotos(); } };
+$('fotos').onclick = e => { const b = e.target.closest('button'); if (b) { fotos = []; pintarFotos(); pintar(); } };
 $('fotoIn').onchange = () => {
   const f = $('fotoIn').files[0]; if (!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => { const L = 700, s = Math.min(1, L / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(url); fotos = [c.toDataURL('image/jpeg', .8)]; pintarFotos(); };
+    URL.revokeObjectURL(url); fotos = [c.toDataURL('image/jpeg', .8)]; pintarFotos(); pintar(); };
   img.onerror = () => { $('err').textContent = 'La foto no se pudo abrir. Prueba con otra.'; };
   img.src = url; $('fotoIn').value = '';
 };

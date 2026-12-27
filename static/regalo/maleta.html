@@ -118,8 +118,17 @@ svg { display: block; overflow: visible; }
 .noesta b { display: block; font: 400 2.6rem 'GV', cursive; color: var(--vino); margin-bottom: 8px; }
 
 /* cada sueño sale grande de la maleta, uno por uno, antes de quedar en la mesa */
-.show { position: fixed; z-index: 8; left: 50%; top: max(44px, 6vh); width: min(250px, 68vw); margin-left: calc(min(250px, 68vw) / -2); display: flex; flex-direction: column; align-items: center; pointer-events: none;
-  animation: show 2.1s cubic-bezier(.25,.8,.3,1) forwards; }
+.show { position: fixed; z-index: 8; left: 0; top: 0; width: min(250px, 68vw); display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
+/* la luz de tesoro que sale de adentro */
+.tesoro { position: absolute; left: 50%; top: 44%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.2); opacity: 0; z-index: 1; pointer-events: none; transition: opacity 1s ease .7s, transform 1.4s cubic-bezier(.2,.8,.3,1) .7s; mix-blend-mode: screen; }
+.tesoro::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,190,.95) 0, rgba(255,222,140,.55) 16%, rgba(255,210,120,.18) 34%, transparent 55%); }
+.tesoro::after { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,232,160,.5) 0 5deg, transparent 5deg 17deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); animation: rayos 14s linear infinite; }
+@keyframes rayos { to { transform: rotate(360deg); } }
+.abierta .tesoro { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cerrando .tesoro { opacity: 0; transition: opacity .6s; }
+.guardados { text-align: center; font: italic 600 16px 'CG', serif; color: var(--gris); margin-top: 4px; }
+.reabrir { margin-top: 10px; border: 0; background: none; color: var(--vino); font: 600 12px 'CG', serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: 8px 14px; box-shadow: inset 0 0 0 1px var(--oro2); border-radius: 2px; }
 .show .obj { height: 130px; display: flex; align-items: flex-end; justify-content: center; }
 .show .obj svg { height: 100%; width: auto; filter: drop-shadow(0 10px 10px rgba(60,30,20,.3)); }
 .show .obj .pol { width: 120px; background: #FFFEFB; padding: 7px 7px 20px; box-shadow: 0 10px 16px -4px rgba(60,30,20,.4); transform: rotate(-4deg); }
@@ -160,8 +169,9 @@ svg { display: block; overflow: visible; }
 <div class="mesa" id="mesa">
   <div class="col">
     <div class="cab cosa" id="cab"><small id="cabPara"></small><h2>Tu maleta de sueños</h2><p id="cabAnio"></p></div>
-    <div class="mini cosa" id="mini"></div>
-    <div class="suenos" id="suenos"></div>
+    <img class="mini cosa" id="mini" src="/static/regalo/maleta-cerrada.webp" alt="Tu maleta de sueños" style="aspect-ratio:auto;width:200px">
+    <div class="guardados cosa" id="guardados">Tus sueños van guardados aquí ✦<br><button class="reabrir" type="button" onclick="location.reload()">Abrirla otra vez</button></div>
+    <div class="suenos" id="suenos" aria-hidden="true" style="position:absolute;left:0;top:0;width:300px;height:0;overflow:hidden;visibility:hidden"></div>
     <div class="carta cosa" id="carta"><svg class="sello" viewBox="0 0 110 80" aria-hidden="true"><g fill="none" stroke="#6E1A33" stroke-width="2.2"><rect x="3" y="3" width="104" height="74" rx="10"/><rect x="9" y="9" width="92" height="62" rx="6" stroke-width="1"/></g>
       <text x="55" y="27" text-anchor="middle" font-family="CG" font-weight="600" font-size="9" letter-spacing="2.4" fill="#6E1A33">APROBADO</text>
       <text x="55" y="50" text-anchor="middle" font-family="CG" font-weight="600" font-size="21" letter-spacing="1" fill="#6E1A33" class="anio-t">2027</text>
@@ -196,6 +206,7 @@ svg { display: block; overflow: visible; }
   </div>
 </div>
 
+<script src="/static/regalo/suenos.js?v=1"></script>
 <script>
 const CODIGO = location.pathname.split('/c/')[1] || '';
 const PREVIA = /previa=1/.test(location.search), EJEMPLO = !CODIGO && !PREVIA;
@@ -262,47 +273,10 @@ function svgForro() {   // el forro de adentro: satén rosa viejo con rombos dor
 }
 const svgDentro = () => `<svg viewBox="0 0 320 12" preserveAspectRatio="none"><rect width="320" height="12" fill="#6E2A3A"/><rect width="320" height="5" fill="#000" opacity=".25"/></svg>`;
 function armarMaleta(el, para) {
-  el.innerHTML = `<div class="m-forro">${svgForro()}</div><div class="m-dentro">${svgDentro()}</div><div class="m-tapa"><img src="/static/regalo/maleta-tapa.webp" alt=""></div><div class="m-base"><img src="/static/regalo/maleta-base.webp" alt=""></div>`;
+  el.innerHTML = `<div class="tesoro"></div><div class="m-forro">${svgForro()}</div><div class="m-dentro">${svgDentro()}</div><div class="m-tapa"><img src="/static/regalo/maleta-tapa.webp" alt=""></div><div class="m-base"><img src="/static/regalo/maleta-base.webp" alt=""></div>`;
 }
 
 // ---------- los sueños: cada uno es un objeto con su etiqueta de viaje ----------
-const O = {
-  viaje: () => `<svg viewBox="0 0 120 80"><defs><linearGradient id="bp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1E6D4"/></linearGradient></defs>
-    <g transform="rotate(-6 60 40)"><rect x="6" y="14" width="108" height="56" rx="5" fill="url(#bp)" stroke="#C9A35A"/><rect x="6" y="14" width="108" height="14" rx="5" fill="#6E1A33"/><rect x="6" y="22" width="108" height="6" fill="#6E1A33"/>
-    <text x="14" y="24.5" font-family="CG" font-weight="600" font-size="7" letter-spacing="1.5" fill="#F1DA9C">PASE A TUS SUEÑOS</text>
-    <path d="M84 33 v32" stroke="#C9A35A" stroke-dasharray="2 2"/><text x="14" y="46" font-family="CG" font-weight="600" font-size="13" fill="#241418">AQUÍ</text><text x="56" y="46" font-family="CG" font-weight="600" font-size="13" fill="#241418">→ ALLÁ</text>
-    <text x="14" y="58" font-family="CG" font-size="6" letter-spacing="1" fill="#7E5C22">PUERTA ♥ · ASIENTO 1A</text>
-    <path d="M92 50 l14 -6 l2 2 l-9 6 l3 7 l-2 1 l-5 -6 l-4 2 l-1 -1 z" fill="#6E1A33"/></g></svg>`,
-  familia: (foto) => foto ? `<div class="pol"><div style="background-image:url('${foto}')"></div></div>`
-    : `<svg viewBox="0 0 90 90"><rect x="10" y="6" width="70" height="80" fill="#FFFEFB" transform="rotate(-4 45 45)" stroke="#E8DFD2"/><rect x="16" y="12" width="58" height="56" fill="#F2DCDC" transform="rotate(-4 45 45)"/>
-      <path d="M45 52 C 34 44, 31 37, 35 33 C 38.5 29.5, 43 31, 45 35 C 47 31, 51.5 29.5, 55 33 C 59 37, 56 44, 45 52 Z" fill="#6E1A33" transform="rotate(-4 45 45)"/></svg>`,
-  negocio: () => `<svg viewBox="0 0 120 80"><g transform="rotate(5 60 40)"><rect x="12" y="18" width="96" height="56" rx="3" fill="#20304F"/><rect x="8" y="12" width="96" height="56" rx="3" fill="#FFFDF8" stroke="#B8924E"/>
-    <rect x="13" y="17" width="86" height="46" rx="2" fill="none" stroke="#E6CB8A" stroke-width=".8"/><path d="M56 26 l5 6 l6 -4 l-2 9 h-18 l-2 -9 l6 4 z" fill="url(#oroS)"/>
-    <text x="56" y="50" text-anchor="middle" font-family="GV" font-size="12" fill="#6E1A33">Mi negocio</text><text x="56" y="58" text-anchor="middle" font-family="CG" font-weight="600" font-size="4.6" letter-spacing="1.4" fill="#7E5C22">FUNDADORA</text></g>
-    <defs><linearGradient id="oroS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6C2E"/><stop offset=".5" stop-color="#F1DA9C"/><stop offset="1" stop-color="#8E6C2E"/></linearGradient></defs></svg>`,
-  casa: () => `<svg viewBox="0 0 120 80"><defs><linearGradient id="llave" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6C2E"/><stop offset=".45" stop-color="#F6E3B0"/><stop offset="1" stop-color="#7A5A22"/></linearGradient></defs>
-    <g transform="rotate(-18 60 44)" fill="url(#llave)"><circle cx="28" cy="44" r="15"/><circle cx="28" cy="44" r="8" fill="#ECE5DB"/><path d="M28 30 c-4 -8 4 -12 0 -16 c-4 4 4 8 0 16" fill="none" stroke="url(#llave)" stroke-width="2.5"/>
-    <rect x="41" y="40.5" width="62" height="7" rx="2"/><rect x="86" y="47" width="6" height="12" rx="1"/><rect x="96" y="47" width="6" height="9" rx="1"/><circle cx="46" cy="44" r="5"/></g>
-    <g transform="translate(70 12) rotate(8)"><path d="M0 4 L 8 0 H 38 V 22 H 8 L 0 18 Z" fill="#FBF5EA" stroke="#C9A35A"/><text x="22" y="14.5" text-anchor="middle" font-family="GV" font-size="9" fill="#6E1A33">mi casa</text></g>
-    <path d="M70 22 C 56 28, 44 30, 36 34" stroke="#C9A35A" fill="none"/></svg>`,
-  reina: () => `<svg viewBox="0 0 120 84"><defs><linearGradient id="cor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6C2E"/><stop offset=".4" stop-color="#FFF0C4"/><stop offset=".7" stop-color="#C9A35A"/><stop offset="1" stop-color="#7A5A22"/></linearGradient></defs>
-    <path d="M18 64 L 12 22 L 36 44 L 60 10 L 84 44 L 108 22 L 102 64 Z" fill="url(#cor)" stroke="#7A5A22" stroke-width="1"/><rect x="16" y="62" width="88" height="12" rx="3" fill="url(#cor)" stroke="#7A5A22"/>
-    <circle cx="60" cy="68" r="4" fill="#6E1A33"/><circle cx="38" cy="68" r="3" fill="#1B2A4A"/><circle cx="82" cy="68" r="3" fill="#1B2A4A"/>
-    <circle cx="12" cy="20" r="4" fill="#FFFDF8" stroke="#C9A35A"/><circle cx="60" cy="8" r="4.5" fill="#FFFDF8" stroke="#C9A35A"/><circle cx="108" cy="20" r="4" fill="#FFFDF8" stroke="#C9A35A"/>
-    <path d="M60 40 c -6 -5 -8 -9 -5 -12 c 2 -2 4 -1 5 1 c 1 -2 3 -3 5 -1 c 3 3 1 7 -5 12 z" fill="#6E1A33"/></svg>`,
-  cuidado: () => `<svg viewBox="0 0 120 84"><path d="M44 18 c -6 -6 6 -10 0 -16 M58 16 c -6 -6 6 -10 0 -16 M72 18 c -6 -6 6 -10 0 -16" stroke="#C9A35A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
-    <ellipse cx="58" cy="76" rx="46" ry="7" fill="#F2DCDC" stroke="#B8924E"/><path d="M26 30 H 90 C 90 58, 78 72, 58 72 C 38 72, 26 58, 26 30 Z" fill="#FFFDF8" stroke="#B8924E" stroke-width="1.2"/>
-    <path d="M90 38 c 14 0 14 20 -4 22" fill="none" stroke="#B8924E" stroke-width="3"/><ellipse cx="58" cy="30" rx="32" ry="5" fill="#C9906A"/>
-    <path d="M44 50 c 4 -8 10 -8 14 0 c 4 -8 10 -8 14 0 c -2 8 -14 14 -14 14 c 0 0 -12 -6 -14 -14 z" fill="#F2B8C6" opacity=".9"/></svg>`,
-  amor: () => `<svg viewBox="0 0 120 84"><defs><linearGradient id="loc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6C2E"/><stop offset=".45" stop-color="#FFF0C4"/><stop offset="1" stop-color="#7A5A22"/></linearGradient></defs>
-    <path d="M30 4 C 40 20, 50 22, 60 24 C 70 22, 80 20, 90 4" fill="none" stroke="url(#loc)" stroke-width="1.6"/>
-    <path d="M60 80 C 30 60, 24 44, 32 34 C 40 24, 54 27, 60 37 C 66 27, 80 24, 88 34 C 96 44, 90 60, 60 80 Z" fill="url(#loc)" stroke="#7A5A22"/>
-    <path d="M60 70 C 40 56, 36 46, 41 40 C 46 34, 55 36, 60 43 C 65 36, 74 34, 79 40 C 84 46, 80 56, 60 70 Z" fill="#6E1A33" opacity=".9"/><circle cx="60" cy="25" r="3" fill="url(#loc)"/></svg>`,
-  salud: () => `<svg viewBox="0 0 120 84"><path d="M60 82 C 58 60, 60 40, 66 14" stroke="#6C8A5A" stroke-width="2.4" fill="none"/>
-    ${[[62, 66, -40], [60, 52, 35], [62, 40, -35], [64, 28, 30], [66, 18, -20]].map(([x, y, g]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="6" fill="#8FAE7A" stroke="#5F7D4E" stroke-width=".8" transform="rotate(${g} ${x} ${y}) translate(${g < 0 ? -12 : 12} 0)"/>`).join('')}
-    <circle cx="67" cy="11" r="6" fill="#F2B8C6" stroke="#C9466E" stroke-width=".8"/><circle cx="67" cy="11" r="2" fill="#E6CB8A"/></svg>`
-};
-const NOMBRE = { viaje: 'Viajar', familia: 'Familia', negocio: 'Tu negocio', casa: 'Tu casa', reina: 'Empoderamiento', cuidado: 'Cuidarte', amor: 'Amor', salud: 'Salud' };
 
 function llenar(c) {
   $('titulo').textContent = c.para + ', te regalaron una maleta llena de sueños'; $('titulo').dataset.para = c.para;
@@ -346,6 +320,12 @@ function sale(el, desde, retraso) {
   el.style.setProperty('--dx', (desde.x - (r.left + r.width / 2)) + 'px'); el.style.setProperty('--dy', (desde.y - (r.top + r.height / 2)) + 'px');
   el.style.animationDelay = retraso + 's'; el.classList.add('sale');
 }
+function destellosEn(x, y) {
+  const b = document.createElement('div'); b.className = 'brillo'; b.style.cssText = `position:fixed;left:${x}px;top:${y}px`;
+  b.innerHTML = Array.from({ length: 10 }, () => { const a = Math.random() * 6.28, r = 50 + Math.random() * 90;
+    return `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;animation-delay:${Math.random() * .2}s">${Math.random() < .5 ? '✦' : '✧'}</i>`; }).join('');
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1900);
+}
 function destellos() {
   const b = document.createElement('div'); b.className = 'brillo';
   b.innerHTML = Array.from({ length: 14 }, () => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, r = 60 + Math.random() * 110;
@@ -368,52 +348,69 @@ function avion(para) {   // un avioncito cruza el cielo con una cinta que dice s
     <circle cx="62" cy="13" r="1.6" fill="#8A4E2B"/><circle cx="56" cy="13.4" r="1.6" fill="#8A4E2B"/><circle cx="50" cy="13.8" r="1.6" fill="#8A4E2B"/></g></svg>`;
   document.body.appendChild(a); setTimeout(() => a.remove(), 6200);
 }
-let saltado = false, pendientes = [];
-function mostrarSuenos(listo) {   // cada sueño sale de la maleta, grande, uno por uno
-  const items = [...document.querySelectorAll('.sueno')], m = maleta.getBoundingClientRect(), paso = 1650;
-  if (!items.length) return listo();
-  $('saltar').classList.add('ver'); $('cuentaS').classList.add('ver');
-  const fin = () => { if (saltado) return; saltado = true; pendientes.forEach(clearTimeout); document.querySelectorAll('.show').forEach(x => x.remove());
-    $('saltar').classList.remove('ver'); $('cuentaS').classList.remove('ver'); listo(); };
-  document.addEventListener('click', function skip(e) { if (e.target.closest('#maleta')) return; document.removeEventListener('click', skip); fin(); });
-  items.forEach((it, i) => pendientes.push(setTimeout(() => {
-    const sh = document.createElement('div'); sh.className = 'show'; sh.innerHTML = it.innerHTML; document.body.appendChild(sh);
-    const r = sh.getBoundingClientRect(); sh.style.setProperty('--dy', (m.top + m.height * .5 - (r.top + r.height / 2)) + 'px');
-    $('cuentaS').textContent = 'Sueño ' + (i + 1) + ' de ' + items.length;
-    destellosEn(innerWidth / 2, r.top + 60); setTimeout(() => sh.remove(), 2200);
-  }, i * paso)));
-  pendientes.push(setTimeout(fin, items.length * paso + 600));
-}
-function destellosEn(x, y) {
-  const b = document.createElement('div'); b.className = 'brillo'; b.style.cssText = `position:fixed;left:${x}px;top:${y}px`;
-  b.innerHTML = Array.from({ length: 10 }, () => { const a = Math.random() * 6.28, r = 50 + Math.random() * 90;
-    return `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;animation-delay:${Math.random() * .2}s">${Math.random() < .5 ? '✦' : '✧'}</i>`; }).join('');
-  document.body.appendChild(b); setTimeout(() => b.remove(), 1900);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+let siguiente = null;   // tocar la pantalla pasa al próximo sueño
+document.addEventListener('click', e => { if (siguiente && !e.target.closest('#maleta')) { const f = siguiente; siguiente = null; f(); } });
+function esperaOToque(ms) { return new Promise(r => { const t = setTimeout(() => { siguiente = null; r(); }, ms); siguiente = () => { clearTimeout(t); r(); }; }); }
+function lugar(el, x, y, s, g) { const w = el.offsetWidth, h = el.offsetHeight; return `translate(${x - w / 2}px, ${y - h / 2}px) scale(${s}) rotate(${g || 0}deg)`; }
+function mover(el, frames, ms, easing) { return el.animate(frames, { duration: ms, easing: easing || 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).finished; }
+async function mostrarSuenos() {   // cada sueño sale del tesoro, gira alrededor de la maleta y se pone al frente para leerlo
+  const items = [...document.querySelectorAll('.sueno')]; if (!items.length) return;
+  const m = maleta.getBoundingClientRect(), cx = m.left + m.width / 2, cy = m.top + m.height * .62, boca = { x: cx, y: m.top + m.height * .44 };
+  const rx = Math.min(innerWidth * .42, 340), ry = Math.min(m.height * .66, 230);
+  const muestra = document.createElement('div'); muestra.className = 'show'; muestra.style.visibility = 'hidden'; muestra.innerHTML = items[0].innerHTML; document.body.appendChild(muestra);
+  const alto = muestra.offsetHeight; muestra.remove();
+  const leer = { x: innerWidth / 2, y: Math.max(alto / 2 + 40, m.top - alto / 2 - 6) };
+  const n = items.length, puestos = [];
+  $('cuentaS').classList.add('ver'); $('saltar').textContent = 'Toca para el siguiente sueño'; $('saltar').classList.add('ver');
+  for (let i = 0; i < n; i++) {
+    const sh = document.createElement('div'); sh.className = 'show'; sh.innerHTML = items[i].innerHTML; document.body.appendChild(sh);
+    $('cuentaS').textContent = 'Sueño ' + (i + 1) + ' de ' + n;
+    // sale del tesoro y da una vuelta alrededor de la maleta
+    const vuelta = [{ transform: lugar(sh, boca.x, boca.y, .08, 0), opacity: 0 }];
+    const a0 = Math.PI / 2, pasos = 18;
+    for (let k = 0; k <= pasos; k++) { const a = a0 + Math.PI * 2 * k / pasos; vuelta.push({ transform: lugar(sh, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry * -1, .28 + .14 * k / pasos, Math.sin(a * 2) * 8), opacity: 1 }); }
+    destellosEn(boca.x, boca.y);
+    await mover(sh, vuelta, 1600, 'linear');
+    // se pone al frente, grande, para leerlo
+    await mover(sh, [{ transform: lugar(sh, cx, cy - ry, .42, 0) }, { transform: lugar(sh, leer.x, leer.y, 1, 0) }], 650);
+    destellosEn(leer.x, leer.y - 40);
+    await esperaOToque(2400);
+    // se queda girando chiquito alrededor de la maleta
+    const ang = -Math.PI / 2 + Math.PI * 2 * i / n, p = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+    puestos.push({ sh, ang });
+    await mover(sh, [{ transform: lugar(sh, leer.x, leer.y, 1, 0) }, { transform: lugar(sh, p.x, p.y, .34, 0) }], 600);
+  }
+  siguiente = null; $('cuentaS').classList.remove('ver'); $('saltar').classList.remove('ver');
+  // todos juntos dan una vuelta…
+  await Promise.all(puestos.map(({ sh, ang }) => {
+    const fr = []; for (let k = 0; k <= 16; k++) { const a = ang + Math.PI * 2 * k / 16; fr.push({ transform: lugar(sh, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, .34, 0) }); }
+    return mover(sh, fr, 2200, 'ease-in-out');
+  }));
+  // …y se guardan en la maleta
+  await Promise.all(puestos.map(({ sh, ang }, i) => espera(i * 110).then(() => {
+    const p = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+    return mover(sh, [{ transform: lugar(sh, p.x, p.y, .34, 0), opacity: 1 }, { transform: lugar(sh, boca.x, boca.y, .05, 180), opacity: 0 }], 700, 'cubic-bezier(.6,0,.8,.6)');
+  })));
+  puestos.forEach(({ sh }) => sh.remove());
+  // la maleta se cierra con todos sus sueños adentro
+  maleta.classList.add('cerrando'); maleta.classList.remove('abierta');
+  await espera(1100); destellosEn(cx, cy); await espera(700);
 }
 function desplegar() {
-  const m = maleta.getBoundingClientRect(), boca = { x: m.left + m.width / 2, y: m.top + m.height * .52 };
+  const m = maleta.getBoundingClientRect(), boca = { x: m.left + m.width / 2, y: m.top + m.height * .5 };
   $('mesa').classList.add('ver'); $('escena').classList.add('fuera');
-  const mini = $('mini'), r = mini.getBoundingClientRect();
-  // la maleta grande se encoge hasta su lugar arriba, ya abierta
-  mini.querySelector('.m-tapa').remove(); mini.querySelectorAll('.m-forro, .m-dentro').forEach(x => { x.style.transform = 'none'; x.style.opacity = 1; });
-  mini.style.transform = `translate(${m.left - r.left}px, ${m.top - r.top}px) scale(${m.width / r.width})`; mini.style.transformOrigin = '0 0'; mini.style.opacity = 1;
-  mini.getBoundingClientRect(); mini.style.transition = 'transform 1s cubic-bezier(.3,.7,.2,1)'; mini.style.transform = 'none';
-  sale($('cab'), boca, .05);
-  setTimeout(() => {
-    const r2 = mini.getBoundingClientRect(), b2 = { x: r2.left + r2.width / 2, y: r2.top + r2.height * .5 };
-    [...document.querySelectorAll('.sueno')].forEach((s, i) => sale(s, b2, .05 + i * .12));
-    const n = document.querySelectorAll('.sueno').length;
-    sale($('carta'), b2, .3 + n * .12); sale($('disco'), b2, .5 + n * .12); sale($('pie'), b2, .7 + n * .12);
-  }, 700);
+  sale($('cab'), boca, .05); sale($('mini'), boca, .1); sale($('guardados'), boca, .3);
+  sale($('carta'), boca, .5); sale($('disco'), boca, .7); sale($('pie'), boca, .9);
   setInterval(flotan, 1500);
 }
-maleta.onclick = () => {
-  if (maleta.classList.contains('abierta')) return;
+maleta.onclick = async () => {
+  if (maleta.dataset.abierta) return; maleta.dataset.abierta = 1;
   maleta.classList.add('abierta'); document.querySelector('.para').style.opacity = 0;
   setTimeout(destellos, 900);
   setTimeout(() => avion($('titulo').dataset.para || ''), 700);
-  setTimeout(() => mostrarSuenos(desplegar), 1500);
   if (CODIGO && !PREVIA) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
+  await espera(1700); await mostrarSuenos(); desplegar();
 };
 
 // ---------- el tocadiscos ----------
