@@ -393,10 +393,11 @@ body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%
 @media (min-width: 900px) { .vuelaFoto { width: 150px; padding: 8px 8px 28px; } .vuelaR { width: 56px; } }
 
 /* el cumpleaños de ella: la caja rosada en acuarela, con su lazo de satín */
-.caja .bI, .caja .tI { position: absolute; left: 0; top: 0; width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.caja .bI, .caja .tI { position: absolute; left: 0; top: 0; width: 100%; display: none; user-select: none; -webkit-user-drag: none; }
 .caja .bI { z-index: 1; } .caja .tI { z-index: 3; transform-origin: 50% 45%; }
 .cumple .caja { aspect-ratio: 1312 / 1199; width: min(320px, 80vw); }
 .cumple .caja svg { display: none; }
+.cumple .caja .bI, .cumple .caja .tI { display: block; }
 .cumple .caja .brillo { top: 44%; }
 .cumple .caja.abierta .tI { animation: tapaFoto 1.9s cubic-bezier(.4,0,.3,1) .1s forwards; }
 @keyframes tapaFoto { 0% { transform: none; } 12% { transform: translateY(-2%) rotate(-4deg); } 24% { transform: translateY(0) rotate(3deg); } 36% { transform: translateY(-3%) rotate(-2deg); } 55% { transform: translateY(-16%) rotate(-7deg); opacity: 1; } 100% { transform: translate(-60%, -125%) rotate(-38deg); opacity: 0; } }
