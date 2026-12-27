@@ -391,6 +391,22 @@ body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%
 .vuelaFoto { position: fixed; z-index: 8; pointer-events: none; width: 104px; background: #FFFEFB; padding: 6px 6px 20px; box-shadow: 0 12px 22px -8px rgba(40,20,30,.45); }
 .vuelaFoto div { width: 100%; aspect-ratio: 1; background: #F4ECE2 center / cover; }
 @media (min-width: 900px) { .vuelaFoto { width: 150px; padding: 8px 8px 28px; } .vuelaR { width: 56px; } }
+
+/* el cumpleaños de ella: la caja rosada en acuarela, con su lazo de satín */
+.caja .bI, .caja .tI { position: absolute; left: 0; top: 0; width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.caja .bI { z-index: 1; } .caja .tI { z-index: 3; transform-origin: 50% 45%; }
+.cumple .caja { aspect-ratio: 1312 / 1199; width: min(320px, 80vw); }
+.cumple .caja svg { display: none; }
+.cumple .caja .brillo { top: 44%; }
+.cumple .caja.abierta .tI { animation: tapaFoto 1.9s cubic-bezier(.4,0,.3,1) .1s forwards; }
+@keyframes tapaFoto { 0% { transform: none; } 12% { transform: translateY(-2%) rotate(-4deg); } 24% { transform: translateY(0) rotate(3deg); } 36% { transform: translateY(-3%) rotate(-2deg); } 55% { transform: translateY(-16%) rotate(-7deg); opacity: 1; } 100% { transform: translate(-60%, -125%) rotate(-38deg); opacity: 0; } }
+/* los pasteles en acuarela: las velitas son de verdad (se apagan al soplar) */
+.pastel { position: relative; animation: flotaP 4s ease-in-out infinite; }
+@keyframes flotaP { 50% { transform: translateY(-5px); } }
+.pastel img { width: 100%; display: block; filter: drop-shadow(0 12px 14px rgba(80,30,40,.25)); }
+.pastel svg.velas { position: absolute; inset: 0; width: 100%; height: 100%; filter: none; overflow: visible; }
+.cumple .pastel, .cumple-el .pastel { width: 240px; }
+@media (min-width: 900px) { .cumple .caja { width: min(440px, 42vw, calc((100dvh - 280px) * 1.09)); } .cumple .pastel, .cumple-el .pastel { width: 300px; } }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -425,7 +441,7 @@ body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%
       <ellipse cx="150" cy="281" rx="118" ry="7" fill="rgba(60,20,30,.2)"/>
       <rect x="46" y="128" width="208" height="150" rx="4" fill="url(#cjF)"/><rect class="lunares" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjP)"/><rect class="rayas" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjZ)"/>
       <rect x="46" y="128" width="208" height="16" fill="#000" opacity=".12"/><rect x="134" y="128" width="32" height="150" fill="url(#cjR)"/></svg>
-    <div class="brillo"></div>
+    <img class="bI" src="/static/regalo/caja-rosa-base.webp" alt="" hidden><div class="brillo"></div><img class="tI" src="/static/regalo/caja-rosa-tapa.webp" alt="" hidden>
     <svg class="tapa" viewBox="0 0 300 290" aria-hidden="true"><rect x="32" y="96" width="236" height="40" rx="5" fill="url(#cjF)"/><rect class="lunares" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjP)"/><rect class="rayas" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjZ)"/>
       <rect x="34" y="97" width="232" height="5" rx="3" fill="#fff" opacity=".4"/><rect x="32" y="130" width="236" height="6" fill="#000" opacity=".14"/><rect x="134" y="96" width="32" height="40" fill="url(#cjR)"/></svg>
     <svg class="lazo" viewBox="0 0 300 290" aria-hidden="true">
@@ -638,25 +654,16 @@ function MINI(c, i) {   // un regalito con su tapa (que salta al tocarlo) y su l
     <g class="mt"><rect x="7" y="19" width="46" height="11" rx="3" fill="${c[1]}"/><rect x="8" y="20" width="44" height="2.5" rx="1" fill="#fff" opacity=".5"/><rect x="26" y="19" width="8" height="11" fill="#E6CB8A"/>
     <path d="M30 19 C 21 6, 10 8, 14 16 C 16 20, 25 20, 30 19 Z M30 19 C 39 6, 50 8, 46 16 C 44 20, 35 20, 30 19 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width=".9"/><circle cx="30" cy="19" r="3.4" fill="#C9A35A"/></g></svg>`;
 }
-function PASTEL(el) {   // el pastel de dos pisos con tres velitas encendidas
-  const gotas = (x0, x1, y, n, h, col) => { let d = `M${x0} ${y - 7} L${x1} ${y - 7} L${x1} ${y}`; const w = (x1 - x0) / n;
-    for (let i = n - 1; i >= 0; i--) { const a = x0 + i * w, hh = h * [1, .55, .8, .45][i % 4]; d += ` L${a + w * .85} ${y} C ${a + w * .85} ${y + hh}, ${a + w * .15} ${y + hh}, ${a + w * .15} ${y}`; }
-    return `<path d="${d} L${x0} ${y} Z" fill="${col}"/>`; };
-  const vela = x => `<circle class="halo" cx="${x}" cy="20" r="15" fill="url(#pzH)"/><rect x="${x - 3.5}" y="34" width="7" height="32" rx="2" fill="url(#pzS)"/><path d="M${x} 34 V 29" stroke="#4A3A36" stroke-width="1.4"/>
-    <path class="llama" d="M${x} 9 C ${x + 6} 17, ${x + 5.5} 28, ${x} 30 C ${x - 5.5} 28, ${x - 6} 17, ${x} 9 Z" fill="url(#pzL)"/>
-    <path class="humo" d="M${x} 29 c -4 -6 4 -9 0 -15 c -4 -6 4 -9 0 -13" stroke="#B9AFA8" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 200 172"><defs>
-    <linearGradient id="pz1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${el ? '#4A64A3' : '#F8CAD7'}"/><stop offset="1" stop-color="${el ? '#1B2A4A' : '#E58CA4'}"/></linearGradient>
-    <linearGradient id="pz2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFFAF2"/><stop offset="1" stop-color="#F2DFC8"/></linearGradient>
-    <radialGradient id="pzL" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".4" stop-color="#FFD66B"/><stop offset="1" stop-color="#FF8A3D"/></radialGradient>
-    <radialGradient id="pzH"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient>
-    <pattern id="pzS" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="7" height="9" fill="#FFFDF8"/><rect width="7" height="4" fill="${el ? '#2E4378' : '#F2A7BB'}"/></pattern></defs>
-    <ellipse cx="100" cy="161" rx="90" ry="9" fill="#FFFDF8" stroke="#C9A35A" stroke-width="1.5"/>
-    <rect x="26" y="102" width="148" height="56" rx="8" fill="url(#pz1)"/>${gotas(26, 174, 108, 9, 15, '#FFF8EE')}
-    ${[40, 58, 76, 94, 112, 130, 148, 162].map(x => `<circle cx="${x}" cy="142" r="2.6" fill="#E6CB8A"/>`).join('')}
-    <rect x="50" y="64" width="100" height="42" rx="7" fill="url(#pz2)"/>${gotas(50, 150, 70, 7, 12, el ? '#E6CB8A' : '#F2A7BB')}
-    ${[62, 82, 100, 118, 138].map(x => `<path d="M${x} 92 c -3 -3 -5 -5 -3.5 -7 c 1 -1.4 2.6 -1 3.5 .4 c .9 -1.4 2.5 -1.8 3.5 -.4 c 1.5 2 -.5 4 -3.5 7 z" fill="${el ? '#2E4378' : '#D9768F'}"/>`).join('')}
-    ${vela(74)}${vela(100)}${vela(126)}</svg>`;
+function PASTEL(el) {   // el pastel en acuarela (rosado para ella, de chocolate para él) con tres velitas encendidas que se apagan al soplar
+  const V = el ? [[558, 118], [660, 116], [759, 133]] : [[569, 118], [675, 88], [779, 118]];
+  const vela = ([x, y]) => `<circle class="halo" cx="${x}" cy="${y - 48}" r="74" fill="url(#pzH)"/>
+    <path class="llama" d="M${x} ${y - 104} C ${x + 32} ${y - 62}, ${x + 30} ${y - 12}, ${x} ${y - 2} C ${x - 30} ${y - 12}, ${x - 32} ${y - 62}, ${x} ${y - 104} Z" fill="url(#pzL)"/>
+    <path class="llama" d="M${x} ${y - 66} C ${x + 13} ${y - 44}, ${x + 12} ${y - 18}, ${x} ${y - 8} C ${x - 12} ${y - 18}, ${x - 13} ${y - 44}, ${x} ${y - 66} Z" fill="#FFFDF2" opacity=".85"/>
+    <path class="humo" d="M${x} ${y - 6} c -18 -24 18 -36 0 -60 c -18 -24 18 -36 0 -56" stroke="#B9AFA8" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  return `<img src="/static/regalo/pastel-${el ? 'choco' : 'rosa'}.webp" alt=""><svg class="velas" viewBox="0 0 1312 1199" aria-hidden="true"><defs>
+    <radialGradient id="pzL" cx=".5" cy=".75" r=".65"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".4" stop-color="#FFD66B"/><stop offset="1" stop-color="#FF8A3D"/></radialGradient>
+    <radialGradient id="pzH"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".8"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient></defs>
+    ${V.map(vela).join('')}</svg>`;
 }
 function temaRegalo(oc, vales) {
   OCASION = oc; const o = OC[oc], e = EN ? 1 : 0;
@@ -671,6 +678,7 @@ function temaRegalo(oc, vales) {
   if (oc === 'padres') $('ocImg').innerHTML = `<svg viewBox="0 0 120 100">${['<g transform="translate(6 18) scale(1.3)">' + COSAS_EL[0] + '</g>', '<g transform="translate(52 34) scale(1.05) rotate(-8 30 30)">' + COSAS_EL[1] + '</g>', '<g transform="translate(74 30) scale(1.05) rotate(10 30 30)">' + COSAS_EL[1] + '</g>'].join('')}</svg>`;
   if (oc === 'amor-el') $('ocImg').innerHTML = `<svg viewBox="0 0 24 22"><defs><linearGradient id="ocH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA4D6"/><stop offset=".5" stop-color="#2E4378"/><stop offset="1" stop-color="#142142"/></linearGradient></defs><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="url(#ocH)" stroke="#E6CB8A" stroke-width=".7"/><ellipse cx="7.5" cy="7.5" rx="1.6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 7.5 7.5)"/></svg>`;
   if (oc.startsWith('cumple')) $('pastel').innerHTML = PASTEL(!!o.el);
+  if (oc === 'cumple') document.querySelectorAll('#caja .bI, #caja .tI').forEach(x => x.hidden = false);
   if (oc === 'cumple' || o.el) { $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS(); }
   const lista = (vales && vales.length ? vales.map(x => x.t || x) : o.vales[e]).slice(0, 3);
   $('regalitos').hidden = false;
