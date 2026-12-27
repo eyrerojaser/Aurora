@@ -2,6 +2,7 @@
 # Una mujer escribe una carta para otra (mensaje, firma y foto opcional), la paga con Stripe y recibe un enlace
 # para mandarlo por WhatsApp. Quien la recibe abre el sobre, lee la carta y escucha la voz de la locutora.
 # Todo se guarda en Neon: el texto, la foto achicada y el audio (se hace una sola vez, la primera vez que se escucha).
+import json
 import re, os, secrets, base64
 from datetime import datetime
 from flask import request, jsonify, Response, send_from_directory, redirect
@@ -37,6 +38,8 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto2 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto3 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto4 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS tema VARCHAR(16) NOT NULL DEFAULT '';
+-- la maleta de sueños: la lista de sueños que van dentro, en JSON
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS suenos TEXT;
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -44,6 +47,21 @@ _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
 def _limpio(t, n):
     t = re.sub(r'[\x00-\x08\x0b-\x1f\x7f<>]', '', str(t or '')).strip()
     return t[:n]
+
+# ---------- la maleta de sueños ----------
+SUENOS = {'viaje': 'Viajar', 'familia': 'Familia', 'negocio': 'Tu negocio', 'casa': 'Tu casa', 'reina': 'Empoderamiento', 'cuidado': 'Cuidarte', 'amor': 'Amor', 'salud': 'Salud'}
+NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {para} 🥂', 'maleta': 'Maleta de sueños para {para} 🧳'}
+PAGINAS = {'': '/carta', 'nuevo': '/carta/ano-nuevo', 'maleta': '/maleta'}
+
+
+def maleta_texto(para, de, mensaje, suenos):
+    """Lo que la voz lee al abrir la maleta: el mensaje y cada sueño."""
+    partes = [f'Querida {para}. Te regalo esta maleta llena de sueños, para que los cumplas todos.']
+    if mensaje: partes.append(mensaje)
+    partes += [x.get('t', '') for x in suenos if x.get('t')]
+    partes.append(f'Con todo mi cariño, {de}.')
+    return ' '.join(p if p.rstrip()[-1:] in '.!?…' else p + '.' for p in partes)
+
 
 def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_venta=None):
     """hablar(voz, texto) -> (status, bytes mp3); voz_actual(cur) -> id de la voz de la locutora."""
@@ -61,6 +79,14 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_crear_nuevo_pagina():
         return send_from_directory('static/regalo', 'crear.html')
 
+    @app.route('/maleta')
+    def maleta_crear_pagina():
+        return send_from_directory('static/regalo', 'crear-maleta.html')
+
+    @app.route('/maleta/ejemplo')
+    def maleta_ejemplo_pagina():
+        return send_from_directory('static/regalo', 'maleta.html')
+
     @app.route('/ejemplo')
     @app.route('/carta/ejemplo')
     @app.route('/carta/ano-nuevo/ejemplo')
@@ -70,7 +96,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     @app.route('/c/<codigo>')
     def carta_ver_pagina(codigo):
         if not _CODIGO.match(codigo or ''): return redirect('/carta')
-        return send_from_directory('static/regalo', 'carta.html')
+        pagina = 'carta.html'
+        try:   # la maleta de sueños se abre con su propia página
+            conn = get_db(); cur = conn.cursor()
+            cur.execute('SELECT tema FROM cartas_regalo WHERE codigo = %s', (codigo,)); f = cur.fetchone(); cur.close(); conn.close()
+            if f and f[0] == 'maleta': pagina = 'maleta.html'
+        except Exception: pass
+        return send_from_directory('static/regalo', pagina)
 
     # ---------- crear la carta y abrir el pago ----------
     @app.route('/api/carta/crear', methods=['POST'])
@@ -79,7 +111,14 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         d = request.get_json(silent=True) or {}
         para, de = _limpio(d.get('para'), 30), _limpio(d.get('de'), 30)
         mensaje = re.sub(r'\n{3,}', '\n\n', _limpio(d.get('mensaje'), MAX_MENSAJE))
-        if not para or not de or len(mensaje) < 20:
+        tema = d.get('tema') if d.get('tema') in ('nuevo', 'maleta') else ''
+        suenos = None
+        if tema == 'maleta':
+            lista_s = [x for x in (d.get('suenos') or []) if isinstance(x, dict) and x.get('k') in SUENOS][:6]
+            suenos = [{'k': x['k'], 't': _limpio(x.get('t'), 90)} for x in lista_s if _limpio(x.get('t'), 90)]
+            if not para or not de or not suenos:
+                return jsonify({'error': 'Falta el nombre, la firma o los sueños 💗'}), 400
+        elif not para or not de or len(mensaje) < 20:
             return jsonify({'error': 'Falta el nombre, la firma o el mensaje 💗'}), 400
         lista = d.get('fotos') if isinstance(d.get('fotos'), list) else ([d.get('foto')] if d.get('foto') else [])
         fotos, mime = [], None
@@ -90,7 +129,6 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             if len(b) > MAX_FOTO: return jsonify({'error': 'Una foto es muy grande. Prueba con otra.'}), 400
             fotos.append(b); mime = mime or m.group(1)
         fotos += [None] * (4 - len(fotos))
-        tema = 'nuevo' if d.get('tema') == 'nuevo' else ''
         if not stripe.api_key:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         codigo = secrets.token_urlsafe(9)
@@ -98,16 +136,16 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema))
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None))
             conn.commit()
             base = base_url()
             ses = stripe.checkout.Session.create(
                 mode='payment',
                 line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_CENTS(),
-                             'product_data': {'name': (f'Carta de Año Nuevo para {para} 🥂' if tema else f'Carta para {para} 💌'), 'description': 'Una carta con sobre, sello y voz, de Nació la Reina'}}, 'quantity': 1}],
-                success_url=f'{base}/carta{"/ano-nuevo" if tema else ""}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
-                cancel_url=f'{base}/carta',
+                             'product_data': {'name': NOMBRES[tema].format(para=para), 'description': 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
+                success_url=f'{base}{PAGINAS[tema]}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f'{base}{PAGINAS[tema]}',
                 metadata={'carta': codigo}, payment_intent_data={'metadata': {'carta': codigo}})
             cur.execute('UPDATE cartas_regalo SET stripe_session_id = %s WHERE codigo = %s', (ses.id, codigo)); conn.commit()
             return jsonify({'url': ses.url})
@@ -122,12 +160,12 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not codigo or ses.get('payment_status') != 'paid': return False
         email = ((ses.get('customer_details') or {}).get('email') or '').strip().lower() or None
         cur.execute('''UPDATE cartas_regalo SET estado = 'pagada', pagada_en = CURRENT_TIMESTAMP, email = %s, monto_cents = %s
-                       WHERE codigo = %s AND estado = 'borrador' RETURNING para''', (email, int(ses.get('amount_total') or 0), codigo))
+                       WHERE codigo = %s AND estado = 'borrador' RETURNING para, tema''', (email, int(ses.get('amount_total') or 0), codigo))
         f = cur.fetchone()
         if not f: return False   # ya estaba confirmada (Stripe puede avisar dos veces)
         print(f'💌 Cartas: carta pagada para {f[0]}')
         if avisar_venta:
-            try: avisar_venta(f'Carta para {f[0]}', ses.get('amount_total') or 0, email)
+            try: avisar_venta(('Maleta de sueños para ' if f[1] == 'maleta' else 'Carta para ') + f[0], ses.get('amount_total') or 0, email)
             except Exception as e: print(f'⚠️ Cartas: no salió el aviso de venta: {e}')
         return True
 
@@ -161,13 +199,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '',
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [],
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
@@ -188,14 +226,17 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return '', 404
         conn = get_db(); cur = conn.cursor()
         try:
-            cur.execute("SELECT para, de, mensaje, audio FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, audio, tema, suenos FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             f = cur.fetchone()
             if not f: return '', 404
             if f[3]: datos = bytes(f[3])
             else:
                 voz = voz_actual(cur)
                 if not voz: return '', 404
-                texto = f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
+                if f[4] == 'maleta':
+                    texto = maleta_texto(f[0], f[1], f[2], json.loads(f[5] or '[]'))
+                else:
+                    texto = f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
                 st, datos = hablar(voz, texto)
                 if st != 200: return '', 502
                 cur.execute('UPDATE cartas_regalo SET audio = %s WHERE codigo = %s', (psycopg2.Binary(datos), codigo)); conn.commit()
