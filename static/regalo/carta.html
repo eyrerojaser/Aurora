@@ -85,7 +85,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
   background: url('/static/regalo/papel.webp?v=2') center / 100% 100% no-repeat; padding: 9% 9% 7.5%;
   filter: drop-shadow(0 1px 1px rgba(60,40,30,.16)) drop-shadow(0 14px 22px rgba(60,30,30,.20)); }
 .hoja.crece { transition: transform 1.25s cubic-bezier(.22,.7,.2,1); }
-.dentro { height: 100%; display: flex; flex-direction: column; opacity: 0; transition: opacity 1.2s ease .55s; }
+.dentro { position: absolute; left: 9%; right: 9%; top: 6.5%; bottom: 6%; display: flex; flex-direction: column; opacity: 0; transition: opacity 1.2s ease .55s; }
 .hoja.lista .dentro { opacity: 1; }
 .fecha { font: italic 600 4.8cqw 'CG', serif; color: var(--gris); }
 .querida { font: 400 10.6cqw/1 'GV', cursive; color: var(--vino); margin: 2.2cqw 0 1cqw; }
@@ -209,19 +209,28 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
 .uvas { display: none; width: 100%; text-align: center; margin-top: 26px; }
 .nuevo .uvas { display: block; }
 .uvas small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: #E6CB8A; }
-.uvas h3 { font: 400 clamp(2.2rem, 9vw, 2.8rem)/1.1 'GV', cursive; color: #F4EEE2; margin-top: 4px; }
+.uvas h3 { font: italic 600 clamp(2.4rem, 10vw, 3rem)/1.05 'CG', serif; color: #F6E3B0; margin-top: 6px; text-shadow: 0 0 18px rgba(246,227,176,.35); }
 .uvas p.ins { font: italic 600 16px 'CG', serif; color: #D8CFC0; margin-top: 2px; }
 .racimo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 6px; margin: 16px auto 0; max-width: 380px; }
 .uva { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 10px 'CG', serif; letter-spacing: .14em; text-transform: uppercase; color: #CFC6B6; }
 .uva svg { width: 42px; height: 42px; transition: transform .3s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
 .uva:hover svg { transform: scale(1.08); }
-.uva.comida svg { transform: scale(.82); opacity: .55; }
+.uva svg { animation: brillaUva 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
+@keyframes brillaUva { 0%, 70%, 100% { filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); } 80% { filter: drop-shadow(0 0 10px rgba(255,236,160,.95)) drop-shadow(0 0 3px #fff); transform: translateY(-3px) scale(1.06); } }
+.uva.comida svg { animation: none; transform: scale(.9); filter: drop-shadow(0 0 6px rgba(246,227,176,.55)); }
+.uva.comida::after { content: '✦'; position: absolute; margin-top: -6px; margin-left: 30px; color: #F6E3B0; font-size: 12px; }
+.uva { position: relative; }
+.resplandor { position: fixed; z-index: 8; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,250,225,.95) 0, rgba(255,232,160,.6) 18%, rgba(246,207,120,.2) 40%, transparent 65%); animation: resplandor .9s ease-out forwards; mix-blend-mode: screen; }
+@keyframes resplandor { from { transform: scale(.1); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .uva.comida { color: #E6CB8A; }
-.uva.esta svg { transform: scale(1.15); opacity: 1; }
-.deseo { min-height: 92px; margin: 16px auto 0; max-width: 380px; background: rgba(255,253,248,.06); border: 1px solid rgba(230,203,138,.45); border-radius: 4px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+.uva.esta svg { transform: scale(1.2); filter: drop-shadow(0 0 14px rgba(255,236,160,1)) drop-shadow(0 0 4px #fff); }
+.deseo { min-height: 92px; margin: 14px auto 4px; max-width: 380px; background: radial-gradient(ellipse at 50% 0%, rgba(246,227,176,.22), rgba(255,253,248,.05) 70%); border: 1px solid rgba(230,203,138,.7); box-shadow: 0 0 24px -6px rgba(246,227,176,.45); border-radius: 4px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
 .deseo b { font: 600 11px 'CG', serif; letter-spacing: .3em; text-transform: uppercase; color: #E6CB8A; }
-.deseo span { font: italic 600 19px/1.35 'CG', serif; color: #F4EEE2; margin-top: 4px; }
-.deseo.nace span { animation: nace .6s ease; }
+.deseo span { font: italic 600 21px/1.35 'CG', serif; color: #FFFFFF; margin-top: 4px; }
+.deseo.nace { animation: deseoBrilla 1s ease; }
+@keyframes deseoBrilla { 0% { box-shadow: 0 0 60px 6px rgba(255,236,160,.9); transform: scale(1.04); } 100% { box-shadow: 0 0 24px -6px rgba(246,227,176,.45); transform: none; } }
+.deseo.nace span { animation: nace .7s ease; }
 @keyframes nace { from { opacity: 0; transform: translateY(6px); } }
 @media (min-width: 900px) {
   .nuevo .uvas { grid-column: 1 / -1; grid-row: 3; } .nuevo .pie { grid-row: 4; }
@@ -296,7 +305,7 @@ body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none
     <div class="tira cosa" id="tira" hidden></div>
 
     <div class="uvas cosa" id="uvas"><small>Tradición de Año Nuevo</small><h3>Tus 12 uvas</h3><p class="ins">Toca cada uva y descubre un deseo para cada mes</p>
-      <div class="racimo" id="racimo"></div><div class="deseo" id="deseo"><b>Enero</b><span>Toca la primera uva ✨</span></div></div>
+      <div class="deseo" id="deseo"><b>Enero</b><span>Toca la primera uva ✨</span></div><div class="racimo" id="racimo"></div></div>
 
     <div class="pie cosa" id="pie"><p>Una carta de <b id="pieDe"></b> · enviada con <b>Nació la Reina</b></p>
       <div class="botones"><a class="btn uno" href="/">Descubrir la app</a><a class="btn dos" href="/carta">Enviar una carta</a></div>
@@ -329,16 +338,19 @@ const DESEOS = ['Que empieces el año en paz y con el corazón ligero.', 'Que te
   'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
 function uvas(lista) {
   const d = (lista && lista.length ? lista.map(x => x.t || x) : []).concat(DESEOS.slice((lista || []).length)).slice(0, 12);
-  const uva = i => `<svg viewBox="0 0 40 40"><defs><radialGradient id="uv${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FBF3C8"/><stop offset=".45" stop-color="#C9C27A"/><stop offset="1" stop-color="#6E7A34"/></radialGradient></defs>
+  const uva = i => `<svg viewBox="0 0 40 40"><defs><radialGradient id="uv${i}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".4" stop-color="#E8DC8C"/><stop offset=".8" stop-color="#A9A24A"/><stop offset="1" stop-color="#6E6A24"/></radialGradient></defs>
     <path d="M20 6 C 20 3, 22 1, 25 1" stroke="#8C6A2E" stroke-width="1.6" fill="none"/><path d="M22 4 c 6 -4 12 -1 13 3 c -5 2 -10 1 -13 -3 z" fill="#7C8F4A"/>
     <circle cx="20" cy="22" r="14" fill="url(#uv${i})"/><ellipse cx="15" cy="16" rx="3.5" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 15 16)"/></svg>`;
-  $('racimo').innerHTML = d.map((t, i) => `<button class="uva" type="button" data-i="${i}" aria-label="${MESES_C[i]}">${uva(i)}${MESES_C[i].slice(0, 3)}</button>`).join('');
+  $('racimo').innerHTML = d.map((t, i) => `<button class="uva" type="button" data-i="${i}" style="--i:${i}" aria-label="${MESES_C[i]}">${uva(i)}${MESES_C[i].slice(0, 3)}</button>`).join('');
   $('racimo').onclick = e => {
     const b = e.target.closest('.uva'); if (!b) return; const i = +b.dataset.i;
     document.querySelectorAll('.uva').forEach(x => x.classList.remove('esta')); b.classList.add('comida', 'esta');
     const de = $('deseo'); de.querySelector('b').textContent = MESES_C[i]; de.querySelector('span').textContent = d[i];
     de.classList.remove('nace'); void de.offsetWidth; de.classList.add('nace');
-    const r = b.getBoundingClientRect(); for (let k = 0; k < 8; k++) chispaEn(r.left + r.width / 2, r.top + 16);
+    const r = b.getBoundingClientRect(), rs = document.createElement('div'); rs.className = 'resplandor'; rs.style.left = (r.left + r.width / 2) + 'px'; rs.style.top = (r.top + 18) + 'px';
+    document.body.appendChild(rs); setTimeout(() => rs.remove(), 1000);
+    for (let k = 0; k < 14; k++) chispaEn(r.left + r.width / 2, r.top + 16);
+    const dr = de.getBoundingClientRect(); if (dr.top < 60 || dr.bottom > innerHeight) de.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 }
 function chispaEn(x, y) {
@@ -393,6 +405,7 @@ function ajustar() {
   let n = 0; while (m.scrollHeight > m.clientHeight + 2 && t > 3.9 && n++ < 30) { t -= .15; m.style.fontSize = t + 'cqw'; }
 }
 window.addEventListener('resize', () => { if (document.querySelector('.hoja.lista')) ajustar(); });
+if (document.fonts) document.fonts.ready.then(() => { if (document.querySelector('.hoja.lista')) ajustar(); });
 
 // ---------- corazones ----------
 const CORAZON = (c1, c2, borde) => `<svg viewBox="0 0 24 24"><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="${borde ? 'none' : `url(#${c1})`}" stroke="${borde ? '#B8924E' : 'none'}" stroke-width="1.6"/><defs><linearGradient id="${c1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2[0]}"/><stop offset="1" stop-color="${c2[1]}"/></linearGradient></defs></svg>`;
@@ -512,7 +525,7 @@ function desplegar() {
   $('escena').classList.remove('contando'); $('escena').classList.add('fuera');
   if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); sale($('uvas'), boca, 1.2); } else sale($('ramo'), boca, .8);
   sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
-  requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); });
+  requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
   setInterval(NUEVO ? chispas : corazonesQueFlotan, NUEVO ? 900 : 1800);
 }
 sobre.onclick = () => {
