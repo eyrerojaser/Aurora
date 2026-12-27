@@ -145,7 +145,10 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 .feliz small { display: block; font: 600 11px 'CG', serif; letter-spacing: .5em; text-transform: uppercase; color: #E6CB8A; }
 .feliz b { display: block; font: 400 clamp(2.7rem, 12vw, 4.2rem)/1.05 'GV', cursive; font-weight: 400;
   background: linear-gradient(100deg, #A8823F 0%, #F6E3B0 28%, #C9A35A 50%, #FFF1C9 70%, #A8823F 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: oro 6s linear infinite; }
-.feliz .anio { font: 600 13px 'CG', serif; letter-spacing: .6em; color: #F4EEE2; margin-top: 2px; }
+.feliz .anio { display: inline-block; font: 600 clamp(3.2rem, 15vw, 4.6rem)/1 'CG', serif; font-variant-numeric: lining-nums; letter-spacing: .08em; margin-top: 4px; padding: 0 .1em;
+  background: linear-gradient(100deg, #A8823F 0%, #FFF3CF 25%, #E6CB8A 45%, #FFFFFF 55%, #E6CB8A 65%, #A8823F 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: oro 4s linear infinite; filter: drop-shadow(0 0 14px rgba(246,227,176,.45)) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.feliz .anio::before, .feliz .anio::after { content: '✦'; font-size: .3em; vertical-align: middle; margin: 0 .35em; -webkit-text-fill-color: #E6CB8A; color: #E6CB8A; animation: titila 2s ease-in-out infinite; }
 @keyframes oro { to { background-position: -200% 0; } }
 body.nuevo { background: #0E1830; --vino: #1B2A4A; }
 body.nuevo::before { background: radial-gradient(ellipse at 50% 38%, rgba(70,95,150,.45) 0, rgba(14,24,48,0) 62%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.45) 100%); }
@@ -483,7 +486,7 @@ function fuegos() {   // fuegos artificiales dorados, blancos y azules en el cie
 function cuentaRegresiva(listo) {   // 3, 2, 1… ¡Feliz Año Nuevo!
   const c = document.createElement('div'); c.className = 'cuenta'; document.body.appendChild(c); $('escena').classList.add('contando');
   ['3', '2', '1'].forEach((n, i) => setTimeout(() => { c.innerHTML = `<b>${n}</b>`; }, i * 850));
-  setTimeout(() => { c.style.background = 'none'; c.innerHTML = `<b class="feliz2">¡Feliz Año Nuevo!</b>`; listo(); }, 3 * 850);
+  setTimeout(() => { c.style.background = 'none'; c.innerHTML = `<b class="feliz2">¡Feliz Año Nuevo!<br><span style="font:600 .62em/1.1 'CG',serif;letter-spacing:.06em">${$('anio').textContent}</span></b>`; listo(); }, 3 * 850);
   setTimeout(() => c.remove(), 3 * 850 + 2100);
 }
 function chispas() {   // destellos dorados que suben suavecito por detrás
