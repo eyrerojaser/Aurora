@@ -27,17 +27,21 @@ svg { display: block; overflow: visible; }
 .para h1 { font: 400 clamp(2.2rem, 9.4vw, 3.1rem)/1.1 'GV', cursive; color: var(--vino); margin-top: 8px; }
 .toca { margin-top: 18px; font: italic 600 17px 'CG', serif; color: var(--gris); animation: late 3s ease-in-out infinite; transition: opacity .6s; text-align: center; }
 @keyframes late { 50% { opacity: .45; } }
-.maleta { position: relative; width: min(340px, 84vw); margin-top: calc(min(340px, 84vw) * -.3); aspect-ratio: 320 / 306; cursor: pointer; perspective: 1400px;
+.maleta { position: relative; width: min(360px, 88vw); aspect-ratio: 1340 / 1031; cursor: pointer; perspective: 1400px;
   filter: drop-shadow(0 2px 2px rgba(60,30,15,.25)) drop-shadow(0 22px 26px rgba(60,30,20,.3)); }
 .maleta > * { position: absolute; left: 0; width: 100%; }
-.m-forro { top: 0; height: 49.02%; transform-origin: 50% 100%; transform: rotateX(-90deg); transition: transform .85s cubic-bezier(.2,.8,.3,1.05) .5s; }
-.m-dentro { top: 49.02%; height: 8.5%; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .5s ease .45s; }
-.m-tapa { top: 26.14%; height: 31.37%; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.5,0,.8,.4) .1s, opacity .3s ease .45s; z-index: 3; }
-.m-base { top: 57.52%; height: 42.48%; z-index: 2; }
+.m-forro { top: 0; height: 40.74%; left: 1.5% !important; width: 97% !important; transform-origin: 50% 100%; transform: rotateX(-90deg); transition: transform .85s cubic-bezier(.2,.8,.3,1.05) .5s; }
+.m-dentro { top: 40.74%; height: 3.88%; left: 1.5% !important; width: 97% !important; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .5s ease .45s; }
+.m-tapa { top: 3.2%; height: 41.42%; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.5,0,.8,.4) .1s, opacity .3s ease .45s; z-index: 3; }
+.m-base { top: 44.62%; height: 55.38%; z-index: 2; }
+.m-tapa img, .m-base img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .m-forro svg, .m-dentro svg, .m-tapa svg, .m-base svg { width: 100%; height: 100%; }
 .broche { transition: transform .35s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 0; }
 .maleta:not(.abierta) .m-base { animation: respira 3.2s ease-in-out infinite; }
 @keyframes respira { 50% { filter: brightness(1.04); } }
+.maleta { transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.maleta.abierta { transform: translateY(min(13vh, 120px)); animation: sacude .45s ease; }
+@keyframes sacude { 30% { transform: rotate(-2deg); } 60% { transform: rotate(1.5deg); } }
 .abierta .broche { transform: rotateX(0) translateY(-3px) rotate(-12deg); }
 .abierta .m-tapa { transform: rotateX(88deg); opacity: 0; }
 .m-forro, .m-dentro { opacity: 0; }
@@ -60,7 +64,7 @@ svg { display: block; overflow: visible; }
 .cab small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: var(--oro); }
 .cab h2 { font: 400 clamp(2.3rem, 10vw, 3.2rem)/1.08 'GV', cursive; color: var(--vino); margin-top: 6px; }
 .cab p { font: italic 600 17px 'CG', serif; color: var(--gris); margin-top: 4px; }
-.mini { width: 150px; margin: 14px 0 6px; aspect-ratio: 320 / 306; position: relative; filter: drop-shadow(0 12px 14px rgba(60,30,20,.3)); }
+.mini { width: 170px; margin: 14px 0 6px; aspect-ratio: 1340 / 1031; position: relative; filter: drop-shadow(0 12px 14px rgba(60,30,20,.3)); }
 .mini > * { position: absolute; left: 0; width: 100%; }
 .suenos { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; width: 100%; margin-top: 18px; }
 .sueno { display: flex; flex-direction: column; align-items: center; }
@@ -112,8 +116,31 @@ svg { display: block; overflow: visible; }
 @keyframes flota { 10% { opacity: .7; } 90% { opacity: .5; } to { opacity: 0; transform: translate(var(--x), -110vh) rotate(var(--g)); } }
 .noesta { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; font: italic 500 20px/1.5 'CG', serif; color: var(--gris); }
 .noesta b { display: block; font: 400 2.6rem 'GV', cursive; color: var(--vino); margin-bottom: 8px; }
+
+/* cada sueño sale grande de la maleta, uno por uno, antes de quedar en la mesa */
+.show { position: fixed; z-index: 8; left: 50%; top: max(44px, 6vh); width: min(250px, 68vw); margin-left: calc(min(250px, 68vw) / -2); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  animation: show 2.1s cubic-bezier(.25,.8,.3,1) forwards; }
+.show .obj { height: 130px; display: flex; align-items: flex-end; justify-content: center; }
+.show .obj svg { height: 100%; width: auto; filter: drop-shadow(0 10px 10px rgba(60,30,20,.3)); }
+.show .obj .pol { width: 120px; background: #FFFEFB; padding: 7px 7px 20px; box-shadow: 0 10px 16px -4px rgba(60,30,20,.4); transform: rotate(-4deg); }
+.show .obj .pol div { width: 100%; aspect-ratio: 1; background: #F4ECE2 center / cover; }
+.show .tag { margin-top: -2px; } .show .tag span { font-size: 20px; } .show .tag b { font-size: 11.5px; }
+@keyframes show { 0% { opacity: 0; transform: translateY(var(--dy)) scale(.15) rotate(-12deg); } 22% { opacity: 1; transform: translateY(0) scale(1.04) rotate(2deg); } 30% { transform: scale(1) rotate(0); }
+  80% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: translateY(-40px) scale(.9); } }
+.saltar { position: fixed; z-index: 9; bottom: 22px; left: 0; right: 0; text-align: center; font: italic 600 15px 'CG', serif; color: var(--gris); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.saltar.ver { opacity: .8; }
+.cuenta-s { position: fixed; z-index: 9; top: 16px; left: 0; right: 0; text-align: center; font: 600 11px 'CG', serif; letter-spacing: .35em; text-transform: uppercase; color: var(--oro); opacity: 0; transition: opacity .4s; }
+.cuenta-s.ver { opacity: 1; }
+/* el avioncito con su cinta */
+.avion { position: fixed; z-index: 7; top: 9%; left: 0; width: 280px; pointer-events: none; animation: vuela 6s linear forwards; }
+@keyframes vuela { from { transform: translateX(-300px) translateY(20px) rotate(-3deg); } to { transform: translateX(calc(100vw + 40px)) translateY(-30px) rotate(-6deg); } }
+/* el sello de pasaporte sobre la carta */
+.carta { position: relative; }
+.sello { position: absolute; left: 20px; bottom: 16px; width: 96px; transform: rotate(-14deg) scale(1); opacity: .88; pointer-events: none; }
+.carta.sale .sello { animation: sella .5s cubic-bezier(.3,1.8,.5,1) both; animation-delay: inherit; }
+@keyframes sella { 0% { opacity: 0; transform: rotate(-14deg) scale(2.4); } 100% { opacity: .88; transform: rotate(-14deg) scale(1); } }
 @media (min-width: 900px) {
-  .maleta { width: min(460px, 40vw, calc((100dvh - 200px) * 1.04)); margin-top: calc(min(460px, 40vw, calc((100dvh - 200px) * 1.04)) * -.3); }
+  .maleta { width: min(520px, 42vw, calc((100dvh - 260px) * 1.3)); }
   .col { width: min(980px, 94vw); }
   .suenos { grid-template-columns: repeat(3, 1fr); gap: 34px 26px; max-width: 760px; }
   .sueno .obj { height: 110px; }
@@ -126,7 +153,8 @@ svg { display: block; overflow: visible; }
 <div class="escena" id="escena">
   <div class="para"><small>Un regalo para ti</small><h1 id="titulo">Una maleta llena de sueños</h1></div>
   <div class="maleta" id="maleta" role="button" aria-label="Abrir la maleta"></div>
-  <div class="toca">Toca los broches para abrirla</div>
+  <div class="toca">Toca la maleta para abrirla</div>
+  <div class="cuenta-s" id="cuentaS"></div><div class="saltar" id="saltar">Toca para verlos todos</div>
 </div>
 
 <div class="mesa" id="mesa">
@@ -134,7 +162,10 @@ svg { display: block; overflow: visible; }
     <div class="cab cosa" id="cab"><small id="cabPara"></small><h2>Tu maleta de sueños</h2><p id="cabAnio"></p></div>
     <div class="mini cosa" id="mini"></div>
     <div class="suenos" id="suenos"></div>
-    <div class="carta cosa" id="carta"><div class="q" id="querida"></div><div class="m" id="msj"></div><div class="f"><small>Con todo mi cariño,</small><span id="firma"></span></div></div>
+    <div class="carta cosa" id="carta"><svg class="sello" viewBox="0 0 110 80" aria-hidden="true"><g fill="none" stroke="#6E1A33" stroke-width="2.2"><rect x="3" y="3" width="104" height="74" rx="10"/><rect x="9" y="9" width="92" height="62" rx="6" stroke-width="1"/></g>
+      <text x="55" y="27" text-anchor="middle" font-family="CG" font-weight="600" font-size="9" letter-spacing="2.4" fill="#6E1A33">APROBADO</text>
+      <text x="55" y="50" text-anchor="middle" font-family="CG" font-weight="600" font-size="21" letter-spacing="1" fill="#6E1A33" class="anio-t">2027</text>
+      <text x="55" y="64" text-anchor="middle" font-family="CG" font-weight="600" font-size="6.4" letter-spacing="1.6" fill="#6E1A33">DESTINO: TUS SUEÑOS</text></svg><div class="q" id="querida"></div><div class="m" id="msj"></div><div class="f"><small>Con todo mi cariño,</small><span id="firma"></span></div></div>
     <button class="disco cosa" id="disco" type="button" aria-label="Escuchar los sueños">
       <svg viewBox="0 0 140 120" aria-hidden="true">
         <defs>
@@ -216,19 +247,22 @@ function svgBase() {
     <g transform="translate(220 104) rotate(-7)"><rect x="-20" y="-9" width="40" height="18" rx="9" fill="#F4E6CE" stroke="#8A4E2B" stroke-width=".8"/><text y="3" text-anchor="middle" font-family="CG" font-weight="600" font-size="6.6" letter-spacing="1" fill="#8A4E2B">ROMA · ✈</text></g>
   </svg>`;
 }
-function svgForro() {
-  return `<svg viewBox="0 0 320 150" preserveAspectRatio="none">${DEFS}
-    <path d="M10 18 Q 10 4 26 4 H 294 Q 310 4 310 18 V 150 H 10 Z" fill="url(#cuero)"/>
-    <path d="M18 22 Q 18 12 30 12 H 290 Q 302 12 302 22 V 150 H 18 Z" fill="url(#rombo)"/>
-    <path d="M18 22 Q 18 12 30 12 H 290 Q 302 12 302 22 V 150 H 18 Z" fill="url(#satin)"/>
-    <path d="M18 92 Q 160 104 302 92 V 150 H 18 Z" fill="#5A1229"/><path d="M18 92 Q 160 104 302 92" fill="none" stroke="#E6CB8A" stroke-width="1.2"/>
-    <text x="160" y="62" text-anchor="middle" font-family="GV" font-size="30" fill="#F1DA9C">Sueños</text>
-    <text x="160" y="80" text-anchor="middle" font-family="CG" font-weight="600" font-size="7" letter-spacing="3" fill="#E6CB8A" class="anio-t2">PARA CUMPLIR</text>
+function svgForro() {   // el forro de adentro: satén rosa viejo con rombos dorados
+  return `<svg viewBox="0 0 320 100" preserveAspectRatio="none"><defs>
+    <pattern id="rombo" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#B86E7C"/><path d="M0 0 H14 M0 0 V14" stroke="#F1DA9C" stroke-opacity=".45" stroke-width=".7"/></pattern>
+    <linearGradient id="satin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5A1E2C" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="cuero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8693A"/><stop offset="1" stop-color="#8A4A26"/></linearGradient></defs>
+    <path d="M0 12 Q 0 0 12 0 H 308 Q 320 0 320 12 V 100 H 0 Z" fill="url(#cuero)"/>
+    <path d="M7 14 Q 7 6 15 6 H 305 Q 313 6 313 14 V 100 H 7 Z" fill="url(#rombo)"/><path d="M7 14 Q 7 6 15 6 H 305 Q 313 6 313 14 V 100 H 7 Z" fill="url(#satin)"/>
+    <path d="M7 64 Q 160 74 313 64 V 100 H 7 Z" fill="#9B5062"/><path d="M7 64 Q 160 74 313 64" fill="none" stroke="#F1DA9C" stroke-width="1"/>
+    <text x="160" y="40" text-anchor="middle" font-family="GV" font-size="24" fill="#FFF4E2">Sueños</text>
+    <text x="160" y="54" text-anchor="middle" font-family="CG" font-weight="600" font-size="5.6" letter-spacing="2.6" fill="#FFF4E2">PARA CUMPLIR</text>
+    <path d="M140 84 c -3 -2.5 -4 -4.5 -2.5 -6 c 1 -1 2 -.5 2.5 .5 c .5 -1 1.5 -1.5 2.5 -.5 c 1.5 1.5 .5 3.5 -2.5 6 z" fill="#F1DA9C"/><path d="M180 84 c -3 -2.5 -4 -4.5 -2.5 -6 c 1 -1 2 -.5 2.5 .5 c .5 -1 1.5 -1.5 2.5 -.5 c 1.5 1.5 .5 3.5 -2.5 6 z" fill="#F1DA9C"/>
   </svg>`;
 }
-const svgDentro = () => `<svg viewBox="0 0 320 26" preserveAspectRatio="none"><path d="M10 0 H 310 V 26 H 10 Z" fill="#4A0E21"/><path d="M10 0 H 310 V 10 H 10 Z" fill="#000" opacity=".25"/></svg>`;
+const svgDentro = () => `<svg viewBox="0 0 320 12" preserveAspectRatio="none"><rect width="320" height="12" fill="#6E2A3A"/><rect width="320" height="5" fill="#000" opacity=".25"/></svg>`;
 function armarMaleta(el, para) {
-  el.innerHTML = `<div class="m-forro">${svgForro()}</div><div class="m-dentro">${svgDentro()}</div><div class="m-tapa">${svgTapa(para)}</div><div class="m-base">${svgBase()}</div>`;
+  el.innerHTML = `<div class="m-forro">${svgForro()}</div><div class="m-dentro">${svgDentro()}</div><div class="m-tapa"><img src="/static/regalo/maleta-tapa.webp" alt=""></div><div class="m-base"><img src="/static/regalo/maleta-base.webp" alt=""></div>`;
 }
 
 // ---------- los sueños: cada uno es un objeto con su etiqueta de viaje ----------
@@ -271,7 +305,7 @@ const O = {
 const NOMBRE = { viaje: 'Viajar', familia: 'Familia', negocio: 'Tu negocio', casa: 'Tu casa', reina: 'Empoderamiento', cuidado: 'Cuidarte', amor: 'Amor', salud: 'Salud' };
 
 function llenar(c) {
-  $('titulo').textContent = c.para + ', te regalaron una maleta llena de sueños';
+  $('titulo').textContent = c.para + ', te regalaron una maleta llena de sueños'; $('titulo').dataset.para = c.para;
   armarMaleta($('maleta'), c.para); armarMaleta($('mini'), c.para);
   const h = new Date(), anio = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
   document.querySelectorAll('.anio-t').forEach(t => t.textContent = anio);
@@ -323,6 +357,39 @@ function flotan() {
   d.style.cssText = `left:${5 + Math.random() * 90}vw;--x:${(Math.random() - .5) * 80}px;--g:${(Math.random() - .5) * 90}deg;animation-duration:${10 + Math.random() * 6}s;font-size:${10 + Math.random() * 10}px`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 17000);
 }
+
+function avion(para) {   // un avioncito cruza el cielo con una cinta que dice su nombre
+  const a = document.createElement('div'); a.className = 'avion';
+  a.innerHTML = `<svg viewBox="0 0 280 60"><path d="M6 30 C 60 22, 120 40, 176 30" stroke="#C9A35A" stroke-width="1" fill="none"/>
+    <path d="M12 18 H 170 L 160 30 L 170 42 H 12 Z" fill="#F2DCDC" stroke="#B8924E" stroke-width=".8"/>
+    <text x="90" y="34" text-anchor="middle" font-family="GV" font-size="15" fill="#6E1A33">${esc(para)}, a cumplir tus sueños ✦</text>
+    <g transform="translate(176 16)"><path d="M0 14 L 70 8 C 82 7, 86 16, 74 18 L 6 22 Z" fill="#FFFDF8" stroke="#8A4E2B" stroke-width="1"/>
+    <path d="M30 13 L 46 -6 L 54 -6 L 46 12 Z M30 20 L 44 34 L 52 34 L 46 19 Z" fill="#6E1A33"/><path d="M4 15 L -4 4 L 4 4 L 12 14 Z" fill="#6E1A33"/>
+    <circle cx="62" cy="13" r="1.6" fill="#8A4E2B"/><circle cx="56" cy="13.4" r="1.6" fill="#8A4E2B"/><circle cx="50" cy="13.8" r="1.6" fill="#8A4E2B"/></g></svg>`;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 6200);
+}
+let saltado = false, pendientes = [];
+function mostrarSuenos(listo) {   // cada sueño sale de la maleta, grande, uno por uno
+  const items = [...document.querySelectorAll('.sueno')], m = maleta.getBoundingClientRect(), paso = 1650;
+  if (!items.length) return listo();
+  $('saltar').classList.add('ver'); $('cuentaS').classList.add('ver');
+  const fin = () => { if (saltado) return; saltado = true; pendientes.forEach(clearTimeout); document.querySelectorAll('.show').forEach(x => x.remove());
+    $('saltar').classList.remove('ver'); $('cuentaS').classList.remove('ver'); listo(); };
+  document.addEventListener('click', function skip(e) { if (e.target.closest('#maleta')) return; document.removeEventListener('click', skip); fin(); });
+  items.forEach((it, i) => pendientes.push(setTimeout(() => {
+    const sh = document.createElement('div'); sh.className = 'show'; sh.innerHTML = it.innerHTML; document.body.appendChild(sh);
+    const r = sh.getBoundingClientRect(); sh.style.setProperty('--dy', (m.top + m.height * .5 - (r.top + r.height / 2)) + 'px');
+    $('cuentaS').textContent = 'Sueño ' + (i + 1) + ' de ' + items.length;
+    destellosEn(innerWidth / 2, r.top + 60); setTimeout(() => sh.remove(), 2200);
+  }, i * paso)));
+  pendientes.push(setTimeout(fin, items.length * paso + 600));
+}
+function destellosEn(x, y) {
+  const b = document.createElement('div'); b.className = 'brillo'; b.style.cssText = `position:fixed;left:${x}px;top:${y}px`;
+  b.innerHTML = Array.from({ length: 10 }, () => { const a = Math.random() * 6.28, r = 50 + Math.random() * 90;
+    return `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;animation-delay:${Math.random() * .2}s">${Math.random() < .5 ? '✦' : '✧'}</i>`; }).join('');
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1900);
+}
 function desplegar() {
   const m = maleta.getBoundingClientRect(), boca = { x: m.left + m.width / 2, y: m.top + m.height * .52 };
   $('mesa').classList.add('ver'); $('escena').classList.add('fuera');
@@ -334,9 +401,9 @@ function desplegar() {
   sale($('cab'), boca, .05);
   setTimeout(() => {
     const r2 = mini.getBoundingClientRect(), b2 = { x: r2.left + r2.width / 2, y: r2.top + r2.height * .5 };
-    [...document.querySelectorAll('.sueno')].forEach((s, i) => sale(s, b2, .1 + i * .32));
+    [...document.querySelectorAll('.sueno')].forEach((s, i) => sale(s, b2, .05 + i * .12));
     const n = document.querySelectorAll('.sueno').length;
-    sale($('carta'), b2, .4 + n * .32); sale($('disco'), b2, .6 + n * .32); sale($('pie'), b2, .8 + n * .32);
+    sale($('carta'), b2, .3 + n * .12); sale($('disco'), b2, .5 + n * .12); sale($('pie'), b2, .7 + n * .12);
   }, 700);
   setInterval(flotan, 1500);
 }
@@ -344,7 +411,8 @@ maleta.onclick = () => {
   if (maleta.classList.contains('abierta')) return;
   maleta.classList.add('abierta'); document.querySelector('.para').style.opacity = 0;
   setTimeout(destellos, 900);
-  setTimeout(desplegar, 2300);
+  setTimeout(() => avion($('titulo').dataset.para || ''), 700);
+  setTimeout(() => mostrarSuenos(desplegar), 1500);
   if (CODIGO && !PREVIA) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 };
 
