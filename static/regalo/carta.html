@@ -374,6 +374,23 @@ body.regalo.cumple { background: radial-gradient(ellipse at 50% 28%, #FFF8FC 0%,
   .regalo .regalitos { grid-column: 1 / -1; grid-row: 3; } .regalo .pie { grid-row: 4; }
   .pastel { width: 240px; } .mini { width: 116px; } .fila3 { gap: 40px; } .vale { max-width: 560px; }
 }
+
+/* ================= para él: caja azul marino con cinta dorada ================= */
+body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%, #FCFBF7 0%, #EBEFF5 32%, #D4DCE8 64%, #B8C4D8 100%) fixed; }
+.el .caja { --c1: #3E5896; --c2: #2E4378; --c3: #142142; }
+.caja .rayas { display: none; } .el .caja .rayas { display: inline; }
+.el .disco, .el .video { background: linear-gradient(160deg, #F6F8FB, #DFE6F0); }
+.el .disco .caja { fill: #E9EEF5; } .el .disco .plato { fill: #D5DEEA; } .el .disco .etiq { fill: #1B2A4A; }
+.el .chispa { color: #B8924E; }
+.el .musica { background: rgba(27,42,74,.8); }
+.el .pie p { box-shadow: 0 4px 14px -6px rgba(27,42,74,.3); }
+.padres .ocImg, .amor-el .ocImg { display: block; width: 130px; } .padres .ocImg svg, .amor-el .ocImg svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 14px rgba(27,42,74,.3)); }
+.amor-el .ocImg svg { animation: late2 1.6s ease-in-out infinite; }
+.cumple-el .pastel { display: block; }
+/* las fotos que salen volando de la caja */
+.vuelaFoto { position: fixed; z-index: 8; pointer-events: none; width: 104px; background: #FFFEFB; padding: 6px 6px 20px; box-shadow: 0 12px 22px -8px rgba(40,20,30,.45); }
+.vuelaFoto div { width: 100%; aspect-ratio: 1; background: #F4ECE2 center / cover; }
+@media (min-width: 900px) { .vuelaFoto { width: 150px; padding: 8px 8px 28px; } .vuelaR { width: 56px; } }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -403,12 +420,13 @@ body.regalo.cumple { background: radial-gradient(ellipse at 50% 28%, #FFF8FC 0%,
       <linearGradient id="cjF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--c2)"/><stop offset=".42" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--c3)"/></linearGradient>
       <linearGradient id="cjR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--r2)"/><stop offset=".38" style="stop-color:var(--r0)"/><stop offset=".62" style="stop-color:var(--r1)"/><stop offset="1" style="stop-color:var(--r2)"/></linearGradient>
       <linearGradient id="cjL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--r0)"/><stop offset=".55" style="stop-color:var(--r1)"/><stop offset="1" style="stop-color:var(--r2)"/></linearGradient>
-      <pattern id="cjP" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.4" fill="#fff" opacity=".7"/><circle cx="21" cy="21" r="2.6" fill="#fff" opacity=".55"/></pattern></defs>
+      <pattern id="cjP" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.4" fill="#fff" opacity=".7"/><circle cx="21" cy="21" r="2.6" fill="#fff" opacity=".55"/></pattern>
+      <pattern id="cjZ" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="2.2" height="18" fill="#E6CB8A" opacity=".45"/><rect x="7" width="1" height="18" fill="#fff" opacity=".18"/></pattern></defs>
       <ellipse cx="150" cy="281" rx="118" ry="7" fill="rgba(60,20,30,.2)"/>
-      <rect x="46" y="128" width="208" height="150" rx="4" fill="url(#cjF)"/><rect class="lunares" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjP)"/>
+      <rect x="46" y="128" width="208" height="150" rx="4" fill="url(#cjF)"/><rect class="lunares" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjP)"/><rect class="rayas" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjZ)"/>
       <rect x="46" y="128" width="208" height="16" fill="#000" opacity=".12"/><rect x="134" y="128" width="32" height="150" fill="url(#cjR)"/></svg>
     <div class="brillo"></div>
-    <svg class="tapa" viewBox="0 0 300 290" aria-hidden="true"><rect x="32" y="96" width="236" height="40" rx="5" fill="url(#cjF)"/><rect class="lunares" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjP)"/>
+    <svg class="tapa" viewBox="0 0 300 290" aria-hidden="true"><rect x="32" y="96" width="236" height="40" rx="5" fill="url(#cjF)"/><rect class="lunares" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjP)"/><rect class="rayas" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjZ)"/>
       <rect x="34" y="97" width="232" height="5" rx="3" fill="#fff" opacity=".4"/><rect x="32" y="130" width="236" height="6" fill="#000" opacity=".14"/><rect x="134" y="96" width="32" height="40" fill="url(#cjR)"/></svg>
     <svg class="lazo" viewBox="0 0 300 290" aria-hidden="true">
       <g class="colas"><path d="M145 104 L 110 152 L 121 153 L 125 165 L 153 108 Z" fill="url(#cjL)"/><path d="M155 104 L 190 152 L 179 153 L 175 165 L 147 108 Z" fill="url(#cjL)"/></g>
@@ -559,14 +577,68 @@ const OC = {
     mini: [['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2'], ['#E890A8', '#F2A7BB']] },
   amor: { tit: ['Un regalo para ti', 'A gift for you'], ins: ['Porque sí, porque te quiero 💝', 'Just because, because I love you 💝'], musica: 'musica-elisa.mp3',
     vales: [['Un abrazo de esos que curan 🤗', 'Un café juntas cuando tú quieras ☕', 'Mi promesa: siempre aquí para ti 💗'], ['One of those hugs that heal 🤗', 'Coffee together whenever you want ☕', 'My promise: always here for you 💗']],
-    mini: [['#A3264E', '#B8335E'], ['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2']] }
+    mini: [['#A3264E', '#B8335E'], ['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2']] },
+  'cumple-el': { el: 1, tit: ['¡Feliz cumpleaños!', 'Happy Birthday!'], ins: ['Pide un deseo y toca las velitas para soplarlas 🎂', 'Make a wish and tap the candles to blow them out 🎂'], musica: 'musica-cumple.mp3',
+    vales: [['Un partido juntos ⚽', 'Una parrillada en casa, yo cocino 🍖', 'Un abrazo bien fuerte 🤗'], ['A game together ⚽', 'A cookout at home, I’m cooking 🍖', 'A big, strong hug 🤗']],
+    mini: [['#2E4378', '#3E5896'], ['#FFF3E0', '#FFFAF2'], ['#8FA4D6', '#A9BBE3']] },
+  padres: { el: 1, tit: ['Feliz Día de los Padres', 'Happy Father’s Day'], ins: ['Para el rey de la casa 👑', 'For the king of our home 👑'], musica: 'musica-elisa.mp3',
+    vales: [['Hoy no haces nada: te consentimos 👑', 'Una parrillada en casa, yo cocino 🍖', 'Un abrazo bien fuerte 🤗'], ['Today you do nothing: we spoil you 👑', 'A cookout at home, I’m cooking 🍖', 'A big, strong hug 🤗']],
+    mini: [['#2E4378', '#3E5896'], ['#FFF3E0', '#FFFAF2'], ['#8FA4D6', '#A9BBE3']] },
+  'amor-el': { el: 1, tit: ['Un regalo para ti', 'A gift for you'], ins: ['Porque sí, porque te quiero 💙', 'Just because, because I love you 💙'], musica: 'musica-elisa.mp3',
+    vales: [['Un café juntos cuando quieras ☕', 'Una salida, yo invito 🍷', 'Mi promesa: siempre aquí para ti 💙'], ['Coffee together whenever you want ☕', 'A night out, my treat 🍷', 'My promise: always here for you 💙']],
+    mini: [['#2E4378', '#3E5896'], ['#FFF3E0', '#FFFAF2'], ['#8FA4D6', '#A9BBE3']] }
 };
+// ---------- las cositas que salen de la caja: de mujer para ella, de caballero para él ----------
+const COSAS_ELLA = [
+  '<rect x="16" y="24" width="28" height="30" rx="6" fill="#F7C6D3" stroke="#C9A35A" stroke-width="1.5"/><rect x="20" y="29" width="7" height="20" rx="3" fill="#fff" opacity=".45"/><rect x="24" y="14" width="12" height="10" rx="2" fill="#E6CB8A" stroke="#A8823F"/><path d="M36 17 h7" stroke="#C9A35A" stroke-width="2"/><circle cx="47" cy="17" r="4.5" fill="#E890A8"/><rect x="25" y="36" width="12" height="7" rx="1" fill="#E6CB8A" opacity=".8"/>',
+  '<rect x="22" y="34" width="16" height="22" rx="2" fill="#E6CB8A" stroke="#A8823F"/><rect x="24" y="26" width="12" height="9" fill="#C9A35A"/><path d="M25 26 V 12 L 35 5 V 26 Z" fill="#C9284E"/><path d="M27.5 24 V 13" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/>',
+  '<rect x="23" y="6" width="14" height="20" rx="2.5" fill="#2A1E22"/><rect x="18" y="25" width="24" height="30" rx="7" fill="#E05A86"/><rect x="21" y="29" width="5" height="20" rx="2.5" fill="#fff" opacity=".45"/>',
+  (() => { let c = '<path d="M10 10 C 10 44, 50 44, 50 10" stroke="#C9A35A" stroke-width="1" fill="none"/>'; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, x = 30 - 20 * Math.cos(a), y = 10 + 26 * Math.sin(a); c += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 6 ? 4.6 : 3.4}" fill="#FFFDF6" stroke="#D8CBB4" stroke-width=".8"/><circle cx="${(x - 1).toFixed(1)}" cy="${(y - 1).toFixed(1)}" r="1" fill="#fff"/>`; } return c; })(),
+  '<path d="M6 44 C 14 44, 22 38, 27 30 C 31 23, 40 20, 48 24 L 52 31 L 49 35 C 42 33, 38 36, 34 42 L 30 48 L 9 48 C 5 48, 4 45, 6 44 Z" fill="#C9284E"/><path d="M47 33 L 50 54 L 46 54 L 43 35 Z" fill="#8E1F43"/><path d="M9 46 C 18 46, 24 41, 29 33" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none"/>',
+  '<path d="M19 24 C 19 8, 41 8, 41 24" stroke="#C9A35A" stroke-width="3" fill="none"/><path d="M9 24 H 51 L 47 54 H 13 Z" fill="#F2A7BB"/><path d="M9 24 H 51 L 48 33 H 12 Z" fill="#E58CA4"/><rect x="26" y="30" width="8" height="7" rx="1.5" fill="#E6CB8A" stroke="#A8823F" stroke-width=".8"/>',
+  '<path d="M18 6 c 4 0 5 5 0 8" stroke="#C9A35A" stroke-width="1.6" fill="none"/><path d="M18 14 C 26 26, 24 40, 18 40 C 12 40, 10 26, 18 14 Z" fill="#F4A9BE" stroke="#C9A35A"/><path d="M42 6 c 4 0 5 5 0 8" stroke="#C9A35A" stroke-width="1.6" fill="none"/><path d="M42 14 C 50 26, 48 40, 42 40 C 36 40, 34 26, 42 14 Z" fill="#F4A9BE" stroke="#C9A35A"/><circle cx="16" cy="24" r="1.6" fill="#fff"/><circle cx="40" cy="24" r="1.6" fill="#fff"/>',
+  '<path d="M8 46 L 5 18 L 18 30 L 30 10 L 42 30 L 55 18 L 52 46 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width="1.2"/><rect x="8" y="44" width="44" height="8" rx="2" fill="#C9A35A" stroke="#A8823F"/><circle cx="5" cy="17" r="3" fill="#E890A8"/><circle cx="30" cy="9" r="3.4" fill="#E890A8"/><circle cx="55" cy="17" r="3" fill="#E890A8"/><circle cx="30" cy="36" r="4" fill="#C9284E"/><circle cx="18" cy="38" r="2.4" fill="#fff"/><circle cx="42" cy="38" r="2.4" fill="#fff"/>'
+];
+const COSAS_EL = [
+  '<path d="M26 4 H34 V18 C 34 22, 42 24, 42 32 V 56 H 18 V 32 C 18 24, 26 22, 26 18 Z" fill="#5E0F29"/><rect x="25" y="3" width="10" height="7" fill="#C9A35A"/><rect x="20" y="36" width="20" height="14" rx="1" fill="#F4EEE2"/><path d="M23 42 h14 M25 46 h10" stroke="#8E6C2E" stroke-width="1"/><path d="M21 30 v20" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>',
+  '<path d="M18 6 H42 C 42 24, 36 30, 30 30 C 24 30, 18 24, 18 6 Z" fill="rgba(255,255,255,.55)" stroke="#C9A35A" stroke-width="1.5"/><path d="M19 14 H41 C 40 24, 35 29, 30 29 C 25 29, 20 24, 19 14 Z" fill="#8E1F43"/><path d="M30 30 V50 M20 54 H40" stroke="#C9A35A" stroke-width="2.5" stroke-linecap="round"/>',
+  '<path d="M24 5 H36 L 34 14 H 26 Z" fill="#1B2A4A"/><path d="M26 14 H34 L 40 46 L 30 57 L 20 46 Z" fill="#2E4378"/><path d="M27 21 L 37 31 M24 33 L 38 45" stroke="#E6CB8A" stroke-width="2.4"/>',
+  '<rect x="22" y="2" width="16" height="56" rx="4" fill="#5A3A20"/><circle cx="30" cy="30" r="15" fill="#E6CB8A" stroke="#A8823F"/><circle cx="30" cy="30" r="12" fill="#FFFDF6"/><path d="M30 30 V21 M30 30 L36 33" stroke="#1B2A4A" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M12 22 H42 V44 C 42 52, 36 56, 27 56 C 18 56, 12 52, 12 44 Z" fill="#FFFDF6" stroke="#1B2A4A" stroke-width="1.5"/><path d="M42 28 C 52 28, 52 42, 42 42" stroke="#1B2A4A" stroke-width="3" fill="none"/><path d="M20 16 c -3 -4 3 -6 0 -10 M28 16 c -3 -4 3 -6 0 -10 M36 16 c -3 -4 3 -6 0 -10" stroke="#9AA6B8" stroke-width="2" fill="none"/><rect x="18" y="32" width="18" height="10" rx="2" fill="#2E4378"/>',
+  '<path d="M10 38 C 10 18, 46 14, 48 36 Z" fill="#2E4378"/><path d="M30 38 H 56 C 56 44, 40 44, 30 42 Z" fill="#1B2A4A"/><circle cx="29" cy="20" r="2.5" fill="#E6CB8A"/><path d="M8 38 H48" stroke="#E6CB8A" stroke-width="2"/>',
+  '<circle cx="30" cy="30" r="22" fill="#fff" stroke="#2A2A30" stroke-width="1.5"/><path d="M30 20 L 39 27 L 36 38 L 24 38 L 21 27 Z" fill="#2A2A30"/><path d="M30 20 V 8 M39 27 L 50 23 M36 38 L 43 48 M24 38 L 17 48 M21 27 L 10 23" stroke="#2A2A30" stroke-width="1.5"/>'
+];
+let FOTOS = [];
+function vuelanCosas(x, y) {   // perfume, pintalabios, perlas, tacones… o vino, copas, corbata, reloj… salen volando de la caja
+  const L2 = OC[OCASION].el ? COSAS_EL : COSAS_ELLA;
+  L2.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'vuelaR'; d.innerHTML = `<svg viewBox="0 0 60 60">${c}</svg>`;
+    const a = -Math.PI / 2 + (i / (L2.length - 1) - .5) * 2.6 + (Math.random() - .5) * .3, r = 170 + Math.random() * 170;
+    const tam = (innerWidth >= 900 ? 1.35 : 1) * (58 + Math.random() * 16);
+    d.style.cssText = `left:${x - tam / 2}px;top:${y - tam / 2}px;width:${tam}px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r - 40}px;--s:${1 + Math.random() * .4};--g:${(Math.random() - .5) * 120}deg;animation-duration:3.8s;animation-delay:${i * .08}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4800);
+  });
+}
+function vuelanFotos(x, y) {   // las fotos de ustedes salen de la caja, se quedan un momento flotando y después se van a su lugar
+  const n = FOTOS.length; if (!n) return 0;
+  const grande = innerWidth >= 900, w = grande ? 150 : 104, sep = Math.min(grande ? 190 : 120, (innerWidth - w - 20) / Math.max(1, n - 1));
+  FOTOS.forEach((u, i) => {
+    const d = document.createElement('div'); d.className = 'vuelaFoto'; d.innerHTML = `<div style="background-image:url('${u}')"></div>`;
+    d.style.left = (x - w / 2) + 'px'; d.style.top = (y - w / 2) + 'px'; document.body.appendChild(d);
+    const tx = (i - (n - 1) / 2) * sep, ty = -Math.min(innerHeight * .3, 240) + Math.abs(i - (n - 1) / 2) * 24, g = (i - (n - 1) / 2) * 7 + (Math.random() - .5) * 6;
+    d.animate([{ transform: 'translate(0,0) scale(.15) rotate(0)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${tx}px,${ty}px) scale(1) rotate(${g}deg)`, opacity: 1 }],
+      { duration: 900, delay: i * 220, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'forwards' })
+      .finished.then(() => d.animate([{ transform: `translate(${tx}px,${ty}px) scale(1) rotate(${g}deg)` }, { transform: `translate(${tx}px,${ty - 10}px) scale(1.03) rotate(${g * .6}deg)`, offset: .5 }, { transform: `translate(${tx}px,${ty + 30}px) scale(.6) rotate(${g}deg)`, opacity: 0 }],
+        { duration: 1900 + (n - i) * 120, easing: 'ease-in', fill: 'forwards' }).finished).then(() => d.remove()).catch(() => d.remove());
+  });
+  return 900 + n * 220 + 900;
+}
 function MINI(c, i) {   // un regalito con su tapa (que salta al tocarlo) y su lacito dorado
   return `<svg viewBox="0 0 60 62"><rect x="10" y="28" width="40" height="31" rx="3" fill="${c[0]}"/><rect x="10" y="28" width="40" height="6" fill="#000" opacity=".1"/><rect x="26" y="28" width="8" height="31" fill="#E6CB8A"/>
     <g class="mt"><rect x="7" y="19" width="46" height="11" rx="3" fill="${c[1]}"/><rect x="8" y="20" width="44" height="2.5" rx="1" fill="#fff" opacity=".5"/><rect x="26" y="19" width="8" height="11" fill="#E6CB8A"/>
     <path d="M30 19 C 21 6, 10 8, 14 16 C 16 20, 25 20, 30 19 Z M30 19 C 39 6, 50 8, 46 16 C 44 20, 35 20, 30 19 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width=".9"/><circle cx="30" cy="19" r="3.4" fill="#C9A35A"/></g></svg>`;
 }
-function PASTEL() {   // el pastel de dos pisos con tres velitas encendidas
+function PASTEL(el) {   // el pastel de dos pisos con tres velitas encendidas
   const gotas = (x0, x1, y, n, h, col) => { let d = `M${x0} ${y - 7} L${x1} ${y - 7} L${x1} ${y}`; const w = (x1 - x0) / n;
     for (let i = n - 1; i >= 0; i--) { const a = x0 + i * w, hh = h * [1, .55, .8, .45][i % 4]; d += ` L${a + w * .85} ${y} C ${a + w * .85} ${y + hh}, ${a + w * .15} ${y + hh}, ${a + w * .15} ${y}`; }
     return `<path d="${d} L${x0} ${y} Z" fill="${col}"/>`; };
@@ -574,29 +646,32 @@ function PASTEL() {   // el pastel de dos pisos con tres velitas encendidas
     <path class="llama" d="M${x} 9 C ${x + 6} 17, ${x + 5.5} 28, ${x} 30 C ${x - 5.5} 28, ${x - 6} 17, ${x} 9 Z" fill="url(#pzL)"/>
     <path class="humo" d="M${x} 29 c -4 -6 4 -9 0 -15 c -4 -6 4 -9 0 -13" stroke="#B9AFA8" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 200 172"><defs>
-    <linearGradient id="pz1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F8CAD7"/><stop offset="1" stop-color="#E58CA4"/></linearGradient>
+    <linearGradient id="pz1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${el ? '#4A64A3' : '#F8CAD7'}"/><stop offset="1" stop-color="${el ? '#1B2A4A' : '#E58CA4'}"/></linearGradient>
     <linearGradient id="pz2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFFAF2"/><stop offset="1" stop-color="#F2DFC8"/></linearGradient>
     <radialGradient id="pzL" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".4" stop-color="#FFD66B"/><stop offset="1" stop-color="#FF8A3D"/></radialGradient>
     <radialGradient id="pzH"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient>
-    <pattern id="pzS" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="7" height="9" fill="#FFFDF8"/><rect width="7" height="4" fill="#F2A7BB"/></pattern></defs>
+    <pattern id="pzS" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="7" height="9" fill="#FFFDF8"/><rect width="7" height="4" fill="${el ? '#2E4378' : '#F2A7BB'}"/></pattern></defs>
     <ellipse cx="100" cy="161" rx="90" ry="9" fill="#FFFDF8" stroke="#C9A35A" stroke-width="1.5"/>
     <rect x="26" y="102" width="148" height="56" rx="8" fill="url(#pz1)"/>${gotas(26, 174, 108, 9, 15, '#FFF8EE')}
     ${[40, 58, 76, 94, 112, 130, 148, 162].map(x => `<circle cx="${x}" cy="142" r="2.6" fill="#E6CB8A"/>`).join('')}
-    <rect x="50" y="64" width="100" height="42" rx="7" fill="url(#pz2)"/>${gotas(50, 150, 70, 7, 12, '#F2A7BB')}
-    ${[62, 82, 100, 118, 138].map(x => `<path d="M${x} 92 c -3 -3 -5 -5 -3.5 -7 c 1 -1.4 2.6 -1 3.5 .4 c .9 -1.4 2.5 -1.8 3.5 -.4 c 1.5 2 -.5 4 -3.5 7 z" fill="#D9768F"/>`).join('')}
+    <rect x="50" y="64" width="100" height="42" rx="7" fill="url(#pz2)"/>${gotas(50, 150, 70, 7, 12, el ? '#E6CB8A' : '#F2A7BB')}
+    ${[62, 82, 100, 118, 138].map(x => `<path d="M${x} 92 c -3 -3 -5 -5 -3.5 -7 c 1 -1.4 2.6 -1 3.5 .4 c .9 -1.4 2.5 -1.8 3.5 -.4 c 1.5 2 -.5 4 -3.5 7 z" fill="${el ? '#2E4378' : '#D9768F'}"/>`).join('')}
     ${vela(74)}${vela(100)}${vela(126)}</svg>`;
 }
 function temaRegalo(oc, vales) {
   OCASION = oc; const o = OC[oc], e = EN ? 1 : 0;
-  document.body.classList.add('regalo', oc);
+  document.body.classList.add('regalo', oc); if (o.el) document.body.classList.add('el');
   $('sobre').hidden = true; $('caja').hidden = false;
   document.querySelector('.para small').textContent = L('Un regalo para ti', 'A gift for you');
   document.querySelector('.toca').textContent = L('Toca el lazo para abrir tu regalo', 'Tap the bow to open your gift');
-  $('ocasion').hidden = false; $('ocSmall').textContent = oc === 'cumple' ? L('Hoy es tu día', 'It’s your day') : oc === 'madres' ? L('Un regalo para ti', 'A gift for you') : L('Con mucho cariño', 'With so much love');
+  $('ocasion').hidden = false; $('ocSmall').textContent = oc.startsWith('cumple') ? L('Hoy es tu día', 'It’s your day') : (oc === 'madres' || oc === 'padres') ? L('Un regalo para ti', 'A gift for you') : L('Con mucho cariño', 'With so much love');
   $('ocTit').textContent = o.tit[e]; $('ocIns').textContent = o.ins[e];
   if (oc === 'madres') $('ocImg').innerHTML = '<img src="/journal/img/ramo-8.webp" alt="">';
   if (oc === 'amor') $('ocImg').innerHTML = `<svg viewBox="0 0 24 22"><defs><linearGradient id="ocH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4A9BE"/><stop offset=".5" stop-color="#C9466E"/><stop offset="1" stop-color="#7E1736"/></linearGradient></defs><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="url(#ocH)" stroke="#E6CB8A" stroke-width=".7"/><ellipse cx="7.5" cy="7.5" rx="1.6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 7.5 7.5)"/></svg>`;
-  if (oc === 'cumple') { $('pastel').innerHTML = PASTEL(); $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS(); }
+  if (oc === 'padres') $('ocImg').innerHTML = `<svg viewBox="0 0 120 100">${['<g transform="translate(6 18) scale(1.3)">' + COSAS_EL[0] + '</g>', '<g transform="translate(52 34) scale(1.05) rotate(-8 30 30)">' + COSAS_EL[1] + '</g>', '<g transform="translate(74 30) scale(1.05) rotate(10 30 30)">' + COSAS_EL[1] + '</g>'].join('')}</svg>`;
+  if (oc === 'amor-el') $('ocImg').innerHTML = `<svg viewBox="0 0 24 22"><defs><linearGradient id="ocH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA4D6"/><stop offset=".5" stop-color="#2E4378"/><stop offset="1" stop-color="#142142"/></linearGradient></defs><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="url(#ocH)" stroke="#E6CB8A" stroke-width=".7"/><ellipse cx="7.5" cy="7.5" rx="1.6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 7.5 7.5)"/></svg>`;
+  if (oc.startsWith('cumple')) $('pastel').innerHTML = PASTEL(!!o.el);
+  if (oc === 'cumple' || o.el) { $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS(); }
   const lista = (vales && vales.length ? vales.map(x => x.t || x) : o.vales[e]).slice(0, 3);
   $('regalitos').hidden = false;
   $('fila3').innerHTML = lista.map((t, i) => `<button class="mini" type="button" data-i="${i}" style="--i:${i}" aria-label="${L('Regalito', 'Gift')} ${i + 1}">${MINI(o.mini[i % 3], i)}</button>`).join('');
@@ -670,7 +745,11 @@ function llenar(c) {
   if (c.idioma === 'en') EN = true;
   if (EN) traducir();
   if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); c.fecha = L('1 de enero de ', 'January 1, ') + $('anio').textContent; }
-  if (!(c.tema || '') && OC[c.ocasion]) temaRegalo(c.ocasion, c.vales || c.suenos);
+  if (!(c.tema || '') && OC[c.ocasion]) {
+    temaRegalo(c.ocasion, c.vales || c.suenos);
+    const iso = (c.fechaIso || '').match(/^(\d{4})-(\d\d)-(\d\d)/);   // la fecha que escogió quien la envía; si no, el día en que la abre
+    c.fecha = iso ? (EN ? `${MONTHS[+iso[2] - 1]} ${+iso[3]}, ${iso[1]}` : `${+iso[3]} de ${MESES[+iso[2] - 1]} de ${iso[1]}`) : hoy();
+  }
   if (c.abre && !PREVIA) ponerCandado(+c.abre);
   if (c.grabacionUrl && c.grabacion === 'video') {   // un video de la familia: va en lugar del tocadiscos
     $('video').hidden = false; $('disco').remove(); $('vid').src = c.grabacionUrl;
@@ -679,10 +758,10 @@ function llenar(c) {
   }
   $('titulo').textContent = c.para + (OCASION ? L(', tienes un regalo', ', you have a gift') : L(', tienes una carta', ', you have a letter'));
   $('asomaPara').textContent = L('Para ', 'For ') + c.para;
-  $('fecha').textContent = c.fecha; $('querida').textContent = L('Querida ', 'Dear ') + c.para + ',';
+  $('fecha').textContent = c.fecha; $('querida').textContent = L(OCASION && OC[OCASION].el ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
-  const fotos = (c.fotosUrls || []).filter(Boolean);
+  const fotos = (c.fotosUrls || []).filter(Boolean); FOTOS = OCASION ? fotos : [];
   if (fotos.length === 1) { $('pola').hidden = false; $('pola').querySelector('img').src = fotos[0]; $('cabeza').classList.add('confoto'); }
   else if (fotos.length > 1) {
     $('tira').hidden = false; $('tira').dataset.pie = c.de + ' & ' + c.para; document.querySelector('.col').classList.add('contira');
@@ -691,7 +770,7 @@ function llenar(c) {
 }
 function cargar() {
   const abreEj = /candado=1|lock=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0;
-  const ocEj = (location.search.match(/ocasion=(cumple|madres|amor)/) || [])[1] || 'cumple';
+  const ocEj = (location.search.match(/ocasion=(cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || 'cumple';
   if (EJEMPLO && !/nuevo-comienzo|new-year/.test(location.pathname) && !/sobre=1/.test(location.search)) {   // los ejemplos de la carta de regalo
     const EJ = {
       cumple: [{ para: 'María', de: 'Ana', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Hoy el mundo celebra que naciste, y yo celebro tenerte en mi vida.\nGracias por tu risa, por tus abrazos y por ser como eres. Que este nuevo año te traiga paz, salud y todo lo que tu corazón sueña.\nNaciste reina, María. Hoy y siempre.\n¡Feliz cumpleaños!' },
@@ -700,8 +779,12 @@ function cargar() {
         { para: 'Mom', de: 'Sophia', fotos: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'], mensaje: 'Mom, today I want to thank you for everything you do that no one sees.\nFor every sleepless night, every piece of advice, and every hug that held me up when I needed it most.\nEverything good in me started with you.\nHappy Mother’s Day. I love you.' }],
       amor: [{ para: 'María', de: 'Ana', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas.\nAdmiro cómo cuidas a los que amas y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: descansar, que te abracen, que te celebren.\nNaciste reina, María. No por lo que tienes, sino por quien eres.\nGracias por existir en mi vida. Aquí estoy, siempre.' },
         { para: 'Maria', de: 'Anna', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Some people come into our lives and make them more beautiful without even realizing it. You are one of them.\nI admire how you take care of the people you love and how you keep going even when you’re tired. But don’t forget that you deserve that care too: to rest, to be held, to be celebrated.\nYou were born a queen, Maria. Not for what you have, but for who you are.\nThank you for being in my life. I’m here, always.' }]
-    }[ocEj][EN ? 1 : 0];
-    VOZ = '/api/regalo/demo-voz.mp3' + (ocEj === 'amor' ? (EN ? '?tema=en' : '') : '?tema=' + ocEj + (EN ? '-en' : ''));
+      ,'cumple-el': [{ para: 'Juan', de: 'Ana', fotos: [], mensaje: 'Hoy celebramos el día en que llegaste a este mundo, y yo celebro tenerte en mi vida.\nGracias por tu apoyo, por tus consejos y por estar siempre. Que este nuevo año te traiga salud, paz y todo lo que te propongas.\n¡Feliz cumpleaños!' },
+        { para: 'John', de: 'Anna', fotos: [], mensaje: 'Today we celebrate the day you came into this world, and I celebrate having you in my life.\nThank you for your support, your advice, and for always being there. May this new year bring you health, peace, and everything you set out to do.\nHappy birthday!' }],
+      padres: [{ para: 'Papá', de: 'Sofía', fotos: [], mensaje: 'Gracias por cada madrugada, cada sacrificio y cada consejo que me hizo quien soy.\nEres mi ejemplo y mi orgullo.\nFeliz Día de los Padres. Te quiero mucho.' },
+        { para: 'Dad', de: 'Sophia', fotos: [], mensaje: 'Thank you for every early morning, every sacrifice, and every piece of advice that made me who I am.\nYou are my example and my pride.\nHappy Father’s Day. I love you so much.' }]
+    }[ocEj === 'amor-el' ? 'cumple-el' : ocEj][EN ? 1 : 0];
+    VOZ = '/api/regalo/demo-voz.mp3' + (ocEj === 'amor' ? (EN ? '?tema=en' : '') : '?tema=' + (ocEj === 'amor-el' ? 'cumple-el' : ocEj) + (EN ? '-en' : ''));
     llenar({ idioma: EN ? 'en' : 'es', ocasion: ocEj, para: EJ.para, de: EJ.de, fecha: hoy(), fotosUrls: EJ.fotos, mensaje: EJ.mensaje });
     return;
   }
@@ -731,7 +814,7 @@ function cargar() {
   }
   if (PREVIA) {
     let c = {}; try { c = JSON.parse(sessionStorage.getItem('carta-previa') || '{}'); } catch (e) {}
-    c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []);
+    c.fechaIso = c.fechaIso || (/^\d{4}-/.test(c.fecha || '') ? c.fecha : ''); c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []);
     try { if (parent.GRABACION_PREVIA) { c.grabacion = parent.GRABACION_PREVIA.tipo; c.grabacionUrl = parent.GRABACION_PREVIA.url; } } catch (e) {}
     llenar(c);
     if ($('disco') && !c.grabacion) { $('disco').querySelector('.et').textContent = L('Aquí sonará su voz', 'Her voice will play here'); $('discoT').textContent = L('se escucha cuando la envíes', 'you’ll hear it once it’s sent'); }
@@ -787,13 +870,13 @@ function globo(col, cx, cy, r, cuerda) {
 }
 function RAMO_GLOBOS() {   // el ramito de globos atado con un lazo dorado, junto a la carta
   const nudo = [100, 250];
-  const R = document.body.classList.contains('rojo'), C = OCASION === 'cumple';   // la roja lleva globos blancos y dorados; el cumpleaños, rosados y lilas
-  return `<svg viewBox="0 0 200 270">${globo(C ? 'rosa' : R ? 'oro' : 'azul', 62, 92, 40, nudo)}${globo(C ? 'oro' : 'blanco', 138, 84, 38, nudo)}${globo(C ? 'lila' : R ? 'champan' : 'negro', 100, 132, 34, nudo)}${globo(C ? 'blanco' : R ? 'blanco' : 'oro', 96, 48, 40, nudo)}
+  const R = document.body.classList.contains('rojo'), C = OCASION === 'cumple', E = OCASION && OC[OCASION].el;   // la roja lleva globos blancos y dorados; el cumpleaños, rosados y lilas
+  return `<svg viewBox="0 0 200 270">${globo(E ? 'azul' : C ? 'rosa' : R ? 'oro' : 'azul', 62, 92, 40, nudo)}${globo(E ? 'blanco' : C ? 'oro' : 'blanco', 138, 84, 38, nudo)}${globo(E ? 'oro' : C ? 'lila' : R ? 'champan' : 'negro', 100, 132, 34, nudo)}${globo(E ? 'azul' : C ? 'blanco' : R ? 'blanco' : 'oro', 96, 48, 40, nudo)}
     <path d="M100 250 c -16 -4 -22 6 -14 10 c 6 3 12 -4 14 -10 c 2 6 8 13 14 10 c 8 -4 2 -14 -14 -10 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width=".8"/>
     <path d="M100 252 l -10 18 M100 252 l 9 17" stroke="#C9A35A" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 function globosQueSuben(x, y, n) {
-  const cols = OCASION ? ['rosa', 'oro', 'lila', 'blanco', 'rosa'] : document.body.classList.contains('rojo') ? ['oro', 'blanco', 'champan', 'oro', 'blanco'] : ['oro', 'blanco', 'negro', 'azul', 'oro'];
+  const cols = OCASION && OC[OCASION].el ? ['azul', 'oro', 'blanco', 'azul', 'oro'] : OCASION ? ['rosa', 'oro', 'lila', 'blanco', 'rosa'] : document.body.classList.contains('rojo') ? ['oro', 'blanco', 'champan', 'oro', 'blanco'] : ['oro', 'blanco', 'negro', 'azul', 'oro'];
   for (let i = 0; i < n; i++) {
     const d = document.createElement('div'); d.className = 'sube';
     d.innerHTML = `<svg viewBox="0 0 60 120">${globo(cols[i % 5], 30, 34, 24, [30 + (Math.random() - .5) * 20, 118])}</svg>`;
@@ -804,7 +887,7 @@ function globosQueSuben(x, y, n) {
 function confeti(x, y) {   // ¡fum! una explosión de confeti dorado, blanco, negro y azul
   const cv = $('confeti'), k = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; k.scale(dpr, dpr);
-  const COL = OCASION ? ['#F2A7BB', '#E6CB8A', '#FFFFFF', '#CDB7EC', '#F6E3B0', '#D9768F', '#B8924E', '#FADBE2'] : document.body.classList.contains('rojo') ? ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#FFFFFF', '#F6E3B0', '#B8924E'] : ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#111114', '#1B2A4A', '#B8924E'];
+  const COL = OCASION && OC[OCASION].el ? ['#1B2A4A', '#2E4378', '#E6CB8A', '#FFFFFF', '#8FA4D6', '#C9A35A', '#F6E3B0', '#B8924E'] : OCASION ? ['#F2A7BB', '#E6CB8A', '#FFFFFF', '#CDB7EC', '#F6E3B0', '#D9768F', '#B8924E', '#FADBE2'] : document.body.classList.contains('rojo') ? ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#FFFFFF', '#F6E3B0', '#B8924E'] : ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#111114', '#1B2A4A', '#B8924E'];
   const P = [];
   for (let i = 0; i < 220; i++) {
     const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 6 + Math.random() * 13;
@@ -929,11 +1012,12 @@ function desplegar() {
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
   $('escena').classList.remove('contando'); $('escena').classList.add('fuera');
   if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); sale($('uvas'), boca, 1.2); }
-  else if (OCASION) { sale($('ocasion'), boca, .05); sale(OCASION === 'cumple' ? $('globos') : $('ramo'), boca, .8); sale($('regalitos'), boca, 1.2); }
+  else if (OCASION) { sale($('ocasion'), boca, .05); sale((OCASION === 'cumple' || OC[OCASION].el) ? $('globos') : $('ramo'), boca, .8); sale($('regalitos'), boca, 1.2); }
   else sale($('ramo'), boca, .8);
   if ($('disco')) sale($('disco'), boca, .15); if (!$('video').hidden) sale($('video'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
-  setInterval(NUEVO ? chispas : OCASION === 'madres' ? petalos : corazonesQueFlotan, NUEVO ? 900 : OCASION === 'madres' ? 700 : 1800);
+  const EL = OCASION && OC[OCASION].el;
+  setInterval(NUEVO || EL ? chispas : OCASION === 'madres' ? petalos : corazonesQueFlotan, NUEVO || EL ? 900 : OCASION === 'madres' ? 700 : 1800);
 }
 
 // ---------- el candado: la carta de Año Nuevo no se abre hasta las 12 de la noche (hora de su teléfono) ----------
@@ -965,8 +1049,10 @@ function abrirCaja() {
   caja.classList.add('abierta'); document.querySelector('.para').style.opacity = 0;
   musicaEmpieza('/static/regalo/' + OC[OCASION].musica);
   const s = caja.getBoundingClientRect(), x = s.left + s.width / 2, y = s.top + s.height * .45;
-  setTimeout(() => { vuelanRegalos(x, y, 9); corazones(x, y, 14); confeti(x, y); campanita(); if (OCASION === 'cumple') globosQueSuben(x, y, 6); }, 1150);
-  setTimeout(desplegar, 2900);
+  let espera = 2900;
+  setTimeout(() => { vuelanCosas(x, y); vuelanRegalos(x, y, 4); if (!OC[OCASION].el) corazones(x, y, 10); confeti(x, y); campanita(); if (OCASION.startsWith('cumple')) globosQueSuben(x, y, 6); }, 1150);
+  const tf = FOTOS.length ? 900 + FOTOS.length * 220 + 1100 : 0; if (tf) { setTimeout(() => vuelanFotos(x, y), 1350); espera = Math.max(espera, 1350 + tf); }
+  setTimeout(desplegar, espera);
   if (CODIGO && !PREVIA && !EJEMPLO) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 }
 $('caja').onclick = abrirCaja;

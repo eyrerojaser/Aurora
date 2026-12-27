@@ -53,6 +53,8 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS abre_ano INT;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS idioma VARCHAR(2) NOT NULL DEFAULT 'es';
 -- la carta de regalo (caja con lazo): cumple, madres o amor (porque sí). Vacío = el sobre de antes
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS ocasion VARCHAR(10);
+-- la fecha que sale en la carta (la escoge quien la crea; si no, sale el día en que la abren)
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS fecha_carta DATE;
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -67,7 +69,7 @@ NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {par
 PAGINAS = {'': '/carta', 'nuevo': '/carta/nuevo-comienzo', 'nuevo-rojo': '/carta/nuevo-comienzo', 'maleta': '/maleta'}
 # en inglés (para el público de Estados Unidos)
 NAMES = {'': 'A letter for {para} 💌', 'nuevo': 'A New Year letter for {para} 🥂', 'nuevo-rojo': 'A New Year letter for {para} 🥂', 'maleta': 'A suitcase full of dreams for {para} 🧳'}
-OCASIONES = {'cumple': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'madres': ('Regalo del Día de las Madres para {para} 💐', 'A Mother’s Day gift for {para} 💐'), 'amor': ('Un regalo para {para} 💝', 'A gift for {para} 💝')}
+OCASIONES = {'cumple': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'madres': ('Regalo del Día de las Madres para {para} 💐', 'A Mother’s Day gift for {para} 💐'), 'amor': ('Un regalo para {para} 💝', 'A gift for {para} 💝'), 'cumple-el': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'padres': ('Regalo del Día de los Padres para {para} 👔', 'A Father’s Day gift for {para} 👔'), 'amor-el': ('Un regalo para {para} 💙', 'A gift for {para} 💙')}
 PAGES = {'': '/letter', 'nuevo': '/letter/new-year', 'nuevo-rojo': '/letter/new-year', 'maleta': '/dreams'}
 
 
@@ -194,7 +196,8 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         hoy = datetime.utcnow()
         abre_ano = hoy.year + 1 if tema.startswith('nuevo') and d.get('candado') and hoy.month == 12 else None
         idioma = 'en' if d.get('idioma') == 'en' else 'es'
-        ocasion = d.get('ocasion') if tema == '' and d.get('ocasion') in ('cumple', 'madres', 'amor') else None
+        ocasion = d.get('ocasion') if tema == '' and d.get('ocasion') in OCASIONES else None
+        fecha_carta = d.get('fecha') if ocasion and re.match(r'^20\d\d-\d\d-\d\d$', str(d.get('fecha') or '')) else None
         if ocasion and isinstance(d.get('vales'), list):   # los regalitos (vales) que salen de la caja
             suenos = [{'k': 'vale', 't': _limpio(x, 60)} for x in d['vales'][:3] if _limpio(x, 60)] or None
         duena = bool(es_duena and es_duena())   # la dueña (con sesión de admin) crea sus cartas gratis, sin pasar por Stripe
@@ -205,9 +208,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano, idioma, ocasion) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                         (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None,
-                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano, idioma, ocasion))
+                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano, idioma, ocasion, fecha_carta))
             conn.commit()
             base = base_url()
             if duena:
@@ -276,13 +279,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, idioma, ocasion, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'], 'idioma': c['idioma'] or 'es', 'ocasion': c['ocasion'] or '',
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'], 'idioma': c['idioma'] or 'es', 'ocasion': c['ocasion'] or '', 'fechaIso': c['fecha_carta'].isoformat() if c['fecha_carta'] else '',
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
