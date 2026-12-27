@@ -280,6 +280,22 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_soy_duena():
         return jsonify({'duena': bool(es_duena and es_duena())})
 
+    # ---------- las cartas guardadas de la dueña: las crea con calma y las envía el día que quiera ----------
+    @app.route('/mis-cartas')
+    def mis_cartas_pagina():
+        return send_from_directory('static/regalo', 'mis-cartas.html')
+
+    @app.route('/api/carta/mias')
+    def cartas_mias():
+        if not (es_duena and es_duena()): return jsonify({'error': 'Entra primero como dueña'}), 403
+        conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute("SELECT codigo, para, de, tema, ocasion, idioma, abre_ano, creada, abierta_en FROM cartas_regalo WHERE email = 'duena' AND estado = 'pagada' ORDER BY creada DESC LIMIT 200")
+            return jsonify({'base': base_url(), 'cartas': [{'codigo': c['codigo'], 'para': c['para'], 'de': c['de'], 'tema': c['tema'] or '', 'ocasion': c['ocasion'] or '', 'idioma': c['idioma'] or 'es',
+                'candado': bool(c['abre_ano']), 'creada': c['creada'].strftime('%Y-%m-%d'), 'abierta': bool(c['abierta_en'])} for c in cur.fetchall()]})
+        finally:
+            cur.close(); conn.close()
+
     # ---------- la carta para quien la recibe ----------
     @app.route('/api/carta/<codigo>')
     @limiter.limit('300 per hour')

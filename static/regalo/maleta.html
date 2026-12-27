@@ -517,7 +517,7 @@ maleta.onclick = async () => {
   maleta.classList.add('abierta'); document.querySelector('.para').style.opacity = 0;
   setTimeout(destellos, 900);
   setTimeout(() => avion($('titulo').dataset.para || ''), 700);
-  if (CODIGO && !PREVIA) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
+  if (CODIGO && !PREVIA && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
   await espera(1700); await mostrarSuenos(); desplegar();
 };
 

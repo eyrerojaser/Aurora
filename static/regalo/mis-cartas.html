@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cartas guardadas 👑</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 400; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'Lora', Georgia, serif; color: #1A0B10; background: radial-gradient(ellipse at 50% 20%, #FFF4F1 0%, #FCE1E2 40%, #F3C2CB 100%) fixed; min-height: 100dvh; }
+.pagina { max-width: 760px; margin: 0 auto; padding: 30px 18px 60px; }
+h1 { font: 400 3rem/1.1 'GV', cursive; color: #6E1A33; text-align: center; }
+.sub { text-align: center; font: 400 18px/1.5 'Lora', serif; color: #2E1A1E; margin: 6px 0 18px; }
+.nuevas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 22px; }
+.nuevas a { text-decoration: none; background: #6E1A33; color: #F7EEE4; padding: 12px 16px; border-radius: 999px; font: 600 16px 'Lora', serif; }
+.carta { background: rgba(255,253,248,.94); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(60,40,30,.1), 0 14px 30px -18px rgba(60,30,30,.35); }
+.carta .arriba { display: flex; align-items: center; gap: 12px; }
+.carta .ic { font-size: 30px; }
+.carta b { display: block; font: 600 20px 'Lora', serif; }
+.carta small { display: block; font: 400 16px 'Lora', serif; color: #3A2228; margin-top: 2px; }
+.estado { margin-left: auto; font: 600 14px 'Lora', serif; padding: 5px 10px; border-radius: 999px; background: #F6E9E4; color: #6E1A33; white-space: nowrap; }
+.estado.vista { background: #E3F1E6; color: #1F5A2E; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.botones a, .botones button { flex: 1 1 130px; text-align: center; text-decoration: none; border: 1px solid #B8924E; background: #FFFDF9; color: #6E1A33; padding: 11px 10px; border-radius: 6px; font: 600 16px 'Lora', serif; cursor: pointer; }
+.botones .uno { background: #6E1A33; color: #F7EEE4; border-color: #6E1A33; }
+.vacio, .aviso { text-align: center; font: 400 18px/1.6 'Lora', serif; color: #2E1A1E; background: rgba(255,253,248,.9); padding: 24px; border-radius: 10px; }
+.aviso a { color: #6E1A33; font-weight: 600; }
+@media (min-width: 900px) { .pagina { padding-top: 46px; } h1 { font-size: 3.6rem; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Mis cartas guardadas</h1>
+  <p class="sub">Aquí quedan todas las que creas en modo dueña. Envíalas el día que quieras 👑</p>
+  <div class="nuevas"><a href="/regalo">🎁 Nuevo regalo</a><a href="/nuevo">🥂 Año Nuevo</a><a href="/maleta">🧳 Maleta</a></div>
+  <div id="lista"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fecha = s => { const [y, m, d] = s.split('-'); return `${+d} ${MES[m - 1]} ${y}`; };
+function tipo(c) {
+  if (c.tema === 'maleta') return ['🧳', 'Maleta de sueños', `te regalo una maleta llena de sueños 🧳`];
+  if (c.tema.startsWith('nuevo')) return ['🥂', 'Carta de Año Nuevo' + (c.tema === 'nuevo-rojo' ? ' (roja)' : ' (azul)') + (c.candado ? ' · se abre a las 12' : ''), 'te escribí una carta de Año Nuevo 🥂'];
+  const O = { cumple: ['🎂', 'Cumpleaños (ella)'], madres: ['💐', 'Día de las Madres'], amor: ['💝', 'Porque sí (ella)'], 'cumple-el': ['🎂', 'Cumpleaños (él)'], padres: ['👔', 'Día de los Padres'], 'amor-el': ['💙', 'Porque sí (él)'] }[c.ocasion];
+  return O ? [O[0], 'Regalo · ' + O[1], 'te mandé un regalo 🎁'] : ['💌', 'Carta', 'te escribí una carta 💌'];
+}
+fetch('/api/carta/mias').then(r => r.json().then(j => [r.status, j])).then(([st, j]) => {
+  if (st === 403) { $('lista').innerHTML = '<div class="aviso">Para ver tus cartas, entra primero en <a href="/admin">naciolareina.com/admin</a> con tu contraseña, y después vuelve aquí.</div>'; return; }
+  if (!j.cartas.length) { $('lista').innerHTML = '<div class="vacio">Todavía no tienes cartas guardadas. Crea una con los botones de arriba 💗</div>'; return; }
+  $('lista').innerHTML = j.cartas.map((c, i) => { const [ic, nom] = tipo(c);
+    return `<div class="carta"><div class="arriba"><span class="ic">${ic}</span><div><b>Para ${esc(c.para)}</b><small>${nom} · creada el ${fecha(c.creada)}</small></div>
+      <span class="estado ${c.abierta ? 'vista' : ''}">${c.abierta ? '✓ Ya la abrió' : 'Todavía no la abre'}</span></div>
+      <div class="botones"><a class="uno" data-i="${i}" data-f="wa" target="_blank" rel="noopener">WhatsApp</a><a data-i="${i}" data-f="sms">Mensaje de texto</a><a data-i="${i}" data-f="mail">Email</a>
+      <button type="button" data-i="${i}" data-f="copiar">Copiar el enlace</button><a href="${j.base}/c/${c.codigo}?yo=1" target="_blank" rel="noopener">Verla</a></div></div>`; }).join('');
+  document.querySelectorAll('[data-f]').forEach(a => {
+    const c = j.cartas[+a.dataset.i], enlace = `${j.base}/c/${c.codigo}`, [, , frase] = tipo(c);
+    const texto = c.idioma === 'en' ? `${c.para}, I have something for you 💗 Open it here: ${enlace}` : `${c.para}, ${frase} Ábrelo aquí: ${enlace}`;
+    const f = a.dataset.f;
+    if (f === 'wa') a.href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    if (f === 'sms') a.href = (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(texto);
+    if (f === 'mail') a.href = 'mailto:?subject=' + encodeURIComponent(c.idioma === 'en' ? 'Something for you 💗' : 'Algo para ti 💗') + '&body=' + encodeURIComponent(texto + '\n\nCon cariño 💗');
+    if (f === 'copiar') a.onclick = () => navigator.clipboard.writeText(enlace).then(() => { a.textContent = '¡Copiado!'; setTimeout(() => a.textContent = 'Copiar el enlace', 1800); });
+  });
+}).catch(() => { $('lista').innerHTML = '<div class="aviso">No se pudo cargar. Recarga la página.</div>'; });
+</script>
+</body>
+</html>

@@ -587,8 +587,11 @@ $('pagar').onclick = async () => {
 // después de pagar: mostrar el enlace para enviarla
 // la dueña (con sesión de admin abierta) crea gratis: se le avisa arriba
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
+  if (j.duena && new URLSearchParams(location.search).get('listo')) {   // la dueña: su carta queda guardada para enviarla otro día
+    const a = document.createElement('a'); a.className = 'btn dos'; a.href = '/mis-cartas'; a.textContent = L('📂 Queda guardada en Mis cartas: envíala el día que quieras', '📂 Saved in My letters: send it whenever you want'); $('lista').appendChild(a); }
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
   const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
+  const mc = document.createElement('a'); mc.href = '/mis-cartas'; mc.textContent = L(' · 📂 Mis cartas', ' · 📂 My letters'); mc.style.cssText = 'color:#F6E3B0;text-decoration:underline;margin-left:6px'; b.appendChild(mc);
   b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 15px 'Lora',serif;letter-spacing:.04em";
   document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
   $('pagar').textContent = L('Crear mi carta', 'Create my letter');

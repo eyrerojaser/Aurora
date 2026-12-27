@@ -1062,7 +1062,7 @@ function abrirCaja() {
   setTimeout(() => { vuelanCosas(x, y); vuelanRegalos(x, y, 4); if (!OC[OCASION].el) corazones(x, y, 10); confeti(x, y); campanita(); if (OCASION.startsWith('cumple')) globosQueSuben(x, y, 6); }, 1150);
   const tf = FOTOS.length ? 900 + FOTOS.length * 220 + 1100 : 0; if (tf) { setTimeout(() => vuelanFotos(x, y), 1350); espera = Math.max(espera, 1350 + tf); }
   setTimeout(desplegar, espera);
-  if (CODIGO && !PREVIA && !EJEMPLO) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
+  if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 }
 $('caja').onclick = abrirCaja;
 sobre.onclick = () => {
@@ -1081,7 +1081,7 @@ sobre.onclick = () => {
       setTimeout(desplegar, 1700);
     }), 1300);
   } else { setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300); setTimeout(desplegar, 2900); }
-  if (CODIGO && !PREVIA && !EJEMPLO) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
+  if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 };
 
 // ---------- el tocadiscos: la voz lee la carta ----------
