@@ -54,6 +54,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .cand { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font: 500 15px/1.4 'CG', serif; color: #3A2A26; cursor: pointer; }
 .cand input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--vino); flex: none; }
 .cand b { color: var(--tinta); }
+.ocs button { font-size: 15px; padding: 10px 4px 8px; } .ocs button img { width: 80px; }
 .colores button.on { border-color: var(--vino); box-shadow: inset 0 0 0 1px var(--vino); background: #F6E9E4; }
 .foto .marco { width: 74px; aspect-ratio: 4/5; border-radius: 50% 50% 2px 2px / 34% 34% 2px 2px; background: #F4ECE2; box-shadow: 0 0 0 1.5px var(--oro2); overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--oro2); font-size: 22px; flex: none; }
 .foto .marco img { width: 100%; height: 100%; object-fit: cover; }
@@ -390,7 +391,81 @@ if (NUEVO) {
   if (/color=(rojo|red)/.test(location.search)) $('colores').querySelector('[data-c=rojo]').click();
 }
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined }; }
+// ---------- la carta de regalo: cumpleaños, Día de las Madres o porque sí (una caja con lazo y 3 regalitos) ----------
+const OCASIONES = { cumple: L('🎂 Cumpleaños', '🎂 Birthday'), madres: L('💐 Día de las Madres', '💐 Mother’s Day'), amor: L('💝 Porque sí', '💝 Just because') };
+const VALES = {
+  cumple: [L('Un abrazo bien apretado 🤗', 'A big, tight hug 🤗'), L('Una salida juntas: yo invito 🍰', 'A day out together, my treat 🍰'), L('Un día entero para consentirte ✨', 'A whole day of spoiling you ✨')],
+  madres: [L('Un día de descanso: hoy no cocinas tú 💐', 'A day off: you’re not cooking today 💐'), L('Un paseo juntas, solo tú y yo', 'A walk together, just you and me'), L('Mil abrazos guardados para ti 🤍', 'A thousand hugs saved just for you 🤍')],
+  amor: [L('Un abrazo de esos que curan 🤗', 'One of those hugs that heal 🤗'), L('Un café juntas cuando tú quieras ☕', 'Coffee together whenever you want ☕'), L('Mi promesa: siempre aquí para ti 💗', 'My promise: always here for you 💗')]
+};
+const MSJ_OC = {
+  cumple: EN ? {
+    'Mom': ['Happy birthday, {n}!\n\nToday I celebrate the woman who gave me everything. Thank you for your love, your patience, and every sacrifice you made for us.\n\nMay this new year of life bring you health, peace, and lots of moments just for you. I love you more than words can say.'],
+    'Friend': ['Today the world celebrates the day you were born, and I celebrate having you in my life.\n\nThank you for your laugh, your hugs, and for being exactly who you are. May this new year bring you peace, health, and everything your heart dreams of.\n\nYou were born a queen, {n}. Today and always. Happy birthday!'],
+    'Sister': ['Happy birthday, sister!\n\nThank you for being my partner in crime, my safe place, and my best friend. Growing up with you is one of the best gifts life gave me.\n\nMay this year bring you every beautiful thing you deserve. I love you, {n}.'],
+    'Daughter': ['Happy birthday, my girl!\n\nThe day you were born, my heart learned a new way to love. Watching you grow is my greatest joy.\n\nMay this year bring you courage, joy, and dreams come true. You were born a queen, {n}. I love you so much.'],
+    'Grandma': ['Happy birthday, Grandma!\n\nThank you for your stories, your hugs, and that huge love you give all of us. You are the heart of our family.\n\nMay this year fill you with health and joy. I love you, {n}.'],
+    'Myself': ['Happy birthday to me.\n\nAnother year of growing, healing, and moving forward. Today I celebrate everything I’ve survived and everything I’m becoming.\n\nI deserve this day, this love, and this celebration. I was born a queen, {n}.']
+  } : {
+    'Mamá': ['¡Feliz cumpleaños, {n}!\n\nHoy celebro a la mujer que me lo dio todo. Gracias por tu amor, tu paciencia y cada sacrificio que hiciste por nosotros.\n\nQue este nuevo año de vida te traiga salud, paz y muchos momentos solo para ti. Te quiero más de lo que las palabras pueden decir.'],
+    'Amiga': ['Hoy el mundo celebra que naciste, y yo celebro tenerte en mi vida.\n\nGracias por tu risa, por tus abrazos y por ser como eres. Que este nuevo año te traiga paz, salud y todo lo que tu corazón sueña.\n\nNaciste reina, {n}. Hoy y siempre. ¡Feliz cumpleaños!'],
+    'Hermana': ['¡Feliz cumpleaños, hermana!\n\nGracias por ser mi cómplice, mi refugio y mi mejor amiga. Crecer contigo es uno de los mejores regalos que me dio la vida.\n\nQue este año te traiga todo lo bonito que mereces. Te quiero, {n}.'],
+    'Hija': ['¡Feliz cumpleaños, mi niña!\n\nEl día que naciste, mi corazón aprendió una nueva forma de amar. Verte crecer es mi mayor alegría.\n\nQue este año te traiga valentía, alegría y sueños cumplidos. Naciste reina, {n}. Te amo muchísimo.'],
+    'Abuela': ['¡Feliz cumpleaños, abuela!\n\nGracias por tus historias, tus abrazos y ese amor tan grande que nos das a todos. Eres el corazón de nuestra familia.\n\nQue este año te llene de salud y alegría. Te quiero, {n}.'],
+    'Ella misma': ['Feliz cumpleaños a mí.\n\nUn año más de crecer, de sanar y de seguir adelante. Hoy celebro todo lo que he superado y todo lo que estoy llegando a ser.\n\nMe merezco este día, este amor y esta celebración. Nací reina, {n}.']
+  },
+  madres: EN ? {
+    'Mom': ['Mom, today I want to thank you for everything you do that no one sees.\n\nFor every sleepless night, every piece of advice, and every hug that held me up when I needed it most.\n\nEverything good in me started with you. Happy Mother’s Day, {n}. I love you.',
+      'Happy Mother’s Day, {n}.\n\nYou taught me to love, to forgive, and to keep going. You are my safe place and my biggest example.\n\nToday I want you to rest, to be pampered, and to feel how much we love you.'],
+    'Grandma': ['Happy Mother’s Day, Grandma.\n\nYou are the root of our family: the one who raised, taught, and loved us all. Your love is the reason we are who we are.\n\nThank you for everything, {n}. I love you so much.'],
+    'Mother-in-law': ['Happy Mother’s Day, {n}.\n\nThank you for raising the wonderful person I share my life with, and for welcoming me into your family with so much love.\n\nI wish you a day full of rest, love, and joy.'],
+    'Friend': ['Happy Mother’s Day, friend.\n\nI admire the mom you are: how you give everything for your kids, even when you’re tired and no one is watching.\n\nToday it’s your turn to be celebrated, {n}. You were born a queen.'],
+    'Wife': ['Happy Mother’s Day, my love.\n\nWatching you be a mom is one of the most beautiful things in my life. Our children are lucky to have you, and so am I.\n\nToday everything is for you, {n}. I love you.']
+  } : {
+    'Mamá': ['Mamá, hoy quiero darte las gracias por todo lo que haces sin que nadie lo vea.\n\nPor cada desvelo, cada consejo y cada abrazo que me sostuvo cuando más lo necesitaba.\n\nTodo lo bueno que hay en mí empezó en ti. Feliz Día de las Madres, {n}. Te amo.',
+      'Feliz Día de las Madres, {n}.\n\nTú me enseñaste a amar, a perdonar y a seguir adelante. Eres mi lugar seguro y mi mayor ejemplo.\n\nHoy quiero que descanses, que te consientan y que sientas cuánto te queremos.'],
+    'Abuela': ['Feliz Día de las Madres, abuela.\n\nEres la raíz de nuestra familia: la que crió, enseñó y quiso a todos. Tu amor es la razón de que seamos quienes somos.\n\nGracias por todo, {n}. Te quiero muchísimo.'],
+    'Suegra': ['Feliz Día de las Madres, {n}.\n\nGracias por criar a la persona maravillosa con quien comparto mi vida, y por recibirme en tu familia con tanto cariño.\n\nTe deseo un día lleno de descanso, amor y alegría.'],
+    'Amiga': ['Feliz Día de las Madres, amiga.\n\nAdmiro la mamá que eres: cómo lo das todo por tus hijos, aunque estés cansada y nadie te vea.\n\nHoy te toca a ti que te celebren, {n}. Naciste reina.'],
+    'Esposa': ['Feliz Día de las Madres, mi amor.\n\nVerte ser mamá es una de las cosas más bonitas de mi vida. Nuestros hijos tienen suerte de tenerte, y yo también.\n\nHoy todo es para ti, {n}. Te amo.']
+  }
+};
+let ocasion = '', valesEditados = false;
+if (!NUEVO) {
+  MSJ_OC.amor = JSON.parse(JSON.stringify(MENSAJES));
+  const a = document.querySelector('.arriba');
+  a.querySelector('img').src = '/static/regalo/caja-cumple.webp'; a.querySelector('img').style.width = '170px';
+  a.querySelector('small').textContent = L('Una carta de regalo', 'A gift letter');
+  a.querySelector('h1').textContent = L('Envía un regalo', 'Send a gift');
+  a.querySelector('p').innerHTML = L('Una caja con lazo, regalitos sorpresa, fotos de ustedes<br>y tu carta leída en voz alta.', 'A gift box with a bow, surprise little gifts, your photos<br>and your letter read aloud.');
+  document.title = L('Envía un regalo 🎁 · Nació la Reina', 'Send a gift 🎁 · Nació la Reina');
+  const t = document.createElement('div'); t.className = 'tarjeta';
+  t.innerHTML = `<div class="paso">${L('¿Para qué ocasión?', 'What’s the occasion?')}</div><div class="colores ocs" id="ocs">${Object.keys(OCASIONES).map(k => `<button type="button" data-o="${k}"><img src="/static/regalo/caja-${k}.webp" alt="">${OCASIONES[k]}</button>`).join('')}</div>`;
+  $('formulario').prepend(t);
+  const v = document.createElement('div'); v.className = 'tarjeta';
+  v.innerHTML = `<div class="paso">${L('🎁 Sus 3 regalitos', '🎁 Her 3 little gifts')}</div>
+    <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('De la caja salen 3 regalitos. Ella toca cada uno y descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. She taps each one to discover what you’re giving her. They’re already written; change them if you like.')}</div>
+    ${[0, 1, 2].map(i => `<div style="margin-top:12px"><label style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${L('Regalito ', 'Gift ')}${i + 1}</label><input type="text" class="valeIn" maxlength="60" style="font-size:18px"></div>`).join('')}`;
+  $('mensaje').closest('.tarjeta').after(v);
+  document.querySelectorAll('.valeIn').forEach(x => x.oninput = () => { valesEditados = true; });
+  $('ocs').onclick = e => { const b = e.target.closest('button'); if (b) ponerOcasion(b.dataset.o); };
+}
+function ponerOcasion(oc) {
+  if (oc === ocasion) return;
+  if (editado && !confirm(L('¿Cambiar tu mensaje por uno de esta ocasión?', 'Replace your message with one for this occasion?'))) { editado = true; } else editado = false;
+  ocasion = oc;
+  [...$('ocs').children].forEach(x => x.classList.toggle('on', x.dataset.o === oc));
+  document.querySelector('.arriba img').src = '/static/regalo/caja-' + oc + '.webp';
+  for (const k of Object.keys(MENSAJES)) delete MENSAJES[k]; Object.assign(MENSAJES, MSJ_OC[oc]);
+  if (!MENSAJES[tipo] || oc === 'madres') tipo = Object.keys(MENSAJES)[0];
+  idx = 0;
+  $('chips').innerHTML = Object.keys(MENSAJES).map(k => `<button type="button" data-k="${k}" class="${k === tipo ? 'on' : ''}">${k}</button>`).join('');
+  if (!editado) ponerMensaje();
+  if (!valesEditados) document.querySelectorAll('.valeIn').forEach((x, i) => { x.value = VALES[oc][i]; });
+}
+if (!NUEVO) ponerOcasion((location.search.match(/ocasion=(cumple|madres|amor)/) || [])[1] || 'cumple');
+
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeIn')].map(x => x.value.trim()).filter(Boolean) }; }
 function revisar(d) {
   if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
   if (d.mensaje.length < 20) return L('Escribe tu mensaje 💗', 'Write your message 💗');
@@ -438,10 +513,10 @@ if (q.get('listo')) {
     fetch(`/api/carta/estado?c=${encodeURIComponent(q.get('listo'))}&s=${encodeURIComponent(q.get('s') || '')}`).then(r => r.json()).then(j => {
       if (j.estado === 'pagada' && j.enlace) {
         const cand = NUEVO && $('candado') && $('candado').checked;
-        $('listaTxt').innerHTML = EN ? `Send the link to ${j.para} however you like: WhatsApp, text message, or email.<br>` + (cand ? 'If she opens it before midnight, she’ll see the countdown. At midnight sharp it opens 🥂' : 'When she opens it, she’ll see the envelope with her name.')
-          : `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>` + (cand ? 'Si lo abre antes de las 12, verá la cuenta regresiva. A las 12 en punto se abre 🥂' : 'Cuando lo abra, verá el sobre con su nombre.');
+        $('listaTxt').innerHTML = EN ? `Send the link to ${j.para} however you like: WhatsApp, text message, or email.<br>` + (cand ? 'If she opens it before midnight, she’ll see the countdown. At midnight sharp it opens 🥂' : NUEVO ? 'When she opens it, she’ll see the envelope with her name.' : 'When she opens it, she’ll see a gift box with her name.')
+          : `Mándale el enlace a ${j.para} como prefieras: WhatsApp, mensaje de texto o email.<br>` + (cand ? 'Si lo abre antes de las 12, verá la cuenta regresiva. A las 12 en punto se abre 🥂' : NUEVO ? 'Cuando lo abra, verá el sobre con su nombre.' : 'Cuando lo abra, verá una caja de regalo con su nombre.');
         $('enlace').hidden = false; $('enlace').textContent = j.enlace; $('verla').href = j.enlace;
-        const texto = EN ? `${j.para}, I wrote you a${NUEVO ? ' New Year' : ''} letter ${NUEVO ? '🥂' : '💌'} Open it here: ${j.enlace}` : `${j.para}, te escribí una carta${NUEVO ? ' de Año Nuevo 🥂' : ' 💌'} Ábrela aquí: ${j.enlace}`, asunto = EN ? (NUEVO ? 'I wrote you a New Year letter 🥂' : 'I wrote you a letter 💌') : (NUEVO ? 'Te escribí una carta de Año Nuevo 🥂' : 'Te escribí una carta 💌');
+        const texto = !NUEVO ? L(`${j.para}, te mandé un regalo 🎁 Ábrelo aquí: ${j.enlace}`, `${j.para}, I sent you a gift 🎁 Open it here: ${j.enlace}`) : EN ? `${j.para}, I wrote you a${NUEVO ? ' New Year' : ''} letter ${NUEVO ? '🥂' : '💌'} Open it here: ${j.enlace}` : `${j.para}, te escribí una carta${NUEVO ? ' de Año Nuevo 🥂' : ' 💌'} Ábrela aquí: ${j.enlace}`, asunto = !NUEVO ? L('Te mandé un regalo 🎁', 'I sent you a gift 🎁') : EN ? (NUEVO ? 'I wrote you a New Year letter 🥂' : 'I wrote you a letter 💌') : (NUEVO ? 'Te escribí una carta de Año Nuevo 🥂' : 'Te escribí una carta 💌');
         $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
         $('sms').href = (/iPhone|iPad|Mac/.test(navigator.userAgent) ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(texto);
         $('mail').href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(texto + L('\n\nCon cariño 💗', '\n\nWith love 💗'));
