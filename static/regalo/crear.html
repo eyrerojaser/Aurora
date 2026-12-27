@@ -62,6 +62,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
     <small>De reina a reina</small>
     <h1>Envía una carta</h1>
     <p>Con sobre, sello dorado, fotos de ustedes<br>y un tocadiscos con tu carta en voz alta.</p>
+    <a id="otraTema" href="/carta/ano-nuevo" style="display:inline-block;margin-top:12px;font:600 12px 'CG',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vino);text-decoration:none;border-bottom:1px solid var(--oro2);padding-bottom:2px">✨ Nueva: carta de Año Nuevo</a>
   </div>
 
   <div id="formulario">
@@ -134,6 +135,25 @@ const MENSAJES = {
   ]
 };
 const $ = id => document.getElementById(id);
+const NUEVO = /ano-nuevo/.test(location.pathname);
+if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
+  Object.assign(MENSAJES, {
+    'Mamá': ['Antes de que empiece este año nuevo, quería decirte gracias.\n\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\n\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\n\nBrindo por ti, {n}. Por otro año juntas.',
+      'Otro año más contigo es mi mejor regalo.\n\nQue este año nuevo te devuelva todo el amor que le das a todos. Que descanses, que rías mucho y que nunca te falte nada.\n\nFeliz Año Nuevo, {n}. Te amo.'],
+    'Amiga': ['Se va un año y lo único que tengo claro es que tú fuiste de lo mejor que tuvo.\n\nGracias por las risas, por escucharme y por estar en las buenas y en las malas.\n\nQue este año nuevo sea tu año, {n}: que se te cumpla todo lo que sueñas. Brindo por nosotras.',
+      'Feliz Año Nuevo, {n}.\n\nQue este año te encuentre más fuerte, más feliz y rodeada de gente que te quiera bonito. Y que nuestra amistad siga igual de linda.\n\nAquí estoy, este año y siempre.'],
+    'Hermana': ['Hermana, otro año juntas y no lo cambiaría por nada.\n\nGracias por ser mi cómplice, mi refugio y mi mejor amiga.\n\nQue este año nuevo te traiga todo lo bonito que mereces. Feliz Año Nuevo, {n}.'],
+    'Hija': ['Mi niña, verte crecer es el regalo más grande de mi vida.\n\nQue este año nuevo te traiga valentía para ir por tus sueños y paz para disfrutar el camino.\n\nSiempre voy a estar aquí. Feliz Año Nuevo, {n}. Te amo.'],
+    'Abuela': ['Abuela, gracias por un año más de tu cariño, tus historias y tus abrazos.\n\nQue este año nuevo te llene de salud y alegría. Eres el corazón de nuestra familia.\n\nFeliz Año Nuevo, {n}.'],
+    'Ella misma': ['Este año no fue fácil, pero aquí estás. Lo lograste.\n\nEste año nuevo prométete algo: tratarte con el mismo amor que les das a todos.\n\nQue sea el año en que te eliges a ti. Feliz Año Nuevo, {n}. Naciste reina.']
+  });
+  document.querySelector('.arriba img').src = '/static/regalo/sobre-cerrado-noche.webp';
+  document.querySelector('.arriba small').textContent = 'Feliz Año Nuevo';
+  document.querySelector('.arriba h1').textContent = 'Carta de Año Nuevo'; document.querySelector('.arriba h1').style.color = '#1B2A4A';
+  document.querySelector('.arriba p').innerHTML = 'Sobre azul noche, confeti dorado, globos,<br>fotos de ustedes y tu carta en voz alta.';
+  $('otraTema').href = '/carta'; $('otraTema').textContent = '💌 Ver la carta de siempre';
+  document.title = 'Carta de Año Nuevo 🥂';
+}
 let tipo = 'Amiga', idx = 0, fotos = [], editado = false;
 function texto() { return MENSAJES[tipo][idx % MENSAJES[tipo].length].replaceAll('{n}', $('para').value.trim() || 'reina'); }
 function ponerMensaje() { $('mensaje').value = texto(); editado = false; contar(); }
@@ -171,7 +191,7 @@ $('fotoIn').onchange = async () => {
   $('fotoIn').value = ''; pintarFotos();
 };
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? 'nuevo' : '' }; }
 function revisar(d) {
   if (!d.para) return 'Escribe el nombre de quien la recibe 💗';
   if (d.mensaje.length < 20) return 'Escribe tu mensaje 💗';
@@ -207,7 +227,7 @@ if (q.get('listo')) {
       if (j.estado === 'pagada' && j.enlace) {
         $('listaTxt').innerHTML = `Mándale el enlace a ${j.para} por WhatsApp.<br>Cuando lo abra, verá el sobre con su nombre.`;
         $('enlace').hidden = false; $('enlace').textContent = j.enlace; $('verla').href = j.enlace;
-        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${j.para}, te escribí una carta 💌 Ábrela aquí: ${j.enlace}`);
+        $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${j.para}, te escribí una carta${NUEVO ? ' de Año Nuevo 🥂' : ' 💌'} Ábrela aquí: ${j.enlace}`);
         $('copiar').onclick = () => navigator.clipboard.writeText(j.enlace).then(() => { $('copiar').textContent = '¡Copiado!'; });
       } else if (n++ < 20) setTimeout(mirar, 1500);
       else $('listaTxt').textContent = 'Tu pago está tardando en confirmarse. Recarga esta página en un momento 💗';

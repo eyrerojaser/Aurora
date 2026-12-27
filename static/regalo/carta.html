@@ -138,6 +138,50 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
   .tira .f { flex: none; width: 100%; }
   .col.contira .ramo { left: -22%; right: auto; bottom: -9%; width: 42%; --r: 24deg; }
 }
+
+/* ================= Año Nuevo: azul noche, dorado, blanco y negro ================= */
+.feliz { display: none; text-align: center; width: 100%; }
+.nuevo .feliz { display: block; }
+.feliz small { display: block; font: 600 11px 'CG', serif; letter-spacing: .5em; text-transform: uppercase; color: #E6CB8A; }
+.feliz b { display: block; font: 400 clamp(2.7rem, 12vw, 4.2rem)/1.05 'GV', cursive; font-weight: 400;
+  background: linear-gradient(100deg, #A8823F 0%, #F6E3B0 28%, #C9A35A 50%, #FFF1C9 70%, #A8823F 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: oro 6s linear infinite; }
+.feliz .anio { font: 600 13px 'CG', serif; letter-spacing: .6em; color: #F4EEE2; margin-top: 2px; }
+@keyframes oro { to { background-position: -200% 0; } }
+body.nuevo { background: #0E1830; --vino: #1B2A4A; }
+body.nuevo::before { background: radial-gradient(ellipse at 50% 38%, rgba(70,95,150,.45) 0, rgba(14,24,48,0) 62%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.45) 100%); }
+body.nuevo::after { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1.2px 1.2px at 12% 18%, #F6E3B0 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 64% 72%, #E6CB8A 50%, transparent 51%), radial-gradient(1px 1px at 30% 82%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 88% 52%, #F6E3B0 50%, transparent 51%), radial-gradient(1px 1px at 46% 34%, #fff 50%, transparent 51%);
+  background-size: 340px 340px; animation: titila 4s ease-in-out infinite; }
+@keyframes titila { 50% { opacity: .25; } }
+.nuevo .para small { color: #E6CB8A; }
+.nuevo .para h1 { color: #F4EEE2; }
+.nuevo .toca { color: #D8CFC0; }
+.nuevo .asoma span { color: #1B2A4A; }
+.nuevo .sobre { filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(0 24px 30px rgba(0,0,0,.45)); }
+.nuevo .disco { background: linear-gradient(160deg, #1D2C4E, #101B33); color: #F4EEE2; box-shadow: 0 0 0 1px rgba(230,203,138,.6), 0 16px 28px -14px rgba(0,0,0,.7); }
+.nuevo .disco .et { color: #E6CB8A; } .nuevo .disco .tt { color: #F4EEE2; } .nuevo .disco .t { color: #CFC6B6; }
+.nuevo .disco .caja { fill: #18264A; } .nuevo .disco .plato { fill: #0F1932; } .nuevo .disco .etiq { fill: #1B2A4A; }
+.nuevo .nota { color: #E6CB8A; }
+.nuevo .orn span, .nuevo .orn { color: #B8924E; }
+.nuevo .pie p { color: #D8CFC0; } .nuevo .pie p b { color: #E6CB8A; }
+.nuevo .btn.uno { background: linear-gradient(100deg, #B8924E, #E6CB8A); color: #101B33; }
+.nuevo .btn.dos { color: #E6CB8A; }
+.nuevo .tira::after { color: #1B2A4A; }
+.globos { position: absolute; z-index: 6; left: -21%; bottom: -15%; width: 36%; pointer-events: none; filter: drop-shadow(0 12px 14px rgba(0,0,0,.35)); --r: 8deg; --r0: -10deg; }
+.globos svg { width: 100%; display: block; overflow: visible; animation: mece 5s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes mece { 50% { transform: rotate(3deg) translateY(-4px); } }
+.sube { position: fixed; z-index: 7; pointer-events: none; width: 54px; animation: sube cubic-bezier(.3,.1,.5,1) forwards; }
+.sube svg { width: 100%; overflow: visible; display: block; }
+@keyframes sube { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 12% { opacity: 1; } 100% { opacity: 1; transform: translate(var(--x), -120vh) scale(var(--s)) rotate(var(--g)); } }
+#confeti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
+.chispa { position: fixed; z-index: 1; pointer-events: none; bottom: -10px; color: #E6CB8A; animation: flota linear forwards; opacity: 0; }
+@media (min-width: 900px) {
+  .feliz { grid-column: 1 / -1; grid-row: 1; margin-bottom: 4px; }
+  .nuevo .col { padding-top: 18px; grid-template-columns: 280px min(520px, calc((100dvh - 290px) * 0.72)) 220px; }
+  .nuevo .disco { grid-column: 1; grid-row: 2; } .nuevo .marco { grid-column: 2; grid-row: 2; } .nuevo .tira { grid-row: 2; } .nuevo .pie { grid-row: 3; }
+  .globos { left: auto; right: -50%; bottom: 6%; width: 46%; }
+  .col.contira .globos { right: auto; left: -31%; bottom: -10%; width: 32%; }
+}
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -154,21 +198,23 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
   <div class="toca">Toca el sello para abrirla</div>
 </div>
 
+<canvas id="confeti"></canvas>
 <div class="mesa" id="mesa">
   <div class="col">
+    <div class="feliz cosa" id="feliz"><small>Una carta para recibir el año</small><b>¡Feliz Año Nuevo!</b><div class="anio" id="anio"></div></div>
     <button class="disco cosa" id="disco" type="button" aria-label="Escuchar la carta">
       <svg viewBox="0 0 140 120" aria-hidden="true">
         <defs>
           <linearGradient id="oroD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C7A3A"/><stop offset=".45" stop-color="#E6CB8A"/><stop offset="1" stop-color="#8E6C2E"/></linearGradient>
           <radialGradient id="surco" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#2A1E22"/><stop offset=".31" stop-color="#151012"/><stop offset="1" stop-color="#1E1518"/></radialGradient>
         </defs>
-        <rect x="4" y="8" width="132" height="104" rx="10" fill="#F6E4E4" stroke="url(#oroD)" stroke-width="2"/>
-        <rect x="10" y="14" width="120" height="92" rx="7" fill="#EBD3D5"/>
+        <rect class="caja" x="4" y="8" width="132" height="104" rx="10" fill="#F6E4E4" stroke="url(#oroD)" stroke-width="2"/>
+        <rect class="plato" x="10" y="14" width="120" height="92" rx="7" fill="#EBD3D5"/>
         <g class="vinilo">
           <circle cx="58" cy="60" r="42" fill="url(#surco)"/>
           <g fill="none" stroke="#3A2C30" stroke-width=".6"><circle cx="58" cy="60" r="36"/><circle cx="58" cy="60" r="31"/><circle cx="58" cy="60" r="26"/><circle cx="58" cy="60" r="21"/></g>
           <path d="M30 42 A 34 34 0 0 1 52 27" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/>
-          <circle cx="58" cy="60" r="14" fill="#6E1A33"/><circle cx="58" cy="60" r="14" fill="none" stroke="url(#oroD)" stroke-width="1.2"/>
+          <circle class="etiq" cx="58" cy="60" r="14" fill="#6E1A33"/><circle cx="58" cy="60" r="14" fill="none" stroke="url(#oroD)" stroke-width="1.2"/>
           <path d="M58 66 C 53 62, 51 59, 53 57 C 54.5 55.5, 57 56, 58 58 C 59 56, 61.5 55.5, 63 57 C 65 59, 63 62, 58 66 Z" fill="url(#oroD)"/>
           <circle cx="58" cy="60" r="1.6" fill="#E6CB8A"/>
         </g>
@@ -194,6 +240,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
       </div></div>
       <div class="pola cosa" id="pola" hidden><img alt=""></div>
       <img class="ramo cosa" id="ramo" src="/journal/img/ramo-11.webp" alt="">
+      <div class="globos cosa" id="globos" hidden></div>
     </div>
 
     <div class="tira cosa" id="tira" hidden></div>
@@ -213,7 +260,17 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hoy = () => { const h = new Date(); return `${h.getDate()} de ${MESES[h.getMonth()]} de ${h.getFullYear()}`; };
 let VOZ = '/api/carta/' + encodeURIComponent(CODIGO) + '/voz.mp3';
+let NUEVO = false;   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
+function temaNuevo() {
+  NUEVO = true; document.body.classList.add('nuevo');
+  document.querySelectorAll('.sobre img').forEach(i => { i.src = i.src.replace(/sobre-(atras|frente|solapa-dorso|solapa)\.webp/, 'sobre-$1-noche.webp'); });
+  const h = new Date(); $('anio').textContent = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
+  $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS();
+  document.querySelector('.para small').textContent = 'Feliz Año Nuevo';
+  const env = document.querySelector('.btn.dos[href="/carta"]'); if (env) env.href = '/carta/ano-nuevo';
+}
 function llenar(c) {
+  if (c.tema === 'nuevo') temaNuevo();
   $('titulo').textContent = c.para + ', tienes una carta';
   $('asomaPara').textContent = 'Para ' + c.para;
   $('fecha').textContent = c.fecha; $('querida').textContent = 'Querida ' + c.para + ',';
@@ -227,6 +284,12 @@ function llenar(c) {
   }
 }
 function cargar() {
+  if (EJEMPLO && /ano-nuevo/.test(location.pathname)) {
+    VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo';
+    llenar({ tema: 'nuevo', para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
+      mensaje: 'Antes de que empiece este año nuevo, quería decirte gracias.\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\nBrindo por ti, mamá. Por otro año juntas.' });
+    return;
+  }
   if (EJEMPLO) {
     VOZ = '/api/regalo/demo-voz.mp3';
     llenar({ para: 'María', de: 'Ana', fecha: hoy(), fotosUrls: ['/journal/img/ramo-5.webp'],
@@ -246,7 +309,6 @@ function cargar() {
     document.body.innerHTML = '<div class="noesta"><div><b>Esta carta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
   });
 }
-cargar();
 
 // si el mensaje es largo, la letra se achica un poquito para que la firma siempre quepa
 function ajustar() {
@@ -275,6 +337,63 @@ function corazonesQueFlotan() {   // de vez en cuando sube un corazoncito por de
   document.body.appendChild(d); setTimeout(() => d.remove(), 16000);
 }
 
+// ---------- Año Nuevo: globos de foil y confeti ----------
+const FOIL = { oro: ['#FFF3CF', '#E6CB8A', '#A8823F', '#6E5320'], blanco: ['#FFFFFF', '#F2EEE6', '#CFC8BC', '#8E877C'], negro: ['#6A6A72', '#2A2A30', '#111114', '#000'], azul: ['#8FA4D6', '#2E4378', '#1B2A4A', '#0B1428'] };
+let ng = 0;
+function globo(col, cx, cy, r, cuerda) {
+  const g = 'gl' + (ng++), c = FOIL[col];
+  return `<defs><radialGradient id="${g}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset=".8" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient></defs>
+    ${cuerda ? `<path d="M${cx} ${cy + r * 1.18} C ${cx - 6} ${cy + r * 1.6}, ${cuerda[0] + 6} ${cuerda[1] - 30}, ${cuerda[0]} ${cuerda[1]}" stroke="#C9A35A" stroke-width="1.2" fill="none"/>` : ''}
+    <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * 1.15}" fill="url(#${g})"/>
+    <path d="M${cx - 4} ${cy + r * 1.13} L ${cx + 4} ${cy + r * 1.13} L ${cx} ${cy + r * 1.24} Z" fill="${c[2]}"/>
+    <ellipse cx="${cx - r * .38}" cy="${cy - r * .45}" rx="${r * .16}" ry="${r * .28}" fill="#fff" opacity=".55" transform="rotate(-25 ${cx - r * .38} ${cy - r * .45})"/>`;
+}
+function RAMO_GLOBOS() {   // el ramito de globos atado con un lazo dorado, junto a la carta
+  const nudo = [100, 250];
+  return `<svg viewBox="0 0 200 270">${globo('azul', 62, 92, 40, nudo)}${globo('blanco', 138, 84, 38, nudo)}${globo('negro', 100, 132, 34, nudo)}${globo('oro', 96, 48, 40, nudo)}
+    <path d="M100 250 c -16 -4 -22 6 -14 10 c 6 3 12 -4 14 -10 c 2 6 8 13 14 10 c 8 -4 2 -14 -14 -10 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width=".8"/>
+    <path d="M100 252 l -10 18 M100 252 l 9 17" stroke="#C9A35A" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function globosQueSuben(x, y, n) {
+  const cols = ['oro', 'blanco', 'negro', 'azul', 'oro'];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'sube';
+    d.innerHTML = `<svg viewBox="0 0 60 120">${globo(cols[i % 5], 30, 34, 24, [30 + (Math.random() - .5) * 20, 118])}</svg>`;
+    d.style.cssText = `left:${x - 27 + (Math.random() - .5) * 120}px;top:${y - 40}px;width:${40 + Math.random() * 30}px;--x:${(Math.random() - .5) * 260}px;--s:${.9 + Math.random() * .5};--g:${(Math.random() - .5) * 30}deg;animation-duration:${5 + Math.random() * 3}s;animation-delay:${i * .12}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+  }
+}
+function confeti(x, y) {   // ¡fum! una explosión de confeti dorado, blanco, negro y azul
+  const cv = $('confeti'), k = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; k.scale(dpr, dpr);
+  const COL = ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#111114', '#1B2A4A', '#B8924E'];
+  const P = [];
+  for (let i = 0; i < 220; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 6 + Math.random() * 13;
+    P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 4 + Math.random() * 7, h: 6 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: COL[i % COL.length], t: Math.random() < .25 ? 'c' : Math.random() < .2 ? 's' : 'r', f: Math.random() * 6 });
+  }
+  let t0 = performance.now();
+  (function paso(t) {
+    const dt = Math.min(2, (t - t0) / 16.7); t0 = t; k.clearRect(0, 0, innerWidth, innerHeight); let vivos = 0;
+    for (const p of P) {
+      p.vy += .22 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.f += .15 * dt;
+      if (p.y > innerHeight + 30) continue; vivos++;
+      k.save(); k.translate(p.x, p.y); k.rotate(p.r); k.fillStyle = p.c;
+      if (p.t === 'c') { k.beginPath(); k.arc(0, 0, p.w / 2.2, 0, 7); k.fill(); }
+      else if (p.t === 's') { k.strokeStyle = p.c; k.lineWidth = 2.2; k.beginPath(); k.moveTo(-8, 0); k.bezierCurveTo(-3, -7, 3, 7, 8, 0); k.stroke(); }
+      else { k.scale(1, Math.cos(p.f)); k.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      k.restore();
+    }
+    if (vivos) requestAnimationFrame(paso); else k.clearRect(0, 0, innerWidth, innerHeight);
+  })(t0);
+}
+function chispas() {   // destellos dorados que suben suavecito por detrás
+  const d = document.createElement('div'); d.className = 'chispa'; d.textContent = ['✦', '✧', '·', '✦'][Math.floor(Math.random() * 4)];
+  d.style.cssText = `left:${5 + Math.random() * 90}vw;--x:${(Math.random() - .5) * 80}px;--g:${(Math.random() - .5) * 180}deg;animation-duration:${8 + Math.random() * 6}s;font-size:${10 + Math.random() * 12}px`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
+}
+
 // ---------- abrir: del sobre salen los corazones, el tocadiscos, la foto, el ramo y la carta ----------
 const sobre = $('sobre'), hoja = $('hoja');
 function sale(el, desde, retraso) {
@@ -290,15 +409,17 @@ function desplegar() {
   hoja.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
   $('escena').classList.add('fuera');
-  sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); sale($('ramo'), boca, .8); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
+  if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); } else sale($('ramo'), boca, .8);
+  sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); });
-  setInterval(corazonesQueFlotan, 1800);
+  setInterval(NUEVO ? chispas : corazonesQueFlotan, NUEVO ? 900 : 1800);
 }
 sobre.onclick = () => {
   if (sobre.classList.contains('abierto')) return;
   sobre.classList.add('abierto'); document.querySelector('.para').style.opacity = 0;
   const s = sobre.getBoundingClientRect();
-  setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300);
+  if (NUEVO) { setTimeout(() => confeti(s.left + s.width / 2, s.top + s.height * .3), 1300); setTimeout(() => globosQueSuben(s.left + s.width / 2, s.top + s.height * .3, 9), 1450); }
+  else setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300);
   setTimeout(desplegar, 2900);
   if (CODIGO && !PREVIA && !EJEMPLO) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 };
@@ -327,6 +448,7 @@ disco.onclick = () => {
     clearInterval(notas); notas = setInterval(nota, 650);
   } else { audio.pause(); parar(); }
 };
+cargar();   // al final, cuando todo lo de arriba ya existe
 </script>
 </body>
 </html>

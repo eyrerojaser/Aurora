@@ -3322,6 +3322,10 @@ REGALO_DEMO_TEXTO = ('Querida María. Hay personas que llegan a nuestra vida y l
     'Admiro cómo cuidas a los que amas, y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: '
     'descansar, que te abracen, que te celebren. Naciste reina, María. No por lo que tienes, sino por quien eres. '
     'Gracias por existir en mi vida. Aquí estoy, siempre. Con todo mi cariño, Ana.')
+REGALO_DEMO_NUEVO = ('Querida Mamá. Antes de que empiece este año nuevo, quería decirte gracias. '
+    'Gracias por cada abrazo, cada consejo, y cada vez que creíste en mí cuando yo no podía. '
+    'Que este año te traiga paz, salud, y muchos momentos solo para ti. Te lo mereces todo. '
+    'Brindo por ti, mamá. Por otro año juntas. Con todo mi cariño, Sofía.')
 
 @app.route('/api/regalo/demo-voz.mp3', methods=['GET'])
 @limiter.limit("60 per hour")
@@ -3331,13 +3335,14 @@ def regalo_demo_voz():
         cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
         fv = cur.fetchone(); voz = (fv[0] if fv else '') or ''
         if not voz: return jsonify({'error': 'Sin voz'}), 404
-        clave = f'regalo-demo-1|{voz}'
+        nuevo = request.args.get('tema') == 'nuevo'
+        clave = f'regalo-demo-{"nuevo" if nuevo else "1"}|{voz}'
         cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
         a = cur.fetchone()
         if a: datos = bytes(a[0])
         else:
             if not ELEVEN_KEY(): return jsonify({'error': 'Sin clave'}), 404
-            st, datos = _eleven_hablar(voz, REGALO_DEMO_TEXTO)
+            st, datos = _eleven_hablar(voz, REGALO_DEMO_NUEVO if nuevo else REGALO_DEMO_TEXTO)
             if st != 200: return jsonify({'error': 'No se pudo'}), 502
             cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
             conn.commit()

@@ -36,6 +36,7 @@ CREATE INDEX IF NOT EXISTS cartas_regalo_sesion ON cartas_regalo (stripe_session
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto2 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto3 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto4 BYTEA;
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS tema VARCHAR(16) NOT NULL DEFAULT '';
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -56,8 +57,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_crear_pagina():
         return send_from_directory('static/regalo', 'crear.html')
 
+    @app.route('/carta/ano-nuevo')
+    def carta_crear_nuevo_pagina():
+        return send_from_directory('static/regalo', 'crear.html')
+
     @app.route('/ejemplo')
     @app.route('/carta/ejemplo')
+    @app.route('/carta/ano-nuevo/ejemplo')
     def carta_ejemplo_pagina():
         return send_from_directory('static/regalo', 'carta.html')
 
@@ -84,6 +90,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             if len(b) > MAX_FOTO: return jsonify({'error': 'Una foto es muy grande. Prueba con otra.'}), 400
             fotos.append(b); mime = mime or m.group(1)
         fotos += [None] * (4 - len(fotos))
+        tema = 'nuevo' if d.get('tema') == 'nuevo' else ''
         if not stripe.api_key:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         codigo = secrets.token_urlsafe(9)
@@ -91,15 +98,15 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime))
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                        (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema))
             conn.commit()
             base = base_url()
             ses = stripe.checkout.Session.create(
                 mode='payment',
                 line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_CENTS(),
-                             'product_data': {'name': f'Carta para {para} 💌', 'description': 'Una carta con sobre, sello y voz, de Nació la Reina'}}, 'quantity': 1}],
-                success_url=f'{base}/carta?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
+                             'product_data': {'name': (f'Carta de Año Nuevo para {para} 🥂' if tema else f'Carta para {para} 💌'), 'description': 'Una carta con sobre, sello y voz, de Nació la Reina'}}, 'quantity': 1}],
+                success_url=f'{base}/carta{"/ano-nuevo" if tema else ""}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
                 cancel_url=f'{base}/carta',
                 metadata={'carta': codigo}, payment_intent_data={'metadata': {'carta': codigo}})
             cur.execute('UPDATE cartas_regalo SET stripe_session_id = %s WHERE codigo = %s', (ses.id, codigo)); conn.commit()
@@ -154,13 +161,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'],
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '',
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
