@@ -15,18 +15,28 @@
 :root { --vino: #6E1A33; --oro: #7E5C22; --oro2: #B8924E; --tinta: #241418; --gris: #4A3A36; --cuero: #8A4E2B; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
-body { font-family: 'CG', Georgia, serif; color: var(--tinta); overflow: hidden; min-height: 100dvh; background: #ECE5DB url('/static/regalo/lino.webp') repeat; background-size: 256px; }
-body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 42%, rgba(255,252,246,.6) 0, rgba(255,252,246,0) 60%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(70,45,35,.16) 100%); }
+body { font-family: 'CG', Georgia, serif; color: var(--tinta); overflow: hidden; min-height: 100dvh;
+  background: linear-gradient(180deg, #F4C9D3 0%, #F9DAD6 28%, #FCE7D9 55%, #FFF1E2 78%, #F8E4D3 100%); }
+/* un cielo de atardecer en acuarela: nubes que pasan despacio y destellos dorados */
+.cielo { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.cielo i { position: absolute; border-radius: 50%; filter: blur(18px); opacity: .75; animation: nube linear infinite; }
+.cielo i::before, .cielo i::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+.cielo i::before { width: 70%; height: 120%; left: 12%; top: -45%; } .cielo i::after { width: 50%; height: 90%; left: 45%; top: -25%; }
+@keyframes nube { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+.cielo b { position: absolute; color: #D9AE5C; font-size: 12px; animation: titila 3s ease-in-out infinite; font-weight: 400; }
+@keyframes titila { 50% { opacity: .2; transform: scale(.7); } }
+.cielo .sol { position: absolute; left: 50%; top: 34%; width: 120vmax; height: 120vmax; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,246,225,.9) 0, rgba(255,232,205,.5) 18%, rgba(255,220,200,0) 45%); }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: url('/static/regalo/lino.webp') repeat; background-size: 256px; opacity: .18; mix-blend-mode: multiply; }
 svg { display: block; overflow: visible; }
 
 /* ---------- la maleta ---------- */
 .escena { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 5; transition: opacity 1s ease; }
 .para { text-align: center; margin-bottom: 4px; transition: opacity .8s ease; position: relative; z-index: 2; }
-.para small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: var(--oro); }
+.para small { display: block; font: 600 13px 'CG', serif; letter-spacing: .38em; text-transform: uppercase; color: #4A2A10; }
 .para h1 { font: 400 clamp(2.2rem, 9.4vw, 3.1rem)/1.1 'GV', cursive; color: var(--vino); margin-top: 8px; }
-.toca { margin-top: 18px; font: italic 600 17px 'CG', serif; color: var(--gris); animation: late 3s ease-in-out infinite; transition: opacity .6s; text-align: center; }
-@keyframes late { 50% { opacity: .45; } }
+.toca { margin-top: 18px; font: italic 600 19px 'CG', serif; color: #2E1A1E; animation: late 3s ease-in-out infinite; transition: opacity .6s; text-align: center; }
+@keyframes late { 50% { opacity: .7; } }
 .maleta { position: relative; width: min(360px, 88vw); aspect-ratio: 1340 / 1031; cursor: pointer; perspective: 1400px;
   filter: drop-shadow(0 2px 2px rgba(60,30,15,.25)) drop-shadow(0 22px 26px rgba(60,30,20,.3)); }
 .maleta > * { position: absolute; left: 0; width: 100%; }
@@ -61,9 +71,9 @@ svg { display: block; overflow: visible; }
 .cosa.sale { animation: sale 1.1s cubic-bezier(.2,.9,.3,1.12) forwards; }
 @keyframes sale { from { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.15) rotate(-25deg); } 25% { opacity: 1; } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
 .cab { text-align: center; }
-.cab small { display: block; font: 600 11px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: var(--oro); }
+.cab small { display: block; font: 600 13px 'CG', serif; letter-spacing: .38em; text-transform: uppercase; color: #4A2A10; }
 .cab h2 { font: 400 clamp(2.3rem, 10vw, 3.2rem)/1.08 'GV', cursive; color: var(--vino); margin-top: 6px; }
-.cab p { font: italic 600 17px 'CG', serif; color: var(--gris); margin-top: 4px; }
+.cab p { font: italic 600 18px 'CG', serif; color: #2E1A1E; margin-top: 4px; }
 .mini { width: 170px; margin: 14px 0 6px; aspect-ratio: 1340 / 1031; position: relative; filter: drop-shadow(0 12px 14px rgba(60,30,20,.3)); }
 .mini > * { position: absolute; left: 0; width: 100%; }
 .suenos { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; width: 100%; margin-top: 18px; }
@@ -74,7 +84,7 @@ svg { display: block; overflow: visible; }
 .sueno .obj .pol { width: 84px; background: #FFFEFB; padding: 5px 5px 14px; box-shadow: 0 8px 12px -4px rgba(60,30,20,.35); transform: rotate(-4deg); }
 .sueno .obj .pol div { width: 100%; aspect-ratio: 1; background: #F4ECE2 center / cover; }
 /* la etiqueta de viaje con la frase */
-.tag { position: relative; margin-top: -4px; width: 100%; background: #FBF5EA url('/static/regalo/papel.webp?v=2') center / cover; padding: 14px 12px 12px; text-align: center;
+.tag { position: relative; margin-top: -4px; filter: drop-shadow(0 8px 12px rgba(120,50,60,.22)); width: 100%; background: #FBF5EA url('/static/regalo/papel.webp?v=2') center / cover; padding: 14px 12px 12px; text-align: center;
   clip-path: polygon(12% 0, 88% 0, 100% 14%, 100% 100%, 0 100%, 0 14%); box-shadow: 0 1px 0 rgba(0,0,0,.04); filter: drop-shadow(0 8px 10px rgba(60,30,20,.18)); }
 .tag::before { content: ''; position: absolute; top: 6px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #E9DFCF; box-shadow: inset 0 0 0 1.5px var(--oro2); }
 .tag b { display: block; font: 600 10.5px 'CG', serif; letter-spacing: .28em; text-transform: uppercase; color: var(--oro); margin-top: 6px; }
@@ -112,7 +122,7 @@ svg { display: block; overflow: visible; }
 .btn { border: 0; padding: 12px 16px; white-space: nowrap; font: 600 12px 'CG', serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; text-decoration: none; border-radius: 2px; }
 .btn.uno { background: var(--vino); color: #F7EEE4; box-shadow: 0 8px 18px -8px rgba(80,15,35,.6); }
 .btn.dos { background: transparent; color: var(--vino); box-shadow: inset 0 0 0 1px var(--oro2); }
-.flota { position: fixed; z-index: 1; pointer-events: none; bottom: -20px; color: #C9A35A; animation: flota linear forwards; opacity: 0; }
+.flota { position: fixed; z-index: 1; pointer-events: none; bottom: -20px; color: #C98A5A; animation: flota linear forwards; opacity: 0; }
 @keyframes flota { 10% { opacity: .7; } 90% { opacity: .5; } to { opacity: 0; transform: translate(var(--x), -110vh) rotate(var(--g)); } }
 .noesta { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; font: italic 500 20px/1.5 'CG', serif; color: var(--gris); }
 .noesta b { display: block; font: 400 2.6rem 'GV', cursive; color: var(--vino); margin-bottom: 8px; }
@@ -127,7 +137,7 @@ svg { display: block; overflow: visible; }
 @keyframes rayos { to { transform: rotate(360deg); } }
 .abierta .tesoro { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cerrando .tesoro { opacity: 0; transition: opacity .6s; }
-.guardados { text-align: center; font: italic 600 16px 'CG', serif; color: var(--gris); margin-top: 4px; }
+.guardados { text-align: center; font: italic 600 17px 'CG', serif; color: #2E1A1E; margin-top: 4px; }
 .reabrir { margin-top: 10px; border: 0; background: none; color: var(--vino); font: 600 12px 'CG', serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: 8px 14px; box-shadow: inset 0 0 0 1px var(--oro2); border-radius: 2px; }
 .show .obj { height: 130px; display: flex; align-items: flex-end; justify-content: center; }
 .show .obj svg { height: 100%; width: auto; filter: drop-shadow(0 10px 10px rgba(60,30,20,.3)); }
@@ -136,9 +146,9 @@ svg { display: block; overflow: visible; }
 .show .tag { margin-top: -2px; } .show .tag span { font-size: 20px; } .show .tag b { font-size: 11.5px; }
 @keyframes show { 0% { opacity: 0; transform: translateY(var(--dy)) scale(.15) rotate(-12deg); } 22% { opacity: 1; transform: translateY(0) scale(1.04) rotate(2deg); } 30% { transform: scale(1) rotate(0); }
   80% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: translateY(-40px) scale(.9); } }
-.saltar { position: fixed; z-index: 9; bottom: 22px; left: 0; right: 0; text-align: center; font: italic 600 15px 'CG', serif; color: var(--gris); opacity: 0; transition: opacity .5s; pointer-events: none; }
-.saltar.ver { opacity: .8; }
-.cuenta-s { position: fixed; z-index: 9; top: 16px; left: 0; right: 0; text-align: center; font: 600 11px 'CG', serif; letter-spacing: .35em; text-transform: uppercase; color: var(--oro); opacity: 0; transition: opacity .4s; }
+.saltar { position: fixed; z-index: 9; bottom: 22px; left: 0; right: 0; text-align: center; font: italic 600 17px 'CG', serif; color: #2E1A1E; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.saltar.ver { opacity: 1; }
+.cuenta-s { position: fixed; z-index: 9; top: 16px; left: 0; right: 0; text-align: center; font: 600 12px 'CG', serif; letter-spacing: .35em; text-transform: uppercase; color: #4A2A10; opacity: 0; transition: opacity .4s; }
 .cuenta-s.ver { opacity: 1; }
 /* el avioncito con su cinta */
 .avion { position: fixed; z-index: 7; top: 9%; left: 0; width: 280px; pointer-events: none; animation: vuela 6s linear forwards; }
@@ -159,6 +169,16 @@ svg { display: block; overflow: visible; }
 </style>
 </head>
 <body>
+<div class="cielo" aria-hidden="true"><div class="sol"></div>
+  <i style="top:9%;width:180px;height:46px;background:#fff;animation-duration:70s;animation-delay:-20s"></i>
+  <i style="top:20%;width:240px;height:60px;background:#FFF6F0;animation-duration:95s;animation-delay:-60s"></i>
+  <i style="top:4%;width:140px;height:36px;background:#FFEFF2;animation-duration:80s;animation-delay:-45s"></i>
+  <i style="top:66%;width:260px;height:64px;background:#FFF8F1;animation-duration:110s;animation-delay:-30s;opacity:.55"></i>
+  <i style="top:82%;width:200px;height:50px;background:#FFFFFF;animation-duration:90s;animation-delay:-75s;opacity:.5"></i>
+  <b style="left:12%;top:14%">✦</b><b style="left:84%;top:10%;animation-delay:-1s">✧</b><b style="left:70%;top:28%;animation-delay:-2s;font-size:9px">✦</b>
+  <b style="left:22%;top:36%;animation-delay:-.5s;font-size:9px">✧</b><b style="left:90%;top:46%;animation-delay:-1.6s">✦</b><b style="left:6%;top:58%;animation-delay:-2.4s">✧</b>
+  <b style="left:80%;top:74%;animation-delay:-.8s;font-size:10px">✦</b><b style="left:30%;top:88%;animation-delay:-1.9s">✧</b>
+</div>
 <div class="escena" id="escena">
   <div class="para"><small>Un regalo para ti</small><h1 id="titulo">Una maleta llena de sueños</h1></div>
   <div class="maleta" id="maleta" role="button" aria-label="Abrir la maleta"></div>
