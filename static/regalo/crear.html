@@ -573,7 +573,7 @@ $('pagar').onclick = async () => {
   const d = datos(), e = revisar(d); $('err').textContent = e; if (e) return;
   if (rec && rec.state === 'recording') { $('err').textContent = L('Primero detén la grabación 💗', 'Stop the recording first 💗'); return; }
   if (grab) { $('pagar').textContent = L('Subiendo tu grabación…', 'Uploading your recording…'); d.grabacion = { tipo: grabTipo, datos: await leerArchivo(grab) }; }
-  $('pagar').disabled = true; $('pagar').textContent = 'Abriendo el pago…';
+  $('pagar').disabled = true; $('pagar').textContent = (window.DUENA ? L('Guardando…', 'Saving…') : L('Abriendo el pago…', 'Opening checkout…'));
   try {
     const r = await fetch('/api/carta/crear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
     const j = await r.json();
@@ -581,20 +581,20 @@ $('pagar').onclick = async () => {
     if (j.listo) { location.href = j.pagina + '?listo=' + encodeURIComponent(j.listo); return; }
     $('err').textContent = j.error || 'No se pudo abrir el pago.';
   } catch (_) { $('err').textContent = L('Sin conexión. Inténtalo otra vez.', 'No connection. Please try again.'); }
-  $('pagar').disabled = false; $('pagar').textContent = L('Enviar mi carta', 'Send my letter');
+  $('pagar').disabled = false; $('pagar').textContent = window.DUENA ? L('💾 Guardar mi carta', '💾 Save my letter') : L('Enviar mi carta', 'Send my letter');
 };
 
 // después de pagar: mostrar el enlace para enviarla
 // la dueña (con sesión de admin abierta) crea gratis: se le avisa arriba
 fetch('/api/carta/duena').then(r => r.json()).then(j => {
   if (j.duena && new URLSearchParams(location.search).get('listo')) {   // la dueña: su carta queda guardada para enviarla otro día
-    const a = document.createElement('a'); a.className = 'btn dos'; a.href = '/mis-cartas'; a.textContent = L('📂 Queda guardada en Mis cartas: envíala el día que quieras', '📂 Saved in My letters: send it whenever you want'); $('lista').appendChild(a); }
+    const a = document.createElement('a'); a.className = 'btn dos'; a.href = '/mis-cartas'; a.textContent = L('📂 Queda guardada en Mis cartas: envíala el día que quieras', '📂 Saved in My letters: send it whenever you want'); $('lista').appendChild(a); const h = document.querySelector('#lista h2'); if (h) h.textContent = L('¡Guardada! 👑', 'Saved! 👑'); }
   if (!j.duena || new URLSearchParams(location.search).get('listo')) return;
   const b = document.createElement('div'); b.textContent = L('👑 Modo dueña: esta la creas gratis, sin pagar', '👑 Owner mode: this one is free');
   const mc = document.createElement('a'); mc.href = '/mis-cartas'; mc.textContent = L(' · 📂 Mis cartas', ' · 📂 My letters'); mc.style.cssText = 'color:#F6E3B0;text-decoration:underline;margin-left:6px'; b.appendChild(mc);
   b.style.cssText = "position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:#6E1A33;color:#F7EEE4;font:600 15px 'Lora',serif;letter-spacing:.04em";
   document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
-  $('pagar').textContent = L('Crear mi carta', 'Create my letter');
+  $('pagar').textContent = L('💾 Guardar mi carta', '💾 Save my letter');
   window.DUENA = true;
 }).catch(() => {});
 
