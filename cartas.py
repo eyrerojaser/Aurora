@@ -47,6 +47,8 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS suenos TEXT;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_mime VARCHAR(60);
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS grabacion_tipo VARCHAR(8);
+-- Año Nuevo: la carta no se abre hasta las 12 de la noche del 31 (en la hora de quien la recibe)
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS abre_ano INT;
 '''
 
 _CODIGO = re.compile(r'^[A-Za-z0-9_-]{8,24}$')
@@ -148,6 +150,8 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             grab = base64.b64decode(m.group(2)); grab_mime = m.group(1)
             if len(grab) > (MAX_VIDEO if grab_tipo == 'video' else MAX_VOZ):
                 return jsonify({'error': 'La grabación es muy larga. Grábala un poquito más corta.'}), 400
+        hoy = datetime.utcnow()
+        abre_ano = hoy.year + 1 if tema.startswith('nuevo') and d.get('candado') and hoy.month == 12 else None
         if not stripe.api_key:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
         codigo = secrets.token_urlsafe(9)
@@ -155,9 +159,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                         (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None,
-                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo))
+                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano))
             conn.commit()
             base = base_url()
             ses = stripe.checkout.Session.create(
@@ -219,13 +223,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '',
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'],
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()

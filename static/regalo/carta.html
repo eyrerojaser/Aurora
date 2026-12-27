@@ -273,6 +273,20 @@ body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(1
 .musica.ver { display: flex; }
 .musica.suena::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(230,203,138,.5); animation: onda 1.6s ease-out infinite; }
 @keyframes onda { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+
+/* Año Nuevo con candado: no se abre hasta las 12 de la noche */
+.candado { position: absolute; z-index: 9; left: 50%; top: 61%; width: 21%; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); transition: transform .8s cubic-bezier(.5,0,.7,.4), opacity .8s; pointer-events: none; }
+.candado.cae { transform: translate(-50%, 160%) rotate(25deg); opacity: 0; }
+.sobre.cerrada { animation: none; }
+.sobre.sacude { animation: sacudeS .5s ease; }
+@keyframes sacudeS { 20% { transform: rotate(-3deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(1deg); } }
+.reloj { margin-top: 26px; text-align: center; }
+.reloj small { display: block; font: 600 12px 'CG', serif; letter-spacing: .32em; text-transform: uppercase; color: #E6CB8A; }
+.reloj .cifras { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.reloj .cifras div { min-width: 62px; padding: 8px 6px 6px; border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(230,203,138,.55); }
+.reloj .cifras b { display: block; font: 600 30px/1 'CG', serif; color: #F6E3B0; font-variant-numeric: tabular-nums lining-nums; }
+.reloj .cifras span { display: block; font: 600 10px 'CG', serif; letter-spacing: .18em; text-transform: uppercase; color: #D8CFC0; margin-top: 4px; }
+.reloj p { font: italic 600 16px 'CG', serif; color: #F4EEE2; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -298,6 +312,9 @@ body.nuevo.rojo::before { background: radial-gradient(ellipse at 50% 38%, rgba(1
     <div class="lacre"><img class="izq" src="/static/regalo/sobre-lacre.webp" alt=""><img class="der" src="/static/regalo/sobre-lacre.webp" alt=""></div>
   </div>
   <div class="toca">Toca el sello para abrirla</div>
+  <div class="reloj" id="reloj" hidden><small>Tu carta se abre a las 12 de la noche</small>
+    <div class="cifras"><div><b id="rD">0</b><span>días</span></div><div><b id="rH">00</b><span>horas</span></div><div><b id="rM">00</b><span>min</span></div><div><b id="rS">00</b><span>seg</span></div></div>
+    <p>Guárdala. A las 12 en punto se abre el candado ✨</p></div>
 </div>
 
 <button class="musica" id="musica" type="button" aria-label="Música">♫</button>
@@ -411,7 +428,8 @@ function chispaEn(x, y) {
   document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
 }
 function llenar(c) {
-  if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); }
+  if ((c.tema || '').startsWith('nuevo')) { temaNuevo(c.tema === 'nuevo-rojo'); uvas(c.suenos); c.fecha = '1 de enero de ' + $('anio').textContent; }
+  if (c.abre && !PREVIA) ponerCandado(+c.abre);
   if (c.grabacionUrl && c.grabacion === 'video') {   // un video de la familia: va en lugar del tocadiscos
     $('video').hidden = false; $('disco').remove(); $('vid').src = c.grabacionUrl;
   } else if (c.grabacionUrl && c.grabacion === 'voz') {
@@ -432,7 +450,7 @@ function llenar(c) {
 function cargar() {
   if (EJEMPLO && /ano-nuevo/.test(location.pathname)) {
     VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo';
-    llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
+    llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', abre: /candado=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0, para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
       mensaje: 'Antes de que empiece este año nuevo, quería decirte gracias.\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\nBrindo por ti, mamá. Por otro año juntas.' });
     return;
   }
@@ -608,8 +626,35 @@ function desplegar() {
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
   setInterval(NUEVO ? chispas : corazonesQueFlotan, NUEVO ? 900 : 1800);
 }
+
+// ---------- el candado: la carta de Año Nuevo no se abre hasta las 12 de la noche (hora de su teléfono) ----------
+let CERRADA = false;
+function ponerCandado(ano) {
+  const meta = new Date(ano, 0, 1, 0, 0, 0);
+  if (Date.now() >= meta) return;
+  CERRADA = true; sobre.classList.add('cerrada');
+  const c = document.createElement('div'); c.className = 'candado'; c.id = 'candado';
+  c.innerHTML = `<svg viewBox="0 0 60 70"><defs><linearGradient id="cdo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6C2E"/><stop offset=".45" stop-color="#FFF0C4"/><stop offset="1" stop-color="#7A5A22"/></linearGradient></defs>
+    <path d="M16 30 V 20 C 16 6, 44 6, 44 20 V 30" fill="none" stroke="url(#cdo)" stroke-width="6"/><rect x="6" y="28" width="48" height="38" rx="7" fill="url(#cdo)" stroke="#6E5320"/>
+    <path d="M30 55 c -7 -6 -10 -10 -7 -14 c 2 -3 5 -2 7 1 c 2 -3 5 -4 7 -1 c 3 4 0 8 -7 14 z" fill="#6E1A33"/></svg>`;
+  sobre.appendChild(c);
+  document.querySelector('.toca').hidden = true; $('reloj').hidden = false;
+  document.querySelector('.para small').textContent = 'Una carta para recibir el año';
+  const dos = n => String(n).padStart(2, '0');
+  (function tic() {
+    const r = Math.max(0, meta - Date.now()), d = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, sg = Math.floor(r / 1e3) % 60;
+    $('rD').textContent = d; $('rH').textContent = dos(h); $('rM').textContent = dos(m); $('rS').textContent = dos(sg);
+    if (r > 0) return setTimeout(tic, 1000);
+    // ¡son las 12! se cae el candado y ya se puede abrir
+    CERRADA = false; c.classList.add('cae'); setTimeout(() => c.remove(), 900);
+    $('reloj').querySelector('small').textContent = '¡Ya es Año Nuevo!'; $('reloj').querySelector('p').textContent = 'Toca el sello para abrir tu carta 💛';
+    sobre.classList.remove('cerrada');
+  })();
+}
 sobre.onclick = () => {
+  if (CERRADA) { sobre.classList.remove('sacude'); void sobre.offsetWidth; sobre.classList.add('sacude'); return; }
   if (sobre.classList.contains('abierto')) return;
+  $('reloj').hidden = true;
   sobre.classList.add('abierto'); document.querySelector('.para').style.opacity = 0;
   const s = sobre.getBoundingClientRect();
   if (NUEVO) {
