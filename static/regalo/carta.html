@@ -101,6 +101,11 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
 /* la foto que salió del sobre, sobre la esquina de la carta */
 .pola { position: absolute; z-index: 5; top: -14px; right: -12px; width: 31%; background: #FFFEFB; padding: 2.2% 2.2% 7%; box-shadow: 0 10px 18px -6px rgba(60,30,30,.4); --r: 6deg; }
 .pola img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #F4ECE2; }
+/* con 2 a 4 fotos: una tira de fotos de cabina */
+.tira { display: flex; gap: 8px; background: #FFFEFB; padding: 10px 10px 26px; width: auto; max-width: 100%; box-shadow: 0 12px 20px -8px rgba(60,30,30,.4); position: relative; --r: 1.8deg; }
+.tira .f { flex: 0 1 82px; width: 82px; aspect-ratio: 1; background: #F4ECE2 center / cover; }
+.tira::after { content: attr(data-pie); position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 400 15px 'GV', cursive; color: var(--vino); }
+.tira[hidden] { display: none; }
 /* el ramo de rosas que salió del sobre */
 .ramo { position: absolute; z-index: 6; left: -24%; bottom: -13%; width: 44%; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(60,20,30,.28)); --r: 24deg; --r0: -30deg; }
 /* corazones */
@@ -129,6 +134,9 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
   .disco .txt { align-items: center; } .disco .linea { width: 100%; }
   .ramo { left: auto; right: -46%; bottom: 8%; width: 52%; --r: -18deg; }
   .pie { grid-column: 1 / -1; margin-top: 8px; }
+  .tira { grid-column: 3; grid-row: 1; flex-direction: column; width: 150px; padding: 10px 10px 30px; justify-self: center; --r: 4deg; }
+  .tira .f { flex: none; width: 100%; }
+  .col.contira .ramo { left: -22%; right: auto; bottom: -9%; width: 42%; --r: 24deg; }
 }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
@@ -188,6 +196,8 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
       <img class="ramo cosa" id="ramo" src="/journal/img/ramo-11.webp" alt="">
     </div>
 
+    <div class="tira cosa" id="tira" hidden></div>
+
     <div class="pie cosa" id="pie"><p>Una carta de <b id="pieDe"></b> · enviada con <b>Nació la Reina</b></p>
       <div class="botones"><a class="btn uno" href="/">Descubrir la app</a><a class="btn dos" href="/carta">Enviar una carta</a></div>
     </div>
@@ -209,24 +219,29 @@ function llenar(c) {
   $('fecha').textContent = c.fecha; $('querida').textContent = 'Querida ' + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
-  if (c.fotoUrl) { $('pola').hidden = false; $('pola').querySelector('img').src = c.fotoUrl; $('cabeza').classList.add('confoto'); }
+  const fotos = (c.fotosUrls || []).filter(Boolean);
+  if (fotos.length === 1) { $('pola').hidden = false; $('pola').querySelector('img').src = fotos[0]; $('cabeza').classList.add('confoto'); }
+  else if (fotos.length > 1) {
+    $('tira').hidden = false; $('tira').dataset.pie = c.de + ' & ' + c.para; document.querySelector('.col').classList.add('contira');
+    $('tira').innerHTML = fotos.map(u => `<div class="f" style="background-image:url('${u}')"></div>`).join('');
+  }
 }
 function cargar() {
   if (EJEMPLO) {
     VOZ = '/api/regalo/demo-voz.mp3';
-    llenar({ para: 'María', de: 'Ana', fecha: hoy(), fotoUrl: '/journal/img/ramo-5.webp',
+    llenar({ para: 'María', de: 'Ana', fecha: hoy(), fotosUrls: ['/journal/img/ramo-5.webp'],
       mensaje: 'Hay personas que llegan a nuestra vida y la hacen más bonita sin darse cuenta. Tú eres una de ellas.\nAdmiro cómo cuidas a los que amas y cómo sigues adelante aunque estés cansada. Pero no olvides que tú también mereces ese cuidado: descansar, que te abracen, que te celebren.\nNaciste reina, María. No por lo que tienes, sino por quien eres.\nGracias por existir en mi vida. Aquí estoy, siempre.' });
     return;
   }
   if (PREVIA) {
     let c = {}; try { c = JSON.parse(sessionStorage.getItem('carta-previa') || '{}'); } catch (e) {}
-    c.fecha = hoy(); c.fotoUrl = c.foto || ''; llenar(c);
+    c.fecha = hoy(); c.fotosUrls = c.fotos || (c.foto ? [c.foto] : []); llenar(c);
     $('disco').querySelector('.et').textContent = 'Aquí sonará su voz'; $('discoT').textContent = 'se escucha cuando la envíes';
     $('pie').innerHTML = '<p>Así la va a ver ✨</p>';
     return;
   }
   fetch('/api/carta/' + encodeURIComponent(CODIGO)).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
-    c.fotoUrl = c.foto ? '/api/carta/' + encodeURIComponent(CODIGO) + '/foto' : ''; llenar(c);
+    const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1)); llenar(c);
   }).catch(() => {
     document.body.innerHTML = '<div class="noesta"><div><b>Esta carta no está</b>Revisa que el enlace esté completo,<br>o pídele a quien te la envió que te lo mande otra vez.</div></div>';
   });
@@ -275,7 +290,7 @@ function desplegar() {
   hoja.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   hoja.style.opacity = 1; hoja.getBoundingClientRect();
   $('escena').classList.add('fuera');
-  sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); sale($('ramo'), boca, .8); sale($('pie'), boca, 1.4);
+  sale($('disco'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); sale($('ramo'), boca, .8); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); });
   setInterval(corazonesQueFlotan, 1800);
 }
