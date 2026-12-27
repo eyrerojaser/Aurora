@@ -554,12 +554,12 @@ function fuegos() {   // fuegos artificiales dorados, blancos y azules en el cie
   })(t0);
 }
 
-// ---------- la música de Año Nuevo: "Auld Lang Syne" con cascabeles ----------
+// ---------- la música de Año Nuevo: "Jingle Bells" de fiesta, con batería y cascabeles ----------
 // Empieza con el toque al sello (los teléfonos solo dejan sonar música después de un toque) y sube en el "¡Feliz Año Nuevo!".
 const MUS = { el: null, ctx: null, gan: null, nivel: 0, mudo: false };
 function musicaEmpieza() {
   try {
-    const el = new Audio('/static/regalo/musica-ano-nuevo.mp3'); el.loop = true; el.crossOrigin = 'anonymous'; MUS.el = el;
+    const el = new Audio('/static/regalo/musica-ano-nuevo.mp3?v=2'); el.loop = true; el.crossOrigin = 'anonymous'; MUS.el = el;
     const C = window.AudioContext || window.webkitAudioContext;
     if (C) { MUS.ctx = new C(); MUS.gan = MUS.ctx.createGain(); MUS.gan.gain.value = 0.0001; MUS.ctx.createMediaElementSource(el).connect(MUS.gan); MUS.gan.connect(MUS.ctx.destination); MUS.ctx.resume(); }
     el.play().catch(() => {}); musicaNivel(.35, 1.2);
