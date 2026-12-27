@@ -83,7 +83,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
     <small>De reina a reina</small>
     <h1>Envía una carta</h1>
     <p>Con sobre, sello dorado, fotos de ustedes<br>y un tocadiscos con tu carta en voz alta.</p>
-    <a id="otraTema" href="/carta/ano-nuevo" style="display:inline-block;margin-top:12px;font:600 12px 'CG',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vino);text-decoration:none;border-bottom:1px solid var(--oro2);padding-bottom:2px">✨ Nueva: carta de Año Nuevo</a>
+    <a id="otraTema" href="/carta/nuevo-comienzo" style="display:inline-block;margin-top:12px;font:600 12px 'CG',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vino);text-decoration:none;border-bottom:1px solid var(--oro2);padding-bottom:2px">✨ Nueva: carta de Año Nuevo</a>
   </div>
 
   <div id="formulario">
@@ -170,7 +170,7 @@ const MENSAJES = {
   ]
 };
 const $ = id => document.getElementById(id);
-const NUEVO = /ano-nuevo/.test(location.pathname);
+const NUEVO = /nuevo-comienzo/.test(location.pathname);
 if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
   Object.assign(MENSAJES, {
     'Mamá': ['Antes de que empiece este año nuevo, quería decirte gracias.\n\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\n\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\n\nBrindo por ti, {n}. Por otro año juntas.',

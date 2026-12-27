@@ -60,7 +60,7 @@ def _limpio(t, n):
 # ---------- la maleta de sueños ----------
 SUENOS = {'viaje': 'Viajar', 'familia': 'Familia', 'negocio': 'Tu negocio', 'casa': 'Tu casa', 'reina': 'Empoderamiento', 'cuidado': 'Cuidarte', 'amor': 'Amor', 'salud': 'Salud'}
 NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {para} 🥂', 'nuevo-rojo': 'Carta de Año Nuevo para {para} 🥂', 'maleta': 'Maleta de sueños para {para} 🧳'}
-PAGINAS = {'': '/carta', 'nuevo': '/carta/ano-nuevo', 'nuevo-rojo': '/carta/ano-nuevo', 'maleta': '/maleta'}
+PAGINAS = {'': '/carta', 'nuevo': '/carta/nuevo-comienzo', 'nuevo-rojo': '/carta/nuevo-comienzo', 'maleta': '/maleta'}
 
 
 def maleta_texto(para, de, mensaje, suenos):
@@ -84,9 +84,19 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_crear_pagina():
         return send_from_directory('static/regalo', 'crear.html')
 
-    @app.route('/carta/ano-nuevo')
+    @app.route('/carta/nuevo-comienzo')
     def carta_crear_nuevo_pagina():
         return send_from_directory('static/regalo', 'crear.html')
+
+    # los enlaces viejos (y "año" con ñ, o el atajo /brindis) llevan a la carta de Año Nuevo
+    @app.route('/carta/ano-nuevo', defaults={'resto': ''})
+    @app.route('/carta/ano-nuevo/<path:resto>')
+    @app.route('/carta/año-nuevo', defaults={'resto': ''})
+    @app.route('/carta/año-nuevo/<path:resto>')
+    @app.route('/brindis', defaults={'resto': ''})
+    def carta_nuevo_viejo(resto):
+        q = request.query_string.decode()
+        return redirect('/carta/nuevo-comienzo' + ('/' + resto if resto else '') + ('?' + q if q else ''), code=301)
 
     @app.route('/maleta')
     def maleta_crear_pagina():
@@ -98,7 +108,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
 
     @app.route('/ejemplo')
     @app.route('/carta/ejemplo')
-    @app.route('/carta/ano-nuevo/ejemplo')
+    @app.route('/carta/nuevo-comienzo/ejemplo')
     def carta_ejemplo_pagina():
         return send_from_directory('static/regalo', 'carta.html')
 

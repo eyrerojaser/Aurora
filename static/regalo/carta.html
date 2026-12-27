@@ -398,7 +398,7 @@ function temaNuevo(rojo) {
   const h = new Date(); $('anio').textContent = h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
   $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS();
   document.querySelector('.para small').textContent = 'Feliz Año Nuevo';
-  const env = document.querySelector('.btn.dos[href="/carta"]'); if (env) env.href = '/carta/ano-nuevo';
+  const env = document.querySelector('.btn.dos[href="/carta"]'); if (env) env.href = '/carta/nuevo-comienzo';
 }
 const MESES_C = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const DESEOS = ['Que empieces el año en paz y con el corazón ligero.', 'Que te sobre amor: el que das y el que recibes.', 'Que te atrevas con eso que llevas tiempo soñando.',
@@ -448,7 +448,7 @@ function llenar(c) {
   }
 }
 function cargar() {
-  if (EJEMPLO && /ano-nuevo/.test(location.pathname)) {
+  if (EJEMPLO && /nuevo-comienzo/.test(location.pathname)) {
     VOZ = '/api/regalo/demo-voz.mp3?tema=nuevo';
     llenar({ tema: /color=rojo/.test(location.search) ? 'nuevo-rojo' : 'nuevo', abre: /candado=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0, para: 'Mamá', de: 'Sofía', fecha: hoy(), fotosUrls: ['/journal/img/ramo-1.webp', '/journal/img/ramo-6.webp', '/journal/img/ramo-9.webp'],
       mensaje: 'Antes de que empiece este año nuevo, quería decirte gracias.\nGracias por cada abrazo, cada consejo y cada vez que creíste en mí cuando yo no podía.\nQue este año te traiga paz, salud y muchos momentos solo para ti. Te lo mereces todo.\nBrindo por ti, mamá. Por otro año juntas.' });
