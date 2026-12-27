@@ -770,7 +770,7 @@ function llenar(c) {
   $('fecha').textContent = c.fecha; $('querida').textContent = L(OCASION && OC[OCASION].el ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
-  const fotos = (c.fotosUrls || []).filter(Boolean); FOTOS = OCASION ? fotos : [];
+  const fotos = (c.fotosUrls || []).filter(Boolean); FOTOS = fotos;
   if (fotos.length === 1) { $('pola').hidden = false; $('pola').querySelector('img').src = fotos[0]; $('cabeza').classList.add('confoto'); }
   else if (fotos.length > 1) {
     $('tira').hidden = false; $('tira').dataset.pie = c.de + ' & ' + c.para; document.querySelector('.col').classList.add('contira');
@@ -1023,7 +1023,7 @@ function desplegar() {
   if (NUEVO) { sale($('feliz'), boca, .05); sale($('globos'), boca, .8); sale($('uvas'), boca, 1.2); }
   else if (OCASION) { sale($('ocasion'), boca, .05); sale((OCASION === 'cumple' || OC[OCASION].el) ? $('globos') : $('ramo'), boca, .8); sale($('regalitos'), boca, 1.2); }
   else sale($('ramo'), boca, .8);
-  if ($('disco')) sale($('disco'), boca, .15); if (!$('video').hidden) sale($('video'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, .55); if (!$('tira').hidden) sale($('tira'), boca, .55); sale($('pie'), boca, 1.4);
+  if ($('disco')) sale($('disco'), boca, .15); if (!$('video').hidden) sale($('video'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, FOTOS.length ? .05 : .55); if (!$('tira').hidden) sale($('tira'), boca, FOTOS.length ? .05 : .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
   const EL = OCASION && OC[OCASION].el;
   setInterval(NUEVO || EL ? chispas : OCASION === 'madres' ? petalos : corazonesQueFlotan, NUEVO || EL ? 900 : OCASION === 'madres' ? 700 : 1800);
@@ -1078,9 +1078,16 @@ sobre.onclick = () => {
       if (!fuegosOn) fuegos();
       for (let i = 0; i < 5; i++) setTimeout(() => { const x = innerWidth * (.15 + Math.random() * .7); fuegos.estalla(x, innerHeight * (.12 + Math.random() * .3), 90); pum(x, true); }, i * 300);
       confeti(s.left + s.width / 2, s.top + s.height * .3); setTimeout(() => globosQueSuben(s.left + s.width / 2, s.top + s.height * .3, 9), 150);
-      setTimeout(desplegar, 1700);
+      const tf = FOTOS.length ? 900 + FOTOS.length * 220 + 1100 : 0;   // las fotos de ustedes salen del sobre, cuando se va el "¡Feliz Año Nuevo!"
+      if (tf) setTimeout(() => vuelanFotos(s.left + s.width / 2, s.top + s.height * .35), 1000);
+      setTimeout(desplegar, Math.max(1700, 1000 + tf));
     }), 1300);
-  } else { setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300); setTimeout(desplegar, 2900); }
+  } else {
+    setTimeout(() => corazones(s.left + s.width / 2, s.top + s.height * .3, 22), 1300);
+    const tf = FOTOS.length ? 900 + FOTOS.length * 220 + 1100 : 0;
+    if (tf) setTimeout(() => vuelanFotos(s.left + s.width / 2, s.top + s.height * .3), 1450);
+    setTimeout(desplegar, Math.max(2900, 1450 + tf));
+  }
   if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {});
 };
 
