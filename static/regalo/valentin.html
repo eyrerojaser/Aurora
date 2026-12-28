@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Alguien te mandó un San Valentín 💘">
 <meta property="og:description" content="Ábrelo: un cielo de estrellas, un frasco con razones y un libro solo para ti.">
-<meta name="theme-color" content="#7A1236">
+<meta name="theme-color" content="#FDEBEF">
 <style>
 @font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'CG'; font-weight: 500; src: url('/static/fonts/Cormorant-500.woff2') format('woff2'); font-display: swap; }
@@ -18,13 +18,13 @@
 @font-face { font-family: 'Lora'; font-weight: 400; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
-body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-gradient(ellipse at 50% 34%, #D2456F 0%, #A82650 28%, #7A1236 58%, #4A0820 85%, #34051A 100%); user-select: none; -webkit-user-select: none; }
+body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-gradient(ellipse at 50% 32%, #FFFDFB 0%, #FDEBEF 30%, #F8D3DC 62%, #F0B8C7 100%); user-select: none; -webkit-user-select: none; }
 :root { --oro: #E6CB8A; --oro2: #C9A35A; --vino: #8E1F43; }
 /* ---------- el cielo ---------- */
 .estrellitas { position: fixed; inset: 0; pointer-events: none; }
-.estrellitas i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #FFF6E0; opacity: .7; animation: titila var(--d) ease-in-out infinite; animation-delay: var(--r); }
+.estrellitas i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #E2B45C; box-shadow: 0 0 6px #FFE3A6; opacity: .75; animation: titila var(--d) ease-in-out infinite; animation-delay: var(--r); }
 @keyframes titila { 50% { opacity: .15; transform: scale(.6); } }
-.fugaz { position: fixed; width: 120px; height: 2px; pointer-events: none; background: linear-gradient(90deg, rgba(255,246,224,0), #FFF6E0); border-radius: 2px; transform: rotate(-24deg); animation: fugaz 1.3s ease-out forwards; }
+.fugaz { position: fixed; width: 120px; height: 2px; pointer-events: none; background: linear-gradient(90deg, rgba(230,180,90,0), #E2B45C); border-radius: 2px; transform: rotate(-24deg); animation: fugaz 1.3s ease-out forwards; }
 @keyframes fugaz { from { opacity: 0; translate: 0 0; } 15% { opacity: 1; } to { opacity: 0; translate: -340px 150px; } }
 .petalo { position: fixed; z-index: 1; top: -30px; pointer-events: none; width: 18px; opacity: 0; animation: cae linear forwards; }
 .petalo svg, .sube svg { width: 100%; display: block; }
@@ -36,11 +36,11 @@ body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-g
 .rosas img { width: 100%; display: block; }
 .rosas.fuera { opacity: 0; }
 .arriba { position: fixed; left: 0; right: 0; top: calc(5vh + env(safe-area-inset-top)); text-align: center; padding: 0 18px; z-index: 3; transition: opacity .8s; }
-.arriba small { display: block; font: 600 14px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: #FFE6B8; }
-.arriba h1 { font: 400 clamp(2.3rem, 9.5vw, 3.6rem)/1.08 'GV', cursive; color: #FFF4F6; margin-top: 4px; text-shadow: 0 2px 18px rgba(90,0,30,.55); }
+.arriba small { display: block; font: 600 14px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: #8A5A14; }
+.arriba h1 { font: 400 clamp(2.3rem, 9.5vw, 3.6rem)/1.08 'GV', cursive; color: #8E1F43; margin-top: 4px; }
 .cielo { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .cielo svg.lineas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lineas path { fill: none; stroke: #FFD3DF; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255,170,200,1)) drop-shadow(0 0 14px rgba(255,120,160,.7)); }
+.lineas path { fill: none; stroke: #E0406A; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255,150,180,1)) drop-shadow(0 0 12px rgba(255,110,150,.6)); }
 #trazo { opacity: 0; transition: opacity .3s; } .lineas.dibuja #trazo { opacity: 1; }
 .lineas .relleno { fill: url(#cieloRelleno); stroke: none; opacity: 0; transition: opacity 2s ease; filter: none; }
 .lineas.lleno .relleno { opacity: 1; }
@@ -57,18 +57,18 @@ body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-g
 .frasco:not(.usado) svg { animation: llama 2.6s ease-in-out infinite; }
 @keyframes llama { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-6px) rotate(-2deg); } 93% { transform: translateY(0) rotate(1.5deg); } }
 .frasco.fuera { opacity: 0; transform: translateY(40px) scale(.9); pointer-events: none; }
-.toca { position: fixed; left: 0; right: 0; bottom: calc(4vh + min(200px, 26vh) * 1.3 + 14px + env(safe-area-inset-bottom)); text-align: center; z-index: 4; font: italic 500 20px 'CG', serif; color: #FFF4EA; transition: opacity .6s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.toca b { font: 600 15px 'CG', serif; letter-spacing: .26em; color: #F6E3B0; display: block; margin-bottom: 2px; font-style: normal; }
+.toca { color: #2A0E18 !important; text-shadow: none !important; position: fixed; left: 0; right: 0; bottom: calc(4vh + min(200px, 26vh) * 1.3 + 14px + env(safe-area-inset-bottom)); text-align: center; z-index: 4; font: italic 500 20px 'CG', serif; color: #FFF4EA; transition: opacity .6s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.toca b { font: 600 15px 'CG', serif; letter-spacing: .26em; color: #8A5A14; display: block; margin-bottom: 2px; font-style: normal; }
 /* la notita de papel con la razón */
 .nota { position: fixed; left: 50%; top: 46vh; width: min(340px, 84vw); translate: -50% -50%; z-index: 6; text-align: center; padding: 18px 22px 20px; pointer-events: none;
-  background: linear-gradient(160deg, #FFF8F4, #FBE1E7); border-radius: 12px; color: #2A0E18; box-shadow: 0 0 0 1px rgba(201,163,90,.6), 0 20px 40px -12px rgba(0,0,0,.6);
+  background: linear-gradient(160deg, #FFFFFF, #FFF3F6); border-radius: 12px; color: #2A0E18; box-shadow: 0 0 0 1px rgba(201,163,90,.6), 0 20px 40px -12px rgba(0,0,0,.6);
   transform: scaleX(0) rotate(-3deg); opacity: 0; transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
 .nota.ver { transform: scaleX(1) rotate(-1.5deg); opacity: 1; }
 .nota.va { transform: translateY(-30px) scale(.9) rotate(4deg); opacity: 0; transition: transform .5s ease, opacity .5s; }
 .nota b { display: block; font: 600 13px 'CG', serif; letter-spacing: .32em; text-transform: uppercase; color: #7A4A14; }
 .nota span { display: block; font: italic 600 25px/1.3 'CG', serif; margin-top: 6px; color: #1E0A12; }
 .nota::before { content: '❤'; position: absolute; top: -14px; left: 50%; translate: -50% 0; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: var(--vino); color: #FFD9E2; font-size: 14px; box-shadow: 0 0 0 2px var(--oro); }
-.final { position: fixed; left: 0; right: 0; top: 64vh; text-align: center; z-index: 5; font: 400 clamp(2rem, 8vw, 3rem)/1.1 'GV', cursive; color: #FFF4EA; opacity: 0; transition: opacity 1.4s; padding: 0 18px; text-shadow: 0 0 20px rgba(255,180,200,.5); }
+.final { position: fixed; left: 0; right: 0; top: 64vh; text-align: center; z-index: 5; font: 400 clamp(2rem, 8vw, 3rem)/1.1 'GV', cursive; color: #8E1F43; opacity: 0; transition: opacity 1.4s; padding: 0 18px; }
 .final.ver { opacity: 1; }
 /* ---------- el libro ---------- */
 .libro { position: fixed; left: 50%; top: 52%; z-index: 7; width: min(380px, 86vw, calc((100dvh - 120px) * .7)); aspect-ratio: 5 / 7; translate: -50% -50%; perspective: 1800px; opacity: 0; pointer-events: none;
@@ -110,14 +110,40 @@ body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-g
 .pagina .btn { display: block; text-align: center; text-decoration: none; border: 1px solid var(--oro2); background: #FFFDF8; color: #5E0F29; padding: 12px; border-radius: 6px; font: 600 15px 'Lora', serif; cursor: pointer; }
 .pagina .btn.uno { background: #8E1F43; color: #FFF4EA; border-color: #8E1F43; }
 .fin p.gracias { font: italic 500 20px/1.45 'CG', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
+.nota.ver::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.85) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; animation: destello 1.4s ease .3s; }
+@keyframes destello { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+.chispita { position: fixed; z-index: 7; pointer-events: none; color: #FFE6A8; font-size: 16px; text-shadow: 0 0 8px #fff, 0 0 14px #FFD27A; animation: chispita 1.3s ease-out forwards; }
+@keyframes chispita { 0% { opacity: 0; transform: scale(.2) rotate(0); } 30% { opacity: 1; transform: scale(1.3) rotate(40deg); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4) rotate(120deg); } }
+.vuela { position: fixed; z-index: 6; pointer-events: none; }
+.vuela svg { width: 100%; display: block; filter: drop-shadow(0 0 6px rgba(255,120,160,.8)); }
+/* el collage: las fotos llegan volando y se acomodan solas */
+.collage .mesaC { position: relative; flex: 1; margin-top: 6px; }
+.collage .fc { position: absolute; background: #fff; padding: 6px 6px 18px; box-shadow: 0 10px 20px -8px rgba(40,20,10,.55); opacity: 0; }
+.collage .fc .img { width: 100%; aspect-ratio: 1; background: #EFE4D6 center / cover; }
+.collage .fc::before { content: ''; position: absolute; top: -8px; left: 50%; width: 46px; height: 16px; translate: -50% 0; rotate: var(--t); background: rgba(240,170,190,.8); }
+.collage .doodle { position: absolute; font: 400 26px 'GV', cursive; color: #C9284E; }
+.pieC { text-align: center; font: 400 28px 'GV', cursive; color: #8E1F43; margin-top: 4px; }
+/* el desplegable: el ramo de rosas y el osito se levantan de la página */
+.popup { background: radial-gradient(ellipse at 50% 85%, #FBE3E9 0%, #FFF8F3 60%), #FFF8F3; }
+.popup .patron { position: absolute; inset: 0; opacity: .35; background-image: radial-gradient(circle at 20px 20px, #F4A9BE 2.2px, transparent 2.6px); background-size: 40px 40px; pointer-events: none; }
+.popup .sube3 { position: relative; flex: 1; perspective: 700px; }
+.popup .pop { position: absolute; left: 0; right: 0; bottom: 8%; transform-origin: 50% 100%; transform: rotateX(86deg) scaleY(.4); opacity: 0; }
+.popup .pop svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 14px 14px rgba(90,10,30,.35)); }
+.popup.abre .pop { animation: popArriba 1.3s cubic-bezier(.25,1.5,.45,1) .25s forwards; }
+@keyframes popArriba { 0% { transform: rotateX(86deg) scaleY(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.popup .letrero { transform-box: fill-box; transform-origin: 50% 50%; }
+.popup.abre .letrero { animation: late3 1.4s ease-in-out 1.6s infinite; }
+@keyframes late3 { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
+.popup .base { position: absolute; left: 12%; right: 12%; bottom: 7%; height: 10px; border-radius: 50%; background: rgba(90,10,30,.18); }
 .nav { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: none; gap: 12px; align-items: center; }
 .nav.ver { display: flex; }
-.nav button { border: 0; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,244,234,.95); color: #8E1F43; font: 600 22px 'Lora', serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
+.nav button { border: 0; width: 48px; height: 48px; border-radius: 50%; background: #8E1F43; color: #FFF4F6 !important; color: #8E1F43; font: 600 22px 'Lora', serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
 .nav button:disabled { opacity: .35; }
-.nav span { font: italic 500 17px 'CG', serif; color: #FFF4EA; min-width: 70px; text-align: center; }
+.nav span { font: italic 500 17px 'CG', serif; color: #2A0E18; min-width: 70px; text-align: center; }
 .musica { position: fixed; z-index: 10; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; background: rgba(142,31,67,.85); color: #F6E3B0; font-size: 18px; box-shadow: 0 0 0 1px rgba(230,203,138,.8); }
 .musica.ver { display: grid; }
-.noesta { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font: 500 20px/1.5 'CG', serif; color: #FFF4EA; }
+.noesta { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font: 500 20px/1.5 'CG', serif; color: #2A0E18; }
 .noesta b { display: block; font: 400 2.6rem 'GV', cursive; margin-bottom: 8px; }
 .reloj { display: none; }
 @media (min-width: 900px) {
@@ -134,26 +160,25 @@ body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-g
 <body>
 <div class="estrellitas" id="estrellitas"></div>
 <div class="arriba" id="arriba"><small id="arribaS">Feliz San Valentín</small><h1 id="titulo">&nbsp;</h1></div>
-<div class="cielo" id="cielo"><svg class="lineas" id="lineas"><defs><radialGradient id="cieloRelleno"><stop offset="0" stop-color="#FFC2D4" stop-opacity=".6"/><stop offset=".6" stop-color="#FF6F98" stop-opacity=".35"/><stop offset="1" stop-color="#E0406A" stop-opacity=".12"/></radialGradient></defs><path class="relleno" id="relleno"/><path id="trazo"/></svg></div>
+<div class="cielo" id="cielo"><svg class="lineas" id="lineas"><defs><radialGradient id="cieloRelleno"><stop offset="0" stop-color="#FF8FB0" stop-opacity=".45"/><stop offset=".6" stop-color="#FF6F98" stop-opacity=".3"/><stop offset="1" stop-color="#E0406A" stop-opacity=".15"/></radialGradient></defs><path class="relleno" id="relleno"/><path id="trazo"/></svg></div>
 <div class="toca" id="toca"><b id="cuenta"></b><span id="tocaT">Toca el frasco ✨</span></div>
 <div class="frasco" id="frasco" role="button" aria-label="Abrir el frasco">
   <svg viewBox="0 0 200 260" aria-hidden="true"><defs>
     <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
     <radialGradient id="luzF" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></radialGradient>
     <linearGradient id="corcho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2A577"/><stop offset="1" stop-color="#9C6E44"/></linearGradient></defs>
-    <ellipse cx="100" cy="252" rx="70" ry="7" fill="rgba(0,0,0,.4)"/>
+    <ellipse cx="100" cy="252" rx="70" ry="7" fill="rgba(142,31,67,.22)"/>
     <path d="M58 70 C 34 82, 28 112, 28 150 L 28 222 C 28 240, 40 250, 62 250 L 138 250 C 160 250, 172 240, 172 222 L 172 150 C 172 112, 166 82, 142 70 Z" fill="url(#luzF)"/>
     <g class="dentro" id="dentro"></g>
-    <path d="M58 70 C 34 82, 28 112, 28 150 L 28 222 C 28 240, 40 250, 62 250 L 138 250 C 160 250, 172 240, 172 222 L 172 150 C 172 112, 166 82, 142 70 Z" fill="url(#vidrio)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <path d="M58 70 C 34 82, 28 112, 28 150 L 28 222 C 28 240, 40 250, 62 250 L 138 250 C 160 250, 172 240, 172 222 L 172 150 C 172 112, 166 82, 142 70 Z" fill="url(#vidrio)" stroke="rgba(142,31,67,.45)" stroke-width="2.4"/>
     <path d="M44 110 C 40 140, 40 190, 44 228" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="60" y="48" width="80" height="26" rx="6" fill="url(#vidrio)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <rect x="60" y="48" width="80" height="26" rx="6" fill="url(#vidrio)" stroke="rgba(142,31,67,.45)" stroke-width="2.4"/>
     <g id="tapon"><rect x="64" y="24" width="72" height="30" rx="9" fill="url(#corcho)"/><circle cx="80" cy="34" r="2" fill="#7A5330"/><circle cx="104" cy="44" r="1.6" fill="#7A5330"/><circle cx="122" cy="32" r="2" fill="#7A5330"/></g>
     <rect x="58" y="66" width="84" height="8" fill="#C9284E"/>
     <path d="M70 70 C 50 52, 34 62, 44 76 C 50 84, 64 78, 70 70 Z M70 70 C 60 86, 66 100, 56 108 M70 70 C 76 88, 84 96, 80 110" fill="#C9284E" stroke="#C9284E" stroke-width="5" stroke-linecap="round"/>
     <path d="M150 74 L 152 94" stroke="#E6CB8A" stroke-width="1.2"/><path d="M152 112 C 140 104, 137 97, 141 93 C 144 90, 149 91, 152 96 C 155 91, 160 90, 163 93 C 167 97, 164 104, 152 112 Z" fill="#F6E3B0" stroke="#C9A35A"/>
   </svg>
 </div>
-<div class="rosas" id="rosaI"><img src="/journal/img/ramo-11.webp" alt=""></div><div class="rosas der" id="rosaD"><img src="/journal/img/ramo-11.webp" alt=""></div>
 <div class="nota" id="nota"><b id="notaB">Razón 1</b><span id="notaT"></span></div>
 <div class="final" id="final"></div>
 <div class="libro" id="libro"></div>
@@ -179,9 +204,9 @@ let C = null, VOZ = '', razones = [], fotos = [];
 (function () {
   let h = ''; for (let i = 0; i < 110; i++) h += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--d:${2 + Math.random() * 4}s;--r:-${Math.random() * 5}s;${Math.random() < .2 ? 'width:3px;height:3px;' : ''}"></i>`;
   $('estrellitas').innerHTML = h;
-  let d = ''; for (let i = 0; i < 26; i++) { const x = 46 + Math.random() * 108, y = 120 + Math.random() * 118, s = 1.4 + Math.random() * 2.6;
-    d += i % 3 === 0 ? `<path d="${estrellaD(x, y, s * 2.2)}" fill="#FFF2C8" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`
-      : `<path d="${corazonD(x, y, s * 2.6)}" fill="${['#FF5C8A', '#FF8FB0', '#E0406A', '#FFC2D4'][i % 4]}" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`; }
+  let d = ''; for (let i = 0; i < 40; i++) { const x = 46 + Math.random() * 108, y = 108 + Math.random() * 130, s = 1.6 + Math.random() * 2.4;
+    d += i % 7 === 0 ? `<path d="${estrellaD(x, y, s * 2.2)}" fill="#FFF2C8" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`
+      : `<path d="${corazonD(x, y, s * 3)}" fill="${['#D61F4C', '#C9284E', '#E0406A', '#B0153A', '#FF5C8A'][i % 5]}" stroke="#FFD3DF" stroke-width=".6" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`; }
   $('dentro').innerHTML = d;
   setInterval(() => {   // pétalos de rosa que caen
     const d = document.createElement('div'); d.className = 'petalo'; const c = ['#C9284E', '#E0406A', '#FF8FB0', '#A81E44', '#F7C6D3'][Math.floor(Math.random() * 5)];
@@ -244,23 +269,42 @@ $('frasco').onclick = () => {
   if (!sueltas) { musicaEmpieza(); dibujarCorazon(); $('frasco').classList.add('usado'); if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {}); }
   ocupado = true; const i = sueltas++;
   const fr = $('frasco'); fr.classList.remove('sacude'); void fr.offsetWidth; fr.classList.add('sacude');
-  const dentro = $('dentro').children; for (let k = 0; k < 4 && dentro.length > 6; k++) dentro[Math.floor(Math.random() * dentro.length)].remove();
+  const dentro = $('dentro').children; for (let k = 0; k < 5 && dentro.length > 8; k++) dentro[Math.floor(Math.random() * dentro.length)].remove();
   const r = fr.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2, [x1, y1] = puntoEstrella(i);
   const e = document.createElement('div'); e.className = 'estrella'; e.innerHTML = ESTRELLA; e.style.left = x1 + 'px'; e.style.top = y1 + 'px'; $('cielo').appendChild(e);
   e.animate([{ transform: `translate(${x0 - x1}px,${y0 - y1}px) scale(.3)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${(x0 - x1) * .4}px,${(y0 - y1) * .5 - 60}px) scale(1.6)`, offset: .6 }, { transform: 'none', opacity: 1 }],
     { duration: 1100, easing: 'cubic-bezier(.3,.7,.3,1)' });
-  ding(1046 + i * 110);
+  ding(1046 + i * 110); explotan(x0, y0, 16);
   const n = $('nota'); n.classList.remove('ver', 'va');
   setTimeout(() => {
     $('notaB').textContent = L('Razón ', 'Reason ') + (i + 1) + L(' de ', ' of ') + razones.length; $('notaT').textContent = razones[i];
-    void n.offsetWidth; n.classList.add('ver'); ocupado = false;
+    void n.offsetWidth; n.classList.add('ver'); ocupado = false; chispitas(n);
     $('cuenta').textContent = (i + 1) + ' / ' + razones.length;
     $('tocaT').textContent = i + 1 < razones.length ? L('Toca el frasco otra vez ✨', 'Tap the jar again ✨') : '';
     if (i + 1 >= razones.length) setTimeout(corazonCompleto, 3600);
   }, 900);
 };
+function explotan(x, y, k) {   // ¡pum! los corazones rojos salen disparados del frasco
+  for (let j = 0; j < k; j++) {
+    const d = document.createElement('div'); d.className = 'vuela'; const w = 16 + Math.random() * 20;
+    d.innerHTML = `<svg viewBox="-12 -12 24 24"><path d="${corazonD(0, 0, 11)}" fill="${['#D61F4C', '#E0406A', '#FF5C8A', '#B0153A', '#FF8FB0'][j % 5]}"/></svg>`;
+    d.style.cssText = `left:${x - w / 2}px;top:${y - w / 2}px;width:${w}px`; document.body.appendChild(d);
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.8, r = 110 + Math.random() * 200;
+    d.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r * .7}px,${Math.sin(a) * r * .7}px) scale(1.2) rotate(${(Math.random() - .5) * 60}deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 90}px) scale(.6) rotate(${(Math.random() - .5) * 120}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => d.remove();
+  }
+}
+function chispitas(el) {   // destellos dorados alrededor de la frase
+  const r = el.getBoundingClientRect();
+  for (let j = 0; j < 14; j++) {
+    const c = document.createElement('div'); c.className = 'chispita'; c.textContent = j % 3 ? '✦' : '✧';
+    const x = r.left + Math.random() * r.width, y = r.top + (Math.random() < .5 ? 0 : r.height);
+    c.style.cssText = `left:${x}px;top:${y}px;--x:${(Math.random() - .5) * 80}px;--y:${(Math.random() - .5) * 70}px;font-size:${12 + Math.random() * 12}px;animation-delay:${Math.random() * .5}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2000);
+  }
+}
 function corazonCompleto() {
-  $('nota').classList.add('va'); $('toca').style.opacity = 0; $('frasco').classList.add('fuera'); $('rosaI').classList.add('fuera'); $('rosaD').classList.add('fuera');
+  $('nota').classList.add('va'); $('toca').style.opacity = 0; $('frasco').classList.add('fuera');
   const tr = $('trazo'), len = tr.getTotalLength(); tr.style.strokeDasharray = len; tr.style.strokeDashoffset = len; $('lineas').classList.add('dibuja');
   tr.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
   setTimeout(() => { $('lineas').classList.add('lleno'); $('cielo').classList.add('corazonGrande'); ding(784); setTimeout(() => ding(1046), 250); setTimeout(() => ding(1318), 500); nivel(1, 2); }, 3000);
@@ -272,22 +316,57 @@ function corazonCompleto() {
 // ---------- el libro: nuestra historia ----------
 let paginas = [], actual = -1;
 const FRASES = { es: ['Momentos que guardo en el corazón', 'Mi foto favorita', 'Siempre tú', 'Lo mejor de mi vida'], en: ['Moments I keep in my heart', 'My favorite photo', 'Always you', 'The best part of my life'] };
+function ROSA(x, y, r) {   // una rosa roja vista desde arriba
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#B0153A"/><circle r="${r * .82}" fill="#C91D47"/>
+    <path d="M${-r * .78} ${r * .1} C ${-r * .7} ${-r * .75}, ${r * .7} ${-r * .75}, ${r * .78} ${r * .05}" stroke="#7A0C26" stroke-width="${r * .1}" fill="none"/>
+    <path d="M${-r * .45} ${r * .2} C ${-r * .45} ${-r * .45}, ${r * .45} ${-r * .45}, ${r * .4} ${r * .1} C ${r * .3} ${r * .42}, ${-r * .2} ${r * .4}, ${-r * .1} ${0}" stroke="#7A0C26" stroke-width="${r * .09}" fill="none"/>
+    <path d="M${-r * .15} ${-r * .05} C ${-r * .05} ${-r * .25}, ${r * .2} ${-r * .2}, ${r * .15} ${r * .05}" stroke="#5E0A1F" stroke-width="${r * .08}" fill="none"/>
+    <ellipse cx="${-r * .35}" cy="${-r * .45}" rx="${r * .22}" ry="${r * .1}" fill="#E8456F" opacity=".7" transform="rotate(-25 ${-r * .35} ${-r * .45})"/></g>`;
+}
+function HOJA(x, y, g, k) { return `<path d="M0 0 C 10 -12, 30 -12, 40 0 C 30 12, 10 12, 0 0 Z" fill="#3E7A3A" transform="translate(${x} ${y}) rotate(${g}) scale(${k})"/><path d="M2 0 H 36" stroke="#2C5A29" stroke-width="1.2" transform="translate(${x} ${y}) rotate(${g}) scale(${k})"/>`; }
+function RAMO_OSITO() {   // el ramo de rosas rojas y el osito que abraza el corazón "Te amo"
+  const te = L('Te amo', 'I love you');
+  return `<svg viewBox="0 0 320 300">
+    ${HOJA(70, 120, -150, 1.2)}${HOJA(176, 108, -30, 1.1)}${HOJA(60, 76, -120, 1)}${HOJA(180, 60, -50, 1)}
+    <path d="M60 130 L 124 292 L 138 292 L 196 130 Z" fill="#F2C9D3"/><path d="M60 130 L 124 292 L 112 292 L 46 140 Z" fill="#E7AFC0"/><path d="M196 130 L 138 292 L 150 292 L 212 140 Z" fill="#E0A2B4"/>
+    <path d="M60 130 C 90 146, 166 146, 196 130" stroke="#E7AFC0" stroke-width="4" fill="none"/>
+    ${[[78, 108, 22], [128, 96, 26], [176, 108, 22], [100, 70, 22], [152, 66, 23], [126, 44, 20], [62, 80, 17], [194, 78, 17]].map(([x, y, r]) => ROSA(x, y, r)).join('')}
+    <path d="M118 236 C 100 226, 96 250, 112 252 M138 236 C 156 226, 160 250, 144 252" stroke="#C9284E" stroke-width="5" fill="none"/><rect x="116" y="230" width="24" height="12" rx="5" fill="#C9284E"/>
+    <g transform="translate(176 92)">
+      <circle cx="40" cy="30" r="17" fill="#A8744A"/><circle cx="40" cy="30" r="9" fill="#E3B489"/><circle cx="112" cy="30" r="17" fill="#A8744A"/><circle cx="112" cy="30" r="9" fill="#E3B489"/>
+      <ellipse cx="76" cy="150" rx="56" ry="58" fill="#A8744A"/><ellipse cx="76" cy="160" rx="34" ry="36" fill="#C99566"/>
+      <circle cx="76" cy="66" r="46" fill="#B07D52"/><ellipse cx="76" cy="84" rx="22" ry="17" fill="#E3B489"/>
+      <ellipse cx="76" cy="77" rx="8" ry="6" fill="#3A2218"/><path d="M76 83 V 90 M76 90 C 72 95, 66 95, 64 91 M76 90 C 80 95, 86 95, 88 91" stroke="#3A2218" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="58" cy="58" r="5.5" fill="#2A1812"/><circle cx="94" cy="58" r="5.5" fill="#2A1812"/><circle cx="60" cy="56" r="1.8" fill="#fff"/><circle cx="96" cy="56" r="1.8" fill="#fff"/>
+      <ellipse cx="48" cy="80" rx="8" ry="5" fill="#F29BB1" opacity=".6"/><ellipse cx="104" cy="80" rx="8" ry="5" fill="#F29BB1" opacity=".6"/>
+      <ellipse cx="42" cy="196" rx="20" ry="14" fill="#A8744A"/><ellipse cx="110" cy="196" rx="20" ry="14" fill="#A8744A"/><ellipse cx="42" cy="198" rx="11" ry="8" fill="#E3B489"/><ellipse cx="110" cy="198" rx="11" ry="8" fill="#E3B489"/>
+<ellipse cx="34" cy="138" rx="15" ry="22" fill="#A8744A" transform="rotate(35 34 138)"/><ellipse cx="118" cy="138" rx="15" ry="22" fill="#A8744A" transform="rotate(-35 118 138)"/>
+      <g class="letrero"><path d="M76 190 C 30 160, 20 130, 34 116 C 46 104, 66 108, 76 124 C 86 108, 106 104, 118 116 C 132 130, 122 160, 76 190 Z" fill="#D61F4C" stroke="#FFE3EC" stroke-width="2.5"/>
+        <text x="76" y="150" text-anchor="middle" font-family="GV, cursive" font-size="${EN ? 19 : 25}" fill="#FFF4F6">${te}</text></g>
+      </g>
+  </svg>`;
+}
+const SITIOS = { 1: [[50, 46, 64, -3]], 2: [[34, 36, 50, -6], [64, 60, 50, 5]], 3: [[30, 30, 44, -7], [70, 34, 44, 6], [50, 68, 46, -2]], 4: [[29, 27, 42, -6], [71, 27, 42, 5], [31, 71, 42, 4], [69, 71, 42, -5]] };
 function armarPaginas() {
-  const e = EN ? 'en' : 'es', P = [];
-  fotos.forEach((u, i) => P.push(`<div class="hoja pagina"><div class="tit">${L(['Nuestra historia', 'Tú y yo', 'Siempre', 'Para siempre'][i], ['Our story', 'You and me', 'Always', 'Forever'][i])}</div><div class="linea"></div>
-    <div class="foto" style="--g:${[-3, 2.5, -2, 3][i]}deg"><div class="img" style="background-image:url('${u}')"></div><div class="pieF">${esc(FRASES[e][i])}</div></div><div class="num">${i + 1}</div></div>`));
+  const P = [];
+  const sit = SITIOS[Math.max(1, fotos.length)] || SITIOS[4];
+  P.push(`<div class="hoja pagina collage"><div class="tit">${L('Nuestra historia', 'Our story')}</div><div class="linea"></div><div class="mesaC">
+    ${fotos.length ? fotos.map((u, i) => { const [x, y, w, g] = sit[i]; return `<div class="fc" data-g="${g}" style="left:${x - w / 2}%;top:${y}%;width:${w}%;translate:0 -50%;rotate:${g}deg;--t:${-g * 2}deg"><div class="img" style="background-image:url('${u}')"></div></div>`; }).join('')
+      : `<div class="doodle" style="left:20%;top:30%">❤</div><div class="doodle" style="left:62%;top:52%">❤</div>`}
+    </div><div class="pieC">${L('Tú y yo ❤', 'You and me ❤')}</div><div class="num">1</div></div>`);
+  P.push(`<div class="hoja pagina popup"><div class="patron"></div><div class="tit">${L('Para ti', 'For you')}</div><div class="linea"></div><div class="sube3"><div class="base"></div><div class="pop">${RAMO_OSITO()}</div></div><div class="pieC">${L('con todo mi amor', 'with all my love')}</div><div class="num">2</div></div>`);
   const msj = esc(C.mensaje).split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('');
   const querido = (C.ocasion === 'valentin-el') ? L('Querido ', 'Dear ') : L('Querida ', 'Dear ');
   const grab = C.grabacion === 'video';
   P.push(`<div class="hoja pagina"><div class="carta">${grab ? '' : `<button class="voz" id="voz" type="button"><i>▶</i><span>${C.grabacion === 'voz' ? L('Escucha mi voz', 'Listen to my voice') : L('Escuchar la carta', 'Listen to the letter')}</span></button>`}
-    <div class="fecha">${esc(C.fecha)}</div><div class="querida">${esc(querido + C.para)},</div>${msj}<div class="firma">${L('Con todo mi cariño,', 'With all my love,')}<b>${esc(C.de)}</b></div></div><div class="num">${fotos.length + 1}</div></div>`);
+    <div class="fecha">${esc(C.fecha)}</div><div class="querida">${esc(querido + C.para)},</div>${msj}<div class="firma">${L('Con todo mi cariño,', 'With all my love,')}<b>${esc(C.de)}</b></div></div><div class="num">3</div></div>`);
   P.push(`<div class="hoja pagina fin"><div class="tit">${L('Feliz San Valentín', 'Happy Valentine’s Day')}</div><div class="linea"></div>
     ${grab ? `<video id="vid" src="${C.grabacionUrl}" playsinline controls preload="metadata"></video><a class="btn" id="guardarV" href="${C.grabacionUrl}${/^\/api/.test(C.grabacionUrl || '') ? '?descargar=1' : ''}" download>⬇︎ ${L('Guardar el video', 'Save the video')}</a>` : `<p class="gracias">${L('Gracias por existir en mi vida.<br>Este libro es solo tuyo 💘', 'Thank you for being in my life.<br>This book is all yours 💘')}</p>`}
-    <div class="botones"><a class="btn uno" href="${EN ? '/valentine' : '/valentin'}">${L('💘 Enviar un San Valentín', '💘 Send a Valentine')}</a><a class="btn" href="/">${L('Descubrir Nació la Reina', 'Discover Nació la Reina')}</a></div><div class="num">${fotos.length + 2}</div></div>`);
+    <div class="botones"><a class="btn uno" href="${EN ? '/valentine' : '/valentin'}">${L('💘 Enviar un San Valentín', '💘 Send a Valentine')}</a><a class="btn" href="/">${L('Descubrir Nació la Reina', 'Discover Nació la Reina')}</a></div><div class="num">4</div></div>`);
   paginas = P;
 }
 function abrirLibro() {
-  $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .5; $('cielo').style.transition = 'opacity 1.5s';
+  $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .45; $('cielo').style.transition = 'opacity 1.5s';
   armarPaginas();
   const lb = $('libro');
   lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="orn">✦ ❤ ✦</div><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro para', 'a book for')}</p><div class="para">${esc(C.para)}</div><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
@@ -308,8 +387,21 @@ function pasar(dir) {
   else { H[actual].classList.remove('vuelta'); actual--; }
   setTimeout(() => H.forEach((h, i) => h.style.visibility = (i < actual || i > actual + 2) ? 'hidden' : 'visible'), dir > 0 ? 1000 : 0);
   H.forEach((h, i) => { if (i >= actual && i <= actual + 2) h.style.visibility = 'visible'; });
+  if (dir > 0) setTimeout(() => alMostrar(H[actual + 1]), 450);
   $('nav').classList.add('ver'); $('pag').textContent = (actual + 1) + ' / ' + (n - 1);
   $('atras').disabled = actual < 1; $('adelante').disabled = actual + 1 >= n - 1;
+}
+function alMostrar(h) {
+  if (!h || h.dataset.visto) return; h.dataset.visto = 1;
+  if (h.classList.contains('collage')) {   // las fotos llegan volando una por una y se acomodan solas
+    h.querySelectorAll('.fc').forEach((f, i) => { const g = +f.dataset.g, a = Math.random() * Math.PI * 2;
+      f.animate([{ opacity: 0, transform: `translate(${Math.cos(a) * 260}px,${Math.sin(a) * 260 - 120}px) rotate(${g * 6}deg) scale(1.6)` }, { opacity: 1, offset: .3 }, { opacity: 1, transform: 'none' }],
+        { duration: 900, delay: i * 380, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'forwards' }); setTimeout(() => ding(1318 + i * 120), i * 380 + 700); });
+  }
+  if (h.classList.contains('popup')) {   // el ramo y el osito se levantan de la página
+    h.classList.add('abre');
+    setTimeout(() => { const r = h.querySelector('.pop').getBoundingClientRect(); explotan(r.left + r.width * .7, r.top + r.height * .55, 14); ding(1046); setTimeout(() => ding(1568), 200); }, 1250);
+  }
 }
 $('adelante').onclick = () => pasar(1); $('atras').onclick = () => pasar(-1);
 
