@@ -129,11 +129,15 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .popup .patron { position: absolute; inset: 0; opacity: .35; background-image: radial-gradient(circle at 20px 20px, #F4A9BE 2.2px, transparent 2.6px); background-size: 40px 40px; pointer-events: none; }
 .popup .sube3 { position: relative; flex: 1; perspective: 700px; }
 .popup .pop { position: absolute; left: 0; right: 0; bottom: 8%; transform-origin: 50% 100%; transform: rotateX(86deg) scaleY(.4); opacity: 0; }
-.popup .pop svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 14px 14px rgba(90,10,30,.35)); }
+.popup .pop { aspect-ratio: 1312 / 1199; left: 4%; right: 4%; filter: drop-shadow(0 16px 16px rgba(90,10,30,.32)); }
+.popup .pop.negra { aspect-ratio: 1199 / 1312; left: 14%; right: 14%; }
+.popup .pop .wB, .popup .pop .wF { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.popup .pop .wF { z-index: 3; } .popup .rosasR { position: absolute; inset: 0; z-index: 2; }
+.popup .rR { position: absolute; display: block; opacity: 0; transform: translateY(-260%) rotate(-20deg); filter: drop-shadow(0 6px 6px rgba(60,0,15,.3)); }
+.popup.abre .rR { animation: rosaCae .9s cubic-bezier(.35,0,.25,1) forwards; animation-delay: calc(1.3s + var(--i) * .42s); }
+@keyframes rosaCae { 0% { opacity: 0; transform: translateY(-260%) rotate(-24deg); } 20% { opacity: 1; } 75% { transform: translateY(6%) rotate(4deg); opacity: 1; } 88% { transform: translateY(-3%) rotate(-2deg); } 100% { transform: none; opacity: 1; } }
 .popup.abre .pop { animation: popArriba 1.3s cubic-bezier(.25,1.5,.45,1) .25s forwards; }
 @keyframes popArriba { 0% { transform: rotateX(86deg) scaleY(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
-.popup .letrero { transform-box: fill-box; transform-origin: 50% 50%; }
-.popup.abre .letrero { animation: late3 1.4s ease-in-out 1.6s infinite; }
 @keyframes late3 { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
 .popup .base { position: absolute; left: 12%; right: 12%; bottom: 7%; height: 10px; border-radius: 50%; background: rgba(90,10,30,.18); }
 .nav { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: none; gap: 12px; align-items: center; }
@@ -316,35 +320,13 @@ function corazonCompleto() {
 // ---------- el libro: nuestra historia ----------
 let paginas = [], actual = -1;
 const FRASES = { es: ['Momentos que guardo en el corazón', 'Mi foto favorita', 'Siempre tú', 'Lo mejor de mi vida'], en: ['Moments I keep in my heart', 'My favorite photo', 'Always you', 'The best part of my life'] };
-function ROSA(x, y, r) {   // una rosa roja vista desde arriba
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#B0153A"/><circle r="${r * .82}" fill="#C91D47"/>
-    <path d="M${-r * .78} ${r * .1} C ${-r * .7} ${-r * .75}, ${r * .7} ${-r * .75}, ${r * .78} ${r * .05}" stroke="#7A0C26" stroke-width="${r * .1}" fill="none"/>
-    <path d="M${-r * .45} ${r * .2} C ${-r * .45} ${-r * .45}, ${r * .45} ${-r * .45}, ${r * .4} ${r * .1} C ${r * .3} ${r * .42}, ${-r * .2} ${r * .4}, ${-r * .1} ${0}" stroke="#7A0C26" stroke-width="${r * .09}" fill="none"/>
-    <path d="M${-r * .15} ${-r * .05} C ${-r * .05} ${-r * .25}, ${r * .2} ${-r * .2}, ${r * .15} ${r * .05}" stroke="#5E0A1F" stroke-width="${r * .08}" fill="none"/>
-    <ellipse cx="${-r * .35}" cy="${-r * .45}" rx="${r * .22}" ry="${r * .1}" fill="#E8456F" opacity=".7" transform="rotate(-25 ${-r * .35} ${-r * .45})"/></g>`;
-}
-function HOJA(x, y, g, k) { return `<path d="M0 0 C 10 -12, 30 -12, 40 0 C 30 12, 10 12, 0 0 Z" fill="#3E7A3A" transform="translate(${x} ${y}) rotate(${g}) scale(${k})"/><path d="M2 0 H 36" stroke="#2C5A29" stroke-width="1.2" transform="translate(${x} ${y}) rotate(${g}) scale(${k})"/>`; }
-function RAMO_OSITO() {   // el ramo de rosas rojas y el osito que abraza el corazón "Te amo"
-  const te = L('Te amo', 'I love you');
-  return `<svg viewBox="0 0 320 300">
-    ${HOJA(70, 120, -150, 1.2)}${HOJA(176, 108, -30, 1.1)}${HOJA(60, 76, -120, 1)}${HOJA(180, 60, -50, 1)}
-    <path d="M60 130 L 124 292 L 138 292 L 196 130 Z" fill="#F2C9D3"/><path d="M60 130 L 124 292 L 112 292 L 46 140 Z" fill="#E7AFC0"/><path d="M196 130 L 138 292 L 150 292 L 212 140 Z" fill="#E0A2B4"/>
-    <path d="M60 130 C 90 146, 166 146, 196 130" stroke="#E7AFC0" stroke-width="4" fill="none"/>
-    ${[[78, 108, 22], [128, 96, 26], [176, 108, 22], [100, 70, 22], [152, 66, 23], [126, 44, 20], [62, 80, 17], [194, 78, 17]].map(([x, y, r]) => ROSA(x, y, r)).join('')}
-    <path d="M118 236 C 100 226, 96 250, 112 252 M138 236 C 156 226, 160 250, 144 252" stroke="#C9284E" stroke-width="5" fill="none"/><rect x="116" y="230" width="24" height="12" rx="5" fill="#C9284E"/>
-    <g transform="translate(176 92)">
-      <circle cx="40" cy="30" r="17" fill="#A8744A"/><circle cx="40" cy="30" r="9" fill="#E3B489"/><circle cx="112" cy="30" r="17" fill="#A8744A"/><circle cx="112" cy="30" r="9" fill="#E3B489"/>
-      <ellipse cx="76" cy="150" rx="56" ry="58" fill="#A8744A"/><ellipse cx="76" cy="160" rx="34" ry="36" fill="#C99566"/>
-      <circle cx="76" cy="66" r="46" fill="#B07D52"/><ellipse cx="76" cy="84" rx="22" ry="17" fill="#E3B489"/>
-      <ellipse cx="76" cy="77" rx="8" ry="6" fill="#3A2218"/><path d="M76 83 V 90 M76 90 C 72 95, 66 95, 64 91 M76 90 C 80 95, 86 95, 88 91" stroke="#3A2218" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <circle cx="58" cy="58" r="5.5" fill="#2A1812"/><circle cx="94" cy="58" r="5.5" fill="#2A1812"/><circle cx="60" cy="56" r="1.8" fill="#fff"/><circle cx="96" cy="56" r="1.8" fill="#fff"/>
-      <ellipse cx="48" cy="80" rx="8" ry="5" fill="#F29BB1" opacity=".6"/><ellipse cx="104" cy="80" rx="8" ry="5" fill="#F29BB1" opacity=".6"/>
-      <ellipse cx="42" cy="196" rx="20" ry="14" fill="#A8744A"/><ellipse cx="110" cy="196" rx="20" ry="14" fill="#A8744A"/><ellipse cx="42" cy="198" rx="11" ry="8" fill="#E3B489"/><ellipse cx="110" cy="198" rx="11" ry="8" fill="#E3B489"/>
-<ellipse cx="34" cy="138" rx="15" ry="22" fill="#A8744A" transform="rotate(35 34 138)"/><ellipse cx="118" cy="138" rx="15" ry="22" fill="#A8744A" transform="rotate(-35 118 138)"/>
-      <g class="letrero"><path d="M76 190 C 30 160, 20 130, 34 116 C 46 104, 66 108, 76 124 C 86 108, 106 104, 118 116 C 132 130, 122 160, 76 190 Z" fill="#D61F4C" stroke="#FFE3EC" stroke-width="2.5"/>
-        <text x="76" y="150" text-anchor="middle" font-family="GV, cursive" font-size="${EN ? 19 : 25}" fill="#FFF4F6">${te}</text></g>
-      </g>
-  </svg>`;
+// el ramo en acuarela: la envoltura se levanta de la página y las rosas caen una a una y se acomodan
+const ROSAS_SITIO = [   // [rosa, centro x %, arriba %, ancho %] — primero las de atrás
+  [5, 24, 8, 13], [4, 77, 4, 13], [2, 37, -2, 30], [7, 63, -4, 31], [1, 27, 12, 30], [6, 72, 11, 30], [3, 50, 15, 31]];
+function RAMO() {
+  const tipo = C.ocasion === 'valentin-el' ? 'negra' : 'rosa';
+  return `<img class="wB" src="/static/regalo/val-${tipo}-atras.webp" alt=""><div class="rosasR">${ROSAS_SITIO.map(([n, x, y, w], i) =>
+    `<img class="rR" src="/static/regalo/val-rosa${n}.webp" alt="" style="left:${x - w / 2}%;top:${y + (tipo === 'negra' ? 2 : 0)}%;width:${w}%;--i:${i}">`).join('')}</div><img class="wF" src="/static/regalo/val-${tipo}-frente.webp" alt="">`;
 }
 const SITIOS = { 1: [[50, 46, 64, -3]], 2: [[34, 36, 50, -6], [64, 60, 50, 5]], 3: [[30, 30, 44, -7], [70, 34, 44, 6], [50, 68, 46, -2]], 4: [[29, 27, 42, -6], [71, 27, 42, 5], [31, 71, 42, 4], [69, 71, 42, -5]] };
 function armarPaginas() {
@@ -354,7 +336,7 @@ function armarPaginas() {
     ${fotos.length ? fotos.map((u, i) => { const [x, y, w, g] = sit[i]; return `<div class="fc" data-g="${g}" style="left:${x - w / 2}%;top:${y}%;width:${w}%;translate:0 -50%;rotate:${g}deg;--t:${-g * 2}deg"><div class="img" style="background-image:url('${u}')"></div></div>`; }).join('')
       : `<div class="doodle" style="left:20%;top:30%">❤</div><div class="doodle" style="left:62%;top:52%">❤</div>`}
     </div><div class="pieC">${L('Tú y yo ❤', 'You and me ❤')}</div><div class="num">1</div></div>`);
-  P.push(`<div class="hoja pagina popup"><div class="patron"></div><div class="tit">${L('Para ti', 'For you')}</div><div class="linea"></div><div class="sube3"><div class="base"></div><div class="pop">${RAMO_OSITO()}</div></div><div class="pieC">${L('con todo mi amor', 'with all my love')}</div><div class="num">2</div></div>`);
+  P.push(`<div class="hoja pagina popup"><div class="patron"></div><div class="tit">${L('Para ti', 'For you')}</div><div class="linea"></div><div class="sube3"><div class="base"></div><div class="pop ${C.ocasion === 'valentin-el' ? 'negra' : ''}">${RAMO()}</div></div><div class="pieC">${L('con todo mi amor', 'with all my love')}</div><div class="num">2</div></div>`);
   const msj = esc(C.mensaje).split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('');
   const querido = (C.ocasion === 'valentin-el') ? L('Querido ', 'Dear ') : L('Querida ', 'Dear ');
   const grab = C.grabacion === 'video';
@@ -400,7 +382,8 @@ function alMostrar(h) {
   }
   if (h.classList.contains('popup')) {   // el ramo y el osito se levantan de la página
     h.classList.add('abre');
-    setTimeout(() => { const r = h.querySelector('.pop').getBoundingClientRect(); explotan(r.left + r.width * .7, r.top + r.height * .55, 14); ding(1046); setTimeout(() => ding(1568), 200); }, 1250);
+    h.querySelectorAll('.rR').forEach((_, i) => setTimeout(() => ding(1046 + i * 90), 1300 + i * 420 + 650));   // cada rosa que cae suena
+    setTimeout(() => { const r = h.querySelector('.pop').getBoundingClientRect(); explotan(r.left + r.width * .5, r.top + r.height * .3, 16); ding(1568); }, 1300 + 7 * 420 + 900);
   }
 }
 $('adelante').onclick = () => pasar(1); $('atras').onclick = () => pasar(-1);
