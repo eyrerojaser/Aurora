@@ -594,8 +594,8 @@ function ponerOcasion(oc) {
   if (!editado) ponerMensaje();
   const V6 = oc.startsWith('valentin');   // San Valentín: 6 chocolates con las razones por las que la quiere
   document.querySelectorAll('.valeFila').forEach((f, i) => { f.hidden = i > (V6 ? 5 : 2); f.querySelector('.valeLab').textContent = (V6 ? L('Razón ', 'Reason ') : L('Regalito ', 'Gift ')) + (i + 1); });
-  $('valesTit').textContent = V6 ? L('✨ Las 6 estrellas del frasco', '✨ The 6 stars in the jar') : L('🎁 Sus 3 regalitos', '🎁 3 little gifts');
-  $('valesNota').textContent = V6 ? L('Cada vez que toca el frasco sale una estrella con una razón por la que la quieres. Ya vienen escritas; cámbialas si quieres.', 'Each tap on the jar releases a star with a reason why you love them. They’re already written; change them if you like.')
+  $('valesTit').textContent = V6 ? L('❤️ Los 6 corazones del frasco', '❤️ The 6 hearts in the jar') : L('🎁 Sus 3 regalitos', '🎁 3 little gifts');
+  $('valesNota').textContent = V6 ? L('Cada vez que toca el frasco sale un corazón con una razón por la que la quieres. Ya vienen escritas; cámbialas si quieres.', 'Each tap on the jar releases a heart with a reason why you love them. They’re already written; change them if you like.')
     : L('De la caja salen 3 regalitos. Al tocar cada uno descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. Each one opens with a tap to reveal what you’re giving. They’re already written; change them if you like.');
   if (!valesEditados) document.querySelectorAll('.valeIn').forEach((x, i) => { x.value = VALES[oc][i] || ''; });
 }
