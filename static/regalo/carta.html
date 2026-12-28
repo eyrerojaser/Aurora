@@ -380,14 +380,20 @@ body.regalo.cumple { background: radial-gradient(ellipse at 50% 28%, #FFF8FC 0%,
 }
 
 /* ================= para él: caja azul marino con cinta dorada ================= */
-body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%, #FCFBF7 0%, #EBEFF5 32%, #D4DCE8 64%, #B8C4D8 100%) fixed; }
-.el .cajaR { --c1: #3E5896; --c2: #2E4378; --c3: #142142; }
+body.regalo.el { --vino: #1B2A4A; background: #0E1830; }   /* para él: azul marino profundo, elegante, con luz dorada */
+body.regalo.el::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 36%, rgba(90,120,190,.42) 0, rgba(14,24,48,0) 60%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.45) 100%); }
+.el .para small, .el .ocasion small, .el .regalitos small { color: #E6CB8A; }
+.el .para h1, .el .ocasion .tit, .el .regalitos h3 { color: #F4EEE2; }
+.el .toca, .el .ocasion .ins, .el .regalitos .ins { color: #E8E0D2; }
+.el .btn.uno { background: linear-gradient(100deg, #B8924E, #E6CB8A); color: #101B33; } .el .btn.dos { color: #E6CB8A; }
+.el .cajaR { --c1: #5675BE; --c2: #3E5A9E; --c3: #22356A; }
 .cajaR .rayas { display: none; } .el .cajaR .rayas { display: inline; }
-.el .disco, .el .video { background: linear-gradient(160deg, #F6F8FB, #DFE6F0); }
-.el .disco .caja { fill: #E9EEF5; } .el .disco .plato { fill: #D5DEEA; } .el .disco .etiq { fill: #1B2A4A; }
+.el .disco, .el .video { background: linear-gradient(160deg, #1D2C4E, #101B33); color: #F4EEE2; box-shadow: 0 0 0 1px rgba(230,203,138,.6), 0 16px 28px -14px rgba(0,0,0,.7); }
+.el .disco .et, .el .video .et { color: #E6CB8A; } .el .disco .tt { color: #F4EEE2; } .el .disco .t { color: #CFC6B6; }
+.el .disco .caja { fill: #18264A; } .el .disco .plato { fill: #0F1932; } .el .disco .etiq { fill: #1B2A4A; }
 .el .chispa { color: #B8924E; }
 .el .musica { background: rgba(27,42,74,.8); }
-.el .pie p { box-shadow: 0 4px 14px -6px rgba(27,42,74,.3); }
+.el .pie p { color: #F4EEE2; background: rgba(14,24,48,.6); box-shadow: none; } .el .pie p b { color: #E6CB8A; }
 .padres .ocImg, .amor-el .ocImg { display: block; width: 130px; } .padres .ocImg svg, .amor-el .ocImg svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 14px rgba(27,42,74,.3)); }
 .amor-el .ocImg svg { animation: late2 1.6s ease-in-out infinite; }
 .cumple-el .pastel { display: block; }
@@ -966,7 +972,7 @@ function globosQueSuben(x, y, n) {
 function confeti(x, y) {   // ¡fum! una explosión de confeti dorado, blanco, negro y azul
   const cv = $('confeti'), k = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; k.scale(dpr, dpr);
-  const COL = OCASION && OC[OCASION].el ? ['#1B2A4A', '#2E4378', '#E6CB8A', '#FFFFFF', '#8FA4D6', '#C9A35A', '#F6E3B0', '#B8924E'] : OCASION ? ['#F2A7BB', '#E6CB8A', '#FFFFFF', '#CDB7EC', '#F6E3B0', '#D9768F', '#B8924E', '#FADBE2'] : document.body.classList.contains('rojo') ? ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#FFFFFF', '#F6E3B0', '#B8924E'] : ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#111114', '#1B2A4A', '#B8924E'];
+  const COL = OCASION && OC[OCASION].el ? ['#8FA4D6', '#E6CB8A', '#FFFFFF', '#C9A35A', '#F6E3B0', '#B8924E', '#5B7BC4', '#DCE6F5'] : OCASION ? ['#F2A7BB', '#E6CB8A', '#FFFFFF', '#CDB7EC', '#F6E3B0', '#D9768F', '#B8924E', '#FADBE2'] : document.body.classList.contains('rojo') ? ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#FFFFFF', '#F6E3B0', '#B8924E'] : ['#E6CB8A', '#F6E3B0', '#C9A35A', '#FFFFFF', '#F4EEE2', '#111114', '#1B2A4A', '#B8924E'];
   const P = [];
   for (let i = 0; i < 220; i++) {
     const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 6 + Math.random() * 13;
