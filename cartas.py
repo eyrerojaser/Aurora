@@ -111,6 +111,20 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         q = request.query_string.decode()
         return redirect('/carta/nuevo-comienzo' + ('/' + resto if resto else '') + ('?' + q if q else ''), code=301)
 
+    # San Valentín: /valentin para crearlo, /valentin/ejemplo para verlo (y en inglés /valentine)
+    @app.route('/valentin')
+    def valentin_crear():
+        return redirect('/carta?ocasion=valentin', code=302)
+
+    @app.route('/valentine')
+    def valentine_crear():
+        return redirect('/letter?ocasion=valentin', code=302)
+
+    @app.route('/valentin/ejemplo')
+    @app.route('/valentine/example')
+    def valentin_ejemplo():
+        return send_from_directory('static/regalo', 'valentin.html')
+
     # atajos cortos, fáciles de recordar: /nuevo y /ano llevan a la carta de Año Nuevo
     @app.route('/nuevo')
     @app.route('/ano')
@@ -158,10 +172,12 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_ver_pagina(codigo):
         if not _CODIGO.match(codigo or ''): return redirect('/carta')
         pagina = 'carta.html'
+        if request.args.get('v') == '1': return send_from_directory('static/regalo', 'valentin.html')   # vista previa de San Valentín
         try:   # la maleta de sueños se abre con su propia página
             conn = get_db(); cur = conn.cursor()
-            cur.execute('SELECT tema FROM cartas_regalo WHERE codigo = %s', (codigo,)); f = cur.fetchone(); cur.close(); conn.close()
+            cur.execute('SELECT tema, ocasion FROM cartas_regalo WHERE codigo = %s', (codigo,)); f = cur.fetchone(); cur.close(); conn.close()
             if f and f[0] == 'maleta': pagina = 'maleta.html'
+            if f and (f[1] or '').startswith('valentin'): pagina = 'valentin.html'   # San Valentín: el cielo, el frasco y el libro
         except Exception: pass
         return send_from_directory('static/regalo', pagina)
 

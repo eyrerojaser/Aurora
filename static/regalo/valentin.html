@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un San Valentín para ti 💘</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Alguien te mandó un San Valentín 💘">
+<meta property="og:description" content="Ábrelo: un cielo de estrellas, un frasco con razones y un libro solo para ti.">
+<meta name="theme-color" content="#1A0A1E">
+<style>
+@font-face { font-family: 'GV'; src: url('/static/fonts/GreatVibes-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 500; src: url('/static/fonts/Cormorant-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 500; font-style: italic; src: url('/static/fonts/Cormorant-500i.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CG'; font-weight: 600; src: url('/static/fonts/Cormorant-600.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 400; src: url('/static/fonts/Lora-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 600; src: url('/static/fonts/Lora-SemiBold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lora'; font-weight: 400; font-style: italic; src: url('/static/fonts/Lora-Italic.woff2') format('woff2'); font-display: swap; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Lora', Georgia, serif; color: #FBEFE6; background: radial-gradient(ellipse at 50% 30%, #3A1233 0%, #24092A 40%, #12061A 75%, #0B0412 100%); user-select: none; -webkit-user-select: none; }
+:root { --oro: #E6CB8A; --oro2: #C9A35A; --vino: #8E1F43; }
+/* ---------- el cielo ---------- */
+.estrellitas { position: fixed; inset: 0; pointer-events: none; }
+.estrellitas i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #FFF6E0; opacity: .7; animation: titila var(--d) ease-in-out infinite; animation-delay: var(--r); }
+@keyframes titila { 50% { opacity: .15; transform: scale(.6); } }
+.fugaz { position: fixed; width: 120px; height: 2px; pointer-events: none; background: linear-gradient(90deg, rgba(255,246,224,0), #FFF6E0); border-radius: 2px; transform: rotate(-24deg); animation: fugaz 1.3s ease-out forwards; }
+@keyframes fugaz { from { opacity: 0; translate: 0 0; } 15% { opacity: 1; } to { opacity: 0; translate: -340px 150px; } }
+.arriba { position: fixed; left: 0; right: 0; top: calc(5vh + env(safe-area-inset-top)); text-align: center; padding: 0 18px; z-index: 3; transition: opacity .8s; }
+.arriba small { display: block; font: 600 13px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: var(--oro); }
+.arriba h1 { font: 400 clamp(2.3rem, 9.5vw, 3.6rem)/1.08 'GV', cursive; color: #FFF4EA; margin-top: 4px; text-shadow: 0 0 24px rgba(255,180,200,.35); }
+.cielo { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.cielo svg.lineas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lineas path { fill: none; stroke: #FFE3A6; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255,214,140,.9)); }
+#trazo { opacity: 0; transition: opacity .3s; } .lineas.dibuja #trazo { opacity: 1; }
+.lineas .relleno { fill: url(#cieloRelleno); stroke: none; opacity: 0; transition: opacity 2s ease; filter: none; }
+.lineas.lleno .relleno { opacity: 1; }
+.estrella { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; filter: drop-shadow(0 0 8px rgba(255,226,150,1)) drop-shadow(0 0 18px rgba(255,190,120,.7)); }
+.estrella svg { width: 100%; height: 100%; display: block; animation: brilla 2.2s ease-in-out infinite; }
+@keyframes brilla { 50% { transform: scale(.82) rotate(10deg); opacity: .85; } }
+.corazonGrande .estrella svg { animation-duration: 1.1s; }
+/* ---------- el frasco ---------- */
+.frasco { position: fixed; left: 50%; bottom: calc(4vh + env(safe-area-inset-bottom)); width: min(200px, 26vh); aspect-ratio: 200 / 260; translate: -50% 0; z-index: 4; cursor: pointer; transition: opacity 1.2s ease, transform 1.2s ease; }
+.frasco svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.frasco .dentro circle, .frasco .dentro path { animation: titila var(--d) ease-in-out infinite; animation-delay: var(--r); }
+.frasco.sacude svg { animation: sacude .5s ease; }
+@keyframes sacude { 20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+.frasco:not(.usado) svg { animation: llama 2.6s ease-in-out infinite; }
+@keyframes llama { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-6px) rotate(-2deg); } 93% { transform: translateY(0) rotate(1.5deg); } }
+.frasco.fuera { opacity: 0; transform: translateY(40px) scale(.9); pointer-events: none; }
+.toca { position: fixed; left: 0; right: 0; bottom: calc(4vh + min(200px, 26vh) * 1.3 + 14px + env(safe-area-inset-bottom)); text-align: center; z-index: 4; font: italic 500 20px 'CG', serif; color: #FFF4EA; transition: opacity .6s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.toca b { font: 600 15px 'CG', serif; letter-spacing: .26em; color: #F6E3B0; display: block; margin-bottom: 2px; font-style: normal; }
+/* la notita de papel con la razón */
+.nota { position: fixed; left: 50%; top: 46vh; width: min(340px, 84vw); translate: -50% -50%; z-index: 6; text-align: center; padding: 18px 22px 20px; pointer-events: none;
+  background: linear-gradient(160deg, #FFF8F4, #FBE1E7); border-radius: 12px; color: #2A0E18; box-shadow: 0 0 0 1px rgba(201,163,90,.6), 0 20px 40px -12px rgba(0,0,0,.6);
+  transform: scaleX(0) rotate(-3deg); opacity: 0; transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
+.nota.ver { transform: scaleX(1) rotate(-1.5deg); opacity: 1; }
+.nota.va { transform: translateY(-30px) scale(.9) rotate(4deg); opacity: 0; transition: transform .5s ease, opacity .5s; }
+.nota b { display: block; font: 600 13px 'CG', serif; letter-spacing: .32em; text-transform: uppercase; color: #7A4A14; }
+.nota span { display: block; font: italic 600 25px/1.3 'CG', serif; margin-top: 6px; color: #1E0A12; }
+.nota::before { content: '❤'; position: absolute; top: -14px; left: 50%; translate: -50% 0; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: var(--vino); color: #FFD9E2; font-size: 14px; box-shadow: 0 0 0 2px var(--oro); }
+.final { position: fixed; left: 0; right: 0; top: 64vh; text-align: center; z-index: 5; font: 400 clamp(2rem, 8vw, 3rem)/1.1 'GV', cursive; color: #FFF4EA; opacity: 0; transition: opacity 1.4s; padding: 0 18px; text-shadow: 0 0 20px rgba(255,180,200,.5); }
+.final.ver { opacity: 1; }
+/* ---------- el libro ---------- */
+.libro { position: fixed; left: 50%; top: 52%; z-index: 7; width: min(380px, 86vw, calc((100dvh - 120px) * .7)); aspect-ratio: 5 / 7; translate: -50% -50%; perspective: 1800px; opacity: 0; pointer-events: none;
+  transform: scale(.2); transition: transform 1.4s cubic-bezier(.2,.9,.3,1), opacity 1s ease; }
+.libro.ver { opacity: 1; transform: none; pointer-events: auto; }
+.hoja { position: absolute; inset: 0; border-radius: 4px 10px 10px 4px; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.45,.05,.3,1); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.hoja.vuelta { transform: rotateY(-178deg); }
+.hoja.sin { transition: none; }
+.portada { cursor: pointer; background: radial-gradient(ellipse at 30% 20%, #B8335E 0%, #8E1F43 45%, #5E0F29 100%); box-shadow: 0 0 0 2px #4A0A1F, 0 30px 60px -20px rgba(0,0,0,.8), inset 10px 0 18px -8px rgba(0,0,0,.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+.portada::before { content: ''; position: absolute; inset: 14px; border: 2px solid var(--oro); border-radius: 4px 8px 8px 4px; box-shadow: inset 0 0 0 5px rgba(0,0,0,0), inset 0 0 0 6px rgba(230,203,138,.5); pointer-events: none; }
+.portada::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px); pointer-events: none; }
+.portada .orn { color: var(--oro); font-size: 26px; letter-spacing: .4em; }
+.portada h2 { font: 400 clamp(2.8rem, 12vw, 3.6rem)/1 'GV', cursive; color: #F6E3B0; margin: 10px 0 6px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.portada p { font: 600 14px 'CG', serif; letter-spacing: .32em; text-transform: uppercase; color: var(--oro); }
+.portada .para { font: italic 500 22px 'CG', serif; letter-spacing: 0; text-transform: none; color: #FBE9DD; margin-top: 18px; }
+.portada .tocaL { position: absolute; bottom: 26px; left: 0; right: 0; font: italic 500 17px 'CG', serif; color: #FBE9DD; animation: late 1.8s ease-in-out infinite; }
+@keyframes late { 50% { opacity: .45; } }
+.pagina { background: linear-gradient(90deg, #E9DCC8 0, #FBF5EA 5%, #FFFBF3 50%, #F6ECDC 100%); color: #24120E; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.35); padding: 28px 26px 52px; display: flex; flex-direction: column; }
+.pagina .num { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font: italic 500 15px 'CG', serif; color: #6A5040; }
+.pagina .foto { position: relative; margin: 14px auto 0; width: 86%; background: #fff; padding: 10px 10px 40px; box-shadow: 0 10px 22px -10px rgba(40,20,10,.55); rotate: var(--g); }
+.pagina .foto .img { width: 100%; aspect-ratio: 1; background: #EFE4D6 center / cover; }
+.pagina .foto::before, .pagina .foto::after { content: ''; position: absolute; top: -10px; width: 72px; height: 22px; background: rgba(230,180,190,.75); }
+.pagina .foto::before { left: -16px; rotate: -32deg; } .pagina .foto::after { right: -16px; rotate: 30deg; background: rgba(230,203,138,.75); }
+.pagina .pieF { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 400 24px 'GV', cursive; color: #5E0F29; }
+.pagina .tit { font: 400 clamp(2rem, 8.5vw, 2.6rem)/1.1 'GV', cursive; color: #8E1F43; text-align: center; }
+.pagina .linea { height: 1px; margin: 8px 30px 12px; background: linear-gradient(90deg, transparent, var(--oro2), transparent); }
+.carta { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+.carta .fecha { font: italic 500 15px 'CG', serif; color: #5A4030; }
+.carta .querida { font: 400 clamp(1.9rem, 8vw, 2.4rem)/1.15 'GV', cursive; color: #8E1F43; margin: 2px 0 8px; }
+.carta p { font: 500 19px/1.5 'CG', serif; color: #1E0E0A; margin-bottom: 10px; user-select: text; -webkit-user-select: text; }
+.carta .firma { text-align: right; margin-top: 6px; font: italic 500 16px 'CG', serif; color: #4A3020; }
+.carta .firma b { display: block; font: 400 30px 'GV', cursive; color: #8E1F43; }
+.voz { display: flex; align-items: center; gap: 10px; margin: 0 auto 10px; border: 0; cursor: pointer; background: #8E1F43; color: #FFF4EA; padding: 9px 18px 9px 10px; border-radius: 999px; font: 600 15px 'Lora', serif; box-shadow: 0 6px 14px -6px rgba(94,15,41,.7); }
+.voz i { width: 30px; height: 30px; border-radius: 50%; background: #F6E3B0; color: #8E1F43; display: grid; place-items: center; font-style: normal; font-size: 13px; }
+.voz.suena i { animation: late 1s ease-in-out infinite; }
+.pagina video { width: 100%; border-radius: 8px; background: #000; margin-top: 8px; max-height: 58%; }
+.pagina .botones { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.pagina .btn { display: block; text-align: center; text-decoration: none; border: 1px solid var(--oro2); background: #FFFDF8; color: #5E0F29; padding: 12px; border-radius: 6px; font: 600 15px 'Lora', serif; cursor: pointer; }
+.pagina .btn.uno { background: #8E1F43; color: #FFF4EA; border-color: #8E1F43; }
+.fin p.gracias { font: italic 500 20px/1.45 'CG', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
+.nav { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: none; gap: 12px; align-items: center; }
+.nav.ver { display: flex; }
+.nav button { border: 0; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,244,234,.95); color: #8E1F43; font: 600 22px 'Lora', serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
+.nav button:disabled { opacity: .35; }
+.nav span { font: italic 500 17px 'CG', serif; color: #FFF4EA; min-width: 70px; text-align: center; }
+.musica { position: fixed; z-index: 10; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; background: rgba(142,31,67,.85); color: #F6E3B0; font-size: 18px; box-shadow: 0 0 0 1px rgba(230,203,138,.8); }
+.musica.ver { display: grid; }
+.noesta { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font: 500 20px/1.5 'CG', serif; color: #FFF4EA; }
+.noesta b { display: block; font: 400 2.6rem 'GV', cursive; margin-bottom: 8px; }
+.reloj { display: none; }
+@media (min-width: 900px) {
+  .arriba { top: 4vh; } .arriba h1 { font-size: 3.6rem; }
+  .nota { top: 44vh; width: 420px; } .nota span { font-size: 28px; }
+  .toca { font-size: 22px; }
+  .libro { width: min(480px, calc((100dvh - 110px) * .7)); top: 50%; }
+  .final { top: 74vh; }
+  .carta p { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .hoja { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+<div class="estrellitas" id="estrellitas"></div>
+<div class="arriba" id="arriba"><small id="arribaS">Feliz San Valentín</small><h1 id="titulo">&nbsp;</h1></div>
+<div class="cielo" id="cielo"><svg class="lineas" id="lineas"><defs><radialGradient id="cieloRelleno"><stop offset="0" stop-color="#FF8FAF" stop-opacity=".38"/><stop offset="1" stop-color="#C9284E" stop-opacity=".05"/></radialGradient></defs><path class="relleno" id="relleno"/><path id="trazo"/></svg></div>
+<div class="toca" id="toca"><b id="cuenta"></b><span id="tocaT">Toca el frasco ✨</span></div>
+<div class="frasco" id="frasco" role="button" aria-label="Abrir el frasco">
+  <svg viewBox="0 0 200 260" aria-hidden="true"><defs>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+    <radialGradient id="luzF" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="corcho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2A577"/><stop offset="1" stop-color="#9C6E44"/></linearGradient></defs>
+    <ellipse cx="100" cy="252" rx="70" ry="7" fill="rgba(0,0,0,.4)"/>
+    <path d="M58 70 C 34 82, 28 112, 28 150 L 28 222 C 28 240, 40 250, 62 250 L 138 250 C 160 250, 172 240, 172 222 L 172 150 C 172 112, 166 82, 142 70 Z" fill="url(#luzF)"/>
+    <g class="dentro" id="dentro"></g>
+    <path d="M58 70 C 34 82, 28 112, 28 150 L 28 222 C 28 240, 40 250, 62 250 L 138 250 C 160 250, 172 240, 172 222 L 172 150 C 172 112, 166 82, 142 70 Z" fill="url(#vidrio)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <path d="M44 110 C 40 140, 40 190, 44 228" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="60" y="48" width="80" height="26" rx="6" fill="url(#vidrio)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    <g id="tapon"><rect x="64" y="24" width="72" height="30" rx="9" fill="url(#corcho)"/><circle cx="80" cy="34" r="2" fill="#7A5330"/><circle cx="104" cy="44" r="1.6" fill="#7A5330"/><circle cx="122" cy="32" r="2" fill="#7A5330"/></g>
+    <rect x="58" y="66" width="84" height="8" fill="#C9284E"/>
+    <path d="M70 70 C 50 52, 34 62, 44 76 C 50 84, 64 78, 70 70 Z M70 70 C 60 86, 66 100, 56 108 M70 70 C 76 88, 84 96, 80 110" fill="#C9284E" stroke="#C9284E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M150 74 L 152 94" stroke="#E6CB8A" stroke-width="1.2"/><path d="M152 112 C 140 104, 137 97, 141 93 C 144 90, 149 91, 152 96 C 155 91, 160 90, 163 93 C 167 97, 164 104, 152 112 Z" fill="#F6E3B0" stroke="#C9A35A"/>
+  </svg>
+</div>
+<div class="nota" id="nota"><b id="notaB">Razón 1</b><span id="notaT"></span></div>
+<div class="final" id="final"></div>
+<div class="libro" id="libro"></div>
+<div class="nav" id="nav"><button id="atras" type="button" aria-label="Página anterior">‹</button><span id="pag"></span><button id="adelante" type="button" aria-label="Página siguiente">›</button></div>
+<button class="musica" id="musica" type="button" aria-label="Música">♫</button>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CODIGO = (location.pathname.match(/\/c\/([A-Za-z0-9]+)/) || [])[1] || '';
+const PREVIA = /previa=1/.test(location.search), EJEMPLO = /\/(ejemplo|example)\/?$/.test(location.pathname);
+let EN = /^\/valentine/.test(location.pathname);
+const L = (es, en) => EN ? en : es;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const hoy = () => { const d = new Date(); return EN ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const RAZONES = {
+  es: ['Por tu risa, que me alegra el día 😊', 'Porque contigo puedo ser como soy', 'Por cómo cuidas a los que amas 💗', 'Porque los días contigo son más bonitos', 'Por todo lo que hemos vivido', 'Porque eres mi persona favorita ❤️'],
+  en: ['For your laugh, which makes my day 😊', 'Because with you I can be myself', 'For the way you care for the people you love 💗', 'Because days with you are more beautiful', 'For everything we’ve been through', 'Because you’re my favorite person ❤️']
+};
+let C = null, VOZ = '', razones = [], fotos = [];
+
+// ---------- el cielo: estrellitas que titilan y alguna estrella fugaz ----------
+(function () {
+  let h = ''; for (let i = 0; i < 110; i++) h += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--d:${2 + Math.random() * 4}s;--r:-${Math.random() * 5}s;${Math.random() < .2 ? 'width:3px;height:3px;' : ''}"></i>`;
+  $('estrellitas').innerHTML = h;
+  let d = ''; for (let i = 0; i < 26; i++) { const x = 46 + Math.random() * 108, y = 120 + Math.random() * 118, s = 1.4 + Math.random() * 2.6;
+    d += i % 3 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="#FFE9A8" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`
+      : `<path d="${estrellaD(x, y, s * 2.2)}" fill="#FFF2C8" style="--d:${1.5 + Math.random() * 2}s;--r:-${Math.random() * 2}s"/>`; }
+  $('dentro').innerHTML = d;
+  setInterval(() => { const f = document.createElement('div'); f.className = 'fugaz'; f.style.left = (30 + Math.random() * 70) + 'vw'; f.style.top = (Math.random() * 35) + 'vh'; document.body.appendChild(f); setTimeout(() => f.remove(), 1400); }, 5200);
+})();
+function estrellaD(x, y, r) { let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; d += (k ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1) + ' '; } return d + 'Z'; }
+const ESTRELLA = `<svg viewBox="-12 -12 24 24"><path d="${estrellaD(0, 0, 11)}" fill="#FFF1C4"/><circle r="3" fill="#fff"/></svg>`;
+
+// la forma del corazón en el cielo
+function corazonEn(t) {   // la curva clásica del corazón
+  return [16 * Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
+}
+function geo() {
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * (W >= 900 ? .4 : .37), k = Math.min(W * .9, H * .55) / 36;
+  return { cx, cy, k };
+}
+const T_ESTRELLAS = [.5, 1.15, 2.0, 4.28, 5.13, 5.78];
+function puntoEstrella(i) { const g = geo(), [x, y] = corazonEn(T_ESTRELLAS[i]); return [g.cx + x * g.k, g.cy + y * g.k]; }
+function dibujarCorazon() {
+  const g = geo(); let d = '';
+  for (let i = 0; i <= 120; i++) { const [x, y] = corazonEn(i / 120 * Math.PI * 2); d += (i ? 'L' : 'M') + (g.cx + x * g.k).toFixed(1) + ' ' + (g.cy + y * g.k).toFixed(1); }
+  $('trazo').setAttribute('d', d + 'Z'); $('relleno').setAttribute('d', d + 'Z');
+}
+addEventListener('resize', () => { dibujarCorazon(); document.querySelectorAll('.estrella').forEach((e, i) => { const [x, y] = puntoEstrella(i); e.style.left = x + 'px'; e.style.top = y + 'px'; }); });
+
+// ---------- la música: el Canon de Pachelbel en caja de música ----------
+const MUS = { ctx: null, gain: null, el: null, mudo: false };
+function musicaEmpieza() {
+  try {
+    const el = new Audio('/static/regalo/musica-valentin.mp3'); el.loop = true; MUS.el = el;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) { MUS.ctx = new Ctx(); const src = MUS.ctx.createMediaElementSource(el); MUS.gain = MUS.ctx.createGain(); MUS.gain.gain.value = 0; src.connect(MUS.gain); MUS.gain.connect(MUS.ctx.destination); MUS.gain.gain.linearRampToValueAtTime(.8, MUS.ctx.currentTime + 2.5); }
+    el.play().catch(() => {}); $('musica').classList.add('ver');
+  } catch (e) {}
+}
+function nivel(v, s) { if (MUS.gain && !MUS.mudo) MUS.gain.gain.linearRampToValueAtTime(v, MUS.ctx.currentTime + (s || .8)); }
+$('musica').onclick = () => { MUS.mudo = !MUS.mudo; if (MUS.gain) MUS.gain.gain.linearRampToValueAtTime(MUS.mudo ? 0 : .8, MUS.ctx.currentTime + .4); else if (MUS.el) MUS.el.muted = MUS.mudo; $('musica').textContent = MUS.mudo ? '🔇' : '♫'; };
+function ding(f) {
+  if (!MUS.ctx || MUS.mudo) return; const c = MUS.ctx, t = c.currentTime;
+  [1, 2.76, 5.4].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = (f || 1318) * m;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime([.1, .04, .015][i], t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6 / (i + 1));
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.7); });
+}
+
+// ---------- el frasco: cada toque suelta una estrella con una razón ----------
+let sueltas = 0, ocupado = false;
+$('frasco').onclick = () => {
+  if (ocupado || sueltas >= razones.length) return;
+  if (!sueltas) { musicaEmpieza(); dibujarCorazon(); $('frasco').classList.add('usado'); if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {}); }
+  ocupado = true; const i = sueltas++;
+  const fr = $('frasco'); fr.classList.remove('sacude'); void fr.offsetWidth; fr.classList.add('sacude');
+  const dentro = $('dentro').children; for (let k = 0; k < 4 && dentro.length > 6; k++) dentro[Math.floor(Math.random() * dentro.length)].remove();
+  const r = fr.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2, [x1, y1] = puntoEstrella(i);
+  const e = document.createElement('div'); e.className = 'estrella'; e.innerHTML = ESTRELLA; e.style.left = x1 + 'px'; e.style.top = y1 + 'px'; $('cielo').appendChild(e);
+  e.animate([{ transform: `translate(${x0 - x1}px,${y0 - y1}px) scale(.3)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${(x0 - x1) * .4}px,${(y0 - y1) * .5 - 60}px) scale(1.6)`, offset: .6 }, { transform: 'none', opacity: 1 }],
+    { duration: 1100, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  ding(1046 + i * 110);
+  const n = $('nota'); n.classList.remove('ver', 'va');
+  setTimeout(() => {
+    $('notaB').textContent = L('Razón ', 'Reason ') + (i + 1) + L(' de ', ' of ') + razones.length; $('notaT').textContent = razones[i];
+    void n.offsetWidth; n.classList.add('ver'); ocupado = false;
+    $('cuenta').textContent = (i + 1) + ' / ' + razones.length;
+    $('tocaT').textContent = i + 1 < razones.length ? L('Toca el frasco otra vez ✨', 'Tap the jar again ✨') : '';
+    if (i + 1 >= razones.length) setTimeout(corazonCompleto, 3600);
+  }, 900);
+};
+function corazonCompleto() {
+  $('nota').classList.add('va'); $('toca').style.opacity = 0; $('frasco').classList.add('fuera');
+  const tr = $('trazo'), len = tr.getTotalLength(); tr.style.strokeDasharray = len; tr.style.strokeDashoffset = len; $('lineas').classList.add('dibuja');
+  tr.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
+  setTimeout(() => { $('lineas').classList.add('lleno'); $('cielo').classList.add('corazonGrande'); ding(784); setTimeout(() => ding(1046), 250); setTimeout(() => ding(1318), 500); nivel(1, 2); }, 3000);
+  $('final').textContent = L('Así de grande es lo que siento por ti', 'This is how big my love for you is');
+  setTimeout(() => $('final').classList.add('ver'), 3300);
+  setTimeout(abrirLibro, 7200);
+}
+
+// ---------- el libro: nuestra historia ----------
+let paginas = [], actual = -1;
+const FRASES = { es: ['Momentos que guardo en el corazón', 'Mi foto favorita', 'Siempre tú', 'Lo mejor de mi vida'], en: ['Moments I keep in my heart', 'My favorite photo', 'Always you', 'The best part of my life'] };
+function armarPaginas() {
+  const e = EN ? 'en' : 'es', P = [];
+  fotos.forEach((u, i) => P.push(`<div class="hoja pagina"><div class="tit">${L(['Nuestra historia', 'Tú y yo', 'Siempre', 'Para siempre'][i], ['Our story', 'You and me', 'Always', 'Forever'][i])}</div><div class="linea"></div>
+    <div class="foto" style="--g:${[-3, 2.5, -2, 3][i]}deg"><div class="img" style="background-image:url('${u}')"></div><div class="pieF">${esc(FRASES[e][i])}</div></div><div class="num">${i + 1}</div></div>`));
+  const msj = esc(C.mensaje).split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('');
+  const querido = (C.ocasion === 'valentin-el') ? L('Querido ', 'Dear ') : L('Querida ', 'Dear ');
+  const grab = C.grabacion === 'video';
+  P.push(`<div class="hoja pagina"><div class="carta">${grab ? '' : `<button class="voz" id="voz" type="button"><i>▶</i><span>${C.grabacion === 'voz' ? L('Escucha mi voz', 'Listen to my voice') : L('Escuchar la carta', 'Listen to the letter')}</span></button>`}
+    <div class="fecha">${esc(C.fecha)}</div><div class="querida">${esc(querido + C.para)},</div>${msj}<div class="firma">${L('Con todo mi cariño,', 'With all my love,')}<b>${esc(C.de)}</b></div></div><div class="num">${fotos.length + 1}</div></div>`);
+  P.push(`<div class="hoja pagina fin"><div class="tit">${L('Feliz San Valentín', 'Happy Valentine’s Day')}</div><div class="linea"></div>
+    ${grab ? `<video id="vid" src="${C.grabacionUrl}" playsinline controls preload="metadata"></video><a class="btn" id="guardarV" href="${C.grabacionUrl}${/^\/api/.test(C.grabacionUrl || '') ? '?descargar=1' : ''}" download>⬇︎ ${L('Guardar el video', 'Save the video')}</a>` : `<p class="gracias">${L('Gracias por existir en mi vida.<br>Este libro es solo tuyo 💘', 'Thank you for being in my life.<br>This book is all yours 💘')}</p>`}
+    <div class="botones"><a class="btn uno" href="${EN ? '/valentine' : '/valentin'}">${L('💘 Enviar un San Valentín', '💘 Send a Valentine')}</a><a class="btn" href="/">${L('Descubrir Nació la Reina', 'Discover Nació la Reina')}</a></div><div class="num">${fotos.length + 2}</div></div>`);
+  paginas = P;
+}
+function abrirLibro() {
+  $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .35; $('cielo').style.transition = 'opacity 1.5s';
+  armarPaginas();
+  const lb = $('libro');
+  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="orn">✦ ❤ ✦</div><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro para', 'a book for')}</p><div class="para">${esc(C.para)}</div><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
+  lb.classList.add('ver');
+  $('portada').onclick = () => pasar(1);
+  const vz = $('voz'); if (vz) vz.onclick = tocarVoz;
+  const vd = $('vid'); if (vd) { vd.onplay = () => nivel(.08, .5); vd.onpause = vd.onended = () => nivel(.8, 1); }
+  // deslizar con el dedo para pasar página
+  let x0 = null; lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) pasar(dx < 0 ? 1 : -1); });
+}
+function hojas() { return [...$('libro').children].reverse(); }   // la portada primero
+function pasar(dir) {
+  const H = hojas(), n = H.length;   // índice 0 = portada; se ve la hoja "actual+1"
+  if (dir > 0 && actual + 1 >= n - 1) return;
+  if (dir < 0 && actual < 1) return;   // la portada no se vuelve a cerrar
+  if (dir > 0) { actual++; H[actual].classList.add('vuelta'); ding(1568); }
+  else { H[actual].classList.remove('vuelta'); actual--; }
+  setTimeout(() => H.forEach((h, i) => h.style.visibility = (i < actual || i > actual + 2) ? 'hidden' : 'visible'), dir > 0 ? 1000 : 0);
+  H.forEach((h, i) => { if (i >= actual && i <= actual + 2) h.style.visibility = 'visible'; });
+  $('nav').classList.add('ver'); $('pag').textContent = (actual + 1) + ' / ' + (n - 1);
+  $('atras').disabled = actual < 1; $('adelante').disabled = actual + 1 >= n - 1;
+}
+$('adelante').onclick = () => pasar(1); $('atras').onclick = () => pasar(-1);
+
+// la voz que lee la carta (o la que grabaron)
+let audio = null;
+function tocarVoz() {
+  const b = $('voz');
+  if (audio && !audio.paused) { audio.pause(); b.classList.remove('suena'); b.querySelector('i').textContent = '▶'; nivel(.8, 1); return; }
+  if (!audio) { audio = new Audio(VOZ); audio.onended = () => { b.classList.remove('suena'); b.querySelector('i').textContent = '▶'; nivel(.8, 1.5); }; }
+  audio.play().then(() => { b.classList.add('suena'); b.querySelector('i').textContent = '❚❚'; nivel(.1, .6); }).catch(() => { b.querySelector('span').textContent = L('No se pudo reproducir', 'Couldn’t play it'); });
+}
+
+// ---------- llenar con los datos de la carta ----------
+function llenar(c) {
+  C = c; if (c.idioma === 'en') EN = true;
+  document.documentElement.lang = EN ? 'en' : 'es';
+  razones = (c.vales && c.vales.length ? c.vales : (c.suenos || []).map(x => x.t || x)).filter(Boolean).slice(0, 6);
+  if (!razones.length) razones = RAZONES[EN ? 'en' : 'es'];
+  fotos = (c.fotosUrls || []).filter(Boolean).slice(0, 4);
+  const iso = (c.fechaIso || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
+  c.fecha = iso ? (EN ? `${MONTHS[+iso[2] - 1]} ${+iso[3]}, ${iso[1]}` : `${+iso[3]} de ${MESES[+iso[2] - 1]} de ${iso[1]}`) : hoy();
+  $('arribaS').textContent = L('Feliz San Valentín', 'Happy Valentine’s Day');
+  $('titulo').textContent = L(`${c.para}, mira el cielo`, `${c.para}, look at the sky`);
+  $('tocaT').textContent = L('Toca el frasco ✨', 'Tap the jar ✨');
+  $('cuenta').textContent = L('Un frasco de estrellas para ti', 'A jar of stars for you');
+  document.title = L(`${c.para}, un San Valentín para ti 💘`, `${c.para}, a Valentine for you 💘`);
+  if (c.grabacion && c.grabacionUrl) VOZ = c.grabacionUrl;
+  dibujarCorazon();
+}
+function cargar() {
+  if (EJEMPLO) {
+    VOZ = '/api/regalo/demo-voz.mp3?tema=valentin' + (EN ? '-en' : '');
+    llenar(EN ? { idioma: 'en', ocasion: 'valentin-el', para: 'Daniel', de: 'Sophia', fotosUrls: ['/journal/img/ramo-11.webp', '/journal/img/ramo-5.webp', '/journal/img/ramo-8.webp'],
+      mensaje: 'There are good days and hard days, but with you every one of them is worth it.\nThank you for your patience, for making me laugh, and for loving me just as I am.\nThis little book holds a few of the reasons why I love you.\nHappy Valentine’s Day, my love.' }
+      : { ocasion: 'valentin-el', para: 'Daniel', de: 'Sofía', fotosUrls: ['/journal/img/ramo-11.webp', '/journal/img/ramo-5.webp', '/journal/img/ramo-8.webp'],
+      mensaje: 'Hay días buenos y días difíciles, pero contigo todos valen la pena.\nGracias por tu paciencia, por hacerme reír y por quererme tal como soy.\nEste librito guarda algunas de las razones por las que te quiero.\nFeliz San Valentín, mi amor.' });
+    return;
+  }
+  if (PREVIA) {
+    let c = {}; try { c = JSON.parse(sessionStorage.getItem('carta-previa') || '{}'); } catch (e) {}
+    c.fechaIso = c.fechaIso || (/^\d{4}-/.test(c.fecha || '') ? c.fecha : ''); c.fotosUrls = c.fotos || [];
+    try { if (parent.GRABACION_PREVIA) { c.grabacion = parent.GRABACION_PREVIA.tipo; c.grabacionUrl = parent.GRABACION_PREVIA.url; } } catch (e) {}
+    if (!c.grabacionUrl) VOZ = '/api/regalo/demo-voz.mp3?tema=valentin' + (c.idioma === 'en' ? '-en' : '');
+    llenar(c); return;
+  }
+  fetch('/api/carta/' + encodeURIComponent(CODIGO)).then(r => r.ok ? r.json() : Promise.reject()).then(c => {
+    const n = c.fotos || (c.foto ? 1 : 0); c.fotosUrls = Array.from({ length: n }, (_, i) => '/api/carta/' + encodeURIComponent(CODIGO) + '/foto?n=' + (i + 1));
+    VOZ = '/api/carta/' + encodeURIComponent(CODIGO) + '/voz.mp3';
+    if (c.grabacion) c.grabacionUrl = '/api/carta/' + encodeURIComponent(CODIGO) + '/grabacion';
+    llenar(c);
+  }).catch(() => {
+    document.body.innerHTML = `<div class="noesta"><div><b>${L('Esta carta no está', 'This letter isn’t here')}</b>${L('Revisa que el enlace esté completo,<br>o pídele a quien te la mandó que te la envíe otra vez.', 'Check that the link is complete,<br>or ask the person who sent it to send it again.')}</div></div>`;
+  });
+}
+cargar();
+</script>
+</body>
+</html>
