@@ -3368,6 +3368,13 @@ REGALO_DEMO_CUMPLE_EL_EN = ('Dear John. Today we celebrate the day you came into
 REGALO_DEMO_PADRES_EN = ('Dear Dad. Thank you for every early morning, every sacrifice, and every piece of advice that made me who I am. '
     'You are my example and my pride. Happy Father’s Day. I love you so much. With all my love, Sophia.')
 
+REGALO_DEMO_VALENTIN = ('Querido Daniel. Hay días buenos y días difíciles, pero contigo todos valen la pena. '
+    'Gracias por tu paciencia, por hacerme reír y por quererme tal como soy. '
+    'Esta caja guarda algunas de las razones por las que te quiero. Feliz San Valentín, mi amor. Con todo mi cariño, Sofía.')
+REGALO_DEMO_VALENTIN_EN = ('Dear Daniel. There are good days and hard days, but with you every one of them is worth it. '
+    'Thank you for your patience, for making me laugh, and for loving me just as I am. '
+    'This box holds a few of the reasons why I love you. Happy Valentine’s Day, my love. With all my love, Sophia.')
+
 @app.route('/api/regalo/demo-voz.mp3', methods=['GET'])
 @limiter.limit("60 per hour")
 def regalo_demo_voz():
@@ -3376,14 +3383,14 @@ def regalo_demo_voz():
         cur.execute("SELECT valor FROM ajustes WHERE clave = 'locutora_voz'")
         fv = cur.fetchone(); voz = (fv[0] if fv else '') or ''
         if not voz: return jsonify({'error': 'Sin voz'}), 404
-        tema = request.args.get('tema') if request.args.get('tema') in ('nuevo', 'maleta', 'en', 'nuevo-en', 'maleta-en', 'cumple', 'madres', 'cumple-en', 'madres-en', 'cumple-el', 'padres', 'cumple-el-en', 'padres-en') else ''
+        tema = request.args.get('tema') if request.args.get('tema') in ('nuevo', 'maleta', 'en', 'nuevo-en', 'maleta-en', 'cumple', 'madres', 'cumple-en', 'madres-en', 'cumple-el', 'padres', 'cumple-el-en', 'padres-en', 'valentin', 'valentin-en') else ''
         clave = f'regalo-demo-{tema or "1"}|{voz}'
         cur.execute('SELECT audio FROM locutora_saludos WHERE clave = %s', (clave,))
         a = cur.fetchone()
         if a: datos = bytes(a[0])
         else:
             if not ELEVEN_KEY(): return jsonify({'error': 'Sin clave'}), 404
-            st, datos = _eleven_hablar(voz, {'nuevo': REGALO_DEMO_NUEVO, 'maleta': REGALO_DEMO_MALETA, 'en': REGALO_DEMO_EN, 'nuevo-en': REGALO_DEMO_NUEVO_EN, 'maleta-en': REGALO_DEMO_MALETA_EN, 'cumple': REGALO_DEMO_CUMPLE, 'madres': REGALO_DEMO_MADRES, 'cumple-en': REGALO_DEMO_CUMPLE_EN, 'madres-en': REGALO_DEMO_MADRES_EN, 'cumple-el': REGALO_DEMO_CUMPLE_EL, 'padres': REGALO_DEMO_PADRES, 'cumple-el-en': REGALO_DEMO_CUMPLE_EL_EN, 'padres-en': REGALO_DEMO_PADRES_EN}.get(tema, REGALO_DEMO_TEXTO))
+            st, datos = _eleven_hablar(voz, {'nuevo': REGALO_DEMO_NUEVO, 'maleta': REGALO_DEMO_MALETA, 'en': REGALO_DEMO_EN, 'nuevo-en': REGALO_DEMO_NUEVO_EN, 'maleta-en': REGALO_DEMO_MALETA_EN, 'cumple': REGALO_DEMO_CUMPLE, 'madres': REGALO_DEMO_MADRES, 'cumple-en': REGALO_DEMO_CUMPLE_EN, 'madres-en': REGALO_DEMO_MADRES_EN, 'cumple-el': REGALO_DEMO_CUMPLE_EL, 'padres': REGALO_DEMO_PADRES, 'cumple-el-en': REGALO_DEMO_CUMPLE_EL_EN, 'padres-en': REGALO_DEMO_PADRES_EN, 'valentin': REGALO_DEMO_VALENTIN, 'valentin-en': REGALO_DEMO_VALENTIN_EN}.get(tema, REGALO_DEMO_TEXTO))
             if st != 200: return jsonify({'error': 'No se pudo'}), 502
             cur.execute('INSERT INTO locutora_saludos (clave, audio) VALUES (%s, %s) ON CONFLICT (clave) DO NOTHING', (clave, psycopg2.Binary(datos)))
             conn.commit()

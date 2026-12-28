@@ -54,7 +54,8 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .cand { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font: 500 15px/1.4 'CG', serif; color: #3A2A26; cursor: pointer; }
 .cand input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--vino); flex: none; }
 .cand b { color: var(--tinta); }
-.ocs button { font-size: 15px; padding: 10px 4px 8px; } .ocs button img { width: 80px; }
+.ocs { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 10px; } .ocs button { font-size: 15px; padding: 10px 4px 8px; } .ocs button img { width: 80px; }
+@media (min-width: 900px) { .ocs { grid-template-columns: repeat(4, 1fr); } }
 .abrir button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; font: 400 15px 'Lora', serif; }
 .abrir button b { font: 600 16px 'Lora', serif; color: #1A0B10; } .abrir button small { font: 400 14px/1.35 'Lora', serif; color: #2E1A1E; }
 .colores button.on { border-color: var(--vino); box-shadow: inset 0 0 0 1px var(--vino); background: #F6E9E4; }
@@ -399,13 +400,15 @@ if (NUEVO) {
 }
 
 // ---------- la carta de regalo: cumpleaños, Día de las Madres o porque sí (una caja con lazo y 3 regalitos) ----------
-const OCASIONES = { cumple: L('🎂 Cumpleaños', '🎂 Birthday'), madres: L('💐 Día de las Madres', '💐 Mother’s Day'), amor: L('💝 Porque sí', '💝 Just because') };
-const OCASIONES_EL = { 'cumple-el': L('🎂 Cumpleaños', '🎂 Birthday'), padres: L('👔 Día de los Padres', '👔 Father’s Day'), 'amor-el': L('💙 Porque sí', '💙 Just because') };
+const OCASIONES = { valentin: L('💘 San Valentín', '💘 Valentine’s'), cumple: L('🎂 Cumpleaños', '🎂 Birthday'), madres: L('💐 Día de las Madres', '💐 Mother’s Day'), amor: L('💝 Porque sí', '💝 Just because') };
+const OCASIONES_EL = { 'valentin-el': L('💘 San Valentín', '💘 Valentine’s'), 'cumple-el': L('🎂 Cumpleaños', '🎂 Birthday'), padres: L('👔 Día de los Padres', '👔 Father’s Day'), 'amor-el': L('💙 Porque sí', '💙 Just because') };
 let genero = 'ella';
 const VALES = {
   cumple: [L('Un abrazo bien apretado 🤗', 'A big, tight hug 🤗'), L('Una salida juntas: yo invito 🍰', 'A day out together, my treat 🍰'), L('Un día entero para consentirte ✨', 'A whole day of spoiling you ✨')],
   madres: [L('Un día de descanso: hoy no cocinas tú 💐', 'A day off: you’re not cooking today 💐'), L('Un paseo juntas, solo tú y yo', 'A walk together, just you and me'), L('Mil abrazos guardados para ti 🤍', 'A thousand hugs saved just for you 🤍')],
   amor: [L('Un abrazo de esos que curan 🤗', 'One of those hugs that heal 🤗'), L('Un café juntas cuando tú quieras ☕', 'Coffee together whenever you want ☕'), L('Mi promesa: siempre aquí para ti 💗', 'My promise: always here for you 💗')],
+  valentin: [L('Por tu risa, que me alegra el día 😊', 'For your laugh, which makes my day 😊'), L('Porque contigo puedo ser como soy', 'Because with you I can be myself'), L('Por cómo cuidas a los que amas 💗', 'For the way you care for the people you love 💗'), L('Porque los días contigo son más bonitos', 'Because days with you are more beautiful'), L('Por todo lo que hemos vivido', 'For everything we’ve been through'), L('Porque eres mi persona favorita ❤️', 'Because you’re my favorite person ❤️')],
+  'valentin-el': [L('Por tu risa, que me alegra el día 😊', 'For your laugh, which makes my day 😊'), L('Porque contigo puedo ser como soy', 'Because with you I can be myself'), L('Por cómo me cuidas 💗', 'For the way you take care of me 💗'), L('Porque los días contigo son más bonitos', 'Because days with you are more beautiful'), L('Por todo lo que hemos vivido', 'For everything we’ve been through'), L('Porque eres mi persona favorita ❤️', 'Because you’re my favorite person ❤️')],
   'cumple-el': [L('Un partido juntos ⚽', 'A game together ⚽'), L('Una parrillada en casa, yo cocino 🍖', 'A cookout at home, I’m cooking 🍖'), L('Un abrazo bien fuerte 🤗', 'A big, strong hug 🤗')],
   padres: [L('Hoy no haces nada: te consentimos 👑', 'Today you do nothing: we spoil you 👑'), L('Una parrillada en casa, yo cocino 🍖', 'A cookout at home, I’m cooking 🍖'), L('Un abrazo bien fuerte 🤗', 'A big, strong hug 🤗')],
   'amor-el': [L('Un café juntos cuando quieras ☕', 'Coffee together whenever you want ☕'), L('Una salida, yo invito 🍷', 'A night out, my treat 🍷'), L('Mi promesa: siempre aquí para ti 💙', 'My promise: always here for you 💙')]
@@ -511,6 +514,37 @@ MSJ_OC['amor-el'] = EN ? {
   'Novio': ['Mi amor, solo quería recordarte lo especial que eres para mí.\n\nGracias por hacer mis días más felices.\n\nTe quiero, {n}.'],
   'Amigo': ['Amigo, gracias por estar en las buenas y en las malas.\n\nAmigos como tú son difíciles de encontrar, y yo tengo la suerte de tenerte.\n\nAquí estoy siempre, {n}.']
 };
+
+MSJ_OC.valentin = EN ? {
+  'Wife': ['My love, another Valentine’s Day by your side, and I’d choose you again every time.\n\nThank you for your patience, your hugs, and for building this life with me.\n\nThis box holds a few of the reasons why I love you, {n}.'],
+  'Girlfriend': ['My love, with you even ordinary days feel special.\n\nThank you for making me laugh and for loving me just as I am.\n\nHappy Valentine’s Day, {n}. Here are a few reasons why I love you.'],
+  'Mom': ['Happy Valentine’s Day, Mom.\n\nYou were my first love and you’ll always be my safe place.\n\nThis box holds a few of the reasons why I love you so much, {n}.'],
+  'Friend': ['Happy Valentine’s Day, my friend.\n\nThank you for being there through the good and the bad, for your advice, and for so many laughs.\n\nHere are a few of the reasons why I love you. You were born a queen, {n}.'],
+  'Sister': ['Happy Valentine’s Day, sister.\n\nYou are my partner in crime and my best friend for life.\n\nHere are a few of the reasons why I love you, {n}.'],
+  'Daughter': ['Happy Valentine’s Day, my girl.\n\nYou are the greatest love of my life. Never forget how much you’re worth.\n\nHere are a few of the reasons why I love you, {n}.']
+} : {
+  'Esposa': ['Mi amor, un San Valentín más a tu lado, y te volvería a escoger mil veces.\n\nGracias por tu paciencia, tus abrazos y por construir esta vida conmigo.\n\nEn esta caja te dejo algunas de las razones por las que te quiero, {n}.'],
+  'Novia': ['Mi amor, contigo hasta los días normales se sienten especiales.\n\nGracias por hacerme reír y por quererme tal como soy.\n\nFeliz San Valentín, {n}. Aquí van algunas razones por las que te quiero.'],
+  'Mamá': ['Feliz San Valentín, mamá.\n\nFuiste mi primer amor y siempre vas a ser mi lugar seguro.\n\nEn esta caja te dejo algunas de las razones por las que te quiero tanto, {n}.'],
+  'Amiga': ['Feliz día del amor y la amistad, amiga.\n\nGracias por estar en las buenas y en las malas, por tus consejos y por tantas risas.\n\nEn esta caja te dejo algunas de las razones por las que te quiero. Naciste reina, {n}.'],
+  'Hermana': ['Feliz San Valentín, hermana.\n\nEres mi cómplice y mi mejor amiga para toda la vida.\n\nAquí van algunas de las razones por las que te quiero, {n}.'],
+  'Hija': ['Feliz San Valentín, mi niña.\n\nEres el amor más grande de mi vida. Nunca olvides lo que vales.\n\nAquí van algunas de las razones por las que te quiero, {n}.']
+};
+MSJ_OC['valentin-el'] = EN ? {
+  'Husband': ['My love, another Valentine’s Day by your side, and I’d choose you again every time.\n\nThank you for your patience, your hugs, and for building this life with me.\n\nThis box holds a few of the reasons why I love you, {n}.'],
+  'Boyfriend': ['There are good days and hard days, but with you every one of them is worth it.\n\nThank you for your patience, for making me laugh, and for loving me just as I am.\n\nHappy Valentine’s Day, {n}. Here are a few reasons why I love you.'],
+  'Dad': ['Happy Valentine’s Day, Dad.\n\nYou were my first hero, and you’ll always be.\n\nThis box holds a few of the reasons why I love you so much, {n}.'],
+  'Friend': ['Happy Valentine’s Day, my friend.\n\nFriends like you are hard to find. Thank you for always being there.\n\nHere are a few of the reasons why I appreciate you, {n}.'],
+  'Son': ['Happy Valentine’s Day, my son.\n\nYou are the greatest love of my life. I’m so proud of you.\n\nHere are a few of the reasons why I love you, {n}.'],
+  'Brother': ['Happy Valentine’s Day, brother.\n\nThank you for always having my back.\n\nHere are a few of the reasons why I love you, {n}.']
+} : {
+  'Esposo': ['Mi amor, un San Valentín más a tu lado, y te volvería a escoger mil veces.\n\nGracias por tu paciencia, tus abrazos y por construir esta vida conmigo.\n\nEn esta caja te dejo algunas de las razones por las que te quiero, {n}.'],
+  'Novio': ['Hay días buenos y días difíciles, pero contigo todos valen la pena.\n\nGracias por tu paciencia, por hacerme reír y por quererme tal como soy.\n\nFeliz San Valentín, {n}. Aquí van algunas razones por las que te quiero.'],
+  'Papá': ['Feliz San Valentín, papá.\n\nFuiste mi primer héroe y siempre lo vas a ser.\n\nEn esta caja te dejo algunas de las razones por las que te quiero tanto, {n}.'],
+  'Amigo': ['Feliz día del amor y la amistad, amigo.\n\nAmigos como tú son difíciles de encontrar. Gracias por estar siempre.\n\nAquí van algunas de las razones por las que te aprecio, {n}.'],
+  'Hijo': ['Feliz San Valentín, mi hijo.\n\nEres el amor más grande de mi vida. Estoy muy orgullosa de ti.\n\nAquí van algunas de las razones por las que te quiero, {n}.'],
+  'Hermano': ['Feliz San Valentín, hermano.\n\nGracias por cuidarme siempre la espalda.\n\nAquí van algunas de las razones por las que te quiero, {n}.']
+};
 let ocasion = '', valesEditados = false;
 if (!NUEVO) {
   const a = document.querySelector('.arriba');
@@ -524,9 +558,9 @@ if (!NUEVO) {
     <div class="paso" style="margin-top:4px">${L('¿Para qué ocasión?', 'What’s the occasion?')}</div><div class="colores ocs" id="ocs"></div>`;
   $('formulario').prepend(t);
   const v = document.createElement('div'); v.className = 'tarjeta';
-  v.innerHTML = `<div class="paso">${L('🎁 Sus 3 regalitos', '🎁 3 little gifts')}</div>
-    <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('De la caja salen 3 regalitos. Al tocar cada uno descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. Each one opens with a tap to reveal what you’re giving. They’re already written; change them if you like.')}</div>
-    ${[0, 1, 2].map(i => `<div style="margin-top:12px"><label style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${L('Regalito ', 'Gift ')}${i + 1}</label><input type="text" class="valeIn" maxlength="60" style="font-size:18px"></div>`).join('')}`;
+  v.innerHTML = `<div class="paso" id="valesTit">${L('🎁 Sus 3 regalitos', '🎁 3 little gifts')}</div>
+    <div id="valesNota" style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('De la caja salen 3 regalitos. Al tocar cada uno descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. Each one opens with a tap to reveal what you’re giving. They’re already written; change them if you like.')}</div>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<div class="valeFila" style="margin-top:12px"${i > 2 ? ' hidden' : ''}><label class="valeLab" style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${L('Regalito ', 'Gift ')}${i + 1}</label><input type="text" class="valeIn" maxlength="60" style="font-size:18px"></div>`).join('')}`;
   $('mensaje').closest('.tarjeta').after(v);
   document.querySelectorAll('.valeIn').forEach(x => x.oninput = () => { valesEditados = true; });
   $('ocs').onclick = e => { const b = e.target.closest('button'); if (b) ponerOcasion(b.dataset.o); };
@@ -541,7 +575,7 @@ if (!NUEVO) {
 function ponerGenero(g) {
   genero = g; window.GENERO = g; const O = g === 'el' ? OCASIONES_EL : OCASIONES;
   [...$('genero').children].forEach(x => x.classList.toggle('on', x.dataset.g === g));
-  $('ocs').innerHTML = Object.keys(O).map(k => `<button type="button" data-o="${k}"><img src="/static/regalo/caja-${g === 'el' ? 'el' : k}.webp" alt="">${O[k]}</button>`).join('');
+  $('ocs').innerHTML = Object.keys(O).map(k => `<button type="button" data-o="${k}"><img src="/static/regalo/caja-${k.startsWith('valentin') ? 'valentin' : g === 'el' ? 'el' : k}.webp" alt="">${O[k]}</button>`).join('');
   $('para').placeholder = g === 'el' ? L('Juan', 'John') : L('María', 'Maria');
   const fn = document.querySelector('#fecha'); if (fn) fn.previousElementSibling.textContent = g === 'el' ? L('Por ejemplo, el día de su cumpleaños. Si no escoges ninguna, sale la fecha del día en que lo abra.', 'For example, his birthday. If you don’t pick one, it shows the day he opens it.') : L('Por ejemplo, el día de su cumpleaños. Si no escoges ninguna, sale la fecha del día en que lo abra.', 'For example, her birthday. If you don’t pick one, it shows the day she opens it.');
   const fo = document.querySelector('label[for=fotoIn] + div'); if (fo) fo.textContent = g === 'el' ? L('Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Papá e hija, hermanos, amigos…', 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Dad and daughter, brothers, friends…') : L('Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…', 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Mom and daughter, friends, sisters…');
@@ -552,18 +586,23 @@ function ponerOcasion(oc) {
   if (editado && !confirm(L('¿Cambiar tu mensaje por uno de esta ocasión?', 'Replace your message with one for this occasion?'))) { editado = true; } else editado = false;
   ocasion = oc;
   [...$('ocs').children].forEach(x => x.classList.toggle('on', x.dataset.o === oc));
-  document.querySelector('.arriba img').src = '/static/regalo/caja-' + (genero === 'el' ? 'el' : oc) + '.webp';
+  document.querySelector('.arriba img').src = '/static/regalo/caja-' + (oc.startsWith('valentin') ? 'valentin' : genero === 'el' ? 'el' : oc) + '.webp';
   for (const k of Object.keys(MENSAJES)) delete MENSAJES[k]; Object.assign(MENSAJES, MSJ_OC[oc]);
-  if (!MENSAJES[tipo] || oc === 'madres' || oc === 'padres') tipo = Object.keys(MENSAJES)[oc === 'cumple-el' || oc === 'amor-el' ? 0 : 0];
+  if (!MENSAJES[tipo] || oc === 'madres' || oc === 'padres' || oc.startsWith('valentin')) tipo = Object.keys(MENSAJES)[oc === 'cumple-el' || oc === 'amor-el' ? 0 : 0];
   idx = 0;
   $('chips').innerHTML = Object.keys(MENSAJES).map(k => `<button type="button" data-k="${k}" class="${k === tipo ? 'on' : ''}">${k}</button>`).join('');
   if (!editado) ponerMensaje();
-  if (!valesEditados) document.querySelectorAll('.valeIn').forEach((x, i) => { x.value = VALES[oc][i]; });
+  const V6 = oc.startsWith('valentin');   // San Valentín: 6 chocolates con las razones por las que la quiere
+  document.querySelectorAll('.valeFila').forEach((f, i) => { f.hidden = i > (V6 ? 5 : 2); f.querySelector('.valeLab').textContent = (V6 ? L('Razón ', 'Reason ') : L('Regalito ', 'Gift ')) + (i + 1); });
+  $('valesTit').textContent = V6 ? L('🍫 Sus 6 chocolates', '🍫 6 chocolates') : L('🎁 Sus 3 regalitos', '🎁 3 little gifts');
+  $('valesNota').textContent = V6 ? L('La caja trae 6 chocolates. Al tocar cada uno descubre una razón por la que lo quieres. Ya vienen escritas; cámbialas si quieres.', 'The box has 6 chocolates. Each one reveals a reason why you love them. They’re already written; change them if you like.')
+    : L('De la caja salen 3 regalitos. Al tocar cada uno descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. Each one opens with a tap to reveal what you’re giving. They’re already written; change them if you like.');
+  if (!valesEditados) document.querySelectorAll('.valeIn').forEach((x, i) => { x.value = VALES[oc][i] || ''; });
 }
-if (!NUEVO) { const o0 = (location.search.match(/ocasion=(cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || (/para=el/.test(location.search) ? 'cumple-el' : 'cumple');
+if (!NUEVO) { const o0 = (location.search.match(/ocasion=(valentin-el|valentin|cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || (/para=el/.test(location.search) ? 'cumple-el' : 'cumple');
   ponerGenero(OCASIONES_EL[o0] ? 'el' : 'ella'); ponerOcasion(o0); }
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeFila:not([hidden]) .valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined }; }
 function revisar(d) {
   if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
   if (d.mensaje.length < 20) return L('Escribe tu mensaje 💗', 'Write your message 💗');

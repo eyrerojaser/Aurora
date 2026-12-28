@@ -350,7 +350,7 @@ body.regalo.cumple { background: radial-gradient(ellipse at 50% 28%, #FFF8FC 0%,
 .madres .ocImg { display: block; width: 170px; } .madres .ocImg img { width: 100%; display: block; filter: drop-shadow(0 10px 14px rgba(80,20,40,.25)); }
 .amor .ocImg { display: block; width: 110px; } .amor .ocImg svg { width: 100%; display: block; overflow: visible; animation: late2 1.6s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(110,26,51,.35)); }
 @keyframes late2 { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
-@media (max-width: 899px) { .regalo .col { padding-top: 26px; } }
+@media (max-width: 899px) { .regalo .col { padding-top: 26px; } .pie { padding-bottom: 64px; } }
 .regalitos h3 { font: italic 600 clamp(2.3rem, 9.5vw, 2.9rem)/1.05 'CG', serif; color: var(--vino); margin-top: 4px; }
 .fila3 { display: flex; justify-content: center; gap: 20px; margin: 16px 0 4px; }
 .mini { border: 0; background: none; padding: 0; cursor: pointer; width: 86px; }
@@ -412,6 +412,22 @@ body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%
 .pastel svg.velas { position: absolute; inset: 0; width: 100%; height: 100%; filter: none; overflow: visible; }
 .cumple .pastel, .cumple-el .pastel { width: 240px; }
 @media (min-width: 900px) { .cumple .cajaR { width: min(440px, 42vw, calc((100dvh - 280px) * 1.09)); } .cumple .pastel, .cumple-el .pastel { width: 300px; } }
+
+/* ================= San Valentín: una caja de chocolates en forma de corazón ================= */
+.cajaR .cuerpoH, .cajaR .tapaH { display: none; }
+.valen .cajaR .cuerpo, .valen .cajaR .tapa { visibility: hidden; }
+.valen .cajaR .cuerpoH, .valen .cajaR .tapaH { display: block; }
+.cajaR .cuerpoH { z-index: 1; } .cajaR .tapaH { z-index: 3; transform-origin: 50% 45%; }
+.valen .cajaR.abierta .tapaH { animation: tapaSale 1.6s cubic-bezier(.4,0,.3,1) .5s forwards; }
+.valen .cajaR .brillo { top: 52%; }
+body.regalo.valen { background: radial-gradient(ellipse at 50% 28%, #FFF5F5 0%, #FBDDE2 30%, #F2B9C4 62%, #DE8A9E 100%) fixed; }
+.valen .ocImg { display: block; width: 130px; } .valen .ocImg svg { width: 100%; display: block; overflow: visible; animation: late2 1.6s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(110,26,51,.35)); }
+.valen .fila3 { flex-wrap: wrap; max-width: 330px; margin-left: auto; margin-right: auto; gap: 14px 22px; }
+.choco { border: 0; background: none; padding: 0; cursor: pointer; width: 82px; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+.choco svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 8px 10px rgba(60,20,20,.3)); animation: brincaMini 3s ease-in-out infinite; animation-delay: calc(var(--i) * .45s); }
+.choco.abierto svg { animation: none; opacity: .5; transform: scale(.86); transition: opacity .5s, transform .5s; }
+.choco.esta svg { opacity: 1; filter: drop-shadow(0 0 14px rgba(255,220,170,1)) drop-shadow(0 8px 10px rgba(60,20,20,.3)); }
+@media (min-width: 900px) { .valen .fila3 { max-width: 760px; } .choco { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { .cosa.sale { animation-duration: .01s; } .corazon, .flota { display: none; } }
 </style>
 </head>
@@ -446,6 +462,17 @@ body.regalo.el { --vino: #1B2A4A; background: radial-gradient(ellipse at 50% 28%
       <ellipse cx="150" cy="281" rx="118" ry="7" fill="rgba(60,20,30,.2)"/>
       <rect x="46" y="128" width="208" height="150" rx="4" fill="url(#cjF)"/><rect class="lunares" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjP)"/><rect class="rayas" x="46" y="128" width="208" height="150" rx="4" fill="url(#cjZ)"/>
       <rect x="46" y="128" width="208" height="16" fill="#000" opacity=".12"/><rect x="134" y="128" width="32" height="150" fill="url(#cjR)"/></svg>
+    <svg class="cuerpoH" viewBox="0 0 300 290" aria-hidden="true"><defs>
+      <linearGradient id="hzF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0406A"/><stop offset=".5" stop-color="#B0234A"/><stop offset="1" stop-color="#6E0F2A"/></linearGradient>
+      <radialGradient id="hzC" cx=".4" cy=".3" r=".75"><stop offset="0" stop-color="#94593A"/><stop offset=".6" stop-color="#5E301D"/><stop offset="1" stop-color="#3A1A0E"/></radialGradient>
+      <clipPath id="hzClip"><path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z"/></clipPath></defs>
+      <ellipse cx="150" cy="281" rx="96" ry="7" fill="rgba(60,20,30,.22)"/>
+      <path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z" transform="translate(0 14)" fill="#5E0F29"/><path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z" fill="#E6CB8A"/>
+      <path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z" transform="translate(150 158) scale(.9) translate(-150 -158)" fill="#3A0A18"/><g transform="translate(108 118) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(150 140) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(192 118) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(118 168) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(182 168) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(150 190) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g><g transform="translate(150 228) scale(1.25)"><circle r="13" fill="#C9A35A"/><circle r="11.5" fill="#E6CB8A"/><path d="M0 8 C -12 0 -13 -9 -6.5 -11.5 C -2.6 -13 0 -10.5 0 -8 C 0 -10.5 2.6 -13 6.5 -11.5 C 13 -9 12 0 0 8 Z" fill="url(#hzC)"/><path d="M-6 -6 C -3 -3 3 -8 6 -4" stroke="#F6E3B0" stroke-width="1.3" fill="none" opacity=".8"/></g></svg>
+    <svg class="tapaH" viewBox="0 0 300 290" aria-hidden="true">
+      <path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z" transform="translate(0 14)" fill="#5E0F29"/><path d="M150 262 C 70 208, 28 160, 38 112 C 46 70, 100 52, 150 100 C 200 52, 254 70, 262 112 C 272 160, 230 208, 150 262 Z" fill="url(#hzF)" stroke="#E6CB8A" stroke-width="4"/>
+      <g clip-path="url(#hzClip)"><rect x="135" y="40" width="30" height="240" fill="url(#cjR)"/></g>
+      <path d="M70 92 C 84 72, 112 70, 132 86" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
     <img class="bI" src="/static/regalo/caja-rosa-base.webp" alt="" hidden><div class="brillo"></div><img class="tI" src="/static/regalo/caja-rosa-tapa.webp" alt="" hidden>
     <svg class="tapa" viewBox="0 0 300 290" aria-hidden="true"><rect x="32" y="96" width="236" height="40" rx="5" fill="url(#cjF)"/><rect class="lunares" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjP)"/><rect class="rayas" x="32" y="96" width="236" height="40" rx="5" fill="url(#cjZ)"/>
       <rect x="34" y="97" width="232" height="5" rx="3" fill="#fff" opacity=".4"/><rect x="32" y="130" width="236" height="6" fill="#000" opacity=".14"/><rect x="134" y="96" width="32" height="40" fill="url(#cjR)"/></svg>
@@ -599,6 +626,14 @@ const OC = {
   amor: { tit: ['Un regalo para ti', 'A gift for you'], ins: ['Porque sí, porque te quiero 💝', 'Just because, because I love you 💝'], musica: 'musica-elisa.mp3',
     vales: [['Un abrazo de esos que curan 🤗', 'Un café juntas cuando tú quieras ☕', 'Mi promesa: siempre aquí para ti 💗'], ['One of those hugs that heal 🤗', 'Coffee together whenever you want ☕', 'My promise: always here for you 💗']],
     mini: [['#A3264E', '#B8335E'], ['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2']] },
+  'valentin': { corazon: 1, tit: ['Feliz San Valentín', 'Happy Valentine’s Day'], ins: ['Una caja de chocolates solo para ti 💘', 'A box of chocolates just for you 💘'], musica: 'musica-valentin.mp3',
+    vales: [['Por tu risa, que me alegra el día 😊', 'Porque contigo puedo ser como soy', 'Por cómo cuidas a los que amas 💗', 'Porque los días contigo son más bonitos', 'Por todo lo que hemos vivido', 'Porque eres mi persona favorita ❤️'],
+      ['For your laugh, which makes my day 😊', 'Because with you I can be myself', 'For the way you care for the people you love 💗', 'Because days with you are more beautiful', 'For everything we’ve been through', 'Because you’re my favorite person ❤️']],
+    mini: [['#C9284E', '#E0406A'], ['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2']] },
+  'valentin-el': { corazon: 1, hombre: 1, tit: ['Feliz San Valentín', 'Happy Valentine’s Day'], ins: ['Una caja de chocolates solo para ti 💘', 'A box of chocolates just for you 💘'], musica: 'musica-valentin.mp3',
+    vales: [['Por tu risa, que me alegra el día 😊', 'Porque contigo puedo ser como soy', 'Por cómo me cuidas 💗', 'Porque los días contigo son más bonitos', 'Por todo lo que hemos vivido', 'Porque eres mi persona favorita ❤️'],
+      ['For your laugh, which makes my day 😊', 'Because with you I can be myself', 'For the way you take care of me 💗', 'Because days with you are more beautiful', 'For everything we’ve been through', 'Because you’re my favorite person ❤️']],
+    mini: [['#C9284E', '#E0406A'], ['#F4B6C8', '#F9CFDB'], ['#FFF3E0', '#FFFAF2']] },
   'cumple-el': { el: 1, tit: ['¡Feliz cumpleaños!', 'Happy Birthday!'], ins: ['Pide un deseo y toca las velitas para soplarlas 🎂', 'Make a wish and tap the candles to blow them out 🎂'], musica: 'musica-cumple.mp3',
     vales: [['Un partido juntos ⚽', 'Una parrillada en casa, yo cocino 🍖', 'Un abrazo bien fuerte 🤗'], ['A game together ⚽', 'A cookout at home, I’m cooking 🍖', 'A big, strong hug 🤗']],
     mini: [['#2E4378', '#3E5896'], ['#FFF3E0', '#FFFAF2'], ['#8FA4D6', '#A9BBE3']] },
@@ -629,9 +664,23 @@ const COSAS_EL = [
   '<path d="M10 38 C 10 18, 46 14, 48 36 Z" fill="#2E4378"/><path d="M30 38 H 56 C 56 44, 40 44, 30 42 Z" fill="#1B2A4A"/><circle cx="29" cy="20" r="2.5" fill="#E6CB8A"/><path d="M8 38 H48" stroke="#E6CB8A" stroke-width="2"/>',
   '<circle cx="30" cy="30" r="22" fill="#fff" stroke="#2A2A30" stroke-width="1.5"/><path d="M30 20 L 39 27 L 36 38 L 24 38 L 21 27 Z" fill="#2A2A30"/><path d="M30 20 V 8 M39 27 L 50 23 M36 38 L 43 48 M24 38 L 17 48 M21 27 L 10 23" stroke="#2A2A30" stroke-width="1.5"/>'
 ];
+const COSAS_AMOR = [
+  '<path d="M30 58 V 30" stroke="#3E6B35" stroke-width="3"/><path d="M30 44 C 22 40, 17 44, 15 49 C 22 51, 27 49, 30 44 Z" fill="#4F8A43"/><circle cx="30" cy="20" r="14" fill="#C9284E"/><path d="M21 18 C 25 9, 37 9, 39 18 C 35 13, 27 13, 21 18 Z M23 25 C 28 18, 34 18, 38 25 M26 20 C 29 16, 33 17, 34 21" stroke="#8E1F43" stroke-width="1.6" fill="none"/>',
+  '<path d="M30 54 C 10 40, 2 28, 6 18 C 10 8, 24 6, 30 18 C 36 6, 50 8, 54 18 C 58 28, 50 40, 30 54 Z" fill="#E0406A" stroke="#E6CB8A" stroke-width="1.5"/><ellipse cx="17" cy="18" rx="4" ry="6" fill="#fff" opacity=".45" transform="rotate(-35 17 18)"/>',
+  '<circle cx="30" cy="32" r="22" fill="#C9A35A"/><circle cx="30" cy="32" r="19" fill="#E6CB8A"/><path d="M30 46 C 14 35, 12 24, 19 20 C 24 17, 28 20, 30 24 C 32 20, 36 17, 41 20 C 48 24, 46 35, 30 46 Z" fill="#5E301D"/><path d="M20 26 C 25 30, 33 22, 40 28" stroke="#F6E3B0" stroke-width="1.6" fill="none"/>',
+  '<rect x="6" y="16" width="48" height="32" rx="3" fill="#FADBE2" stroke="#C9A35A" stroke-width="1.2"/><path d="M6 17 L 30 36 L 54 17" stroke="#C9A35A" stroke-width="1.2" fill="#F4B6C8"/><path d="M30 41 C 24 37, 23 33, 26 31.5 C 28 30.5, 29.5 31.5, 30 33 C 30.5 31.5, 32 30.5, 34 31.5 C 37 33, 36 37, 30 41 Z" fill="#C9284E"/>',
+  '<circle cx="30" cy="38" r="15" fill="none" stroke="#E6CB8A" stroke-width="5"/><circle cx="30" cy="38" r="15" fill="none" stroke="#A8823F" stroke-width="1" opacity=".6"/><path d="M22 18 L 30 8 L 38 18 L 30 26 Z" fill="#EAF6FF" stroke="#9FC7E6" stroke-width="1.2"/><path d="M22 18 H 38 M30 8 L 27 18 L 30 26 L 33 18 Z" stroke="#9FC7E6" stroke-width=".8" fill="none"/>',
+  '<path d="M8 30 C 14 18, 24 16, 30 22 C 36 16, 46 18, 52 30 C 46 30, 38 34, 30 34 C 22 34, 14 30, 8 30 Z" fill="#C9284E"/><path d="M8 30 C 16 31, 24 33, 30 33 C 36 33, 44 31, 52 30 C 46 42, 38 46, 30 46 C 22 46, 14 42, 8 30 Z" fill="#E0406A"/><path d="M20 38 C 25 40, 35 40, 40 38" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none"/>',
+  '<path d="M30 40 C 14 30, 8 20, 11 13 C 14 6, 25 5, 30 14 C 35 5, 46 6, 49 13 C 52 20, 46 30, 30 40 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width="1.2"/><path d="M30 40 C 28 46, 34 50, 30 58" stroke="#A8823F" stroke-width="1.2" fill="none"/><ellipse cx="20" cy="14" rx="3" ry="5" fill="#fff" opacity=".5" transform="rotate(-35 20 14)"/>'
+];
+function CHOCO(i) {   // un chocolate en forma de corazón, en su capacillo dorado
+  return `<svg viewBox="0 0 60 60"><circle cx="30" cy="31" r="26" fill="#C9A35A"/>${[...Array(16)].map((_, k) => { const a = k * Math.PI / 8; return `<circle cx="${(30 + 26 * Math.cos(a)).toFixed(1)}" cy="${(31 + 26 * Math.sin(a)).toFixed(1)}" r="3.4" fill="#C9A35A"/>`; }).join('')}
+    <circle cx="30" cy="31" r="22" fill="#E6CB8A"/><path d="M30 50 C 10 37, 7 24, 15 18 C 21 14, 27 17, 30 23 C 33 17, 39 14, 45 18 C 53 24, 50 37, 30 50 Z" fill="url(#hzC)"/>
+    <path d="${['M17 27 C 23 33, 31 21, 43 29', 'M18 31 C 24 25, 36 37, 42 27', 'M20 24 L 40 36 M20 36 L 40 24'][i % 3]}" stroke="${['#F6E3B0', '#F4B6C8', '#FFFDF6'][i % 3]}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
 let FOTOS = [];
 function vuelanCosas(x, y) {   // perfume, pintalabios, perlas, tacones… o vino, copas, corbata, reloj… salen volando de la caja
-  const L2 = OC[OCASION].el ? COSAS_EL : COSAS_ELLA;
+  const L2 = OC[OCASION].corazon ? COSAS_AMOR : OC[OCASION].el ? COSAS_EL : COSAS_ELLA;
   L2.forEach((c, i) => {
     const d = document.createElement('div'); d.className = 'vuelaR'; d.innerHTML = `<svg viewBox="0 0 60 60">${c}</svg>`;
     const a = -Math.PI / 2 + (i / (L2.length - 1) - .5) * 2.6 + (Math.random() - .5) * .3, r = 170 + Math.random() * 170;
@@ -672,7 +721,7 @@ function PASTEL(el) {   // el pastel en acuarela (rosado para ella, de chocolate
 }
 function temaRegalo(oc, vales) {
   OCASION = oc; const o = OC[oc], e = EN ? 1 : 0;
-  document.body.classList.add('regalo', oc); if (o.el) document.body.classList.add('el');
+  document.body.classList.add('regalo', oc); if (o.el) document.body.classList.add('el'); if (o.corazon) document.body.classList.add('valen');
   $('sobre').hidden = true; $('caja').hidden = false;
   document.querySelector('.para small').textContent = L('Un regalo para ti', 'A gift for you');
   document.querySelector('.toca').textContent = L('Toca el lazo para abrir tu regalo', 'Tap the bow to open your gift');
@@ -682,16 +731,29 @@ function temaRegalo(oc, vales) {
   if (oc === 'amor') $('ocImg').innerHTML = `<svg viewBox="0 0 24 22"><defs><linearGradient id="ocH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4A9BE"/><stop offset=".5" stop-color="#C9466E"/><stop offset="1" stop-color="#7E1736"/></linearGradient></defs><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="url(#ocH)" stroke="#E6CB8A" stroke-width=".7"/><ellipse cx="7.5" cy="7.5" rx="1.6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 7.5 7.5)"/></svg>`;
   if (oc === 'padres') $('ocImg').innerHTML = `<svg viewBox="0 0 120 100">${['<g transform="translate(6 18) scale(1.3)">' + COSAS_EL[0] + '</g>', '<g transform="translate(52 34) scale(1.05) rotate(-8 30 30)">' + COSAS_EL[1] + '</g>', '<g transform="translate(74 30) scale(1.05) rotate(10 30 30)">' + COSAS_EL[1] + '</g>'].join('')}</svg>`;
   if (oc === 'amor-el') $('ocImg').innerHTML = `<svg viewBox="0 0 24 22"><defs><linearGradient id="ocH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA4D6"/><stop offset=".5" stop-color="#2E4378"/><stop offset="1" stop-color="#142142"/></linearGradient></defs><path d="M12 21 C 4 15, 1 11, 3 7 C 5 3, 10 3, 12 7 C 14 3, 19 3, 21 7 C 23 11, 20 15, 12 21 Z" fill="url(#ocH)" stroke="#E6CB8A" stroke-width=".7"/><ellipse cx="7.5" cy="7.5" rx="1.6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 7.5 7.5)"/></svg>`;
+  if (o.corazon) {
+    $('ocImg').innerHTML = `<svg viewBox="0 0 120 90"><defs><linearGradient id="ocV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4A9BE"/><stop offset=".5" stop-color="#D33A63"/><stop offset="1" stop-color="#8E1F43"/></linearGradient></defs>
+      <g transform="translate(6 14) rotate(-12 30 30)">${'<path d="M30 54 C 10 40, 2 28, 6 18 C 10 8, 24 6, 30 18 C 36 6, 50 8, 54 18 C 58 28, 50 40, 30 54 Z" fill="url(#ocV)" stroke="#E6CB8A" stroke-width="1.5"/>'}</g>
+      <g transform="translate(52 8) rotate(12 30 30)">${'<path d="M30 54 C 10 40, 2 28, 6 18 C 10 8, 24 6, 30 18 C 36 6, 50 8, 54 18 C 58 28, 50 40, 30 54 Z" fill="#E6CB8A" stroke="#A8823F" stroke-width="1.5"/><ellipse cx="18" cy="18" rx="4" ry="6" fill="#fff" opacity=".5" transform="rotate(-35 18 18)"/>'}</g></svg>`;
+    document.querySelector('.para small').textContent = L('Feliz San Valentín', 'Happy Valentine’s Day');
+    document.querySelector('.toca').textContent = L('Toca el lazo para abrir tus chocolates', 'Tap the bow to open your chocolates');
+    $('ocSmall').textContent = L('Con todo mi amor', 'With all my love');
+    $('regalitos').querySelector('small').textContent = L('Para ti', 'For you');
+    $('regalitos').querySelector('h3').textContent = L('Tu caja de chocolates', 'Your box of chocolates');
+    $('regalitos').querySelector('.ins').textContent = L('Toca cada chocolate y descubre por qué te quiero', 'Tap each chocolate to find out why I love you');
+    $('vale').querySelector('b').textContent = L('Razón 1', 'Reason 1'); $('vale').querySelector('span').textContent = L('Toca el primer chocolate 🍫', 'Tap the first chocolate 🍫');
+  }
   if (oc.startsWith('cumple')) $('pastel').innerHTML = PASTEL(!!o.el);
   if (oc === 'cumple') document.querySelectorAll('#caja .bI, #caja .tI').forEach(x => x.hidden = false);
   if (oc === 'cumple' || o.el) { $('ramo').remove(); $('globos').hidden = false; $('globos').innerHTML = RAMO_GLOBOS(); }
-  const lista = (vales && vales.length ? vales.map(x => x.t || x) : o.vales[e]).slice(0, 3);
+  const lista = (vales && vales.length ? vales.map(x => x.t || x) : o.vales[e]).slice(0, o.corazon ? 6 : 3);
   $('regalitos').hidden = false;
-  $('fila3').innerHTML = lista.map((t, i) => `<button class="mini" type="button" data-i="${i}" style="--i:${i}" aria-label="${L('Regalito', 'Gift')} ${i + 1}">${MINI(o.mini[i % 3], i)}</button>`).join('');
+  $('fila3').innerHTML = lista.map((t, i) => o.corazon ? `<button class="mini choco" type="button" data-i="${i}" style="--i:${i}" aria-label="${L('Chocolate', 'Chocolate')} ${i + 1}">${CHOCO(i)}</button>`
+    : `<button class="mini" type="button" data-i="${i}" style="--i:${i}" aria-label="${L('Regalito', 'Gift')} ${i + 1}">${MINI(o.mini[i % 3], i)}</button>`).join('');
   $('fila3').onclick = ev => {
     const b = ev.target.closest('.mini'); if (!b) return; const i = +b.dataset.i;
     document.querySelectorAll('.mini').forEach(x => x.classList.remove('esta')); b.classList.add('abierto', 'esta');
-    const v = $('vale'); v.querySelector('b').textContent = L('Regalito ', 'Gift ') + (i + 1); v.querySelector('span').textContent = lista[i];
+    const v = $('vale'); v.querySelector('b').textContent = (o.corazon ? L('Razón ', 'Reason ') : L('Regalito ', 'Gift ')) + (i + 1); v.querySelector('span').textContent = lista[i];
     v.classList.remove('nace'); void v.offsetWidth; v.classList.add('nace');
     const r = b.getBoundingClientRect(); for (let k = 0; k < 14; k++) chispaEn(r.left + r.width / 2, r.top + r.height * .3);
     corazones(r.left + r.width / 2, r.top + r.height * .3, 6); campanita();
@@ -720,7 +782,7 @@ function vuelanRegalos(x, y, n) {   // de la caja saltan regalitos que vuelan po
 }
 function petalos() {   // Día de las Madres: pétalos de rosa que caen suavecito
   const d = document.createElement('div'); d.className = 'petalo';
-  const c = ['#F7C6D3', '#F2A7BB', '#FADBE2', '#E890A8'][Math.floor(Math.random() * 4)];
+  const c = (OCASION && OC[OCASION].corazon ? ['#C9284E', '#E0406A', '#F2A7BB', '#A81E44'] : ['#F7C6D3', '#F2A7BB', '#FADBE2', '#E890A8'])[Math.floor(Math.random() * 4)];
   d.innerHTML = `<svg viewBox="0 0 20 24"><path d="M10 0 C 19 6, 18 18, 10 24 C 2 18, 1 6, 10 0 Z" fill="${c}"/><path d="M10 4 C 12 10, 12 16, 10 21" stroke="#fff" stroke-opacity=".55" fill="none"/></svg>`;
   d.style.cssText = `left:${Math.random() * 100}vw;--x:${(Math.random() - .5) * 220}px;--g:${(Math.random() - .5) * 600}deg;animation-duration:${9 + Math.random() * 6}s;width:${13 + Math.random() * 11}px`;
   document.body.appendChild(d); setTimeout(() => d.remove(), 16000);
@@ -771,7 +833,7 @@ function llenar(c) {
   }
   $('titulo').textContent = c.para + (OCASION ? L(', tienes un regalo', ', you have a gift') : L(', tienes una carta', ', you have a letter'));
   $('asomaPara').textContent = L('Para ', 'For ') + c.para;
-  $('fecha').textContent = c.fecha; $('querida').textContent = L(OCASION && OC[OCASION].el ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
+  $('fecha').textContent = c.fecha; $('querida').textContent = L(OCASION && (OC[OCASION].el || OC[OCASION].hombre) ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
   const fotos = (c.fotosUrls || []).filter(Boolean); FOTOS = fotos;
@@ -783,7 +845,7 @@ function llenar(c) {
 }
 function cargar() {
   const abreEj = /candado=1|lock=1/.test(location.search) ? new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0) : 0;
-  const ocEj = (location.search.match(/ocasion=(cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || 'cumple';
+  const ocEj = (location.search.match(/ocasion=(valentin-el|valentin|cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || 'cumple';
   if (EJEMPLO && !/nuevo-comienzo|new-year/.test(location.pathname) && !/sobre=1/.test(location.search)) {   // los ejemplos de la carta de regalo
     const EJ = {
       cumple: [{ para: 'María', de: 'Ana', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Hoy el mundo celebra que naciste, y yo celebro tenerte en mi vida.\nGracias por tu risa, por tus abrazos y por ser como eres. Que este nuevo año te traiga paz, salud y todo lo que tu corazón sueña.\nNaciste reina, María. Hoy y siempre.\n¡Feliz cumpleaños!' },
@@ -794,10 +856,14 @@ function cargar() {
         { para: 'Maria', de: 'Anna', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Some people come into our lives and make them more beautiful without even realizing it. You are one of them.\nI admire how you take care of the people you love and how you keep going even when you’re tired. But don’t forget that you deserve that care too: to rest, to be held, to be celebrated.\nYou were born a queen, Maria. Not for what you have, but for who you are.\nThank you for being in my life. I’m here, always.' }]
       ,'cumple-el': [{ para: 'Juan', de: 'Ana', fotos: [], mensaje: 'Hoy celebramos el día en que llegaste a este mundo, y yo celebro tenerte en mi vida.\nGracias por tu apoyo, por tus consejos y por estar siempre. Que este nuevo año te traiga salud, paz y todo lo que te propongas.\n¡Feliz cumpleaños!' },
         { para: 'John', de: 'Anna', fotos: [], mensaje: 'Today we celebrate the day you came into this world, and I celebrate having you in my life.\nThank you for your support, your advice, and for always being there. May this new year bring you health, peace, and everything you set out to do.\nHappy birthday!' }],
+      'valentin-el': [{ para: 'Daniel', de: 'Sofía', fotos: [], mensaje: 'Hay días buenos y días difíciles, pero contigo todos valen la pena.\nGracias por tu paciencia, por hacerme reír y por quererme tal como soy.\nEsta caja guarda algunas de las razones por las que te quiero.\nFeliz San Valentín, mi amor.' },
+        { para: 'Daniel', de: 'Sophia', fotos: [], mensaje: 'There are good days and hard days, but with you every one of them is worth it.\nThank you for your patience, for making me laugh, and for loving me just as I am.\nThis box holds a few of the reasons why I love you.\nHappy Valentine’s Day, my love.' }],
+      valentin: [{ para: 'María', de: 'Ana', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Feliz día del amor y la amistad, amiga.\nGracias por estar en las buenas y en las malas, por tus consejos y por tantas risas.\nEn esta caja te dejo algunas de las razones por las que te quiero.\nNaciste reina, María. Nunca lo olvides.' },
+        { para: 'Maria', de: 'Anna', fotos: ['/journal/img/ramo-5.webp'], mensaje: 'Happy Valentine’s Day, my friend.\nThank you for being there through the good and the bad, for your advice, and for so many laughs.\nIn this box I left you a few of the reasons why I love you.\nYou were born a queen, Maria. Never forget it.' }],
       padres: [{ para: 'Papá', de: 'Sofía', fotos: [], mensaje: 'Gracias por cada madrugada, cada sacrificio y cada consejo que me hizo quien soy.\nEres mi ejemplo y mi orgullo.\nFeliz Día de los Padres. Te quiero mucho.' },
         { para: 'Dad', de: 'Sophia', fotos: [], mensaje: 'Thank you for every early morning, every sacrifice, and every piece of advice that made me who I am.\nYou are my example and my pride.\nHappy Father’s Day. I love you so much.' }]
     }[ocEj === 'amor-el' ? 'cumple-el' : ocEj][EN ? 1 : 0];
-    VOZ = '/api/regalo/demo-voz.mp3' + (ocEj === 'amor' ? (EN ? '?tema=en' : '') : '?tema=' + (ocEj === 'amor-el' ? 'cumple-el' : ocEj) + (EN ? '-en' : ''));
+    VOZ = '/api/regalo/demo-voz.mp3' + ((ocEj === 'amor' || ocEj === 'valentin') ? (EN ? '?tema=en' : '') : ocEj === 'valentin-el' ? '?tema=valentin' + (EN ? '-en' : '') : '?tema=' + (ocEj === 'amor-el' ? 'cumple-el' : ocEj) + (EN ? '-en' : ''));
     llenar({ idioma: EN ? 'en' : 'es', ocasion: ocEj, para: EJ.para, de: EJ.de, fecha: hoy(), fotosUrls: EJ.fotos, mensaje: EJ.mensaje });
     return;
   }
@@ -1030,7 +1096,8 @@ function desplegar() {
   if ($('disco')) sale($('disco'), boca, .15); if (!$('video').hidden) sale($('video'), boca, .15); if (!$('pola').hidden) sale($('pola'), boca, FOTOS.length ? .05 : .55); if (!$('tira').hidden) sale($('tira'), boca, FOTOS.length ? .05 : .55); sale($('pie'), boca, 1.4);
   requestAnimationFrame(() => { hoja.classList.add('crece'); hoja.style.transform = 'none'; ajustar(); setTimeout(() => hoja.classList.add('lista'), 250); setTimeout(ajustar, 1400); });
   const EL = OCASION && OC[OCASION].el;
-  setInterval(NUEVO || EL ? chispas : OCASION === 'madres' ? petalos : corazonesQueFlotan, NUEVO || EL ? 900 : OCASION === 'madres' ? 700 : 1800);
+  const PET = OCASION === 'madres' || (OCASION && OC[OCASION].corazon);
+  setInterval(NUEVO || EL ? chispas : PET ? petalos : corazonesQueFlotan, NUEVO || EL ? 900 : PET ? 700 : 1800);
 }
 
 // ---------- el candado: la carta de Año Nuevo no se abre hasta las 12 de la noche (hora de su teléfono) ----------

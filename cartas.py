@@ -53,6 +53,7 @@ ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS abre_ano INT;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS idioma VARCHAR(2) NOT NULL DEFAULT 'es';
 -- la carta de regalo (caja con lazo): cumple, madres o amor (porque sí). Vacío = el sobre de antes
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS ocasion VARCHAR(10);
+ALTER TABLE cartas_regalo ALTER COLUMN ocasion TYPE VARCHAR(20);
 -- la fecha que sale en la carta (la escoge quien la crea; si no, sale el día en que la abren)
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS fecha_carta DATE;
 '''
@@ -69,7 +70,7 @@ NOMBRES = {'': 'Carta para {para} 💌', 'nuevo': 'Carta de Año Nuevo para {par
 PAGINAS = {'': '/carta', 'nuevo': '/carta/nuevo-comienzo', 'nuevo-rojo': '/carta/nuevo-comienzo', 'maleta': '/maleta'}
 # en inglés (para el público de Estados Unidos)
 NAMES = {'': 'A letter for {para} 💌', 'nuevo': 'A New Year letter for {para} 🥂', 'nuevo-rojo': 'A New Year letter for {para} 🥂', 'maleta': 'A suitcase full of dreams for {para} 🧳'}
-OCASIONES = {'cumple': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'madres': ('Regalo del Día de las Madres para {para} 💐', 'A Mother’s Day gift for {para} 💐'), 'amor': ('Un regalo para {para} 💝', 'A gift for {para} 💝'), 'cumple-el': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'padres': ('Regalo del Día de los Padres para {para} 👔', 'A Father’s Day gift for {para} 👔'), 'amor-el': ('Un regalo para {para} 💙', 'A gift for {para} 💙')}
+OCASIONES = {'valentin': ('San Valentín para {para} 💘', 'A Valentine for {para} 💘'), 'valentin-el': ('San Valentín para {para} 💘', 'A Valentine for {para} 💘'), 'cumple': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'madres': ('Regalo del Día de las Madres para {para} 💐', 'A Mother’s Day gift for {para} 💐'), 'amor': ('Un regalo para {para} 💝', 'A gift for {para} 💝'), 'cumple-el': ('Regalo de cumpleaños para {para} 🎂', 'A birthday gift for {para} 🎂'), 'padres': ('Regalo del Día de los Padres para {para} 👔', 'A Father’s Day gift for {para} 👔'), 'amor-el': ('Un regalo para {para} 💙', 'A gift for {para} 💙')}
 PAGES = {'': '/letter', 'nuevo': '/letter/new-year', 'nuevo-rojo': '/letter/new-year', 'maleta': '/dreams'}
 
 
@@ -207,7 +208,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         ocasion = d.get('ocasion') if tema == '' and d.get('ocasion') in OCASIONES else None
         fecha_carta = d.get('fecha') if ocasion and re.match(r'^20\d\d-\d\d-\d\d$', str(d.get('fecha') or '')) else None
         if ocasion and isinstance(d.get('vales'), list):   # los regalitos (vales) que salen de la caja
-            suenos = [{'k': 'vale', 't': _limpio(x, 60)} for x in d['vales'][:3] if _limpio(x, 60)] or None
+            suenos = [{'k': 'vale', 't': _limpio(x, 60)} for x in d['vales'][:6 if ocasion.startswith('valentin') else 3] if _limpio(x, 60)] or None
         duena = bool(es_duena and es_duena())   # la dueña (con sesión de admin) crea sus cartas gratis, sin pasar por Stripe
         if not stripe.api_key and not duena:
             return jsonify({'error': 'Los pagos se activan muy pronto 💗'}), 400
