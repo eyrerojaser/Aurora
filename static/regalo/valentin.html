@@ -19,7 +19,8 @@
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
 body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-gradient(ellipse at 50% 32%, #FFFFFF 0%, #FFEEF4 30%, #FFD9E6 64%, #FFC6DA 100%); user-select: none; -webkit-user-select: none; }
-:root { --oro: #E6CB8A; --oro2: #C9A35A; --vino: #8E1F43; }
+:root { --oro: #E6CB8A; --oro2: #C9A35A; --vino: #8E1F43; --fw: min(210px, 25vh); }
+@media (min-width: 900px) { :root { --fw: min(330px, 40vh); } }
 /* ---------- el cielo ---------- */
 .estrellitas { position: fixed; inset: 0; pointer-events: none; }
 .estrellitas i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #E2B45C; box-shadow: 0 0 6px #FFE3A6; opacity: .75; animation: titila var(--d) ease-in-out infinite; animation-delay: var(--r); }
@@ -36,7 +37,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .rosas img { width: 100%; display: block; }
 .rosas.fuera { opacity: 0; }
 .arriba { position: fixed; left: 0; right: 0; top: calc(5vh + env(safe-area-inset-top)); text-align: center; padding: 0 18px; z-index: 3; transition: opacity .8s; }
-.arriba small { display: block; font: 600 14px 'CG', serif; letter-spacing: .42em; text-transform: uppercase; color: #8A5A14; }
+.arriba small { display: block; font: 600 14px 'Lora', serif; letter-spacing: .3em; text-transform: uppercase; color: #6E1A33; }
 .arriba h1 { font: 400 clamp(2.3rem, 9.5vw, 3.6rem)/1.08 'GV', cursive; color: #8E1F43; margin-top: 4px; }
 .cielo { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .cielo svg.lineas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -49,7 +50,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 @keyframes brilla { 50% { transform: scale(.82) rotate(10deg); opacity: .85; } }
 .corazonGrande .estrella img { animation-duration: 1.1s; }
 /* ---------- el frasco ---------- */
-.frasco { position: fixed; left: 50%; bottom: calc(4vh + env(safe-area-inset-bottom)); width: min(210px, 25vh); aspect-ratio: 1086 / 1448; translate: -50% 0; z-index: 4; cursor: pointer; transition: opacity 1.2s ease, transform 1.2s ease; }
+.frasco { position: fixed; left: 50%; bottom: calc(4vh + env(safe-area-inset-bottom)); width: var(--fw); aspect-ratio: 1086 / 1448; translate: -50% 0; z-index: 4; cursor: pointer; transition: opacity 1.2s ease, transform 1.2s ease; }
 .frasco .cuerpoF { position: absolute; inset: 0; filter: drop-shadow(0 14px 16px rgba(120,30,60,.28)); }
 .frasco .fA, .frasco .fF { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .frasco .dentro { position: absolute; inset: 0; clip-path: inset(35% 11% 4.5% 10.5% round 9%); }
@@ -59,8 +60,8 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .frasco:not(.usado) .cuerpoF { animation: llama 2.6s ease-in-out infinite; }
 @keyframes llama { 0%, 80%, 100% { transform: none; } 86% { transform: translateY(-6px) rotate(-2deg); } 93% { transform: translateY(0) rotate(1.5deg); } }
 .frasco.fuera { opacity: 0; transform: translateY(40px) scale(.9); pointer-events: none; }
-.toca { color: #2A0E18 !important; text-shadow: none !important; position: fixed; left: 0; right: 0; bottom: calc(4vh + min(210px, 25vh) * 1.333 + 12px + env(safe-area-inset-bottom)); text-align: center; z-index: 4; font: italic 500 20px 'CG', serif; color: #FFF4EA; transition: opacity .6s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.toca b { font: 600 15px 'CG', serif; letter-spacing: .26em; color: #8A5A14; display: block; margin-bottom: 2px; font-style: normal; }
+.toca { color: #2A0E18 !important; text-shadow: none !important; font: 400 19px 'Lora', serif !important; position: fixed; left: 0; right: 0; bottom: calc(4vh + var(--fw) * 1.333 + 12px + env(safe-area-inset-bottom)); text-align: center; z-index: 4; font: italic 500 20px 'CG', serif; color: #FFF4EA; transition: opacity .6s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.toca b { font: 600 14px 'Lora', serif; letter-spacing: .14em; color: #6E1A33; display: block; margin-bottom: 2px; font-style: normal; }
 /* la notita de papel con la razón */
 .nota { position: fixed; left: 50%; top: 46vh; width: min(340px, 84vw); translate: -50% -50%; z-index: 6; text-align: center; padding: 18px 22px 20px; pointer-events: none;
   background: linear-gradient(160deg, #FFFFFF, #FFF3F6); border-radius: 12px; color: #2A0E18; box-shadow: 0 0 0 1px rgba(201,163,90,.6), 0 20px 40px -12px rgba(0,0,0,.6);
@@ -85,12 +86,12 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .portada::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px); pointer-events: none; }
 .portada .orn { color: var(--oro); font-size: 26px; letter-spacing: .4em; }
 .portada h2 { font: 400 clamp(2.8rem, 12vw, 3.6rem)/1 'GV', cursive; color: #F6E3B0; margin: 10px 0 6px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.portada p { font: 600 14px 'CG', serif; letter-spacing: .32em; text-transform: uppercase; color: var(--oro); }
+.portada p { font: 600 14px 'Lora', serif; letter-spacing: .2em; text-transform: uppercase; color: #F6E3B0; }
 .portada .para { font: italic 500 22px 'CG', serif; letter-spacing: 0; text-transform: none; color: #FBE9DD; margin-top: 18px; }
-.portada .tocaL { position: absolute; bottom: 26px; left: 0; right: 0; font: italic 500 17px 'CG', serif; color: #FBE9DD; animation: late 1.8s ease-in-out infinite; }
+.portada .tocaL { position: absolute; bottom: 26px; left: 0; right: 0; font: 400 16px 'Lora', serif; color: #FBE9DD; animation: late 1.8s ease-in-out infinite; }
 @keyframes late { 50% { opacity: .45; } }
 .pagina { background: linear-gradient(90deg, #F6E4EA 0, #FFFFFF 5%, #FFFDFE 50%, #FFF4F8 100%); color: #24120E; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.35); padding: 28px 26px 52px; display: flex; flex-direction: column; }
-.pagina .num { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font: italic 500 15px 'CG', serif; color: #6A5040; }
+.pagina .num { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font: 400 14px 'Lora', serif; color: #4A2A10; }
 .pagina .foto { position: relative; margin: 14px auto 0; width: 86%; background: #fff; padding: 10px 10px 40px; box-shadow: 0 10px 22px -10px rgba(40,20,10,.55); rotate: var(--g); }
 .pagina .foto .img { width: 100%; aspect-ratio: 1; background: #EFE4D6 center / cover; }
 .pagina .foto::before, .pagina .foto::after { content: ''; position: absolute; top: -10px; width: 72px; height: 22px; background: rgba(230,180,190,.75); }
@@ -110,10 +111,10 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .rasgado .fecha { text-align: right; }
 .carta .pl { opacity: 0; transition: opacity .35s ease; }
 .carta .pl.si { opacity: 1; }
-.carta .fecha { font: italic 500 15px 'CG', serif; color: #5A4030; }
+.carta .fecha { font: italic 400 14px 'Lora', serif; color: #4A2A10; }
 .carta .querida { font: 400 clamp(1.9rem, 8vw, 2.4rem)/1.15 'GV', cursive; color: #8E1F43; margin: 2px 0 8px; }
-.carta p { font: 500 19px/30px 'CG', serif; color: #1E0E0A; margin-bottom: 10px; user-select: text; -webkit-user-select: text; }
-.carta .firma { text-align: right; margin-top: 6px; font: italic 500 16px 'CG', serif; color: #4A3020; opacity: 0; transition: opacity .8s; }
+.carta p { font: 400 17px/30px 'Lora', serif; color: #1A0B10; margin-bottom: 10px; user-select: text; -webkit-user-select: text; }
+.carta .firma { text-align: right; margin-top: 6px; font: italic 400 15px 'Lora', serif; color: #2A1510; opacity: 0; transition: opacity .8s; }
 .carta .firma.si { opacity: 1; }
 .carta .firma b { display: block; font: 400 30px 'GV', cursive; color: #8E1F43; }
 .voz { display: flex; align-items: center; gap: 10px; margin: 0 auto 10px; border: 0; cursor: pointer; background: #8E1F43; color: #FFF4EA; padding: 9px 18px 9px 10px; border-radius: 999px; font: 600 15px 'Lora', serif; box-shadow: 0 6px 14px -6px rgba(94,15,41,.7); }
@@ -123,7 +124,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .pagina .botones { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
 .pagina .btn { display: block; text-align: center; text-decoration: none; border: 1px solid var(--oro2); background: #FFFDF8; color: #5E0F29; padding: 12px; border-radius: 6px; font: 600 15px 'Lora', serif; cursor: pointer; }
 .pagina .btn.uno { background: #8E1F43; color: #FFF4EA; border-color: #8E1F43; }
-.fin p.gracias { font: italic 500 20px/1.45 'CG', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
+.fin p.gracias { font: 400 18px/1.5 'Lora', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
 .nota.ver::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
   background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.85) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; animation: destello 1.4s ease .3s; }
 @keyframes destello { from { background-position: 130% 0; } to { background-position: -60% 0; } }
@@ -187,15 +188,15 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
   box-shadow: 0 0 0 1.2px #E6CB8A, 0 10px 18px -8px rgba(110,20,50,.45); overflow: hidden; }
 .etq .papel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.9) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; background-position: 130% 0; }
 .etq.ver .papel::after { animation: destello 1.4s ease .5s; }
-.etq b { display: block; font: 600 10.5px 'CG', serif; letter-spacing: .22em; text-transform: uppercase; color: #7A4A14; }
-.etq span { display: block; font: italic 600 16px/1.25 'CG', serif; color: #1E0A12; margin-top: 3px; }
+.etq b { display: block; font: 600 12px 'Lora', serif; letter-spacing: .12em; text-transform: uppercase; color: #8E1F43; }
+.etq span { display: block; font: 400 15px/1.35 'Lora', serif; color: #1A0B10; margin-top: 4px; }
 .tendedero.fin .etq .papel { box-shadow: 0 0 0 1.5px #E6CB8A, 0 0 22px 4px rgba(255,180,200,.8); transition: box-shadow 1s; }
-@media (min-width: 900px) { .etq { width: 190px; } .etq span { font-size: 19px; } .etq b { font-size: 12px; } }
+@media (min-width: 900px) { .etq { width: 205px; } .etq span { font-size: 17px; } .etq b { font-size: 13px; } }
 .nav { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: none; gap: 12px; align-items: center; }
 .nav.ver { display: flex; }
 .nav button { border: 0; width: 48px; height: 48px; border-radius: 50%; background: #8E1F43; color: #FFF4F6 !important; color: #8E1F43; font: 600 22px 'Lora', serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
 .nav button:disabled { opacity: .35; }
-.nav span { font: italic 500 17px 'CG', serif; color: #2A0E18; min-width: 70px; text-align: center; }
+.nav span { font: 600 16px 'Lora', serif; color: #2A0E18; min-width: 70px; text-align: center; }
 .musica { position: fixed; z-index: 10; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; background: rgba(142,31,67,.85); color: #F6E3B0; font-size: 18px; box-shadow: 0 0 0 1px rgba(230,203,138,.8); }
 .musica.ver { display: grid; }
 .noesta { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font: 500 20px/1.5 'CG', serif; color: #2A0E18; }
@@ -207,7 +208,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
   .toca { font-size: 22px; }
   .libro { width: min(480px, calc((100dvh - 110px) * .7)); top: 50%; }
   .final { top: 74vh; }
-  .carta p { font-size: 20px; }
+  .carta p { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .hoja { transition-duration: .01s; } }
 </style>
@@ -237,8 +238,8 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const hoy = () => { const d = new Date(); return EN ? `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
 const RAZONES = {
-  es: ['Por tu risa, que me alegra el día 😊', 'Porque contigo puedo ser como soy', 'Por cómo cuidas a los que amas 💗', 'Porque los días contigo son más bonitos', 'Por todo lo que hemos vivido', 'Porque eres mi persona favorita ❤️'],
-  en: ['For your laugh, which makes my day 😊', 'Because with you I can be myself', 'For the way you care for the people you love 💗', 'Because days with you are more beautiful', 'For everything we’ve been through', 'Because you’re my favorite person ❤️']
+  es: ['Por tu risa, que me alegra el día', 'Porque contigo puedo ser como soy', 'Por cómo cuidas a los que amas', 'Porque los días contigo son más bonitos', 'Por todo lo que hemos vivido', 'Porque eres mi persona favorita'],
+  en: ['For your laugh, which makes my day', 'Because with you I can be myself', 'For the way you care for the people you love', 'Because days with you are more beautiful', 'For everything we’ve been through', 'Because you’re my favorite person']
 };
 let C = null, VOZ = '', razones = [], fotos = [];
 
@@ -331,13 +332,14 @@ $('frasco').onclick = () => {
   ding(1046 + i * 110); explotan(x0, y0, 16);
   setTimeout(() => {
     const c = cordones(), t = document.createElement('div'); t.className = 'etq'; t.style.left = c.xs[i] + 'px'; t.style.top = c.ys[i] + 'px';
-    t.innerHTML = `<div class="hilo"></div><div class="pin">${ESTRELLA()}</div><div class="papel"><b>${L('Razón ', 'Reason ') + (i + 1)}</b><span>${esc(razones[i])}</span></div>`;
+    t.innerHTML = `<div class="hilo"></div><div class="pin">${ESTRELLA()}</div><div class="papel"><b>${L('Razón ', 'Reason ') + (i + 1)}</b><span>${esc(sinCaritas(razones[i]))}</span></div>`;
     $('tendedero').appendChild(t); void t.offsetWidth; t.classList.add('ver'); ocupado = false; setTimeout(() => chispitas(t), 300);
     $('cuenta').textContent = (i + 1) + ' / ' + razones.length;
     $('tocaT').textContent = i + 1 < razones.length ? L('Toca el frasco otra vez ✨', 'Tap the jar again ✨') : '';
     if (i + 1 >= razones.length) setTimeout(corazonCompleto, 3600);
   }, 900);
 };
+const sinCaritas = t => String(t || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
 function explotan(x, y, k) {   // ¡pum! los corazones rojos salen disparados del frasco
   for (let j = 0; j < k; j++) {
     const d = document.createElement('div'); d.className = 'vuela'; const w = 16 + Math.random() * 20;
