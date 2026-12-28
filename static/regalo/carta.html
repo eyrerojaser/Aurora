@@ -686,13 +686,15 @@ function CHOCO(i) {   // un chocolate en forma de corazón, en su capacillo dora
 }
 let FOTOS = [];
 function vuelanCosas(x, y) {   // perfume, pintalabios, perlas, tacones… o vino, copas, corbata, reloj… salen volando de la caja
-  const L2 = OC[OCASION].corazon ? COSAS_AMOR : OC[OCASION].el ? COSAS_EL : COSAS_ELLA;
+  // para ella: la cartera, el tacón, los libros, la libreta, los lápices, el pintalabios y el perfume, en acuarela
+  const ELLA = !OC[OCASION].corazon && !OC[OCASION].el;
+  const L2 = OC[OCASION].corazon ? COSAS_AMOR : OC[OCASION].el ? COSAS_EL : [1, 2, 3, 4, 5, 6, 7];
   L2.forEach((c, i) => {
-    const d = document.createElement('div'); d.className = 'vuelaR'; d.innerHTML = `<svg viewBox="0 0 60 60">${c}</svg>`;
+    const d = document.createElement('div'); d.className = 'vuelaR'; d.innerHTML = ELLA ? `<img src="/static/regalo/cosa-ella${c}.webp" alt="" style="width:100%;display:block">` : `<svg viewBox="0 0 60 60">${c}</svg>`;
     const a = -Math.PI / 2 + (i / (L2.length - 1) - .5) * 2.6 + (Math.random() - .5) * .3, r = 170 + Math.random() * 170;
-    const tam = (innerWidth >= 900 ? 1.35 : 1) * (58 + Math.random() * 16);
-    d.style.cssText = `left:${x - tam / 2}px;top:${y - tam / 2}px;width:${tam}px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r - 40}px;--s:${1 + Math.random() * .4};--g:${(Math.random() - .5) * 120}deg;animation-duration:3.8s;animation-delay:${i * .08}s`;
-    document.body.appendChild(d); setTimeout(() => d.remove(), 4800);
+    const tam = (innerWidth >= 900 ? 1.35 : 1) * (ELLA ? 74 + Math.random() * 18 : 58 + Math.random() * 16);
+    d.style.cssText = `left:${x - tam / 2}px;top:${y - tam / 2}px;width:${tam}px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r - 40}px;--s:${1 + Math.random() * .4};--g:${(Math.random() - .5) * 120}deg;animation-duration:${ELLA ? 4.8 : 3.8}s;animation-delay:${i * .08}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5600);
   });
 }
 function vuelanFotos(x, y) {   // las fotos de ustedes salen de la caja, se quedan un momento flotando y después se van a su lugar
