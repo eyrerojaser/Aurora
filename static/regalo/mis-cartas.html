@@ -46,7 +46,7 @@ const fecha = s => { const [y, m, d] = s.split('-'); return `${+d} ${MES[m - 1]}
 function tipo(c) {
   if (c.tema === 'maleta') return ['🧳', 'Maleta de sueños', `te regalo una maleta llena de sueños 🧳`];
   if (c.tema.startsWith('nuevo')) return ['🥂', 'Carta de Año Nuevo' + (c.tema === 'nuevo-rojo' ? ' (roja)' : ' (azul)') + (c.candado ? ' · se abre a las 12' : ''), 'te escribí una carta de Año Nuevo 🥂'];
-  const O = { cumple: ['🎂', 'Cumpleaños (ella)'], madres: ['💐', 'Día de las Madres'], amor: ['💝', 'Porque sí (ella)'], 'cumple-el': ['🎂', 'Cumpleaños (él)'], padres: ['👔', 'Día de los Padres'], 'amor-el': ['💙', 'Porque sí (él)'] }[c.ocasion];
+  const O = { cumple: ['🎂', 'Cumpleaños (ella)'], madres: ['💐', 'Día de las Madres'], amor: ['💝', 'Para decirle te quiero (ella)'], 'cumple-el': ['🎂', 'Cumpleaños (él)'], padres: ['👔', 'Día de los Padres'], 'amor-el': ['💙', 'Para decirle te quiero (él)'] }[c.ocasion];
   return O ? [O[0], 'Regalo · ' + O[1], 'te mandé un regalo 🎁'] : ['💌', 'Carta', 'te escribí una carta 💌'];
 }
 fetch('/api/carta/mias').then(r => r.json().then(j => [r.status, j])).then(([st, j]) => {
