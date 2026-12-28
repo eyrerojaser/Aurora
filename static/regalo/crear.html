@@ -156,7 +156,7 @@ input[type=text], textarea { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; 
 
     <button class="btn dos" id="verPrevia" type="button">Ver cómo queda</button>
     <button class="btn uno" id="pagar" type="button" style="margin-top:10px">Enviar mi carta</button>
-    <div class="precio" id="precio">$9 · pago seguro con Stripe · la voz la lee por ti</div>
+    <div class="precio" id="precio">$12 · pago seguro con Stripe · la voz la lee por ti</div>
     <div class="err" id="err"></div>
   </div>
 
@@ -236,9 +236,9 @@ if (EN) {
   T('label[for=fotoIn]', 'Add photos of you two (optional)');
   const fn = document.querySelector('label[for=fotoIn] + div'); if (fn) fn.textContent = 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Mom and daughter, friends, sisters…';
   T('#grabarT .nota2', 'If you don’t record anything, a woman’s voice reads your letter on the record player, like in the example. If you want, read it yourself in your own voice… or record a quick video with the family (up to 30 seconds): the kids, the grandkids, everyone.');
-  const mb = document.querySelectorAll('#modos button'); ['🎙️ Have a voice read it for me', '🗣️ Record my voice', '🎥 Record a video · $14.99'].forEach((x, i) => mb[i] && (mb[i].textContent = x));
+  const mb = document.querySelectorAll('#modos button'); ['🎙️ Have a voice read it for me', '🗣️ Record my voice', '🎥 Record a video · $19.99'].forEach((x, i) => mb[i] && (mb[i].textContent = x));
   T('#grabBtn span', 'Record'); T('#grabCam', 'Switch camera'); T('label[for=grabSubir]', 'or upload a video or audio from your phone');
-  T('#verPrevia', 'Preview it'); T('#pagar', 'Send my letter'); T('#precio', '$9 · secure payment with Stripe · the voice reads it for you');
+  T('#verPrevia', 'Preview it'); T('#pagar', 'Send my letter'); T('#precio', '$12 · secure payment with Stripe · the voice reads it for you');
   T('#lista h2', 'Your letter is ready!'); T('#compartir', '📤 Send (WhatsApp, text, email…)'); T('#sms', 'Text message'); T('#copiar', 'Copy the link'); T('#verla', 'See my letter');
 }
 if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dorado
@@ -336,7 +336,7 @@ function pintarGrab() {
   $('grabVer').hidden = modo !== 'video'; $('grabOnda').hidden = modo !== 'voz' || !!grab; $('grabOir').hidden = !(modo === 'voz' && grab);
   $('grabT').textContent = grab ? 'Lista ✓' : '0:00 / ' + mm(MAX_SEG[modo] || 0);
   $('grabBtn').querySelector('span').textContent = grab ? 'Otra vez' : 'Grabar';
-  if (!window.DUENA) $('precio').textContent = (grab && grabTipo === 'video' ? '$14.99' : '$9') + L(' · pago seguro con Stripe · ', ' · secure payment with Stripe · ') + (grab ? (grabTipo === 'video' ? L('con el video de ustedes', 'with your video') : L('con tu propia voz', 'in your own voice')) : L('la voz la lee por ti', 'the voice reads it for you'));
+  if (!window.DUENA) $('precio').textContent = (grab && grabTipo === 'video' ? '$19.99' : (window.OC_ACTUAL || '').startsWith('valentin') ? '$14.99' : '$12') + L(' · pago seguro con Stripe · ', ' · secure payment with Stripe · ') + (grab ? (grabTipo === 'video' ? L('con el video de ustedes', 'with your video') : L('con tu propia voz', 'in your own voice')) : L('la voz la lee por ti', 'the voice reads it for you'));
   window.GRABACION_PREVIA = grab ? { tipo: grabTipo, url: grabURL } : null;
 }
 function ponerGrab(blob, tipo) {
@@ -585,12 +585,12 @@ function ponerGenero(g) {
   $('para').placeholder = g === 'el' ? L('Juan', 'John') : L('María', 'Maria');
   const fn = document.querySelector('#fecha'); if (fn) fn.previousElementSibling.textContent = g === 'el' ? L('Por ejemplo, el día de su cumpleaños. Si no escoges ninguna, sale la fecha del día en que lo abra.', 'For example, his birthday. If you don’t pick one, it shows the day he opens it.') : L('Por ejemplo, el día de su cumpleaños. Si no escoges ninguna, sale la fecha del día en que lo abra.', 'For example, her birthday. If you don’t pick one, it shows the day she opens it.');
   const fo = document.querySelector('label[for=fotoIn] + div'); if (fo) fo.textContent = g === 'el' ? L('Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Papá e hija, hermanos, amigos…', 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Dad and daughter, brothers, friends…') : L('Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…', 'With 1 photo you get a polaroid. With 2 to 4, a photo-booth strip. Mom and daughter, friends, sisters…');
-  ocasion = '';
+  ocasion = ''; window.OC_ACTUAL = ''; if (typeof pintarGrab === 'function') pintarGrab();
 }
 function ponerOcasion(oc) {
   if (oc === ocasion) return;
   if (editado && !confirm(L('¿Cambiar tu mensaje por uno de esta ocasión?', 'Replace your message with one for this occasion?'))) { editado = true; } else editado = false;
-  ocasion = oc;
+  ocasion = oc; window.OC_ACTUAL = oc; if (typeof pintarGrab === 'function') pintarGrab();
   [...$('ocs').children].forEach(x => x.classList.toggle('on', x.dataset.o === oc));
   document.querySelector('.arriba img').src = '/static/regalo/caja-' + (oc.startsWith('valentin') ? 'valentin' : genero === 'el' ? 'el' : oc) + '.webp';
   for (const k of Object.keys(MENSAJES)) delete MENSAJES[k]; Object.assign(MENSAJES, MSJ_OC[oc]);

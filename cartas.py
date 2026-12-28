@@ -9,8 +9,16 @@ from flask import request, jsonify, Response, send_from_directory, redirect
 from psycopg2.extras import RealDictCursor
 import psycopg2
 
-PRECIO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_CENTS') or 900)
-PRECIO_VIDEO_CENTS = lambda: int(os.environ.get('CARTA_PRECIO_VIDEO_CENTS') or 1499)   # la carta con el video de la familia
+PRECIO_CENTS = lambda: int(os.environ.get('CARTAS_PRECIO_CENTS') or 1200)            # carta de regalo: $12
+PRECIO_VALENTIN_CENTS = lambda: int(os.environ.get('CARTAS_PRECIO_VALENTIN_CENTS') or 1499)   # San Valentín: $14.99
+PRECIO_MALETA_CENTS = lambda: int(os.environ.get('CARTAS_PRECIO_MALETA_CENTS') or 900)        # maleta de sueños: $9
+PRECIO_VIDEO_CENTS = lambda: int(os.environ.get('CARTAS_PRECIO_VIDEO_CENTS') or 1999)   # con el video de la familia: $19.99
+
+def precio_carta(tema, ocasion, grab_tipo):
+    if grab_tipo == 'video': return PRECIO_VIDEO_CENTS()
+    if tema == 'maleta': return PRECIO_MALETA_CENTS()
+    if (ocasion or '').startswith('valentin'): return PRECIO_VALENTIN_CENTS()
+    return PRECIO_CENTS()   # la carta con el video de la familia
 MAX_MENSAJE = 600
 MAX_FOTO = 450 * 1024        # la foto llega ya achicada desde el teléfono
 MAX_VOZ = 2 * 1024 * 1024     # 1 minuto de voz grabada
@@ -250,7 +258,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                 return jsonify({'listo': codigo, 'pagina': (PAGES if idioma == 'en' else PAGINAS)[tema]})
             ses = stripe.checkout.Session.create(
                 mode='payment',
-                line_items=[{'price_data': {'currency': 'usd', 'unit_amount': PRECIO_VIDEO_CENTS() if grab_tipo == 'video' else PRECIO_CENTS(),
+                line_items=[{'price_data': {'currency': 'usd', 'unit_amount': precio_carta(tema, ocasion, grab_tipo),
                              'product_data': {'name': (OCASIONES[ocasion][idioma == 'en'] if ocasion else (NAMES if idioma == 'en' else NOMBRES)[tema]).format(para=para) + ((' · with video 🎥' if idioma == 'en' else ' · con video 🎥') if grab_tipo == 'video' else ''), 'description': 'A gift with a voice, from Nació la Reina' if idioma == 'en' else 'Un regalo con voz, de Nació la Reina'}}, 'quantity': 1}],
                 success_url=f'{base}{(PAGES if idioma == "en" else PAGINAS)[tema]}?listo={codigo}&s={{CHECKOUT_SESSION_ID}}',
                 cancel_url=f'{base}{(PAGES if idioma == "en" else PAGINAS)[tema]}',
