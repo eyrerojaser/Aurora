@@ -152,6 +152,24 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .popup .globo::after { content: ''; position: absolute; left: 14px; bottom: -7px; width: 14px; height: 14px; background: #FFFDF8; rotate: 45deg; box-shadow: 1.5px 1.5px 0 0 #E6CB8A; }
 .popup.abre .globo { animation: ositoSale .7s cubic-bezier(.3,1.6,.5,1) 5.4s forwards; }
 .popup .base { position: absolute; left: 4%; right: 40%; bottom: 1%; height: 10px; border-radius: 50%; background: rgba(90,10,30,.18); }
+.tendedero { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.tendedero svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tendedero .cordon { fill: none; stroke: #C9A35A; stroke-width: 2; stroke-dasharray: 2000; stroke-dashoffset: 2000; transition: stroke-dashoffset 1.6s ease; filter: drop-shadow(0 1px 1px rgba(90,40,10,.3)); }
+.tendedero.ver .cordon { stroke-dashoffset: 0; }
+.etq { position: absolute; width: min(150px, 30vw); translate: -50% 0; transform-origin: 50% 0; opacity: 0; transform: scale(.2) rotate(-25deg); transition: opacity .4s, transform .8s cubic-bezier(.3,1.7,.5,1); }
+.etq.ver { opacity: 1; transform: none; animation: columpio 3.2s ease-in-out .9s infinite; }
+@keyframes columpio { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+.etq .hilo { width: 1.5px; height: 14px; margin: 0 auto; background: #C9A35A; }
+.etq .pin { width: 26px; margin: -6px auto -10px; position: relative; z-index: 2; filter: drop-shadow(0 2px 3px rgba(120,20,40,.35)); }
+.etq .pin img { width: 100%; display: block; }
+.etq .papel { position: relative; background: linear-gradient(170deg, #FFFFFF, #FFF1F4); border-radius: 6px 6px 12px 12px; padding: 14px 10px 10px; text-align: center;
+  box-shadow: 0 0 0 1.2px #E6CB8A, 0 10px 18px -8px rgba(110,20,50,.45); overflow: hidden; }
+.etq .papel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.9) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; background-position: 130% 0; }
+.etq.ver .papel::after { animation: destello 1.4s ease .5s; }
+.etq b { display: block; font: 600 10.5px 'CG', serif; letter-spacing: .22em; text-transform: uppercase; color: #7A4A14; }
+.etq span { display: block; font: italic 600 16px/1.25 'CG', serif; color: #1E0A12; margin-top: 3px; }
+.tendedero.fin .etq .papel { box-shadow: 0 0 0 1.5px #E6CB8A, 0 0 22px 4px rgba(255,180,200,.8); transition: box-shadow 1s; }
+@media (min-width: 900px) { .etq { width: 190px; } .etq span { font-size: 19px; } .etq b { font-size: 12px; } }
 .nav { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: none; gap: 12px; align-items: center; }
 .nav.ver { display: flex; }
 .nav button { border: 0; width: 48px; height: 48px; border-radius: 50%; background: #8E1F43; color: #FFF4F6 !important; color: #8E1F43; font: 600 22px 'Lora', serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
@@ -181,6 +199,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 <div class="frasco" id="frasco" role="button" aria-label="Abrir el frasco"><div class="cuerpoF">
   <img class="fA" src="/static/regalo/val-frasco-atras.webp" alt=""><div class="dentro" id="dentro"></div><img class="fF" src="/static/regalo/val-frasco-frente.webp" alt="">
 </div></div>
+<div class="tendedero" id="tendedero"><svg id="cordones"></svg></div>
 <div class="nota" id="nota"><b id="notaB">Razón 1</b><span id="notaT"></span></div>
 <div class="final" id="final"></div>
 <div class="libro" id="libro"></div>
@@ -238,12 +257,24 @@ function geo() {
 }
 const T_ESTRELLAS = [.5, 1.15, 2.0, 4.28, 5.13, 5.78];
 function puntoEstrella(i) { const g = geo(), [x, y] = corazonEn(T_ESTRELLAS[i]); return [g.cx + x * g.k, g.cy + y * g.k]; }
+// el tendedero: cordones dorados que cuelgan de lado a lado, con las etiquetas de las razones
+function cordones() {
+  const W = innerWidth, H = innerHeight, pc = W >= 900;
+  const filas = pc ? [H * .2, H * .2] : [H * .175, H * .38];
+  const xs = pc ? [.11, .27, .42, .58, .73, .89].map(f => W * f) : [.2, .5, .8, .2, .5, .8].map(f => W * f);
+  const ys = pc ? [0, 1, 2, 3, 4, 5].map(i => filas[0] + [-6, 16, 28, 28, 16, -6][i]) : [0, 1, 2, 3, 4, 5].map(i => filas[i < 3 ? 0 : 1] + [10, 26, 10][i % 3]);
+  const linea = (y0) => `M-10 ${y0 - 18} Q ${W / 2} ${y0 + 46}, ${W + 10} ${y0 - 18}`;
+  return { pc, xs, ys, d: pc ? [linea(filas[0])] : [linea(filas[0]), linea(filas[1])] };
+}
+function dibujarCordones() { const c = cordones(); $('cordones').innerHTML = c.d.map(d => `<path class="cordon" d="${d}"/>`).join('');
+  document.querySelectorAll('.etq').forEach((e, i) => { e.style.left = c.xs[i] + 'px'; e.style.top = c.ys[i] + 'px'; }); }
+function puntoEtiqueta(i) { const c = cordones(); return [c.xs[i], c.ys[i] + 22]; }
 function dibujarCorazon() {
   const g = geo(); let d = '';
   for (let i = 0; i <= 120; i++) { const [x, y] = corazonEn(i / 120 * Math.PI * 2); d += (i ? 'L' : 'M') + (g.cx + x * g.k).toFixed(1) + ' ' + (g.cy + y * g.k).toFixed(1); }
   $('trazo').setAttribute('d', d + 'Z'); $('relleno').setAttribute('d', d + 'Z');
 }
-addEventListener('resize', () => { dibujarCorazon(); document.querySelectorAll('.estrella').forEach((e, i) => { const [x, y] = puntoEstrella(i); e.style.left = x + 'px'; e.style.top = y + 'px'; }); });
+addEventListener('resize', () => { dibujarCorazon(); dibujarCordones(); document.querySelectorAll('.estrella').forEach((e, i) => { const [x, y] = puntoEstrella(i); e.style.left = x + 'px'; e.style.top = y + 'px'; }); });
 
 // ---------- la música: el Canon de Pachelbel en caja de música ----------
 const MUS = { ctx: null, gain: null, el: null, mudo: false };
@@ -268,19 +299,19 @@ function ding(f) {
 let sueltas = 0, ocupado = false;
 $('frasco').onclick = () => {
   if (ocupado || sueltas >= razones.length) return;
-  if (!sueltas) { musicaEmpieza(); dibujarCorazon(); $('frasco').classList.add('usado'); if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {}); }
+  if (!sueltas) { musicaEmpieza(); dibujarCorazon(); dibujarCordones(); requestAnimationFrame(() => $('tendedero').classList.add('ver')); $('frasco').classList.add('usado'); if (CODIGO && !PREVIA && !EJEMPLO && !/yo=1/.test(location.search)) fetch('/api/carta/' + encodeURIComponent(CODIGO) + '?abrir=1').catch(() => {}); }
   ocupado = true; const i = sueltas++;
   const fr = $('frasco'); fr.classList.remove('sacude'); void fr.offsetWidth; fr.classList.add('sacude');
   const dentro = $('dentro').children; for (let k = 0; k < 4 && dentro.length > 10; k++) dentro[dentro.length - 1 - Math.floor(Math.random() * 6)].remove();
-  const r = fr.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2, [x1, y1] = puntoEstrella(i);
-  const e = document.createElement('div'); e.className = 'estrella'; e.innerHTML = ESTRELLA(); e.style.left = x1 + 'px'; e.style.top = y1 + 'px'; $('cielo').appendChild(e);
+  const r = fr.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2, [x1, y1] = puntoEtiqueta(i);
+  const e = document.createElement('div'); e.className = 'estrella'; e.innerHTML = ESTRELLA(); e.style.left = x1 + 'px'; e.style.top = y1 + 'px'; $('cielo').appendChild(e); setTimeout(() => e.style.display = 'none', 1150);
   e.animate([{ transform: `translate(${x0 - x1}px,${y0 - y1}px) scale(.3)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(${(x0 - x1) * .4}px,${(y0 - y1) * .5 - 60}px) scale(1.6)`, offset: .6 }, { transform: 'none', opacity: 1 }],
     { duration: 1100, easing: 'cubic-bezier(.3,.7,.3,1)' });
   ding(1046 + i * 110); explotan(x0, y0, 16);
-  const n = $('nota'); n.classList.remove('ver', 'va');
   setTimeout(() => {
-    $('notaB').textContent = L('Razón ', 'Reason ') + (i + 1) + L(' de ', ' of ') + razones.length; $('notaT').textContent = razones[i];
-    void n.offsetWidth; n.classList.add('ver'); ocupado = false; chispitas(n);
+    const c = cordones(), t = document.createElement('div'); t.className = 'etq'; t.style.left = c.xs[i] + 'px'; t.style.top = c.ys[i] + 'px';
+    t.innerHTML = `<div class="hilo"></div><div class="pin">${ESTRELLA()}</div><div class="papel"><b>${L('Razón ', 'Reason ') + (i + 1)}</b><span>${esc(razones[i])}</span></div>`;
+    $('tendedero').appendChild(t); void t.offsetWidth; t.classList.add('ver'); ocupado = false; setTimeout(() => chispitas(t), 300);
     $('cuenta').textContent = (i + 1) + ' / ' + razones.length;
     $('tocaT').textContent = i + 1 < razones.length ? L('Toca el frasco otra vez ✨', 'Tap the jar again ✨') : '';
     if (i + 1 >= razones.length) setTimeout(corazonCompleto, 3600);
@@ -306,13 +337,13 @@ function chispitas(el) {   // destellos dorados alrededor de la frase
   }
 }
 function corazonCompleto() {
-  $('nota').classList.add('va'); $('toca').style.opacity = 0; $('frasco').classList.add('fuera');
-  const tr = $('trazo'), len = tr.getTotalLength(); tr.style.strokeDasharray = len; tr.style.strokeDashoffset = len; $('lineas').classList.add('dibuja');
-  tr.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 3200, easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(() => { $('lineas').classList.add('lleno'); $('cielo').classList.add('corazonGrande'); ding(784); setTimeout(() => ding(1046), 250); setTimeout(() => ding(1318), 500); nivel(1, 2); }, 3000);
-  $('final').textContent = L('Así de grande es lo que siento por ti', 'This is how big my love for you is');
-  setTimeout(() => $('final').classList.add('ver'), 3300);
-  setTimeout(abrirLibro, 7200);
+  $('toca').style.opacity = 0; $('frasco').classList.add('fuera');
+  $('tendedero').classList.add('fin'); ding(784); setTimeout(() => ding(1046), 250); setTimeout(() => ding(1318), 500); nivel(1, 2);
+  document.querySelectorAll('.etq').forEach((t, k) => setTimeout(() => chispitas(t), k * 200));
+  $('final').textContent = L('Todo esto es lo que siento por ti', 'All of this is what I feel for you');
+  setTimeout(() => $('final').classList.add('ver'), 600);
+  setTimeout(() => { $('tendedero').style.transition = 'opacity 1.2s'; $('tendedero').style.opacity = .25; }, 5200);
+  setTimeout(abrirLibro, 5600);
 }
 
 // ---------- el libro: nuestra historia ----------
@@ -349,7 +380,7 @@ function abrirLibro() {
   $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .45; $('cielo').style.transition = 'opacity 1.5s';
   armarPaginas();
   const lb = $('libro');
-  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="orn">✦ ❤ ✦</div><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro para', 'a book for')}</p><div class="para">${esc(C.para)}</div><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
+  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="orn">✦ ❤ ✦</div><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro de amor', 'a love book')}</p><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
   lb.classList.add('ver');
   $('portada').onclick = () => pasar(1);
   const vz = $('voz'); if (vz) vz.onclick = tocarVoz;
@@ -405,7 +436,7 @@ function llenar(c) {
   const iso = (c.fechaIso || '').match(/^(\d{4})-(\d\d)-(\d\d)/);
   c.fecha = iso ? (EN ? `${MONTHS[+iso[2] - 1]} ${+iso[3]}, ${iso[1]}` : `${+iso[3]} de ${MESES[+iso[2] - 1]} de ${iso[1]}`) : hoy();
   $('arribaS').textContent = L('Feliz San Valentín', 'Happy Valentine’s Day');
-  $('titulo').textContent = L(`${c.para}, mira el cielo`, `${c.para}, look at the sky`);
+  $('titulo').textContent = L('Un frasco lleno de amor', 'A jar full of love');
   $('tocaT').textContent = L('Toca el frasco ✨', 'Tap the jar ✨');
   $('cuenta').textContent = L('Un frasco de corazones para ti', 'A jar of hearts for you');
   document.title = L(`${c.para}, un San Valentín para ti 💘`, `${c.para}, a Valentine for you 💘`);
