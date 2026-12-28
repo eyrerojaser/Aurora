@@ -40,6 +40,11 @@ CREATE INDEX IF NOT EXISTS cartas_regalo_sesion ON cartas_regalo (stripe_session
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto2 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto3 BYTEA;
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto4 BYTEA;
+-- San Valentín: el collage del libro admite hasta 6 fotos
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto5 BYTEA;
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS foto6 BYTEA;
+-- San Valentín: el color del ramo (rosa, negra o crema)
+ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS estilo VARCHAR(20);
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS tema VARCHAR(16) NOT NULL DEFAULT '';
 -- la maleta de sueños: la lista de sueños que van dentro, en JSON
 ALTER TABLE cartas_regalo ADD COLUMN IF NOT EXISTS suenos TEXT;
@@ -202,13 +207,15 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             return jsonify({'error': 'Falta el nombre, la firma o el mensaje 💗'}), 400
         lista = d.get('fotos') if isinstance(d.get('fotos'), list) else ([d.get('foto')] if d.get('foto') else [])
         fotos, mime = [], None
-        for f in [str(x or '') for x in lista[:4] if x]:
+        estilo = d.get('estilo') if d.get('estilo') in ('rosa', 'negra', 'crema') else None
+        max_fotos = 6 if str(d.get('ocasion') or '').startswith('valentin') else 4
+        for f in [str(x or '') for x in lista[:max_fotos] if x]:
             m = re.match(r'^data:(image/(?:jpeg|webp|png));base64,(.+)$', f)
             if not m: return jsonify({'error': 'Una foto no se pudo leer. Prueba con otra.'}), 400
             b = base64.b64decode(m.group(2))
             if len(b) > MAX_FOTO: return jsonify({'error': 'Una foto es muy grande. Prueba con otra.'}), 400
             fotos.append(b); mime = mime or m.group(1)
-        fotos += [None] * (4 - len(fotos))
+        fotos += [None] * (6 - len(fotos))
         grab, grab_mime, grab_tipo = None, None, None
         g = d.get('grabacion') if isinstance(d.get('grabacion'), dict) else None
         if g and g.get('datos'):
@@ -233,9 +240,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         try:
             # limpieza: borradores sin pagar de hace más de 2 días
             cur.execute("DELETE FROM cartas_regalo WHERE estado = 'borrador' AND creada < NOW() - INTERVAL '2 days'")
-            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+            cur.execute('INSERT INTO cartas_regalo (codigo, para, de, mensaje, foto, foto2, foto3, foto4, foto5, foto6, foto_mime, tema, suenos, grabacion, grabacion_mime, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta, estilo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                         (codigo, para, de, mensaje, *[psycopg2.Binary(f) if f else None for f in fotos], mime, tema, json.dumps(suenos, ensure_ascii=False) if suenos else None,
-                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano, idioma, ocasion, fecha_carta))
+                         psycopg2.Binary(grab) if grab else None, grab_mime, grab_tipo, abre_ano, idioma, ocasion, fecha_carta, estilo))
             conn.commit()
             base = base_url()
             if duena:
@@ -320,13 +327,13 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return jsonify({'error': 'No encontrada'}), 404
         conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
-            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, foto IS NOT NULL AS foto, (foto IS NOT NULL)::int + (foto2 IS NOT NULL)::int + (foto3 IS NOT NULL)::int + (foto4 IS NOT NULL)::int + (foto5 IS NOT NULL)::int + (foto6 IS NOT NULL)::int AS nfotos, tema, suenos, grabacion_tipo, abre_ano, idioma, ocasion, fecha_carta, estilo, pagada_en, abierta_en FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             c = cur.fetchone()
             if not c: return jsonify({'error': 'No encontrada'}), 404
             if not c['abierta_en'] and request.args.get('abrir'):
                 cur.execute('UPDATE cartas_regalo SET abierta_en = CURRENT_TIMESTAMP WHERE codigo = %s', (codigo,)); conn.commit()
             f = c['pagada_en'] or datetime.utcnow()
-            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'], 'idioma': c['idioma'] or 'es', 'ocasion': c['ocasion'] or '', 'fechaIso': c['fecha_carta'].isoformat() if c['fecha_carta'] else '',
+            return jsonify({'para': c['para'], 'de': c['de'], 'mensaje': c['mensaje'], 'foto': c['foto'], 'fotos': c['nfotos'], 'tema': c['tema'] or '', 'suenos': json.loads(c['suenos']) if c['suenos'] else [], 'grabacion': c['grabacion_tipo'] or '', 'abre': c['abre_ano'], 'idioma': c['idioma'] or 'es', 'ocasion': c['ocasion'] or '', 'fechaIso': c['fecha_carta'].isoformat() if c['fecha_carta'] else '', 'estilo': c['estilo'] or '',
                             'fecha': f'{f.day} de {MESES[f.month - 1]} de {f.year}'})
         finally:
             cur.close(); conn.close()
@@ -335,7 +342,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
     def carta_foto(codigo):
         if not _CODIGO.match(codigo or ''): return '', 404
         conn = get_db(); cur = conn.cursor()
-        n = request.args.get('n', '1'); col = {'1': 'foto', '2': 'foto2', '3': 'foto3', '4': 'foto4'}.get(n, 'foto')
+        n = request.args.get('n', '1'); col = {'1': 'foto', '2': 'foto2', '3': 'foto3', '4': 'foto4', '5': 'foto5', '6': 'foto6'}.get(n, 'foto')
         cur.execute(f"SELECT {col}, foto_mime FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
         f = cur.fetchone(); cur.close(); conn.close()
         if not f or not f[0]: return '', 404

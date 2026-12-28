@@ -56,6 +56,7 @@ textarea { border: 1px solid var(--linea); border-radius: 3px; padding: 12px 14p
 .cand b { color: var(--tinta); }
 .ocs { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 10px; } .ocs button { font-size: 15px; padding: 10px 4px 8px; } .ocs button img { width: 80px; }
 @media (min-width: 900px) { .ocs { grid-template-columns: repeat(4, 1fr); } }
+#ramos { grid-template-columns: repeat(3, 1fr) !important; }
 .abrir button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; font: 400 15px 'Lora', serif; }
 .abrir button b { font: 600 16px 'Lora', serif; color: #1A0B10; } .abrir button small { font: 400 14px/1.35 'Lora', serif; color: #2E1A1E; }
 .colores button.on { border-color: var(--vino); box-shadow: inset 0 0 0 1px var(--vino); background: #F6E9E4; }
@@ -306,7 +307,7 @@ function achicar(f) {
 }
 $('fotoIn').onchange = async () => {
   for (const f of [...$('fotoIn').files]) {
-    if (fotos.length >= 4) break;
+    if (fotos.length >= (ocasion && ocasion.startsWith('valentin') ? 6 : 4)) break;
     try { fotos.push(await achicar(f)); } catch (e) { $('err').textContent = L('Una foto no se pudo abrir. Prueba con otra.', 'A photo couldn’t be opened. Try another one.'); }
   }
   $('fotoIn').value = ''; pintarFotos();
@@ -545,7 +546,8 @@ MSJ_OC['valentin-el'] = EN ? {
   'Hijo': ['Feliz San Valentín, mi hijo.\n\nEres el amor más grande de mi vida. Estoy muy orgullosa de ti.\n\nAquí van algunas de las razones por las que te quiero, {n}.'],
   'Hermano': ['Feliz San Valentín, hermano.\n\nGracias por cuidarme siempre la espalda.\n\nAquí van algunas de las razones por las que te quiero, {n}.']
 };
-let ocasion = '', valesEditados = false;
+let ocasion = '', valesEditados = false, estiloRamo = 'rosa';
+function ponerRamo(k) { estiloRamo = k; [...$('ramos').children].forEach(x => x.classList.toggle('on', x.dataset.r === k)); }
 if (!NUEVO) {
   const a = document.querySelector('.arriba');
   a.querySelector('img').src = '/static/regalo/caja-cumple.webp'; a.querySelector('img').style.width = '170px';
@@ -562,6 +564,10 @@ if (!NUEVO) {
     <div id="valesNota" style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('De la caja salen 3 regalitos. Al tocar cada uno descubre lo que le regalas. Ya vienen escritos; cámbialos si quieres.', 'Three little gifts come out of the box. Each one opens with a tap to reveal what you’re giving. They’re already written; change them if you like.')}</div>
     ${[0, 1, 2, 3, 4, 5].map(i => `<div class="valeFila" style="margin-top:12px"${i > 2 ? ' hidden' : ''}><label class="valeLab" style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${L('Regalito ', 'Gift ')}${i + 1}</label><input type="text" class="valeIn" maxlength="60" style="font-size:18px"></div>`).join('')}`;
   $('mensaje').closest('.tarjeta').after(v);
+  // San Valentín: el color del ramo que le entrega el osito
+  const rt = document.createElement('div'); rt.className = 'tarjeta'; rt.id = 'ramoT'; rt.hidden = true;
+  rt.innerHTML = `<div class="paso">${L('🌹 El color del ramo', '🌹 The bouquet color')}</div><div class="colores ocs" id="ramos">${[['rosa', L('Rosado', 'Pink')], ['crema', L('Champán', 'Champagne')], ['negra', L('Negro', 'Black')]].map(([k, t]) => `<button type="button" data-r="${k}"><img src="/static/regalo/val-ramo-${k}-mini.webp" alt="">${t}</button>`).join('')}</div>`;
+  v.after(rt); $('ramos').onclick = e => { const b = e.target.closest('button'); if (b) ponerRamo(b.dataset.r); };
   document.querySelectorAll('.valeIn').forEach(x => x.oninput = () => { valesEditados = true; });
   $('ocs').onclick = e => { const b = e.target.closest('button'); if (b) ponerOcasion(b.dataset.o); };
   $('genero').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.g === genero) return; ponerGenero(b.dataset.g); ponerOcasion(genero === 'el' ? 'cumple-el' : 'cumple'); };
@@ -592,7 +598,8 @@ function ponerOcasion(oc) {
   idx = 0;
   $('chips').innerHTML = Object.keys(MENSAJES).map(k => `<button type="button" data-k="${k}" class="${k === tipo ? 'on' : ''}">${k}</button>`).join('');
   if (!editado) ponerMensaje();
-  const V6 = oc.startsWith('valentin');   // San Valentín: 6 chocolates con las razones por las que la quiere
+  const V6 = oc.startsWith('valentin');
+  $('ramoT').hidden = !V6; if (V6) ponerRamo(oc === 'valentin-el' && estiloRamo === 'rosa' ? 'negra' : oc === 'valentin' && estiloRamo === 'negra' ? 'rosa' : estiloRamo);   // San Valentín: 6 chocolates con las razones por las que la quiere
   document.querySelectorAll('.valeFila').forEach((f, i) => { f.hidden = i > (V6 ? 5 : 2); f.querySelector('.valeLab').textContent = (V6 ? L('Razón ', 'Reason ') : L('Regalito ', 'Gift ')) + (i + 1); });
   $('valesTit').textContent = V6 ? L('❤️ Los 6 corazones del frasco', '❤️ The 6 hearts in the jar') : L('🎁 Sus 3 regalitos', '🎁 3 little gifts');
   $('valesNota').textContent = V6 ? L('Cada vez que toca el frasco sale un corazón con una razón por la que la quieres. Ya vienen escritas; cámbialas si quieres.', 'Each tap on the jar releases a heart with a reason why you love them. They’re already written; change them if you like.')
@@ -602,7 +609,7 @@ function ponerOcasion(oc) {
 if (!NUEVO) { const o0 = (location.search.match(/ocasion=(valentin-el|valentin|cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || (/para=el/.test(location.search) ? 'cumple-el' : 'cumple');
   ponerGenero(OCASIONES_EL[o0] ? 'el' : 'ella'); ponerOcasion(o0); }
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeFila:not([hidden]) .valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeFila:not([hidden]) .valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined, estilo: ocasion && ocasion.startsWith('valentin') ? estiloRamo : undefined }; }
 function revisar(d) {
   if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
   if (d.mensaje.length < 20) return L('Escribe tu mensaje 💗', 'Write your message 💗');
