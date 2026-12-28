@@ -371,7 +371,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return '', 404
         conn = get_db(); cur = conn.cursor()
         try:
-            cur.execute("SELECT para, de, mensaje, audio, tema, suenos, idioma FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, audio, tema, suenos, idioma, ocasion FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             f = cur.fetchone()
             if not f: return '', 404
             if f[3]: datos = bytes(f[3])
@@ -382,7 +382,8 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                 if f[4] == 'maleta':
                     texto = maleta_texto(f[0], f[1], f[2], json.loads(f[5] or '[]'), en)
                 else:
-                    texto = f'Dear {f[0]}. {f[2]} With all my love, {f[1]}.' if en else f'Querida {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
+                    el = (f[7] or '') in ('cumple-el', 'padres', 'amor-el', 'valentin-el')   # para él: "Querido"
+                    texto = f'Dear {f[0]}. {f[2]} With all my love, {f[1]}.' if en else f'{"Querido" if el else "Querida"} {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
                 st, datos = hablar(voz, texto)
                 if st != 200: return '', 502
                 cur.execute('UPDATE cartas_regalo SET audio = %s WHERE codigo = %s', (psycopg2.Binary(datos), codigo)); conn.commit()
