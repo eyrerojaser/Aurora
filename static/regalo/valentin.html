@@ -88,6 +88,12 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .portada h2 { font: 400 clamp(2.8rem, 12vw, 3.6rem)/1 'GV', cursive; color: #F6E3B0; margin: 10px 0 6px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .portada p { font: 600 14px 'Lora', serif; letter-spacing: .2em; text-transform: uppercase; color: #F6E3B0; }
 .portada .para { font: italic 500 22px 'CG', serif; letter-spacing: 0; text-transform: none; color: #FBE9DD; margin-top: 18px; }
+.portada .oroC { width: 46%; max-width: 150px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); animation: latido 2.4s ease-in-out infinite; }
+@keyframes latido { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 24% { transform: scale(1); } 36% { transform: scale(1.05); } }
+.portada .esq { position: absolute; z-index: 2; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(40,0,10,.45)); }
+.portada .esq img { position: absolute; width: 100%; }
+.portada .e1 { left: -6%; top: -4%; width: 36%; aspect-ratio: 1; }
+.portada .e2 { right: -6%; bottom: -3%; width: 36%; aspect-ratio: 1; }
 .portada .tocaL { position: absolute; bottom: 26px; left: 0; right: 0; font: 400 16px 'Lora', serif; color: #FBE9DD; animation: late 1.8s ease-in-out infinite; }
 @keyframes late { 50% { opacity: .45; } }
 .pagina { background: linear-gradient(90deg, #F6E4EA 0, #FFFFFF 5%, #FFFDFE 50%, #FFF4F8 100%); color: #24120E; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.35); padding: 28px 26px 52px; display: flex; flex-direction: column; }
@@ -124,6 +130,15 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .pagina .botones { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
 .pagina .btn { display: block; text-align: center; text-decoration: none; border: 1px solid var(--oro2); background: #FFFDF8; color: #5E0F29; padding: 12px; border-radius: 6px; font: 600 15px 'Lora', serif; cursor: pointer; }
 .pagina .btn.uno { background: #8E1F43; color: #FFF4EA; border-color: #8E1F43; }
+.dosC { position: relative; flex: 1 1 0; min-height: 90px; max-height: 300px; width: auto; max-width: 100%; aspect-ratio: 820 / 749; margin: 0 auto 10px; }
+.dosC .ft { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; opacity: 0; transform: scale(.85); transition: opacity 1s ease, transform 1.1s cubic-bezier(.3,1.4,.5,1); }
+.dosC .ft i { position: absolute; background: #F6D9E4 center / cover no-repeat; }
+.dosC .izq { -webkit-mask-image: url('/static/regalo/val-mascara-izq.png'); mask-image: url('/static/regalo/val-mascara-izq.png'); }
+.dosC .izq i { left: 5%; top: 13%; width: 56%; height: 56%; }
+.dosC .der { -webkit-mask-image: url('/static/regalo/val-mascara-der.png'); mask-image: url('/static/regalo/val-mascara-der.png'); transition-delay: .5s; }
+.dosC .der i { left: 42%; top: 27%; width: 51%; height: 57%; }
+.dosC > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(140,90,20,.25)); }
+.dosC.ver .ft { opacity: 1; transform: none; }
 .fin p.gracias { font: 400 18px/1.5 'Lora', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
 .nota.ver::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
   background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.85) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; animation: destello 1.4s ease .3s; }
@@ -161,12 +176,14 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .popup .rR { position: absolute; display: block; opacity: 0; transform: translateY(-260%) rotate(-20deg); filter: drop-shadow(0 6px 6px rgba(60,0,15,.3)); }
 .popup.abre .rR { animation: rosaCae .9s cubic-bezier(.35,0,.25,1) forwards; animation-delay: calc(1.9s + var(--i) * .42s); }
 @keyframes rosaCae { 0% { opacity: 0; transform: translateY(-260%) rotate(-24deg); } 20% { opacity: 1; } 75% { transform: translateY(6%) rotate(4deg); opacity: 1; } 88% { transform: translateY(-3%) rotate(-2deg); } 100% { transform: none; opacity: 1; } }
-.popup.abre .pop { animation: popArriba 1s cubic-bezier(.3,1.5,.45,1) 1s forwards; }
+.popup.abre .pop { animation: popArriba 1s cubic-bezier(.3,1.5,.45,1) 1s forwards, ramoOfrece 3.2s ease-in-out 5.6s infinite; }
 @keyframes popArriba { 0% { transform: rotate(var(--g)) scale(.1); opacity: 0; } 20% { opacity: 1; } 100% { transform: rotate(var(--g)); opacity: 1; } }
 @keyframes late3 { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.07); } }
 .popup .osito { position: absolute; left: 11%; bottom: 23%; width: 46%; z-index: 1; transform-origin: 50% 100%; opacity: 0; transform: scale(.2) translateY(30%); }
 .popup .osito img { width: 100%; display: block; filter: drop-shadow(0 10px 10px rgba(90,40,10,.3)); }
-.popup.abre .osito { animation: ositoSale .9s cubic-bezier(.3,1.6,.5,1) .3s forwards; }
+.popup.abre .osito { animation: ositoSale .9s cubic-bezier(.3,1.6,.5,1) .3s forwards, ositoOfrece 3.2s ease-in-out 5.6s infinite; }
+@keyframes ositoOfrece { 0%, 100% { rotate: 0deg; } 40%, 60% { rotate: 6deg; } }
+@keyframes ramoOfrece { 0%, 100% { translate: 0 0; rotate: 0deg; } 40%, 60% { translate: 5% -3%; rotate: 4deg; } }
 @keyframes ositoSale { to { opacity: 1; transform: none; } }
 @keyframes ositoBaila { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 .popup .globo { position: absolute; left: 96%; top: 64%; z-index: 5; background: #FFFDF8; border-radius: 16px; padding: 6px 14px 8px; box-shadow: 0 0 0 1.5px #E6CB8A, 0 8px 16px -8px rgba(90,10,30,.4);
@@ -313,7 +330,7 @@ $('musica').onclick = () => { MUS.mudo = !MUS.mudo; if (MUS.gain) MUS.gain.gain.
 function ding(f) {
   if (!MUS.ctx || MUS.mudo) return; const c = MUS.ctx, t = c.currentTime;
   [1, 2.76, 5.4].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = (f || 1318) * m;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime([.1, .04, .015][i], t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6 / (i + 1));
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime([.035, .014, .005][i], t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6 / (i + 1));
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.7); });
 }
 
@@ -406,7 +423,8 @@ function armarPaginas() {
   P.push(`<div class="hoja pagina cartaP"><div class="carta">${grab ? '' : `<button class="voz" id="voz" type="button"><i>▶</i><span>${C.grabacion === 'voz' ? L('Escucha mi voz', 'Listen to my voice') : L('Escuchar la carta', 'Listen to the letter')}</span></button>`}
     <div class="rasgado" style="clip-path:${RASGADO}"><div class="hojaR"></div><div class="texto"><div class="fecha">${esc(C.fecha)}</div>${msj}<div class="firma">${L('Con todo mi cariño,', 'With all my love,')}<b>${esc(C.de)}</b></div></div></div></div><div class="num">3</div></div>`);
   P.push(`<div class="hoja pagina fin"><div class="tit">${L('Feliz San Valentín', 'Happy Valentine’s Day')}</div><div class="linea"></div>
-    ${grab ? `<video id="vid" src="${C.grabacionUrl}" playsinline controls preload="metadata"></video><a class="btn" id="guardarV" href="${C.grabacionUrl}${/^\/api/.test(C.grabacionUrl || '') ? '?descargar=1' : ''}" download>⬇︎ ${L('Guardar el video', 'Save the video')}</a>` : `<p class="gracias">${L('Gracias por existir en mi vida.<br>Este libro es solo tuyo 💘', 'Thank you for being in my life.<br>This book is all yours 💘')}</p>`}
+    ${grab ? `<video id="vid" src="${C.grabacionUrl}" playsinline controls preload="metadata"></video><a class="btn" id="guardarV" href="${C.grabacionUrl}${/^\/api/.test(C.grabacionUrl || '') ? '?descargar=1' : ''}" download>⬇︎ ${L('Guardar el video', 'Save the video')}</a>` : `<p class="gracias">${L('Gracias por existir en mi vida.<br>Este libro es solo tuyo', 'Thank you for being in my life.<br>This book is all yours')}</p>
+    <div class="dosC">${fotos.length ? `<div class="ft izq"><i style="background-image:url('${fotos[0]}')"></i></div><div class="ft der"><i style="background-image:url('${fotos[1] || fotos[0]}')"></i></div>` : ''}<img src="/static/regalo/val-marco-corazones.webp" alt=""></div>`}
     <div class="botones"><a class="btn uno" href="${EN ? '/valentine' : '/valentin'}">${L('💘 Enviar un San Valentín', '💘 Send a Valentine')}</a><a class="btn" href="/">${L('Descubrir Nació la Reina', 'Discover Nació la Reina')}</a></div><div class="num">4</div></div>`);
   paginas = P;
 }
@@ -414,7 +432,7 @@ function abrirLibro() {
   $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .45; $('cielo').style.transition = 'opacity 1.5s';
   armarPaginas();
   const lb = $('libro');
-  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="orn">✦ ❤ ✦</div><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro de amor', 'a love book')}</p><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
+  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="esq e1"><img src="/static/regalo/val-rosa1.webp" style="width:58%;left:0;top:6%;rotate:-28deg" alt=""><img src="/static/regalo/val-rosa3.webp" style="width:52%;left:34%;top:0;rotate:14deg" alt=""><img src="/static/regalo/val-rosa4.webp" style="width:26%;left:12%;top:48%;rotate:-60deg" alt=""></div><div class="esq e2"><img src="/static/regalo/val-rosa6.webp" style="width:56%;right:0;bottom:4%;rotate:150deg" alt=""><img src="/static/regalo/val-rosa2.webp" style="width:50%;right:36%;bottom:0;rotate:200deg" alt=""><img src="/static/regalo/val-rosa5.webp" style="width:26%;right:14%;bottom:50%;rotate:120deg" alt=""></div><img class="oroC" src="/static/regalo/val-corazones-oro.webp" alt=""><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro de amor', 'a love book')}</p><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
   lb.classList.add('ver');
   $('portada').onclick = () => pasar(1);
   const vz = $('voz'); if (vz) vz.onclick = tocarVoz;
@@ -456,9 +474,9 @@ function alMostrar(h) {
       setTimeout(escribe, /[.,!?]$/.test(w.textContent) ? 260 : 85);
     }, 1400);
   }
+  if (h.classList.contains('fin')) { const dc = h.querySelector('.dosC'); if (dc) setTimeout(() => { dc.classList.add('ver'); ding(1318); }, 700); }
   if (h.classList.contains('popup')) {   // el ramo y el osito se levantan de la página
     h.classList.add('abre');
-    h.querySelectorAll('.rR').forEach((_, i) => setTimeout(() => ding(1046 + i * 90), 1900 + i * 420 + 650));   // cada rosa que cae suena
     setTimeout(() => { const r = h.querySelector('.pop').getBoundingClientRect(); explotan(r.left + r.width * .5, r.top + r.height * .3, 16); ding(1568); }, 1900 + 7 * 420 + 700);
   }
 }
