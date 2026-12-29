@@ -24,3 +24,19 @@
   .hb > .hb-cal { grid-column: 1; grid-row: 2 / span 4; position: sticky; top: 12px; }
   .hb > *:not(.hb-cab):not(.hb-cal) { grid-column: 2; }
 }
+
+/* Páginas cuyo contenido va en un solo bloque (ritual, calma, apoyo, progreso, reto 21, reglas):
+   el bloque ocupa todo el ancho y por dentro se acomoda en dos columnas, para que no quede la mitad vacía. */
+@media (min-width: 1000px) {
+  .rt-pagina, .clm-pagina, .apy-pagina, .pr-pagina, .r21-pagina, .rg-pagina { column-count: 1 !important; }
+  .clm-pagina > [id], .apy-pagina > [id], .pr-pagina > [id], .r21-pagina > [id], .rg-pagina > [id] { column-count: 2; column-gap: 28px; }
+  .clm-pagina > [id] > *, .apy-pagina > [id] > *, .pr-pagina > [id] > *, .r21-pagina > [id] > *, .rg-pagina > [id] > * { break-inside: avoid; -webkit-column-break-inside: avoid; }
+  /* el ritual: los tres momentos a la izquierda, el ritual del momento a la derecha */
+  #rtCuerpo { display: grid; grid-template-columns: minmax(340px, .85fr) 1.15fr; column-gap: 28px; align-items: start; }
+  #rtCuerpo > .rt-hoy { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 12px; }
+  #rtCuerpo > :not(.rt-hoy) { grid-column: 2; }
+  .rt-mom span { width: 74px; height: 74px; font-size: 2rem; }
+  .rt-mom b { font-size: .95rem; }
+  .rt-semana span { font-size: .8rem; } .rt-semana i { width: 18px; height: 18px; }
+  .rt-racha { font-size: 1rem; }
+}
