@@ -102,6 +102,7 @@ input[type=text], textarea { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; 
 .frase label { font: 600 13px 'Lora', serif !important; letter-spacing: .12em !important; color: #4A2A10 !important; }
 .grabBtn, .grabT { font-family: 'Lora', serif; }
 @media (min-width: 900px) { .pagina { max-width: 680px; } }
+.subirF.grande { display: block; text-align: center; padding: 14px; border: 2px dashed #C9A35A; border-radius: 14px; background: #FFF7FA; color: #8E1F43; font-weight: 700; text-decoration: none; font-size: 17px; }
 </style>
 </head>
 <body>
@@ -133,8 +134,8 @@ input[type=text], textarea { font: 400 18px/1.55 'Lora', serif; color: #1A0B10; 
       <label class="t" for="de">¿Quién la firma?</label>
       <input type="text" id="de" maxlength="30" placeholder="Tu nombre" autocomplete="off">
       <div style="margin-top:18px">
-        <label class="link" for="fotoIn">Poner fotos de ustedes (opcional)</label>
-        <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E;margin-top:3px">Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…</div>
+        <label class="link subirF" for="fotoIn" id="fotosBtn">Poner fotos de ustedes (opcional)</label>
+        <div id="fotosNota" style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E;margin-top:3px">Con 1 foto sale una polaroid. Con 2 a 4, una tira de fotos de cabina. Mamá e hija, amigas, hermanas…</div>
         <input type="file" id="fotoIn" accept="image/*" multiple hidden>
         <div class="fotos" id="fotos"></div>
       </div>
@@ -291,7 +292,7 @@ ponerMensaje();
 // las fotos (hasta 4) se achican en el teléfono antes de subirlas, para que la base de datos no se llene
 function pintarFotos() {
   $('fotos').innerHTML = fotos.map((f, i) => `<div class="mini" style="background-image:url(${f})"><button type="button" data-i="${i}" aria-label="Quitar">×</button></div>`).join('')
-    + (fotos.length && fotos.length < 4 ? '<label class="mas" for="fotoIn" aria-label="Otra foto">+</label>' : '');
+    + (fotos.length && fotos.length < ((window.OC_ACTUAL || '').startsWith('valentin') ? 6 : 4) ? '<label class="mas" for="fotoIn" aria-label="Otra foto">+</label>' : '');
 }
 $('fotos').onclick = e => { const b = e.target.closest('button'); if (b) { fotos.splice(+b.dataset.i, 1); pintarFotos(); } };
 function achicar(f) {
@@ -590,7 +591,11 @@ function ponerGenero(g) {
 function ponerOcasion(oc) {
   if (oc === ocasion) return;
   if (editado && !confirm(L('¿Cambiar tu mensaje por uno de esta ocasión?', 'Replace your message with one for this occasion?'))) { editado = true; } else editado = false;
-  ocasion = oc; window.OC_ACTUAL = oc; if (typeof pintarGrab === 'function') pintarGrab();
+  ocasion = oc; window.OC_ACTUAL = oc;
+  { const v = oc.startsWith('valentin'), fb = $('fotosBtn'), fn = $('fotosNota');
+    if (fb && !fb.dataset.orig) { fb.dataset.orig = fb.textContent; fn.dataset.orig = fn.textContent; }
+    if (fb) { fb.textContent = v ? L('Agregar fotos de ustedes (hasta 6)', 'Add photos of you two (up to 6)') : fb.dataset.orig; fb.classList.toggle('grande', v);
+      fn.textContent = v ? L('Salen en el collage del libro, y las 2 primeras quedan dentro de los corazones dorados del final.', 'They appear in the book’s collage, and the first 2 go inside the golden hearts at the end.') : fn.dataset.orig; } } if (typeof pintarGrab === 'function') pintarGrab();
   [...$('ocs').children].forEach(x => x.classList.toggle('on', x.dataset.o === oc));
   document.querySelector('.arriba img').src = '/static/regalo/caja-' + (oc.startsWith('valentin') ? 'valentin' : genero === 'el' ? 'el' : oc) + '.webp';
   for (const k of Object.keys(MENSAJES)) delete MENSAJES[k]; Object.assign(MENSAJES, MSJ_OC[oc]);

@@ -139,6 +139,7 @@ body { font-family: 'Lora', Georgia, serif; color: #2A0E18; background: radial-g
 .dosC .der i { left: 42%; top: 27%; width: 51%; height: 57%; }
 .dosC > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(140,90,20,.25)); }
 .dosC.ver .ft { opacity: 1; transform: none; }
+.fc .img.vacia { background: repeating-linear-gradient(45deg, #FBE3EC 0 10px, #FFF1F6 10px 20px); display: grid; place-items: center; text-align: center; font: 600 14px 'Lora', serif; color: #8E1F43; padding: 6px; }
 .fin p.gracias { font: 400 18px/1.5 'Lora', serif; text-align: center; color: #2A1510; margin: 8px 0 14px; }
 .nota.ver::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
   background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.85) 48%, rgba(255,240,200,.6) 52%, transparent 70%) no-repeat; background-size: 250% 100%; animation: destello 1.4s ease .3s; }
@@ -409,11 +410,13 @@ const RASGADO = (() => {   // los bordes de arriba y de abajo, rasgados a mano
 })();
 function armarPaginas() {
   const P = [];
+  const vacias = PREVIA && !fotos.length;   // vista previa sin fotos: marcos que muestran dónde van
+  if (vacias) fotos = ['', '', ''];
   const sit = SITIOS[Math.max(1, fotos.length)] || SITIOS[4];
   P.push(`<div class="hoja pagina collage"><div class="tit">${L('Nuestra historia', 'Our story')}</div><div class="linea"></div><div class="mesaC">
     ${STICKERS.map(([t, x, y, w, g], k) => t.startsWith('frase') ? `<div class="frase" style="left:${x}%;top:${y}%;translate:-50% -50%;rotate:${g}deg">${FRASES_C[EN ? 'en' : 'es'][+t.slice(5)]}</div>`
       : `<div class="stk" style="left:${x - w / 2}%;top:${y}%;width:${w}%;translate:0 -50%;rotate:${g}deg"><img src="/static/regalo/${t === 'rosa' ? 'val-rosa4' : 'val-cor' + [2, 18, 9, 24][k % 4]}.webp" alt=""></div>`).join('')}
-    ${fotos.length ? fotos.map((u, i) => { const [x, y, w, g] = sit[i]; return `<div class="fc" data-g="${g}" style="left:${x - w / 2}%;top:${y}%;width:${w}%;translate:0 -50%;rotate:${g}deg;--t:${-g * 2}deg"><div class="img" style="background-image:url('${u}')"></div></div>`; }).join('')
+    ${fotos.length ? fotos.map((u, i) => { const [x, y, w, g] = sit[i]; return `<div class="fc" data-g="${g}" style="left:${x - w / 2}%;top:${y}%;width:${w}%;translate:0 -50%;rotate:${g}deg;--t:${-g * 2}deg"><div class="img${u ? '' : ' vacia'}" style="${u ? `background-image:url('${u}')` : ''}">${u ? '' : L('Tu foto aquí', 'Your photo here')}</div></div>`; }).join('')
       : `<div class="doodle" style="left:20%;top:30%">❤</div><div class="doodle" style="left:62%;top:52%">❤</div>`}
     </div><div class="pieC">${L('Tú y yo ❤', 'You and me ❤')}</div><div class="num">1</div></div>`);
   P.push(`<div class="hoja pagina popup"><div class="patron"></div><div class="tit">${L('Para ti', 'For you')}</div><div class="linea"></div><div class="sube3"><div class="conj"><div class="base"></div><img class="corG" src="/static/regalo/val-corazon-grande.webp" alt=""><div class="pop ${['negra', 'crema'].includes(C.estilo || (C.ocasion === 'valentin-el' ? 'negra' : '')) ? 'alta' : ''}">${RAMO()}</div><div class="osito"><img src="/static/regalo/val-osito.webp" alt=""><div class="globo">${L('Te amo ❤', 'I love you ❤')}</div></div></div></div><div class="pieC">${L('con todo mi amor', 'with all my love')}</div><div class="num">2</div></div>`);
@@ -424,7 +427,7 @@ function armarPaginas() {
     <div class="rasgado" style="clip-path:${RASGADO}"><div class="hojaR"></div><div class="texto"><div class="fecha">${esc(C.fecha)}</div>${msj}<div class="firma">${L('Con todo mi cariño,', 'With all my love,')}<b>${esc(C.de)}</b></div></div></div></div><div class="num">3</div></div>`);
   P.push(`<div class="hoja pagina fin"><div class="tit">${L('Feliz San Valentín', 'Happy Valentine’s Day')}</div><div class="linea"></div>
     ${grab ? `<video id="vid" src="${C.grabacionUrl}" playsinline controls preload="metadata"></video><a class="btn" id="guardarV" href="${C.grabacionUrl}${/^\/api/.test(C.grabacionUrl || '') ? '?descargar=1' : ''}" download>⬇︎ ${L('Guardar el video', 'Save the video')}</a>` : `<p class="gracias">${L('Gracias por existir en mi vida.<br>Este libro es solo tuyo', 'Thank you for being in my life.<br>This book is all yours')}</p>
-    <div class="dosC">${fotos.length ? `<div class="ft izq"><i style="background-image:url('${fotos[0]}')"></i></div><div class="ft der"><i style="background-image:url('${fotos[1] || fotos[0]}')"></i></div>` : ''}<img src="/static/regalo/val-marco-corazones.webp" alt=""></div>`}
+    <div class="dosC">${fotos.length && fotos[0] ? `<div class="ft izq"><i style="background-image:url('${fotos[0]}')"></i></div><div class="ft der"><i style="background-image:url('${fotos[1] || fotos[0]}')"></i></div>` : ''}<img src="/static/regalo/val-marco-corazones.webp" alt=""></div>`}
     <div class="botones"><a class="btn uno" href="${EN ? '/valentine' : '/valentin'}">${L('💘 Enviar un San Valentín', '💘 Send a Valentine')}</a><a class="btn" href="/">${L('Descubrir Nació la Reina', 'Discover Nació la Reina')}</a></div><div class="num">4</div></div>`);
   paginas = P;
 }
@@ -432,7 +435,7 @@ function abrirLibro() {
   $('arriba').style.opacity = 0; $('final').classList.remove('ver'); $('cielo').style.opacity = .45; $('cielo').style.transition = 'opacity 1.5s';
   armarPaginas();
   const lb = $('libro');
-  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><div class="esq e1"><img src="/static/regalo/val-rosa1.webp" style="width:58%;left:0;top:6%;rotate:-28deg" alt=""><img src="/static/regalo/val-rosa3.webp" style="width:52%;left:34%;top:0;rotate:14deg" alt=""><img src="/static/regalo/val-rosa4.webp" style="width:26%;left:12%;top:48%;rotate:-60deg" alt=""></div><div class="esq e2"><img src="/static/regalo/val-rosa6.webp" style="width:56%;right:0;bottom:4%;rotate:150deg" alt=""><img src="/static/regalo/val-rosa2.webp" style="width:50%;right:36%;bottom:0;rotate:200deg" alt=""><img src="/static/regalo/val-rosa5.webp" style="width:26%;right:14%;bottom:50%;rotate:120deg" alt=""></div><img class="oroC" src="/static/regalo/val-corazones-oro.webp" alt=""><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro de amor', 'a love book')}</p><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
+  lb.innerHTML = paginas.slice().reverse().join('') + `<div class="hoja portada" id="portada"><img class="oroC" src="/static/regalo/val-corazones-oro.webp" alt=""><h2>${L('Nuestra historia', 'Our story')}</h2><p>${L('un libro de amor', 'a love book')}</p><div class="tocaL">${L('Toca para abrirlo', 'Tap to open it')}</div></div>`;
   lb.classList.add('ver');
   $('portada').onclick = () => pasar(1);
   const vz = $('voz'); if (vz) vz.onclick = tocarVoz;
