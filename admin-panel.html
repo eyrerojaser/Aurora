@@ -71,6 +71,15 @@
 
   <div id="panel" hidden>
     <div class="tarjeta">
+      <h2 style="margin:0 0 .3rem">👑 Mis cartas gratis</h2>
+      <p class="ayuda" style="margin:0 0 .8rem">Ábrelas desde aquí, en este mismo navegador, y no te cobra.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <a class="btnCarta" href="/nuevo">🥂 Año Nuevo</a><a class="btnCarta" href="/regalo">🎁 Regalo</a>
+        <a class="btnCarta" href="/valentin">💘 San Valentín</a><a class="btnCarta" href="/mis-cartas">💌 Mis cartas</a>
+      </div>
+      <style>.btnCarta{display:block;text-align:center;padding:14px 8px;border-radius:14px;background:#8E3F86;color:#fff;font-weight:700;text-decoration:none;font-size:16px}</style>
+    </div>
+    <div class="tarjeta">
       <div class="interruptor">
         <div><h2 style="margin:0">Acceso a la app</h2><p class="ayuda" id="txtReg" style="margin:.3rem 0 0"></p></div>
         <div style="display:flex;gap:8px;align-items:center"><span class="estado" id="estReg"></span><button id="btnReg" onclick="cambiarRegistro()"></button></div>
