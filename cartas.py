@@ -215,7 +215,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             return jsonify({'error': 'Falta el nombre, la firma o el mensaje 💗'}), 400
         lista = d.get('fotos') if isinstance(d.get('fotos'), list) else ([d.get('foto')] if d.get('foto') else [])
         fotos, mime = [], None
-        estilo = d.get('estilo') if d.get('estilo') in ('rosa', 'negra', 'crema') else None
+        estilo = d.get('estilo') if d.get('estilo') in ('rosa', 'negra', 'crema', 'el') else None   # 'el' = carta de Año Nuevo para un hombre
         max_fotos = 6 if str(d.get('ocasion') or '').startswith('valentin') else 4
         for f in [str(x or '') for x in lista[:max_fotos] if x]:
             m = re.match(r'^data:(image/(?:jpeg|webp|png));base64,(.+)$', f)
@@ -386,7 +386,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
         if not _CODIGO.match(codigo or ''): return '', 404
         conn = get_db(); cur = conn.cursor()
         try:
-            cur.execute("SELECT para, de, mensaje, audio, tema, suenos, idioma, ocasion FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
+            cur.execute("SELECT para, de, mensaje, audio, tema, suenos, idioma, ocasion, estilo FROM cartas_regalo WHERE codigo = %s AND estado = 'pagada'", (codigo,))
             f = cur.fetchone()
             if not f: return '', 404
             if f[3]: datos = bytes(f[3])
@@ -397,7 +397,7 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
                 if f[4] == 'maleta':
                     texto = maleta_texto(f[0], f[1], f[2], json.loads(f[5] or '[]'), en)
                 else:
-                    el = (f[7] or '') in ('cumple-el', 'padres', 'amor-el', 'valentin-el')   # para él: "Querido"
+                    el = (f[7] or '') in ('cumple-el', 'padres', 'amor-el', 'valentin-el') or f[8] == 'el'   # para él: "Querido"
                     texto = f'Dear {f[0]}. {f[2]} With all my love, {f[1]}.' if en else f'{"Querido" if el else "Querida"} {f[0]}. {f[2]} Con todo mi cariño, {f[1]}.'
                 st, datos = hablar(voz, texto)
                 if st != 200: return '', 502

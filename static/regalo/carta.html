@@ -841,7 +841,7 @@ function llenar(c) {
   }
   $('titulo').textContent = c.para + (OCASION ? L(', tienes un regalo', ', you have a gift') : L(', tienes una carta', ', you have a letter'));
   $('asomaPara').textContent = L('Para ', 'For ') + c.para;
-  $('fecha').textContent = c.fecha; $('querida').textContent = L(OCASION && (OC[OCASION].el || OC[OCASION].hombre) ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
+  $('fecha').textContent = c.fecha; $('querida').textContent = L((OCASION && (OC[OCASION].el || OC[OCASION].hombre)) || c.estilo === 'el' ? 'Querido ' : 'Querida ', 'Dear ') + c.para + ',';
   $('firma').textContent = c.de; $('pieDe').textContent = c.de;
   $('msj').innerHTML = c.mensaje.split(/\n+/).filter(x => x.trim()).map(x => '<p>' + esc(x) + '</p>').join('');
   const fotos = (c.fotosUrls || []).filter(Boolean); FOTOS = fotos;

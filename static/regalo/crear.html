@@ -253,6 +253,22 @@ if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dor
     'Abuela': ['Abuela, gracias por un año más de tu cariño, tus historias y tus abrazos.\n\nQue este año nuevo te llene de salud y alegría. Eres el corazón de nuestra familia.\n\nFeliz Año Nuevo, {n}.'],
     'Ella misma': ['Este año no fue fácil, pero aquí estás. Lo lograste.\n\nEste año nuevo prométete algo: tratarte con el mismo amor que les das a todos.\n\nQue sea el año en que te eliges a ti. Feliz Año Nuevo, {n}. Naciste reina.']
   });
+  Object.assign(MENSAJES, EN ? {
+    'Dad': ['Dad, before this new year begins, I just want to say thank you.\n\nThank you for every piece of advice, for working so hard and for always being there, even when you don’t say it.\n\nMay this year bring you health, peace and lots of time together. Happy New Year, {n}. I love you.'],
+    'Husband': ['Another year by your side, and I would choose you a thousand times again.\n\nThank you for your love, your patience and for building this life with me.\n\nMay this new year bring us more laughter, more dreams come true and more of us. Happy New Year, my love.'],
+    'Boyfriend': ['A year is ending and I’m keeping the best part: you.\n\nThank you for making me laugh, for taking care of me and for loving me just as I am.\n\nMay this new year be ours. Happy New Year, {n}. I love you.'],
+    'Brother': ['Brother, another year and you’re still my partner in crime for life.\n\nThank you for being there in the good times and the hard ones, even when we argue.\n\nMay this new year bring you everything you deserve. Happy New Year, {n}.'],
+    'Son': ['My boy, watching you grow is the greatest gift of my life.\n\nMay this new year give you the courage to chase your dreams and the peace to enjoy the way.\n\nI will always be here for you. Happy New Year, {n}. I love you.'],
+    'Grandpa': ['Grandpa, thank you for another year of your love, your stories and your advice.\n\nMay this new year fill you with health and joy. You are a pillar of our family.\n\nHappy New Year, {n}. I love you so much.']
+  } : {
+    'Papá': ['Papá, antes de que empiece este año nuevo quería decirte gracias.\n\nGracias por cada consejo, por tu esfuerzo y por estar siempre, aunque no lo digas.\n\nQue este año te traiga salud, paz y muchos momentos juntos. Feliz Año Nuevo, {n}. Te quiero.'],
+    'Esposo': ['Otro año a tu lado, y te volvería a escoger mil veces.\n\nGracias por tu amor, tu paciencia y por construir esta vida conmigo.\n\nQue este año nuevo nos traiga más risas, más sueños cumplidos y más de nosotros. Feliz Año Nuevo, mi amor.'],
+    'Novio': ['Se va un año y me quedo con lo mejor: tú.\n\nGracias por hacerme reír, por cuidarme y por quererme tal como soy.\n\nQue este año nuevo sea el nuestro. Feliz Año Nuevo, {n}. Te amo.'],
+    'Hermano': ['Hermano, otro año más y sigues siendo mi cómplice de toda la vida.\n\nGracias por estar en las buenas y en las malas, aunque a veces peleemos.\n\nQue este año nuevo te traiga todo lo que mereces. Feliz Año Nuevo, {n}.'],
+    'Hijo': ['Mi niño, verte crecer es el regalo más grande de mi vida.\n\nQue este año nuevo te traiga valentía para ir por tus sueños y paz para disfrutar el camino.\n\nSiempre voy a estar aquí para ti. Feliz Año Nuevo, {n}. Te quiero.'],
+    'Abuelo': ['Abuelo, gracias por un año más de tu cariño, tus historias y tus consejos.\n\nQue este año nuevo te llene de salud y alegría. Eres un pilar de nuestra familia.\n\nFeliz Año Nuevo, {n}. Te quiero mucho.'],
+    'Amigo': ['Se va un año y una de las mejores cosas que me dejó fue tu amistad.\n\nGracias por las risas, por escucharme y por estar siempre.\n\nQue este año nuevo te traiga éxito, salud y mucha alegría. Feliz Año Nuevo, {n}.']
+  });
   document.querySelector('.arriba img').src = '/static/regalo/sobre-cerrado-noche.webp'; document.querySelector('.arriba h1').style.color = '#1B2A4A';
   if (!EN) {
     document.querySelector('.arriba small').textContent = 'Feliz Año Nuevo';
@@ -271,18 +287,21 @@ if (NUEVO) {   // la carta de Año Nuevo: sobre azul noche, globos y confeti dor
     'Que el dinero llegue fácil y se quede.', 'Que te rodees de gente que te quiera bonito.', 'Que celebres cada logro, por pequeño que sea.',
     'Que tu familia esté unida y sana.', 'Que termines el año orgullosa de la reina que eres.'];
   const t = document.createElement('div'); t.className = 'tarjeta';
-  t.innerHTML = `<div class="paso">${L('🍇 Sus 12 uvas', '🍇 Her 12 grapes')}</div>
-    <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('Ella toca cada uva y descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.', 'A Latin New Year tradition: she taps each grape and discovers a wish for every month. They’re already written; change them if you like.')}</div>
+  t.innerHTML = `<div class="paso">${L('🍇 Sus 12 uvas', '🍇 12 grapes')}</div>
+    <div style="font:400 16px/1.55 'Lora',serif;color:#2E1A1E">${L('Cada uva que toque descubre un deseo para cada mes. Ya vienen escritos; si quieres, cámbialos.', 'A Latin New Year tradition: each grape they tap reveals a wish for every month. They’re already written; change them if you like.')}</div>
     <details style="margin-top:10px"><summary class="link" style="list-style:none">${L('Cambiar los deseos', 'Change the wishes')}</summary>
     ${MES.map((m, i) => `<div style="margin-top:12px"><label style="display:block;font:600 13px 'Lora',serif;letter-spacing:.12em;text-transform:uppercase;color:#4A2A10">${m}</label><input type="text" class="uvaIn" maxlength="80" value="${DES[i]}" style="font-size:18px"></div>`).join('')}</details>`;
   const ref = $('mensaje').closest('.tarjeta'); ref.after(t);
 }
 let tipo = EN ? 'Friend' : 'Amiga', idx = 0, fotos = [], editado = false;
+const HOMBRES_NUEVO = new Set(['Papá', 'Esposo', 'Novio', 'Hermano', 'Hijo', 'Abuelo', 'Amigo', 'Dad', 'Husband', 'Boyfriend', 'Brother', 'Son', 'Grandpa']);
 function texto() { return MENSAJES[tipo][idx % MENSAJES[tipo].length].replaceAll('{n}', $('para').value.trim() || (window.GENERO === 'el' ? L('Juan', 'John') : L('María', 'Maria'))); }
 function ponerMensaje() { $('mensaje').value = texto(); editado = false; contar(); }
 function contar() { $('cuenta').textContent = $('mensaje').value.length + ' / 600'; }
 $('chips').innerHTML = Object.keys(MENSAJES).map(k => `<button type="button" data-k="${k}" class="${k === tipo ? 'on' : ''}">${k}</button>`).join('');
-$('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; tipo = b.dataset.k; idx = 0;
+$('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; tipo = b.dataset.k; idx = 0; if (NUEVO) { window.GENERO = HOMBRES_NUEVO.has(tipo) ? 'el' : 'ella'; $('para').placeholder = window.GENERO === 'el' ? L('Juan', 'John') : L('María', 'Maria');
+    const u = [...document.querySelectorAll('.uvaIn')].pop(), FE = L('Que termines el año orgullosa de la reina que eres.', 'May you end the year proud of the queen you are.'), MA = L('Que termines el año orgulloso de todo lo que lograste.', 'May you end the year proud of everything you achieved.');
+    if (u && (u.value === FE || u.value === MA)) u.value = window.GENERO === 'el' ? MA : FE; }
   [...$('chips').children].forEach(x => x.classList.toggle('on', x === b)); if (!editado || confirm(L('¿Cambiar tu mensaje por uno para ' + tipo.toLowerCase() + '?', 'Replace your message with one for ' + tipo.toLowerCase() + '?'))) ponerMensaje(); };
 $('otro').onclick = () => { if (editado && !confirm(L('¿Cambiar tu mensaje por otro?', 'Replace your message with another one?'))) return; idx++; ponerMensaje(); };
 $('mensaje').oninput = () => { editado = true; contar(); };
@@ -614,7 +633,7 @@ function ponerOcasion(oc) {
 if (!NUEVO) { const o0 = (location.search.match(/ocasion=(valentin-el|valentin|cumple-el|amor-el|padres|cumple|madres|amor)/) || [])[1] || (/para=el/.test(location.search) ? 'cumple-el' : 'cumple');
   ponerGenero(OCASIONES_EL[o0] ? 'el' : 'ella'); ponerOcasion(o0); }
 
-function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeFila:not([hidden]) .valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined, estilo: ocasion && ocasion.startsWith('valentin') ? estiloRamo : undefined }; }
+function datos() { return { para: $('para').value.trim(), de: $('de').value.trim(), mensaje: $('mensaje').value.trim(), fotos, tema: NUEVO ? (rojo ? 'nuevo-rojo' : 'nuevo') : '', candado: NUEVO && $('candado') ? $('candado').checked : false, idioma: EN ? 'en' : 'es', suenos: NUEVO ? [...document.querySelectorAll('.uvaIn')].map(x => x.value.trim()) : undefined, ocasion: NUEVO ? undefined : ocasion, vales: NUEVO ? undefined : [...document.querySelectorAll('.valeFila:not([hidden]) .valeIn')].map(x => x.value.trim()).filter(Boolean), fecha: !NUEVO && $('fecha') ? $('fecha').value : undefined, estilo: NUEVO ? (HOMBRES_NUEVO.has(tipo) ? 'el' : undefined) : ocasion && ocasion.startsWith('valentin') ? estiloRamo : undefined }; }
 function revisar(d) {
   if (!d.para) return L('Escribe el nombre de quien la recibe 💗', 'Write her name 💗');
   if (d.mensaje.length < 20) return L('Escribe tu mensaje 💗', 'Write your message 💗');
