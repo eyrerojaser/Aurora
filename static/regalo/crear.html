@@ -673,6 +673,7 @@ fetch('/api/carta/duena').then(r => r.json()).then(j => {
   document.body.prepend(b); $('precio').textContent = L('Gratis · modo dueña', 'Free · owner mode');
   $('pagar').textContent = L('💾 Guardar mi carta', '💾 Save my letter');
   window.DUENA = true;
+  { const bv = document.querySelector('[data-m="video"]'); if (bv) bv.textContent = bv.textContent.replace(/\s*·\s*\$[\d.]+/, L(' · gratis', ' · free')); }   // la dueña: el video también es gratis
 }).catch(() => {});
 
 const q = new URLSearchParams(location.search);
