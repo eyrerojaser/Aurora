@@ -191,6 +191,9 @@ def instalar(app, get_db, limiter, stripe, base_url, hablar, voz_actual, avisar_
             cur.execute('SELECT tema, ocasion FROM cartas_regalo WHERE codigo = %s', (codigo,)); f = cur.fetchone(); cur.close(); conn.close()
             if f and f[0] == 'maleta': pagina = 'maleta.html'
             if f and (f[1] or '').startswith('valentin'): pagina = 'valentin.html'   # San Valentín: el cielo, el frasco y el libro
+            if f and f[0] == 'nuevo' and pagina == 'carta.html':   # Año Nuevo azul: la vista previa del mensaje lleva el sobre azul con su sello
+                html = open(os.path.join(app.root_path, 'static/regalo/carta.html'), encoding='utf-8').read().replace('og-carta.jpg', 'og-carta-noche.jpg')
+                return Response(html, mimetype='text/html')
         except Exception: pass
         return send_from_directory('static/regalo', pagina)
 
